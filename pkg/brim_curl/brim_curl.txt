@@ -1,0 +1,131 @@
+PACKAGE NAME:
+-------------
+
+brim_curl
+
+
+SOURCE/VERSION:
+---------------
+
+curl-8.24.0 / 1
+https://curl.se/download/curl-8.24.0.tar.gz
+SHA-256 879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle:
+
+  lib32/libcurl.so.5    shared library (brim_curl.sw.lib)
+  bin/curl              the curl command (brim_curl.sw.eoe)
+  include/curl, lib32/libcurl.so, lib32/pkgconfig/libcurl.pc,
+  bin/curl-config, share/aclocal/libcurl.m4
+                        development (brim_curl.sw.hdr)
+  share/man/man1, man3  man pages (brim_curl.man.manpages, add
+                        /usr/brimbelle/share/man to MANPATH)
+
+Add /usr/brimbelle/bin to PATH before /usr/nekoware/bin and
+/usr/local/bin if you have another curl there.
+
+The library is libcurl.so.5, as libtool names it on IRIX (Nekoware's
+libcurl is also .so.5). It is the same ABI as libcurl.so.4 on other
+systems: a program that loads "libcurl.so.4" by name (dlopen) must be
+told to load /usr/brimbelle/lib32/libcurl.so.5 instead.
+
+libcurl finds brim_libressl and brim_zlib by its run path
+(/usr/brimbelle/lib32): there is no need to set LD_LIBRARYN32_PATH.
+
+CA certificates: /usr/brimbelle/etc/ssl/cert.pem of brim_libressl.
+
+Features: HTTP/1.1 (no HTTP/2 nor HTTP/3), TLS by LibreSSL, zlib,
+threaded resolver, IPv6, Unix sockets, alt-svc, HSTS. Protocols: dict
+file ftp ftps gopher gophers http https imap imaps ipfs ipns mqtt mqtts
+pop3 pop3s rtsp smtp smtps telnet tftp ws wss. No libpsl, brotli, zstd,
+IDN, SSH nor LDAP.
+
+To build against it:
+
+  cc -n32 `/usr/brimbelle/bin/curl-config --cflags` ... \
+     `/usr/brimbelle/bin/curl-config --libs` -rpath /usr/brimbelle/lib32
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_curl.build.sh (brim_curl.opt.dist).
+Patches in /usr/brimbelle/src/brim_curl (brim_curl.opt.patches):
+
+  curl-8.24.0-mipspro.patch
+      MIPSpro 7.4.4m compiles !(bool)x as if it were (bool)x, at every
+      optimization level. Two libcurl macros, Curl_cwriter_is_paused()
+      and CF_IS_PRIMARY(), are negated that way: without the patch no
+      transfer ever ends (curl waits until its timeout). They are written
+      with ?: instead of a cast.
+  curl-8.24.0-irix-tests.patch
+      test suite only: IRIX has no setenv() (putenv() instead), and its
+      find has no "-exec ... {} +".
+
+  PATH=/usr/brimbelle/bin:/usr/nekoware/bin:$PATH  (GNU sed for libtool,
+      bash, gmake; brim openssl for the test certificates)
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  CC=cc CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32" \
+  LIBS=-lpthread ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --enable-shared --disable-static \
+      --with-openssl=/usr/brimbelle --with-zlib=/usr/brimbelle \
+      --with-ca-bundle=/usr/brimbelle/etc/ssl/cert.pem --without-ca-path \
+      --enable-threaded-resolver --enable-ipv6 --without-libpsl \
+      --without-brotli --without-zstd --without-libidn2 --without-nghttp2 \
+      --without-nghttp3 --without-ngtcp2 --without-libssh \
+      --without-libssh2 --without-librtmp --disable-ldap --disable-ldaps
+  gmake && gmake test-nonflaky && gmake install DESTDIR=...
+
+-diag_error 1035 turns #error into an error (MIPSpro only warns, which
+fools configure tests); -diag_error 1196 does the same for implicit
+declarations. libtool cannot relink bin/curl for a DESTDIR install: the
+build script links it again with the run path /usr/brimbelle/lib32.
+
+
+TESTS:
+------
+
+gmake test-nonflaky (perl 5.8.9 with a Digest::SHA stand-in):
+1765 of 1766 tests OK.
+
+FAIL 1056: it redirects to http://[::1%259999]/ and expects the system to
+     ignore the invalid IPv6 scope 9999 on the loopback address, as Linux
+     does. IRIX refuses the connection.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libressl.sw.lib, brim_zlib.sw.lib (and IRIX libc and libpthread).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+wcurl, the wget-like shell script of curl, is not included: the IRIX
+/bin/sh (ksh88) cannot parse it. Use curl -O (or -OJ) instead.
+
+curl is (C) Daniel Stenberg and many contributors, curl license (MIT
+style, see the COPYING file in the source archive of brim_curl.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+8.24.0 / 1   Mattieu (brimbelle)

@@ -1,0 +1,26 @@
+diff -ru a/lib/cfilters.h b/lib/cfilters.h
+--- a/lib/cfilters.h	Fri Dec 11 15:36:19 2026
++++ b/lib/cfilters.h	Fri Dec 11 15:36:19 2026
+@@ -258,7 +258,8 @@
+ };
+ 
+ #define CF_CONN(cf)             (cf)->chain->conn
+-#define CF_IS_PRIMARY(cf)       (bool)(cf)->chain->primary
++/* not (bool)x: MIPSpro 7.4.4m drops the ! in !(bool)x */
++#define CF_IS_PRIMARY(cf)       ((cf)->chain->primary ? TRUE : FALSE)
+ 
+ /* Default implementations for the type functions, implementing nop. */
+ void Curl_cf_def_destroy_this(struct Curl_cfilter *cf,
+diff -ru a/lib/sendf.h b/lib/sendf.h
+--- a/lib/sendf.h	Fri Dec 11 15:36:19 2026
++++ b/lib/sendf.h	Fri Dec 11 15:36:19 2026
+@@ -192,7 +192,8 @@
+   ((w) ? (w)->cwt->do_flush((d), (w), (eos)) : CURLE_WRITE_ERROR)
+ 
+ /* TRUE if client writer is paused. */
+-#define Curl_cwriter_is_paused(d)     ((bool)(d)->req.writer.paused)
++/* not (bool)x: MIPSpro 7.4.4m drops the ! in !(bool)x */
++#define Curl_cwriter_is_paused(d)     ((d)->req.writer.paused ? TRUE : FALSE)
+ 
+ /**
+  * Unpause client writer and flush any buffered date to the client.

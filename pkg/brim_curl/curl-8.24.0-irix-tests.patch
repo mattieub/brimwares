@@ -1,0 +1,46 @@
+diff -ru a/scripts/unittested b/scripts/unittested
+--- a/scripts/unittested	Fri Dec 11 14:26:49 2026
++++ b/scripts/unittested	Fri Dec 11 14:26:49 2026
+@@ -155,7 +155,7 @@
+     if(!$tagged{$u} && ($unit{$u} eq "func")) {
+ 
+         # check if the name is a define
+-        my $declared = system("find \"$srcdir/lib\" -type f \\( -name '*.c' -o -name '*.h' \\) -exec grep -l '#define *$u' {} + | grep -q .");
++        my $declared = system("find \"$srcdir/lib\" -type f \\( -name '*.c' -o -name '*.h' \\) -print | xargs grep -l '#define *$u' | grep -q .");
+         if(!$declared) {
+             # we don't count macros
+             next;
+diff -ru a/tests/libtest/lib2786.c b/tests/libtest/lib2786.c
+--- a/tests/libtest/lib2786.c	Fri Dec 11 14:26:49 2026
++++ b/tests/libtest/lib2786.c	Fri Dec 11 14:26:49 2026
+@@ -102,6 +102,13 @@
+   curl_msnprintf(envbuf, sizeof(envbuf), "127.0.0.1:%d", port);
+ #ifdef _WIN32
+   _putenv_s("CURL_DNS_SERVER", envbuf);
++#elif defined(__sgi)
++  {
++    /* IRIX has no setenv(); putenv() keeps the string */
++    static char envset[96];
++    curl_msnprintf(envset, sizeof(envset), "CURL_DNS_SERVER=%s", envbuf);
++    putenv(envset);
++  }
+ #else
+   setenv("CURL_DNS_SERVER", envbuf, 1);
+ #endif
+diff -ru a/tests/libtest/lib464.c b/tests/libtest/lib464.c
+--- a/tests/libtest/lib464.c	Fri Dec 11 14:26:49 2026
++++ b/tests/libtest/lib464.c	Fri Dec 11 14:26:49 2026
+@@ -103,6 +103,13 @@
+   curl_msnprintf(envbuf, sizeof(envbuf), "127.0.0.1:%d", port);
+ #ifdef _WIN32
+   _putenv_s("CURL_DNS_SERVER", envbuf);
++#elif defined(__sgi)
++  {
++    /* IRIX has no setenv(); putenv() keeps the string */
++    static char envset[96];
++    curl_msnprintf(envset, sizeof(envset), "CURL_DNS_SERVER=%s", envbuf);
++    putenv(envset);
++  }
+ #else
+   setenv("CURL_DNS_SERVER", envbuf, 1);
+ #endif

@@ -1,0 +1,17 @@
+# brim_curl: file -> subsystem (first match wins)
+# run time: the library and its soname link
+^usr/brimbelle/lib32/libcurl\.so\.[0-9]+\.[0-9]+$	brim_curl.sw.lib	stripdso
+^usr/brimbelle/lib32/libcurl\.so\.[0-9]+$	brim_curl.sw.lib
+# development: curl-config is a build helper, not a tool
+^usr/brimbelle/bin/curl-config$	brim_curl.sw.hdr
+^usr/brimbelle/lib32/libcurl\.so$	brim_curl.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_curl.sw.hdr	norqs
+^usr/brimbelle/include/	brim_curl.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_curl.sw.hdr	norqs
+# the curl and wcurl commands
+^usr/brimbelle/bin/	brim_curl.sw.eoe
+^usr/brimbelle/share/man/	brim_curl.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_curl.opt.relnotes	norqs
+^usr/brimbelle/src/brim_curl/.*\.patch$	brim_curl.opt.patches	norqs
+^usr/brimbelle/src/	brim_curl.opt.src	norqs
+^usr/brimbelle/dist/	brim_curl.opt.dist	norqs
