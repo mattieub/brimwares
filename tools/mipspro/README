@@ -1,0 +1,43 @@
+MIPSpro 7.4.4m miscompilations found while porting for brimbelle
+================================================================
+
+Both bugs give wrong code at every optimization level (-O0 included) and
+without any diagnostic. Check new C99 code for them before building it
+with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
+
+1. C99 designated initializers in an array of aggregates
+
+   In an array whose elements are structures or sub-arrays, an element
+   given with a designator after a gap in the indices ([3] = {...} after
+   [0]) is placed 2 slots after the previous one instead of at its index.
+   Arrays of scalars are correct.
+   Broke LibreSSL (Ed25519, TLS 1.3 handshake table): brim_libressl is
+   built with gcc.
+     designated-init.c        structures, sub-arrays and scalars
+     designated-init-enum.c   rows of a 2-D enum table
+
+2. ! applied to a (bool) cast
+
+   !(bool)x and !(_Bool)x are compiled as (bool)x: the ! is dropped.
+   ! on a bool variable, comparisons and ! on other casts are correct.
+   Broke curl (no transfer ever ended: !Curl_cwriter_is_paused()):
+   curl-8.24.0-mipspro.patch writes those macros with ?: instead.
+     notbool.c
+     findnotbool.sh DIR...    finds the pattern, directly or through a
+                              macro that expands to a (bool) cast
+
+check.sh builds and runs the three tests with c99. In the designated-init
+tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
+notbool prints the expected values next to the results.
+
+Also in this directory:
+     cyclecounter.c           size and resolution of the IRIX free-running
+                              counter (CLOCK_SGI_CYCLE): 64 bits, 80 ns on
+                              an Octane; smaller counters wrap.
+
+Other MIPSpro pitfalls (not miscompilations):
+- #error is only a warning (cc-1035) and implicit declarations too
+  (cc-1196): always build with -diag_error 1035,1196, or configure tests
+  give wrong answers.
+- No __attribute__, no ##__VA_ARGS__ with zero arguments, no -idirafter.
+- ld32 ignores unknown options: configure tests of linker options pass.
