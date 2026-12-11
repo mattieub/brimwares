@@ -1,0 +1,132 @@
+PACKAGE NAME:
+-------------
+
+brim_libressl
+
+
+SOURCE/VERSION:
+---------------
+
+libressl-4.4.1 / 1
+https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.1.tar.gz
+SHA-256 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.1, n32, MIPS IV (any R5000, R8000, R10000, R12000,
+R14000 or R16000 system)
+
+gcc, not MIPSpro: MIPSpro 7.4.4m puts C99 designated initializers at the
+wrong place in arrays of structures or of arrays when there is a gap in
+the indices, at every optimization level and without any diagnostic.
+LibreSSL uses them: built with MIPSpro, Ed25519 signatures and the TLS 1.3
+handshake table come out wrong. The gcc used is static only (libgcc is
+linked into each library), so nothing from gcc is needed at run time.
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle:
+
+  lib32/libcrypto.so.58, libssl.so.61, libtls.so.34
+                        shared libraries (brim_libressl.sw.lib)
+  etc/ssl/cert.pem      CA certificates (sw.lib)
+  etc/ssl/openssl.cnf, x509v3.cnf
+                        configuration (sw.lib)
+  bin/openssl, bin/ocspcheck
+                        tools (brim_libressl.sw.eoe)
+  include, lib32/lib*.so, lib32/pkgconfig
+                        development (brim_libressl.sw.hdr)
+  share/man/man1, man3, man5
+                        man pages (brim_libressl.man.manpages, add
+                        /usr/brimbelle/share/man to MANPATH)
+
+The libraries find each other by their run path (/usr/brimbelle/lib32):
+there is no need to set LD_LIBRARYN32_PATH. They do not conflict with an
+OpenSSL or a LibreSSL of IRIX, Nekoware or /usr/local: other sonames,
+other directory.
+
+etc/ssl/cert.pem is replaced on update (config(update)), and the old one
+is kept as cert.pem.O if you changed it. openssl.cnf and x509v3.cnf are
+kept if you changed them, the new ones are installed as .N files
+(config(suggest)).
+
+bin/openssl and bin/ocspcheck do not use the shared libraries: as
+upstream builds them, they are linked with the library objects.
+
+To build against it, with gcc or MIPSpro:
+
+  cc -n32 -I/usr/brimbelle/include ... \
+     -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32 -ltls -lssl -lcrypto
+
+or PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libressl.build.sh (brim_libressl.opt.dist).
+Patches in /usr/brimbelle/src/brim_libressl (brim_libressl.opt.patches):
+
+  libressl-4.4.1-irix.patch
+      arc4random and getentropy on /dev/urandom, no MAP_ANON, endian.h,
+      no %zu in the messages of the library and of openssl, fork test
+  libressl-4.4.1-mipspro-headers.patch
+      no __attribute__ in the public headers when compiled by MIPSpro, so
+      that MIPSpro programs can include them
+
+  PATH=/usr/nekoware/bin:$PATH   (GNU sed for libtool, bash, gmake)
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -O2 -Werror=implicit-function-declaration" \
+  LIBS=-lpthread ./configure --disable-asm --enable-shared --disable-static \
+      --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --with-openssldir=/usr/brimbelle/etc/ssl
+  gmake && gmake check && gmake install DESTDIR=...
+
+
+TESTS:
+------
+
+gmake check: 144 tests, 137 PASS, 4 XFAIL, 3 FAIL.
+
+XFAIL asn1time_small, rfc5280time_small: time_t is 32-bit on IRIX n32,
+      dates after January 2038 cannot be represented (see below).
+XFAIL x509_callbacks, x509_verify: expected failures upstream.
+FAIL  policy, tlstest: the tests print size_t with %zu, which the IRIX
+      libc does not know; tlstest crashes in printf. Both pass once %zu
+      is replaced by %lu in the tests.
+FAIL  explicit_bzero: the test expects SS_ONSTACK while a signal handler
+      runs on an alternate stack; IRIX does not set it. explicit_bzero()
+      itself is not at fault.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+none (IRIX libc, libpthread and libm only). No Nekoware nor freeware
+package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+time_t is 32-bit: certificates valid after 2038-01-19 are handled as
+expiring then.
+
+No assembler code (--disable-asm): there is none for MIPS in LibreSSL.
+
+Random numbers come from /dev/urandom.
+
+LibreSSL is (C) the OpenBSD project and the OpenSSL and SSLeay authors,
+OpenSSL and SSLeay licenses plus ISC and others (see the COPYING file in
+the source archive of brim_libressl.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER         PORTER
+-------------------------------------
+4.4.1 / 1   Mattieu (brimbelle)

@@ -1,0 +1,16 @@
+diff -ru a/include/openssl/opensslfeatures.h b/include/openssl/opensslfeatures.h
+--- a/include/openssl/opensslfeatures.h	Wed Nov 11 02:56:45 2026
++++ b/include/openssl/opensslfeatures.h	Fri Dec 11 11:02:29 2026
+@@ -9,9 +9,10 @@
+ #define LIBRESSL_HAS_DTLS1_2
+ 
+ /*
+- * Used for compatibility with compilers lacking __attribute__
++ * Used for compatibility with compilers lacking __attribute__ (MSVC, MIPSpro)
+  */
+-#if defined(_MSC_VER) && !defined(__clang__) && !defined(__attribute__)
++#if ((defined(_MSC_VER) && !defined(__clang__)) || \
++    (defined(__sgi) && !defined(__GNUC__))) && !defined(__attribute__)
+ #define __attribute__(a)
+ #endif
+ 

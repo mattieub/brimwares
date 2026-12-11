@@ -1,0 +1,347 @@
+--- a/crypto/compat/arc4random.h	Mon Oct  6 04:38:08 2025
++++ b/crypto/compat/arc4random.h	Sat Dec  5 10:20:49 2026
+@@ -33,6 +33,9 @@
+ #elif defined(__EMSCRIPTEN__)
+ #include "arc4random_linux.h"
+ 
++#elif defined(__sgi)
++#include "arc4random_irix.h"
++
+ #else
+ #error "No arc4random hooks defined for this platform."
+ 
+--- a/include/compat/sys/mman.h	Tue Apr 23 08:55:18 2019
++++ b/include/compat/sys/mman.h	Sat Dec  5 11:08:05 2026
+@@ -11,7 +11,7 @@
+ #ifndef MAP_ANON
+ #ifdef MAP_ANONYMOUS
+ #define MAP_ANON MAP_ANONYMOUS
+-#else
++#elif !defined(__sgi)
+ #error "System does not support mapping anonymous pages?"
+ #endif
+ #endif
+--- a/include/compat/endian.h	Wed Nov 11 02:47:39 2026
++++ b/include/compat/endian.h	Sat Dec  5 11:26:54 2026
+@@ -225,4 +225,44 @@
+ #endif
+ #endif
+ 
++#if defined(__sgi) && !defined(htobe64)
++/* IRIX/MIPS : toujours big-endian */
++#include <inttypes.h>
++
++static inline uint16_t
++irix_bswap16(uint16_t x)
++{
++	return (uint16_t)((x << 8) | (x >> 8));
++}
++static inline uint32_t
++irix_bswap32(uint32_t x)
++{
++	return ((x & 0x000000ffU) << 24) | ((x & 0x0000ff00U) << 8) |
++	    ((x & 0x00ff0000U) >> 8) | ((x & 0xff000000U) >> 24);
++}
++static inline uint64_t
++irix_bswap64(uint64_t x)
++{
++	return ((uint64_t)irix_bswap32((uint32_t)x) << 32) |
++	    irix_bswap32((uint32_t)(x >> 32));
++}
++
++#define htobe16(x) ((uint16_t)(x))
++#define htobe32(x) ((uint32_t)(x))
++#define htobe64(x) ((uint64_t)(x))
++#define be16toh(x) ((uint16_t)(x))
++#define be32toh(x) ((uint32_t)(x))
++#define be64toh(x) ((uint64_t)(x))
++#define betoh16(x) be16toh(x)
++#define betoh32(x) be32toh(x)
++#define betoh64(x) be64toh(x)
++
++#define htole16(x) irix_bswap16((uint16_t)(x))
++#define htole32(x) irix_bswap32((uint32_t)(x))
++#define htole64(x) irix_bswap64((uint64_t)(x))
++#define le16toh(x) irix_bswap16((uint16_t)(x))
++#define le32toh(x) irix_bswap32((uint32_t)(x))
++#define le64toh(x) irix_bswap64((uint64_t)(x))
++#endif
++
+ #endif
+--- a/crypto/pem/pem_lib.c	Tue Oct 28 14:16:22 2025
++++ b/crypto/pem/pem_lib.c	Sat Dec  5 14:02:57 2026
+@@ -117,8 +117,8 @@
+ 		l = strlen(buf);
+ 		if (l < MIN_LENGTH) {
+ 			fprintf(stderr, "phrase is too short, "
+-			    "needs to be at least %zu chars\n",
+-			    (size_t)MIN_LENGTH);
++			    "needs to be at least %lu chars\n",
++			    (unsigned long)MIN_LENGTH);
+ 		} else
+ 			break;
+ 	}
+--- a/crypto/x509/x509_alt.c	Tue Oct 28 14:16:22 2025
++++ b/crypto/x509/x509_alt.c	Sat Dec  5 14:02:06 2026
+@@ -729,7 +729,7 @@
+ 	case GEN_IPADD:
+ 		if (len != 4 && len != 16) {
+ 			X509V3error(X509V3_R_BAD_IP_ADDRESS);
+-			ERR_asprintf_error_data("name=%s len=%zu", name, len);
++			ERR_asprintf_error_data("name=%s len=%lu", name, (unsigned long)len);
+ 			goto err;
+ 		}
+ 		break;
+--- a/apps/openssl/req.c	Tue May 21 04:01:04 2024
++++ b/apps/openssl/req.c	Sat Dec  5 14:13:28 2026
+@@ -1849,7 +1849,7 @@
+ 
+ 	/* Check syntax. */
+ 	/* Skip leading whitespace, make a copy. */
+-	while (*kv && isspace(*kv))
++	while (*kv && isspace((unsigned char)*kv))
+ 		if (*++kv == '\0')
+ 			return 1;
+ 	if ((p = strchr(kv, '=')) == NULL)
+@@ -1860,7 +1860,7 @@
+ 
+ 	/* Skip trailing space before the equal sign. */
+ 	for (p = kv + off; p > kv; --p)
+-		if (!isspace(p[-1]))
++		if (!isspace((unsigned char)p[-1]))
+ 			break;
+ 	if (p == kv) {
+ 		free(kv);
+--- a/apps/Makefile.in	Wed Nov 11 02:56:52 2026
++++ b/apps/Makefile.in	Sat Dec  5 14:13:52 2026
+@@ -335,7 +335,7 @@
+ AM_CPPFLAGS = -I$(top_srcdir)/include -I$(abs_top_builddir)/include \
+ 	-I$(top_srcdir)/include/compat -DLIBRESSL_INTERNAL \
+ 	-D__BEGIN_HIDDEN_DECLS= -D__END_HIDDEN_DECLS=
+-SUBDIRS = ocspcheck openssl nc
++SUBDIRS = ocspcheck openssl
+ EXTRA_DIST = CMakeLists.txt
+ all: all-recursive
+ 
+--- a/tests/arc4randomforktest.c	Tue Oct 28 14:16:22 2025
++++ b/tests/arc4randomforktest.c	Sat Dec  5 12:03:55 2026
+@@ -25,6 +25,27 @@
+ #include <unistd.h>
+ #include <stdint.h>
+ 
++#if !defined(MAP_ANON) && defined(__sgi)
++#include <fcntl.h>
++/* IRIX : pas de MAP_ANON, on mappe /dev/zero (partage conserve apres fork) */
++static void *
++mmap_anon(size_t len, int flags)
++{
++	void *p;
++	int fd;
++
++	if ((fd = open("/dev/zero", O_RDWR)) == -1)
++		return (MAP_FAILED);
++	p = mmap(NULL, len, PROT_READ|PROT_WRITE, flags, fd, 0);
++	close(fd);
++	return (p);
++}
++#define MMAP_ANON(len, fl) mmap_anon((len), (fl))
++#else
++#define MMAP_ANON(len, fl) \
++	mmap(NULL, (len), PROT_READ|PROT_WRITE, MAP_ANON|(fl), -1, 0)
++#endif
++
+ #define CHECK(x) assert(x)
+ #define CHECK_EQ(a, b) assert((a) == (b))
+ #define CHECK_NE(a, b) assert((a) != (b))
+@@ -113,16 +134,16 @@
+ 	if (flagprefork)
+ 		(void)arc4random();
+ 
+-	bufparent = mmap(NULL, sizeof(Buf), PROT_READ|PROT_WRITE,
+-	    MAP_ANON|MAP_PRIVATE, -1, 0);
++	bufparent = MMAP_ANON(sizeof(Buf),
++	    MAP_PRIVATE);
+ 	CHECK_NE(MAP_FAILED, bufparent);
+ 
+-	bufchildone = mmap(NULL, sizeof(Buf), PROT_READ|PROT_WRITE,
+-	    MAP_ANON|MAP_SHARED, -1, 0);
++	bufchildone = MMAP_ANON(sizeof(Buf),
++	    MAP_SHARED);
+ 	CHECK_NE(MAP_FAILED, bufchildone);
+ 
+-	bufchildtwo = mmap(NULL, sizeof(Buf), PROT_READ|PROT_WRITE,
+-	    MAP_ANON|MAP_SHARED, -1, 0);
++	bufchildtwo = MMAP_ANON(sizeof(Buf),
++	    MAP_SHARED);
+ 	CHECK_NE(MAP_FAILED, bufchildtwo);
+ 
+ 	pidone = fork();
+--- a/crypto/compat/arc4random_irix.h	Sat Dec  5 14:19:56 2026
++++ b/crypto/compat/arc4random_irix.h	Sat Dec  5 10:20:03 2026
+@@ -0,0 +1,166 @@
++/*
++ * arc4random_irix.h - hooks arc4random + getentropy() pour IRIX 6.5 (LibreSSL portable)
++ *
++ * A placer dans : crypto/compat/arc4random_irix.h
++ * Et ajouter dans crypto/compat/arc4random.h, avant le #else final :
++ *
++ *     #elif defined(__sgi)
++ *     #include "arc4random_irix.h"
++ *
++ * Calque sur la structure des arc4random_linux.h / arc4random_solaris.h.
++ * getentropy() est defini ici (et non dans un getentropy_irix.c) pour eviter
++ * de modifier configure / Makefile.am : ce header n'est inclus que par
++ * arc4random.c, donc la fonction est compilee une seule fois dans libcrypto.
++ *
++ * NON TESTE. Source d'entropie : /dev/urandom uniquement, sans repli faible :
++ * en cas d'echec, getentropy() renvoie -1 (EIO) et arc4random tue le processus.
++ */
++
++#include <sys/types.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++
++#include <errno.h>
++#include <fcntl.h>
++#include <pthread.h>
++#include <signal.h>
++#include <string.h>
++#include <unistd.h>
++
++/* ------------------------------------------------------------------ */
++/* getentropy() : max 256 octets par appel, comme sur OpenBSD          */
++/* ------------------------------------------------------------------ */
++
++int
++getentropy(void *buf, size_t len)
++{
++	struct stat st;
++	size_t i;
++	ssize_t ret;
++	int fd, flags, save_errno = errno;
++
++	if (len > 256) {
++		errno = EIO;
++		return (-1);
++	}
++
++start:
++	flags = O_RDONLY;
++#ifdef O_NOFOLLOW
++	flags |= O_NOFOLLOW;
++#endif
++	fd = open("/dev/urandom", flags, 0);
++	if (fd == -1) {
++		if (errno == EINTR)
++			goto start;
++		goto fail;
++	}
++	(void)fcntl(fd, F_SETFD, FD_CLOEXEC);
++
++	/* On exige un peripherique caractere (pas un fichier ordinaire). */
++	if (fstat(fd, &st) == -1 || !S_ISCHR(st.st_mode)) {
++		close(fd);
++		goto fail;
++	}
++
++	for (i = 0; i < len; ) {
++		ret = read(fd, (char *)buf + i, len - i);
++		if (ret == -1) {
++			if (errno == EAGAIN || errno == EINTR)
++				continue;
++			close(fd);
++			goto fail;
++		}
++		if (ret == 0) {
++			close(fd);
++			goto fail;
++		}
++		i += (size_t)ret;
++	}
++	close(fd);
++	errno = save_errno;
++	return (0);
++
++fail:
++	errno = EIO;
++	return (-1);
++}
++
++/* ------------------------------------------------------------------ */
++/* Hooks attendus par crypto/compat/arc4random.c                       */
++/* ------------------------------------------------------------------ */
++
++static pthread_mutex_t arc4random_mtx = PTHREAD_MUTEX_INITIALIZER;
++#define _ARC4_LOCK()   pthread_mutex_lock(&arc4random_mtx)
++#define _ARC4_UNLOCK() pthread_mutex_unlock(&arc4random_mtx)
++
++#define _ARC4_ATFORK(f) pthread_atfork(NULL, NULL, (f))
++
++static inline void
++_getentropy_fail(void)
++{
++	raise(SIGKILL);
++}
++
++static volatile sig_atomic_t _rs_forked;
++
++static inline void
++_rs_forkhandler(void)
++{
++	_rs_forked = 1;
++}
++
++/* Double detection du fork : handler atfork + changement de PID. */
++static inline void
++_rs_forkdetect(void)
++{
++	static pid_t _rs_pid = 0;
++	pid_t pid = getpid();
++
++	if (_rs_pid == 0 || _rs_pid == 1 || _rs_pid != pid || _rs_forked) {
++		_rs_pid = pid;
++		_rs_forked = 0;
++		if (rs)
++			memset(rs, 0, sizeof(*rs));
++	}
++}
++
++/*
++ * IRIX 6.5 ne definit pas forcement MAP_ANON : repli sur /dev/zero.
++ */
++static inline void *
++_rs_mmap_anon(size_t len)
++{
++#if defined(MAP_ANON)
++	return mmap(NULL, len, PROT_READ | PROT_WRITE,
++	    MAP_ANON | MAP_PRIVATE, -1, 0);
++#elif defined(MAP_ANONYMOUS)
++	return mmap(NULL, len, PROT_READ | PROT_WRITE,
++	    MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
++#else
++	void *p;
++	int fd;
++
++	if ((fd = open("/dev/zero", O_RDWR)) == -1)
++		return (MAP_FAILED);
++	p = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_PRIVATE, fd, 0);
++	close(fd);
++	return (p);
++#endif
++}
++
++static inline int
++_rs_allocate(struct _rs **rsp, struct _rsx **rsxp)
++{
++	if ((*rsp = _rs_mmap_anon(sizeof(**rsp))) == MAP_FAILED)
++		return (-1);
++
++	if ((*rsxp = _rs_mmap_anon(sizeof(**rsxp))) == MAP_FAILED) {
++		munmap(*rsp, sizeof(**rsp));
++		*rsp = NULL;
++		return (-1);
++	}
++
++	_ARC4_ATFORK(_rs_forkhandler);
++	return (0);
++}
