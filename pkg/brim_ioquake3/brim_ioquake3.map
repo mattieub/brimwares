@@ -1,0 +1,8 @@
+# brim_ioquake3: file -> subsystem (first match wins)
+^usr/brimbelle/bin/ioquake3$	brim_ioquake3.sw.eoe
+^usr/brimbelle/bin/ioq3ded$	brim_ioquake3.sw.server
+^usr/brimbelle/share/ioquake3/	brim_ioquake3.sw.game
+^usr/brimbelle/relnotes/	brim_ioquake3.opt.relnotes	norqs
+^usr/brimbelle/src/brim_ioquake3/.*\.patch$	brim_ioquake3.opt.patches	norqs
+^usr/brimbelle/src/	brim_ioquake3.opt.src	norqs
+^usr/brimbelle/dist/	brim_ioquake3.opt.dist	norqs

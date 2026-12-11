@@ -1,0 +1,172 @@
+PACKAGE NAME:
+-------------
+
+brim_ioquake3
+
+
+SOURCE/VERSION:
+---------------
+
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 1
+https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
+SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
+(GitHub makes this archive on demand: its SHA-256 may change, its content
+does not)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV, scheduled for the R12000
+(runs on any R5000, R8000, R10000, R12000, R14000 or R16000 system).
+OpenGL 1.x graphics; tested on an Octane R12000 400 MHz, VPro V6.
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/ioquake3     game client (brim_ioquake3.sw.eoe)
+  /usr/brimbelle/bin/ioq3ded      dedicated server (brim_ioquake3.sw.server)
+  /usr/brimbelle/share/ioquake3/baseq3/qagame.so, cgame.so, ui.so
+                                  native game modules (brim_ioquake3.sw.game)
+
+GAME DATA IS NOT INCLUDED. ioquake3 needs the Quake III Arena data files:
+
+  pak0.pk3          from the Quake III Arena CD (baseq3 directory)
+  pak1.pk3 ...
+  pak8.pk3          from the 1.32 point release ("quake3-latest-pk3s",
+                    https://ioquake3.org/extras/patch-data/)
+
+Put them either in /usr/brimbelle/share/ioquake3/baseq3 (as root, for
+every user: fs_basepath), or in ~/.q3a/baseq3 (fs_homepath, which also
+holds each user's configuration, screenshots and downloads). To play on
+the Internet, the CD key goes in ~/.q3a/baseq3/q3key.
+
+Team Arena (missionpack) is not built.
+
+Native game modules: there is no MIPS compiler for the QVM bytecode, and
+the bytecode interpreter takes most of the CPU time. On IRIX vm_game,
+vm_cgame and vm_ui therefore default to 0: the engine loads the native
+qagame.so, cgame.so and ui.so of baseq3 (they never come from a pk3, and
+mods keep their own QVMs). A pure server (sv_pure 1, the default) makes
+its clients load its QVMs: for a game of your own, start it with
+
+  ioquake3 +set sv_pure 0
+
+Display: the IRIX X server (Xsgi) cannot change the screen resolution.
+In fullscreen (r_fullscreen 1), the game draws at r_mode's size and the
+picture is scaled to the screen, using a borderless window. On a VPro,
+only the 15-bit visual has both a depth buffer and double buffering at
+24-bit depth: colors are dithered; r_dither 0 turns dithering off
+(smooth gradients then show bands).
+
+  timedemo "four" on an Octane R12000 400 MHz, VPro V6, 1280x1024 screen:
+  640x480 window 32.7 fps; fullscreen 640x480 27.3 fps, 800x600 23.7 fps,
+  1280x1024 20.7 fps.
+
+Sound: through SDL2 (brim_sdl2, irix audio driver). The driver sets the
+audio output to the game's sample rate (s_sdlSpeed, 22050 Hz by default)
+and restores it when the game quits; the rate is shared by every
+program. SDL_AUDIO_IRIX_KEEP_RATE=1 in the environment leaves the output
+rate alone (SDL then converts).
+
+HTTP downloads (cl_allowDownload, sv_dlURL) use brim_curl:
+/usr/brimbelle/lib32/libcurl.so.5, loaded when needed.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_ioquake3.build.sh (brim_ioquake3.opt.dist).
+The patch is /usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch
+(brim_ioquake3.opt.patches):
+
+  Makefile.irix
+      Stands in for the CMake build (CMake >= 3.25 is not available on
+      IRIX); source lists from cmake/*.cmake. Builds ioquake3 (GL1
+      renderer linked in, SDL2, bundled zlib, jpeg, ogg, vorbis and opus),
+      ioq3ded and the native game modules with MIPSpro c99 -O2, and
+      pk3check, a zlib test (MIPSpro -O3 miscompiles zlib's inffast.c).
+      The game modules export vmMain and dllEntry only: IRIX rld binds
+      the symbols of a module to the executable's first, and the game's
+      g_gametype overwrote the engine's.
+  renderergl1, renderergl2 (tr_cmds.c, tr_local.h, tr_backend.c)
+      Render commands are aligned for their double members (SIGBUS on
+      n32, where pointers are 4 bytes).
+  renderergl1/tr_sky.c
+      The VPro rejects the sky and sun drawn at exactly the far plane in
+      about half the frames ("hall of mirrors"): they are drawn just in
+      front of it.
+  sdl/sdl_glimp.c
+      Prefers the 15-bit visual (with depth and double buffer) to the
+      12-bit one; fullscreen scaled to the screen by texture tiles;
+      lists the usual 4:3, 5:4, 16:9 and 16:10 sizes (Xsgi only lists
+      the current one); r_dither; clears frames left over from the
+      desktop or the zoom.
+  qcommon/common.c, msg.c, ioapi.c
+      Faster start: Huffman tables built once and copied, a buffered
+      stream for unzip.c (the IRIX stdio drops its buffer on every
+      fseek): ioq3ded starts in 1.5 s instead of 4.6 s.
+  qcommon/vm.c
+      Native game modules by default on IRIX (see above).
+  client/cl_http_curl.c
+      Loads libcurl by its full path, libcurl.so.5 (libtool's name on
+      IRIX), also when a saved q3config.cfg still asks for libcurl.so.4.
+  sys/sys_unix.c
+      IRIX has neither setenv() nor unsetenv(): putenv().
+  thirdparty/jpeg-9f/jconfig.h
+      INLINE for MIPSpro.
+
+  gmake -f Makefile.irix PREFIX=/usr/brimbelle all
+  gmake -f Makefile.irix PREFIX=/usr/brimbelle DESTDIR=... install
+
+Checked before the build: the code built for IRIX has neither of the two
+MIPSpro 7.4.4m miscompilations found while porting curl and LibreSSL (!
+applied to a (bool) cast; C99 designated initializers after a gap in an
+array of structures).
+
+
+TESTS:
+------
+
+build.sh with CHECK=1 (needs the game data, not shipped):
+
+- gmake -f Makefile.irix check: pk3check inflates the 4073 files of
+  pak0.pk3 ... pak8.pk3 with the built zlib: 0 bad CRC.
+- ioq3ded loads the native qagame.so, starts q3dm17 with bots, quits.
+
+By hand:
+
+- ioquake3 without a display: SDL2 from brim_sdl2, libcurl.so.5 loaded
+  (also with a config that still says libcurl.so.4), SDL video fails as
+  expected.
+- The same IRIX changes, built against a static SDL2, were played on the
+  Octane console: windowed and scaled fullscreen, native modules,
+  timedemo (figures above); the irix audio driver at 22050 and 48000 Hz;
+  HTTPS through libcurl.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_sdl2.sw.lib, brim_curl.sw.lib (which needs brim_libressl and
+brim_zlib), and IRIX: libc, libm, libgen, libpthread, libGL (eoe.sw.gfx),
+libX11, libXext (x_eoe.sw.eoe), libaudio (dmedia_eoe.sw.audio).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+ioquake3 is (C) id Software and the ioquake3 contributors, GNU GPL
+version 2 or later (COPYING.txt in the source archive of
+brim_ioquake3.opt.src). The game data is not free and is not included.
+
+
+PACKAGED BY:
+------------
+
+VER                PORTER
+-------------------------------------
+1.36_irix / 1      Mattieu (brimbelle)
