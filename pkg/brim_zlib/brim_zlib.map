@@ -1,0 +1,13 @@
+# brim_zlib: file -> subsystem (first match wins)
+# run time: the library and its soname link only
+^usr/brimbelle/lib32/libz\.so\.1\.4$	brim_zlib.sw.lib	stripdso
+^usr/brimbelle/lib32/libz\.so\.1$	brim_zlib.sw.lib
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libz\.so$	brim_zlib.sw.hdr
+^usr/brimbelle/lib32/libz\.a$	brim_zlib.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_zlib.sw.hdr	norqs
+^usr/brimbelle/include/	brim_zlib.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_zlib.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_zlib.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_zlib.opt.src	norqs
+^usr/brimbelle/dist/	brim_zlib.opt.dist	norqs

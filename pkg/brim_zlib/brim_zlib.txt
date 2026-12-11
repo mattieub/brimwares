@@ -1,0 +1,80 @@
+PACKAGE NAME:
+-------------
+
+brim_zlib
+
+
+SOURCE/VERSION:
+---------------
+
+zlib-1.4 / 1
+https://zlib.net/zlib-1.4.tar.gz
+SHA-256 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle:
+
+  /usr/brimbelle/lib32/libz.so.1     run time (brim_zlib.sw.lib)
+  /usr/brimbelle/include, lib32/libz.a, lib32/libz.so, lib32/pkgconfig
+                                     development (brim_zlib.sw.hdr)
+  /usr/brimbelle/share/man/man3      man page (add /usr/brimbelle/share/man
+                                     to MANPATH)
+
+Programs of the other brim_ packages find the library by their run path:
+there is no need to set LD_LIBRARYN32_PATH.
+
+To build against it:
+
+  cc -n32 -I/usr/brimbelle/include ... \
+     -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32 -lz
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_zlib.build.sh (brim_zlib.opt.dist):
+
+  CC=cc CFLAGS="-n32 -mips4 -O2 -DHAVE_VSNPRINTF" \
+  LDSHARED="cc -n32 -mips4 -shared -soname libz.so.1" \
+  ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+  gmake && gmake test && gmake install DESTDIR=...
+
+gmake test passes (static, shared and 64-bit offsets).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+none (IRIX libc only). No Nekoware nor freeware package is needed to
+install or run it; gmake was only needed to build it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+MIPSpro cc compiles in C89 mode, so zlib assumes that vsnprintf() is
+missing and turns gzprintf() into a stub that fails. IRIX has it:
+HAVE_VSNPRINTF is defined. The pre-C99 return value of the IRIX
+vsnprintf() on truncation does not matter, gzprintf() checks for
+truncation by itself.
+
+zlib is (C) 1995-2026 Jean-loup Gailly and Mark Adler, zlib license (see
+the LICENSE file in the source archive of brim_zlib.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER       PORTER
+-------------------------------------
+1.4 / 1   Mattieu (brimbelle)

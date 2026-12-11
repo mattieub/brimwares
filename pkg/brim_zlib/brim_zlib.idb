@@ -1,0 +1,14 @@
+f 0755 root sys usr/brimbelle/dist/brim_zlib.build.sh usr/brimbelle/dist/brim_zlib.build.sh brim_zlib.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zlib.idb usr/brimbelle/dist/brim_zlib.idb brim_zlib.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zlib.map usr/brimbelle/dist/brim_zlib.map brim_zlib.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zlib.spec usr/brimbelle/dist/brim_zlib.spec brim_zlib.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/zconf.h usr/brimbelle/include/zconf.h brim_zlib.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/zlib.h usr/brimbelle/include/zlib.h brim_zlib.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libz.a usr/brimbelle/lib32/libz.a brim_zlib.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libz.so usr/brimbelle/lib32/libz.so brim_zlib.sw.hdr symval(libz.so.1.4)
+l 0755 root sys usr/brimbelle/lib32/libz.so.1 usr/brimbelle/lib32/libz.so.1 brim_zlib.sw.lib symval(libz.so.1.4)
+f 0755 root sys usr/brimbelle/lib32/libz.so.1.4 usr/brimbelle/lib32/libz.so.1.4 brim_zlib.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/zlib.pc usr/brimbelle/lib32/pkgconfig/zlib.pc brim_zlib.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_zlib.txt usr/brimbelle/relnotes/brim_zlib.txt brim_zlib.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man3/zlib.3 usr/brimbelle/share/man/man3/zlib.3 brim_zlib.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/zlib-1.4.tar.gz usr/brimbelle/src/zlib-1.4.tar.gz brim_zlib.opt.src norqs

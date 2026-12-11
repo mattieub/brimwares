@@ -1,0 +1,39 @@
+#!/bin/sh
+# mkdist.sh PRODUCT: package what pkg/PRODUCT/build.sh installed in
+# stage/PRODUCT. Adds the release notes and the distribution files (spec,
+# idb, build script) to the stage, writes the idb, runs gendist into
+# dist/PRODUCT and makes dist/PRODUCT-VERSION.tardist.
+# VERSION is read from the "# tardist" line of the spec file.
+D=${BRIM:-$HOME/brimbelle}
+P=$1
+K=$D/pkg/$P
+S=$D/stage/$P
+[ -n "$P" ] && [ -f $K/$P.spec ] && [ -d $S/usr ] || { echo "usage: mkdist.sh PRODUCT (needs pkg/PRODUCT and stage/PRODUCT)" >&2; exit 1; }
+V=`awk '$1 == "#" && $2 == "tardist" { print $3 }' $K/$P.spec`
+[ -n "$V" ] || { echo "mkdist: no '# tardist VERSION' line in $P.spec" >&2; exit 1; }
+
+# a file of the stage pointing into Nekoware or /usr/local would fail on a plain IRIX
+# (release notes, build scripts and sources may name them: they are not run)
+if find $S/usr -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/' | \
+	xargs egrep -l '/usr/nekoware|/usr/local' > /tmp/mkdist.$$ 2>/dev/null; then
+	echo "mkdist: files that mention /usr/nekoware or /usr/local:" >&2
+	sed 's/^/  /' /tmp/mkdist.$$ >&2
+	[ -n "$MKDIST_FORCE" ] || { rm -f /tmp/mkdist.$$; echo "mkdist: stop (MKDIST_FORCE=1 to go on)" >&2; exit 1; }
+fi
+rm -f /tmp/mkdist.$$
+
+mkdir -p $S/usr/brimbelle/relnotes $S/usr/brimbelle/dist
+cp $K/$P.txt $S/usr/brimbelle/relnotes/$P.txt
+cp $K/$P.spec $S/usr/brimbelle/dist/$P.spec
+cp $K/build.sh $S/usr/brimbelle/dist/$P.build.sh
+cp $K/$P.map $S/usr/brimbelle/dist/$P.map
+: > $S/usr/brimbelle/dist/$P.idb
+$D/tools/mkidb.sh $S $K/$P.map > $K/$P.idb || exit 1
+cp $K/$P.idb $S/usr/brimbelle/dist/$P.idb
+
+rm -rf $D/dist/$P
+mkdir -p $D/dist/$P
+/usr/sbin/gendist -rbase $S -sbase $S -idb $K/$P.idb -spec $K/$P.spec \
+	-dist $D/dist/$P -all || exit 1
+cd $D/dist/$P && tar cf ../$P-$V.tardist * || exit 1
+ls -l $D/dist/$P $D/dist/$P-$V.tardist
