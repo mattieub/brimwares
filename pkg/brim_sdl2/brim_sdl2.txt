@@ -1,0 +1,173 @@
+PACKAGE NAME:
+-------------
+
+brim_sdl2
+
+
+SOURCE/VERSION:
+---------------
+
+SDL2-2.32.8 / 1
+https://github.com/libsdl-org/SDL/releases/download/release-2.32.8/SDL2-2.32.8.tar.gz
+SHA-256 0ca83e9c9b31e18288c7ec811108e58bac1f1bb5ec6577ad386830eac51c787e
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle:
+
+  lib32/libSDL2-2.0.so.1
+                        shared library (brim_sdl2.sw.lib)
+  include/SDL2, lib32/libSDL2.so, lib32/libSDL2-2.0.so,
+  lib32/libSDL2main.a, lib32/libSDL2_test.a, bin/sdl2-config,
+  lib32/pkgconfig/sdl2.pc, lib32/cmake/SDL2, share/aclocal/sdl2.m4
+                        development (brim_sdl2.sw.hdr)
+
+The library is libSDL2-2.0.so.1, as libtool names it on IRIX. It is the
+same ABI as libSDL2-2.0.so.0 on other systems.
+
+To build against it:
+
+  cc -n32 `/usr/brimbelle/bin/sdl2-config --cflags` ... \
+     `/usr/brimbelle/bin/sdl2-config --libs` -rpath /usr/brimbelle/lib32
+
+What works on IRIX:
+
+  video     x11 (with OpenGL through GLX: SDL loads libGL.so at run
+            time) and dummy. No OpenGL ES, no Vulkan.
+  render    software and OpenGL renderers.
+  audio     irix (new: the IRIX Audio Library, libaudio), disk and dummy.
+            Playback only, no recording.
+  others    events, threads (pthreads), timers, atomics, file,
+            filesystem, locale, loadso, cpuinfo; joystick, haptic and
+            sensor are present but have no IRIX device (virtual
+            joysticks only).
+  missing   power (SDL_GetPowerInfo() reports SDL_POWERSTATE_UNKNOWN),
+            SDL_OpenURL (needs unsetenv(), which IRIX lacks), hidapi.
+
+The irix audio driver sets the output device to the sample rate the
+program asks for, and puts the previous rate back when it closes. The
+rate is shared by every program on the system: set the environment
+variable SDL_AUDIO_IRIX_KEEP_RATE=1 (or the hint of the same name) to
+leave it alone; SDL then converts to the current device rate.
+
+The IRIX Xlib predates UTF8_STRING: the clipboard and window titles use
+Latin-1 (STRING), as SDL warns when it is built.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_sdl2.build.sh and brim_sdl2.check.sh
+(brim_sdl2.opt.dist). The patch is in /usr/brimbelle/src/brim_sdl2
+(brim_sdl2.opt.patches):
+
+  SDL2-2.32.8-irix.patch
+      - configure, configure.ac: irix host (ARCH=irix), the irix audio
+        driver linked with -laudio, and -I instead of -idirafter for the
+        bundled Khronos headers (MIPSpro has no -idirafter). The OpenGL
+        check no longer asks for GL/glext.h, which IRIX lacks (SDL uses
+        its own SDL_opengl_glext.h): without it the OpenGL renderer is
+        left out. The checks for the Windows linker options
+        --no-undefined, --dynamicbase, --nxcompat and --high-entropy-va
+        are skipped: the IRIX ld32 ignores unknown options, so they
+        always passed and ended up in sdl2.pc. configure
+        is patched along with configure.ac: no autoconf is needed.
+      - src/audio/irix: the IRIX Audio Library driver (new).
+      - atomics, spinlocks and memory barriers with the MIPSpro sync(3C)
+        intrinsics (__compare_and_swap, __lock_test_and_set,
+        __synchronize...), instead of the slow mutex fallback.
+      - timers: the monotonic clock is CLOCK_SGI_CYCLE (IRIX has no
+        CLOCK_MONOTONIC).
+      - SDL_setenv: no unsetenv() on IRIX; putenv() replaces the value.
+      - SDL_endian.h: MIPSpro defines _MIPSEB, not __MIPSEB__, so SDL
+        took IRIX for little-endian: AUDIO_S16SYS, the pixel format
+        aliases (SDL_PIXELFORMAT_RGBA32...) and SDL_Swap*LE/BE were
+        wrong in SDL and in every program built with its headers.
+        Programs built against an unpatched SDL2 with MIPSpro must be
+        rebuilt.
+
+  PATH=/usr/brimbelle/bin:/usr/nekoware/bin:$PATH  (GNU sed for libtool,
+      bash, gmake)
+  CC=c99 CPP="c99 -E" \
+  ac_cv_func__ltoa=no ac_cv_func__ultoa=no ac_cv_func_vsnprintf=no \
+  ac_cv_func_vsscanf=no \
+  CFLAGS="-n32 -mips4 -O2 -D_SGI_SOURCE -diag_error 1035,1196" \
+  LDFLAGS=-n32 ../configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --enable-shared --disable-static \
+      --disable-hidapi --disable-misc --disable-power \
+      --disable-system-iconv \
+      (and every Linux-only video, audio and input backend disabled)
+  gmake && gmake install DESTDIR=...
+
+The IRIX libc exports undeclared internal _ltoa and _ultoa, unrelated to
+the Windows ones, and its vsnprintf() is not C99 (it returns -1 for a
+size of 0) nor is its vsscanf() (no %zu): the ac_cv_func_* settings
+make SDL use its own. The IRIX iconv knows neither WCHAR_T, UTF-32,
+ISO-8859-1 nor ASCII, which SDL converts from and to:
+--disable-system-iconv makes SDL use its built-in iconv (UTF-8, UTF-16,
+UTF-32, UCS-2, UCS-4, ASCII, Latin-1, WCHAR_T), so SDL_iconv() does not
+convert other character sets.
+-diag_error 1035 turns #error into an error (MIPSpro only warns, which
+fools configure tests); -diag_error 1196 does the same for implicit
+declarations.
+
+Checked before the build: the SDL2 code built for IRIX has neither of
+the two MIPSpro 7.4.4m miscompilations found while porting curl and
+LibreSSL (! applied to a (bool) cast; C99 designated initializers after
+a gap in an array of structures).
+
+
+TESTS:
+------
+
+brim_sdl2.check.sh builds the SDL test programs against the library and
+runs those that need no screen, with the dummy video and audio drivers.
+
+testautomation: 308 tests, 298 passed, 8 skipped (disabled upstream),
+2 failed:
+
+FAIL pow_baseNOneExpInfCases, pow_base1ExpNanCase: SDL_pow() is the
+     IRIX libm pow(), which does not follow C99 for pow(-1, +-inf) and
+     pow(1, NaN) (C99 says 1 for both).
+
+testatomic, testthread, testtimer, testver, testplatform, testqsort,
+testfilesystem, testlocale, testaudioinfo, testdisplayinfo, testbounds:
+all OK.
+
+The x11 video driver with OpenGL (GLX) and the irix audio driver were
+tried by hand with ioquake3 on an Octane (VPro V6). The OpenGL renderer
+of the SDL render API (SDL_CreateRenderer) is not tested yet on a
+screen; SDL falls back to the software renderer if it cannot start.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX only: libc, libm, libpthread, libX11 and libXext (x_eoe.sw.eoe),
+libaudio (dmedia_eoe.sw.audio), and libGL (eoe.sw.gfx, loaded at run
+time). No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+SDL2 is (C) Sam Lantinga and contributors, zlib license (see LICENSE.txt
+in the source archive of brim_sdl2.opt.src). The IRIX audio driver is
+under the same license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.32.8 / 1   Mattieu (brimbelle)

@@ -13,24 +13,20 @@ V=`awk '$1 == "#" && $2 == "tardist" { print $3 }' $K/$P.spec`
 [ -n "$V" ] || { echo "mkdist: no '# tardist VERSION' line in $P.spec" >&2; exit 1; }
 
 # a file of the stage pointing into Nekoware or /usr/local would fail on a plain IRIX
-# (release notes, build scripts and sources may name them: they are not run).
-# ld32 records its command line (gcc -L paths) in each binary: not a dependency.
-T=$D/build/mkdist.$$
-: > $T
-for f in `find $S/usr -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/'`; do
-	strings -a $f | egrep -v '^ld32::' | egrep -l '/usr/nekoware|/usr/local' > /dev/null && echo $f >> $T
-done
-if [ -s $T ]; then
+# (release notes, build scripts and sources may name them: they are not run)
+if find $S/usr -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/' | \
+	xargs egrep -l '/usr/nekoware|/usr/local' > /tmp/mkdist.$$ 2>/dev/null; then
 	echo "mkdist: files that mention /usr/nekoware or /usr/local:" >&2
-	sed 's/^/  /' $T >&2
-	[ -n "$MKDIST_FORCE" ] || { rm -f $T; echo "mkdist: stop (MKDIST_FORCE=1 to go on)" >&2; exit 1; }
+	sed 's/^/  /' /tmp/mkdist.$$ >&2
+	[ -n "$MKDIST_FORCE" ] || { rm -f /tmp/mkdist.$$; echo "mkdist: stop (MKDIST_FORCE=1 to go on)" >&2; exit 1; }
 fi
-rm -f $T
+rm -f /tmp/mkdist.$$
 
 mkdir -p $S/usr/brimbelle/relnotes $S/usr/brimbelle/dist
 cp $K/$P.txt $S/usr/brimbelle/relnotes/$P.txt
 cp $K/$P.spec $S/usr/brimbelle/dist/$P.spec
 cp $K/build.sh $S/usr/brimbelle/dist/$P.build.sh
+if [ -f $K/check.sh ]; then cp $K/check.sh $S/usr/brimbelle/dist/$P.check.sh; fi
 cp $K/$P.map $S/usr/brimbelle/dist/$P.map
 : > $S/usr/brimbelle/dist/$P.idb
 $D/tools/mkidb.sh $S $K/$P.map > $K/$P.idb || exit 1
