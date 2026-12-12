@@ -4,6 +4,11 @@
 # idb, build script) to the stage, writes the idb, runs gendist into
 # dist/PRODUCT and makes dist/PRODUCT-VERSION.tardist.
 # VERSION is read from the "# tardist" line of the spec file.
+# The inst version of every image is the build hour, YYYYMMDDHH, so that
+# inst sees each new build as an upgrade; it is kept in pkg/PRODUCT/
+# PRODUCT.instver and is always above the previous one (two builds in the
+# same hour: previous + 1). The "version" lines of PRODUCT.spec are
+# replaced in the copy given to gendist and shipped in dist/.
 D=${BRIM:-$HOME/brimbelle}
 P=$1
 K=$D/pkg/$P
@@ -11,6 +16,11 @@ S=$D/stage/$P
 [ -n "$P" ] && [ -f $K/$P.spec ] && [ -d $S/usr ] || { echo "usage: mkdist.sh PRODUCT (needs pkg/PRODUCT and stage/PRODUCT)" >&2; exit 1; }
 V=`awk '$1 == "#" && $2 == "tardist" { print $3 }' $K/$P.spec`
 [ -n "$V" ] || { echo "mkdist: no '# tardist VERSION' line in $P.spec" >&2; exit 1; }
+IV=`date +%Y%m%d%H`
+if [ -f $K/$P.instver ]; then
+	L=`cat $K/$P.instver`
+	[ $IV -gt $L ] || IV=`expr $L + 1`
+fi
 
 # a file of the stage pointing into Nekoware or /usr/local would fail on a plain IRIX
 # (release notes, build scripts and sources may name them: they are not run).
@@ -37,7 +47,10 @@ rm -f $T
 
 mkdir -p $S/usr/brimbelle/relnotes $S/usr/brimbelle/dist
 cp $K/$P.txt $S/usr/brimbelle/relnotes/$P.txt
-cp $K/$P.spec $S/usr/brimbelle/dist/$P.spec
+sed "s/^\\([ 	]*version[ 	][ 	]*\\)[0-9][0-9]*[ 	]*\$/\\1$IV/" $K/$P.spec \
+	> $S/usr/brimbelle/dist/$P.spec
+grep "^[ 	]*version $IV\$" $S/usr/brimbelle/dist/$P.spec > /dev/null || {
+	echo "mkdist: no image version line in $P.spec" >&2; exit 1; }
 cp $K/build.sh $S/usr/brimbelle/dist/$P.build.sh
 if [ -f $K/check.sh ]; then cp $K/check.sh $S/usr/brimbelle/dist/$P.check.sh; fi
 cp $K/$P.map $S/usr/brimbelle/dist/$P.map
@@ -47,7 +60,9 @@ cp $K/$P.idb $S/usr/brimbelle/dist/$P.idb
 
 rm -rf $D/dist/$P
 mkdir -p $D/dist/$P
-/usr/sbin/gendist -rbase $S -sbase $S -idb $K/$P.idb -spec $K/$P.spec \
+/usr/sbin/gendist -rbase $S -sbase $S -idb $K/$P.idb -spec $S/usr/brimbelle/dist/$P.spec \
 	-dist $D/dist/$P -all || exit 1
 cd $D/dist/$P && tar cf ../$P-$V.tardist * || exit 1
+echo $IV > $K/$P.instver
+echo "mkdist: $P $V, inst version $IV"
 ls -l $D/dist/$P $D/dist/$P-$V.tardist
