@@ -29,6 +29,7 @@ gmake CC=c99 CFLAGS="$CFLAGS" LDFLAGS=-n32 RANLIB=true \
 c99 -n32 -mips4 -shared -soname libbz2.so.1.0 -o libbz2.so.$V \
 	blocksort.o huffman.o crctable.o randtable.o compress.o \
 	decompress.o bzlib.o
+ln -s libbz2.so.$V libbz2.so.1.0
 
 if [ -n "$CHECK" ]; then
 	gmake test CC=c99 CFLAGS="$CFLAGS" LDFLAGS=-n32 RANLIB=true

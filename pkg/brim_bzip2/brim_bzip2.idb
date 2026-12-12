@@ -1,0 +1,33 @@
+l 0755 root sys usr/brimbelle/bin/bunzip2 usr/brimbelle/bin/bunzip2 brim_bzip2.sw.eoe symval(bzip2)
+l 0755 root sys usr/brimbelle/bin/bzcat usr/brimbelle/bin/bzcat brim_bzip2.sw.eoe symval(bzip2)
+l 0755 root sys usr/brimbelle/bin/bzcmp usr/brimbelle/bin/bzcmp brim_bzip2.sw.eoe symval(bzdiff)
+f 0755 root sys usr/brimbelle/bin/bzdiff usr/brimbelle/bin/bzdiff brim_bzip2.sw.eoe
+l 0755 root sys usr/brimbelle/bin/bzegrep usr/brimbelle/bin/bzegrep brim_bzip2.sw.eoe symval(bzgrep)
+l 0755 root sys usr/brimbelle/bin/bzfgrep usr/brimbelle/bin/bzfgrep brim_bzip2.sw.eoe symval(bzgrep)
+f 0755 root sys usr/brimbelle/bin/bzgrep usr/brimbelle/bin/bzgrep brim_bzip2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/bzip2 usr/brimbelle/bin/bzip2 brim_bzip2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/bzip2recover usr/brimbelle/bin/bzip2recover brim_bzip2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/bzmore usr/brimbelle/bin/bzmore brim_bzip2.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_bzip2.build.sh usr/brimbelle/dist/brim_bzip2.build.sh brim_bzip2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bzip2.idb usr/brimbelle/dist/brim_bzip2.idb brim_bzip2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bzip2.map usr/brimbelle/dist/brim_bzip2.map brim_bzip2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bzip2.spec usr/brimbelle/dist/brim_bzip2.spec brim_bzip2.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/bzlib.h usr/brimbelle/include/bzlib.h brim_bzip2.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libbz2.a usr/brimbelle/lib32/libbz2.a brim_bzip2.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libbz2.so usr/brimbelle/lib32/libbz2.so brim_bzip2.sw.hdr symval(libbz2.so.1.0.8)
+l 0755 root sys usr/brimbelle/lib32/libbz2.so.1.0 usr/brimbelle/lib32/libbz2.so.1.0 brim_bzip2.sw.lib symval(libbz2.so.1.0.8)
+f 0755 root sys usr/brimbelle/lib32/libbz2.so.1.0.8 usr/brimbelle/lib32/libbz2.so.1.0.8 brim_bzip2.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/bzip2.pc usr/brimbelle/lib32/pkgconfig/bzip2.pc brim_bzip2.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_bzip2.txt usr/brimbelle/relnotes/brim_bzip2.txt brim_bzip2.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bunzip2.1 usr/brimbelle/share/man/man1/bunzip2.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzcat.1 usr/brimbelle/share/man/man1/bzcat.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzcmp.1 usr/brimbelle/share/man/man1/bzcmp.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzdiff.1 usr/brimbelle/share/man/man1/bzdiff.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzegrep.1 usr/brimbelle/share/man/man1/bzegrep.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzfgrep.1 usr/brimbelle/share/man/man1/bzfgrep.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzgrep.1 usr/brimbelle/share/man/man1/bzgrep.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzip2.1 usr/brimbelle/share/man/man1/bzip2.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzip2recover.1 usr/brimbelle/share/man/man1/bzip2recover.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bzmore.1 usr/brimbelle/share/man/man1/bzmore.1 brim_bzip2.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_bzip2/bzip2-1.0.8-irix.patch usr/brimbelle/src/brim_bzip2/bzip2-1.0.8-irix.patch brim_bzip2.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_bzip2/bzip2-1.0.8.tar.gz usr/brimbelle/src/brim_bzip2/bzip2-1.0.8.tar.gz brim_bzip2.opt.src norqs

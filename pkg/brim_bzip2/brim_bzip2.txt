@@ -1,0 +1,104 @@
+PACKAGE NAME:
+-------------
+
+brim_bzip2
+
+
+SOURCE/VERSION:
+---------------
+
+bzip2-1.0.8 / 1
+https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+SHA-256 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+(two downloads agree; the GPG signature was not checked: no gpg on the
+build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/bzip2, bunzip2, bzcat, bzip2recover
+  /usr/brimbelle/bin/bzgrep, bzegrep, bzfgrep, bzmore, bzdiff, bzcmp
+                                              (brim_bzip2.sw.eoe)
+  /usr/brimbelle/lib32/libbz2.so.1.0.8, libbz2.so.1.0
+                                              (brim_bzip2.sw.lib)
+  /usr/brimbelle/include/bzlib.h, lib32/libbz2.a, lib32/libbz2.so,
+  lib32/pkgconfig/bzip2.pc                    (brim_bzip2.sw.hdr)
+  /usr/brimbelle/share/man/man1/              (brim_bzip2.man.manpages)
+
+bzip2 and bzip2recover are linked with the static library: the commands
+do not need sw.lib. Programs linked with -lbz2 need sw.lib, and
+-rpath /usr/brimbelle/lib32 (or LD_LIBRARYN32_PATH) to find it; the
+soname is libbz2.so.1.0, as upstream.
+
+bzip2.pc is not part of bzip2: it is added for pkg-config.
+
+There is no bzless: IRIX has no less.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_bzip2.build.sh (brim_bzip2.opt.dist).
+Patch in /usr/brimbelle/src/brim_bzip2 (brim_bzip2.opt.patches):
+
+  bzip2-1.0.8-irix.patch
+      bzdiff: IRIX has no mktemp command. To compare two compressed
+      files, bzdiff now creates a private directory with mkdir -m 700
+      (which fails if the name exists) for its temporary file.
+      bzgrep: uses $( ), which the IRIX /bin/sh does not know: it runs
+      with /bin/ksh, the POSIX shell of IRIX.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  gmake CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" \
+      LDFLAGS=-n32 RANLIB=true libbz2.a bzip2 bzip2recover
+  c99 -n32 -mips4 -shared -soname libbz2.so.1.0 -o libbz2.so.1.0.8 \
+      (the objects of libbz2.a)
+
+The sources contain neither of the MIPSpro miscompilation patterns
+known (brimbelle tools/mipspro).
+
+
+TESTS:
+------
+
+gmake test (upstream): the three samples compress to the reference
+files byte for byte and decompress back to the originals.
+
+Also checked: bzip2 linked with the shared library compresses and
+decompresses with the static one in both directions; 300 MB through
+bzip2 -1 and back; bzdiff (two compressed files, through the private
+temporary directory), bzcmp (finds the difference) and bzgrep on two
+files (the /bin/ksh case).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+bzip2 is (C) Julian Seward and others, BSD-style license (LICENSE in
+the sources).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.0.8 / 1    Mattieu (brimbelle)
