@@ -15,11 +15,19 @@ V=`awk '$1 == "#" && $2 == "tardist" { print $3 }' $K/$P.spec`
 # a file of the stage pointing into Nekoware or /usr/local would fail on a plain IRIX
 # (release notes, build scripts and sources may name them: they are not run).
 # ld32 records its command line (gcc -L paths) in each binary: not a dependency.
+# pkg/PRODUCT/PRODUCT.stray may list files that only name such a path
+# (documentation, a default search directory): one egrep regex per line,
+# matched on the path below the stage, with the reason in a # comment.
 T=$D/build/mkdist.$$
+A=$D/build/mkdist.ok.$$
 : > $T
+: > $A
+if [ -f $K/$P.stray ]; then sed 's/[ 	]*#.*//; /^[ 	]*$/d' $K/$P.stray > $A; fi
 for f in `find $S/usr -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/'`; do
+	if [ -s $A ] && echo $f | sed "s|^$S/||" | egrep -f $A > /dev/null; then continue; fi
 	strings -a $f | egrep -v '^ld32::' | egrep -l '/usr/nekoware|/usr/local' > /dev/null && echo $f >> $T
 done
+rm -f $A
 if [ -s $T ]; then
 	echo "mkdist: files that mention /usr/nekoware or /usr/local:" >&2
 	sed 's/^/  /' $T >&2
