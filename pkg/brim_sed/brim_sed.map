@@ -1,0 +1,7 @@
+# brim_sed: file -> subsystem (first match wins)
+^usr/brimbelle/bin/g?sed$	brim_sed.sw.eoe
+^usr/brimbelle/share/man/	brim_sed.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_sed.opt.relnotes	norqs
+^usr/brimbelle/src/brim_sed/.*\.patch$	brim_sed.opt.patches	norqs
+^usr/brimbelle/src/	brim_sed.opt.src	norqs
+^usr/brimbelle/dist/	brim_sed.opt.dist	norqs

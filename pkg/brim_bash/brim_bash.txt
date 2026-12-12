@@ -103,8 +103,10 @@ terminal (as in a batch build) every difference comes from the system:
     varenv, execscript);
   - /var/empty exists on IRIX (root only): exec gives 126, not 127.
 
-nameref: "declare -r RO RO_PID; coproc RO ..." ends with RO_PID unset
-after wait; the same at -O0, so not a compiler problem.
+nameref: a timing difference in the test. "coproc RO { :; }" ends at
+once; on a single CPU the shell often reaps it, and unsets RO_PID,
+before the next command, which expects RO_PID to exist still. With a
+coprocess that lasts ("sleep 1"), the result is the expected one.
 
 
 KNOWN DEPENDENCIES:

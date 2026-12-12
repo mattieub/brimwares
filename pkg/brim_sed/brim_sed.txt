@@ -1,0 +1,106 @@
+PACKAGE NAME:
+-------------
+
+brim_sed
+
+
+SOURCE/VERSION:
+---------------
+
+sed-4.10 / 1
+https://ftp.gnu.org/gnu/sed/sed-4.10.tar.gz
+SHA-256 4d179ffaf92ec4dcec541f7c032be1c3b9a1856f4970adb95a505221702f5277
+(two downloads agree; the GPG signature was not checked: no gpg on the
+build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/sed, gsed (link)    (brim_sed.sw.eoe)
+  /usr/brimbelle/share/man/man1/sed.1    (brim_sed.man.manpages)
+
+The command is sed, as GNU tools (libtool, configure scripts) expect a
+GNU sed in PATH; gsed is a link for scripts that ask for it by name.
+With /usr/brimbelle/bin before /usr/bin in PATH, scripts that run sed
+get GNU sed instead of the IRIX one; the two agree on POSIX scripts.
+/usr/bin/sed stays the IRIX sed.
+
+Messages in English (no NLS); no SELinux. IRIX has no UTF-8 locale:
+sed works in single-byte locales (C, en_US, en_US.ISO8859-15).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_sed.build.sh (brim_sed.opt.dist).
+Patch in /usr/brimbelle/src/brim_sed (brim_sed.opt.patches):
+
+  sed-4.10-irix.patch
+      lib/wchar.in.h (gnulib): the IRIX <wchar.h> includes <wctype.h>
+      before it defines mbstate_t; gnulib's <wctype.h> then includes
+      gnulib's <wchar.h>, which used mbstate_t too early. In that nested
+      case it now only includes the system header, as gnulib already
+      does on HP-UX and MinGW.
+      lib/getprogname.c (gnulib): gnulib no longer supports IRIX; its
+      former IRIX code is put back (PIOCPSINFO on /proc/pinfo/PID).
+      sed/compile.c, debug.c, execute.c, utils.c: the IRIX printf knows
+      neither %jd nor %td (C99): "=" printed "d" instead of the line
+      number, and error messages lost their numbers. They are %lld and
+      %ld, the IRIX types of intmax_t and ptrdiff_t in n32 and 64.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC=c99 \
+  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  bash ./configure --prefix=/usr/brimbelle --disable-nls \
+      --disable-dependency-tracking --without-selinux
+  gmake SUBDIRS="po ." && gmake install SUBDIRS="po ." DESTDIR=...
+
+gnulib-tests (the tests of the gnulib replacement functions) does not
+build on IRIX (more header order problems, and the IRIX long double, a
+pair of doubles, is unknown to it): it is left out with SUBDIRS. The
+sources contain neither of the MIPSpro miscompilation patterns known
+(brimbelle tools/mipspro).
+
+
+TESTS:
+------
+
+gmake check, with perl 5.8.9 for the two perl tests (test time only):
+75 tests, 57 passed, 0 failed, 18 skipped.
+
+Skipped: valgrind tests (5), tests that need a UTF-8, Greek, Russian or
+Shift-JIS locale, which IRIX lacks (9), O_TEXT (Windows), dd
+iflag=nonblock, a very long test disabled by default and SELinux. With
+the IRIX perl, the two perl tests are skipped too.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU sed is (C) the Free Software Foundation, GNU GPL version 3.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.10 / 1     Mattieu (brimbelle)

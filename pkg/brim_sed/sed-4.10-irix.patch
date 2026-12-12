@@ -1,0 +1,266 @@
+*** sed-4.10/lib/wchar.in.h.orig	Sat Jan  3 02:28:00 2026
+--- sed-4.10/lib/wchar.in.h	Sat Dec 12 14:11:34 2026
+***************
+*** 36,42 ****
+           && ((defined _INTTYPES_INCLUDED                                \
+                && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+               || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+!      || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
+  /* Special invocation convention:
+     - Inside glibc and uClibc header files, but not MinGW.
+     - On HP-UX 11.00 we have a sequence of nested includes
+--- 36,43 ----
+           && ((defined _INTTYPES_INCLUDED                                \
+                && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+               || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+!      || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
+!      || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+  /* Special invocation convention:
+     - Inside glibc and uClibc header files, but not MinGW.
+     - On HP-UX 11.00 we have a sequence of nested includes
+***************
+*** 46,52 ****
+       therefore we cannot provide the function overrides; instead include only
+       the system's <wchar.h>.
+     - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+!      <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
+  
+  #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+  /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- 47,55 ----
+       therefore we cannot provide the function overrides; instead include only
+       the system's <wchar.h>.
+     - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+!      <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
+!    - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
+!      mbstate_t, so the nested <wchar.h> may only include the system one.  */
+  
+  #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+  /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+*** sed-4.10/lib/getprogname.c.orig	Sat Jan  3 02:28:00 2026
+--- sed-4.10/lib/getprogname.c	Sat Dec 12 13:57:17 2026
+***************
+*** 47,52 ****
+--- 47,61 ----
+  # include <string.h>
+  #endif
+  
++ #ifdef __sgi
++ # include <stdio.h>
++ # include <string.h>
++ # include <fcntl.h>
++ # include <unistd.h>
++ # include <sys/ioctl.h>
++ # include <sys/procfs.h>
++ #endif
++ 
+  #include "basename-lgpl.h"
+  
+  #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+***************
+*** 249,254 ****
+--- 258,291 ----
+              }
+          }
+        close (fd);
++     }
++   return "?";
++ # elif defined __sgi                                        /* IRIX */
++   /* the IRIX code that gnulib had before it dropped IRIX support */
++   char filename[50];
++   int fd;
++ 
++   sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++   fd = open (filename, O_RDONLY);
++   if (0 <= fd)
++     {
++       prpsinfo_t buf;
++       int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++       close (fd);
++       if (ioctl_ok)
++         {
++           char *name = buf.pr_fname;
++           size_t namesize = sizeof buf.pr_fname;
++           /* It may not be NUL-terminated.  */
++           char *namenul = memchr (name, '\0', namesize);
++           size_t namelen = namenul ? namenul - name : namesize;
++           char *namecopy = malloc (namelen + 1);
++           if (namecopy)
++             {
++               namecopy[namelen] = '\0';
++               return memcpy (namecopy, name, namelen);
++             }
++         }
+      }
+    return "?";
+  # else
+*** sed-4.10/sed/compile.c.orig	Mon Apr 20 16:46:40 2026
+--- sed-4.10/sed/compile.c	Sat Dec 12 14:06:40 2026
+***************
+*** 118,127 ****
+  vbad_prog (char const *why, va_list ap)
+  {
+    if (cur_input.name)
+!     fprintf (stderr, _("%s: file %s line %jd: "), program_name,
+               cur_input.name, cur_input.line);
+    else
+!     fprintf (stderr, _("%s: -e expression #%d, char %td: "),
+               program_name,
+               cur_input.string_expr_count,
+               prog.cur - prog.base);
+--- 118,127 ----
+  vbad_prog (char const *why, va_list ap)
+  {
+    if (cur_input.name)
+!     fprintf (stderr, _("%s: file %s line %lld: "), program_name,
+               cur_input.name, cur_input.line);
+    else
+!     fprintf (stderr, _("%s: -e expression #%d, char %ld: "),
+               program_name,
+               cur_input.string_expr_count,
+               prog.cur - prog.base);
+*** sed-4.10/sed/debug.c.orig	Mon Apr 20 16:46:40 2026
+--- sed-4.10/sed/debug.c	Sat Dec 12 14:06:40 2026
+***************
+*** 132,147 ****
+        debug_print_regex_flags (a->addr_regex, true);
+        break;
+      case ADDR_IS_NUM:
+!       printf ("%jd", a->addr_number);
+        break;
+      case ADDR_IS_NUM_MOD:
+!       printf ("%jd~%jd", a->addr_number, a->addr_step);
+        break;
+      case ADDR_IS_STEP:
+!       printf ("+%jd", a->addr_step);
+        break;
+      case ADDR_IS_STEP_MOD:
+!       printf ("~%jd", a->addr_step);
+        break;
+      case ADDR_IS_LAST:
+        putchar ('$');
+--- 132,147 ----
+        debug_print_regex_flags (a->addr_regex, true);
+        break;
+      case ADDR_IS_NUM:
+!       printf ("%lld", a->addr_number);
+        break;
+      case ADDR_IS_NUM_MOD:
+!       printf ("%lld~%lld", a->addr_number, a->addr_step);
+        break;
+      case ADDR_IS_STEP:
+!       printf ("+%lld", a->addr_step);
+        break;
+      case ADDR_IS_STEP_MOD:
+!       printf ("~%lld", a->addr_step);
+        break;
+      case ADDR_IS_LAST:
+        putchar ('$');
+***************
+*** 223,229 ****
+    if (s->print)
+      putchar ('p');
+    if (s->numb)
+!     printf ("%jd", s->numb);
+    if (s->outf)
+      {
+        putchar ('w');
+--- 223,229 ----
+    if (s->print)
+      putchar ('p');
+    if (s->numb)
+!     printf ("%lld", s->numb);
+    if (s->outf)
+      {
+        putchar ('w');
+***************
+*** 345,351 ****
+      case 'q':
+      case 'Q':
+        if (sc->x.int_arg != -1)
+!         printf (" %jd", sc->x.int_arg);
+        break;
+  
+      case 'n':
+--- 345,351 ----
+      case 'q':
+      case 'Q':
+        if (sc->x.int_arg != -1)
+!         printf (" %lld", sc->x.int_arg);
+        break;
+  
+      case 'n':
+*** sed-4.10/sed/execute.c.orig	Tue Apr 21 18:07:34 2026
+--- sed-4.10/sed/execute.c	Sat Dec 12 14:06:40 2026
+***************
+*** 1036,1042 ****
+            if (regs.start[i] == -1)
+              break;
+  
+!           printf ("  regex[%d] = %td-%td '", i,
+                    (ptrdiff_t)regs.start[i], (ptrdiff_t)regs.end[i]);
+  
+            if (regs.start[i] != regs.end[i])
+--- 1036,1042 ----
+            if (regs.start[i] == -1)
+              break;
+  
+!           printf ("  regex[%d] = %ld-%ld '", i,
+                    (ptrdiff_t)regs.start[i], (ptrdiff_t)regs.end[i]);
+  
+            if (regs.start[i] != regs.end[i])
+***************
+*** 1256,1262 ****
+  {
+    bool is_stdin = (input->fp && fileno (input->fp) == 0);
+  
+!   printf ("INPUT:   '%s' line %jd\n",
+            is_stdin?"STDIN":input->in_file_name,
+            input->line_number);
+  }
+--- 1256,1262 ----
+  {
+    bool is_stdin = (input->fp && fileno (input->fp) == 0);
+  
+!   printf ("INPUT:   '%s' line %lld\n",
+            is_stdin?"STDIN":input->in_file_name,
+            input->line_number);
+  }
+***************
+*** 1623,1629 ****
+  
+              case '=':
+                output_missing_newline (&output_file);
+!               fprintf (output_file.fp, "%jd%c", input->line_number,
+                         buffer_delimiter);
+                flush_output (output_file.fp);
+               break;
+--- 1623,1629 ----
+  
+              case '=':
+                output_missing_newline (&output_file);
+!               fprintf (output_file.fp, "%lld%c", input->line_number,
+                         buffer_delimiter);
+                flush_output (output_file.fp);
+               break;
+*** sed-4.10/sed/utils.c.orig	Mon Apr 20 16:46:40 2026
+--- sed-4.10/sed/utils.c	Sat Dec 12 14:06:40 2026
+***************
+*** 230,237 ****
+  {
+    clearerr (stream);
+    if (size && fwrite (ptr, size, nmemb, stream) != nmemb)
+!     panic (ngettext ("couldn't write %jd item to %s: %s",
+!                      "couldn't write %jd items to %s: %s", nmemb),
+            nmemb, utils_fp_name (stream),
+            strerror (errno));
+  }
+--- 230,237 ----
+  {
+    clearerr (stream);
+    if (size && fwrite (ptr, size, nmemb, stream) != nmemb)
+!     panic (ngettext ("couldn't write %lld item to %s: %s",
+!                      "couldn't write %lld items to %s: %s", nmemb),
+            nmemb, utils_fp_name (stream),
+            strerror (errno));
+  }
