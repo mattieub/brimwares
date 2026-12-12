@@ -1,0 +1,19 @@
+# brim_ncurses: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/lib(ncurses|form|menu|panel)w\.so\.[0-9.]+$	brim_ncurses.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/lib[a-z]+\.so$	brim_ncurses.sw.hdr
+^usr/brimbelle/lib32/lib[a-z]+\.a$	brim_ncurses.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_ncurses.sw.hdr	norqs
+^usr/brimbelle/include/	brim_ncurses.sw.hdr	norqs
+^usr/brimbelle/bin/ncursesw6-config$	brim_ncurses.sw.hdr
+# the terminfo database, needed by the libraries
+^usr/brimbelle/share/terminfo/	brim_ncurses.sw.terminfo	norqs
+^usr/brimbelle/share/tabset/	brim_ncurses.sw.terminfo	norqs
+^usr/brimbelle/lib32/terminfo$	brim_ncurses.sw.terminfo
+# terminfo tools and the terminal commands
+^usr/brimbelle/bin/	brim_ncurses.sw.eoe
+^usr/brimbelle/share/man/	brim_ncurses.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_ncurses.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_ncurses.opt.src	norqs
+^usr/brimbelle/dist/	brim_ncurses.opt.dist	norqs

@@ -1,0 +1,130 @@
+PACKAGE NAME:
+-------------
+
+brim_ncurses
+
+
+SOURCE/VERSION:
+---------------
+
+ncurses-6.6 (20251230) / 1
+https://invisible-island.net/archives/ncurses/ncurses-6.6.tar.gz
+SHA-256 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
+(the same from ftp.gnu.org; the GPG signature was not checked: no gpg
+on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libncursesw.so.6, libformw.so.6, libmenuw.so.6,
+  libpanelw.so.6                              (brim_ncurses.sw.lib)
+  /usr/brimbelle/share/terminfo, share/tabset (brim_ncurses.sw.terminfo)
+  /usr/brimbelle/bin/tic, infocmp, toe, tput, tset, reset, clear, tabs,
+  captoinfo, infotocap                        (brim_ncurses.sw.eoe)
+  /usr/brimbelle/include/ncursesw/, lib32/*.a, lib32/*.so,
+  lib32/pkgconfig/*.pc, bin/ncursesw6-config  (brim_ncurses.sw.hdr)
+  /usr/brimbelle/share/man/                   (brim_ncurses.man.manpages)
+
+The wide-character libraries only (ncursesw), without the C++ binding.
+libncurses, libform, libmenu, libpanel (.so and .a) and ncurses.pc,
+form.pc, menu.pc, panel.pc are links to them: configure scripts that
+look for -lncurses find the same library (tmux needs it to find
+tiparm).
+
+The headers are in /usr/brimbelle/include/ncursesw (pkg-config
+--cflags ncursesw gives it): /usr/brimbelle/include has no curses.h, so
+that programs built for the IRIX curses keep the IRIX <curses.h>.
+Programs linked with the shared libraries need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or LD_LIBRARYN32_PATH;
+the .pc files and ncursesw6-config do not add it, as for brim_zlib.
+
+Terminal descriptions are searched in /usr/brimbelle/share/terminfo
+(1861 entries, aliases as symbolic links), then in the IRIX database,
+/usr/share/lib/terminfo, which ncurses also reads (iris-ansi and the
+other SGI entries are in both). TERMINFO and ~/.terminfo work as usual.
+
+With /usr/brimbelle/bin before /usr/bin in PATH, tput, tset, reset,
+clear and tabs are those of ncurses, which know the terminals of this
+database (xterm-256color, screen, tmux...). The IRIX commands stay in
+/usr/bin and /usr/bsd.
+
+IRIX has no UTF-8 locale: the wide-character libraries work in the
+single-byte locales (C, en_US, en_US.ISO8859-15), and with UTF-8 if a
+program sets it up itself.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_ncurses.build.sh (brim_ncurses.opt.dist).
+No source patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC=c99 \
+  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196 -woff 3970" \
+  LDFLAGS="-n32 -rpath /usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --with-shared --enable-widec --without-cxx --without-cxx-binding \
+      --without-ada --without-debug --without-tests --enable-pc-files \
+      --with-pkg-config-libdir=/usr/brimbelle/lib32/pkgconfig \
+      --with-terminfo-dirs=/usr/brimbelle/share/terminfo:/usr/share/lib/terminfo \
+      --with-default-terminfo-dir=/usr/brimbelle/share/terminfo \
+      --disable-overwrite --with-versioned-syms=no \
+      --with-shlib-version=abi --enable-symlinks
+  gmake && gmake install DESTDIR=...
+
+--with-shlib-version=abi gives the libraries the soname
+libncursesw.so.6 (none by default on IRIX). cc-3970 (pointer converted
+to an integer of the same size) is harmless in n32. The sources contain
+neither of the MIPSpro miscompilation patterns known (brimbelle
+tools/mipspro). Based on Mattieu's IRIX notes for tmux.
+
+
+TESTS:
+------
+
+ncurses has no automatic test suite (its test programs are
+interactive). Checked on the staged files: infocmp -V; toe lists 1861
+entries; tput colors (256 for xterm-256color), tput cup and clear give
+the right sequences for xterm and iris-ansi; infocmp reads the IRIX
+database (iris-ansi from /usr/share/lib/terminfo); clear.
+
+A small curses program built with pkg-config --cflags/--libs ncursesw,
+once with MIPSpro and once with brim_gcc, linked with the shared
+library: newterm on xterm-256color writing to a file, color pair, bold,
+cursor addressing and a wide-character string (é in ISO-8859-15) give
+the expected escape sequences; COLORS 256.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+ncurses is (C) Thomas E. Dickey and the Free Software Foundation, MIT
+license (X11 style).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+6.6 / 1      Mattieu (brimbelle)
