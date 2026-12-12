@@ -60,5 +60,8 @@ IRIX libc pitfalls met in C99 code (whatever the compiler):
   with a short buffer the number of bytes written, not the length
   needed. Code that sizes a buffer with vsnprintf(NULL, 0, ...) loses
   the message (brim_pkgconf: every error and warning).
+  The hidden _xpg5_vsnprintf of libc (used by libevent) returns the
+  length needed with a short buffer, but still -1 with NULL, 0, and
+  does not know %zu either.
 - dirname() and basename() are in libgen (-lgen); configure scripts
   often miss it, and a shared library then fails at run time.

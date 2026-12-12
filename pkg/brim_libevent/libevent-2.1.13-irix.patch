@@ -1,0 +1,77 @@
+*** libevent-2.1.13-stable/buffer.c.orig	Tue Jun 30 21:14:12 2026
+--- libevent-2.1.13-stable/buffer.c	Sat Dec 12 21:26:21 2026
+***************
+*** 3076,3083 ****
+  		    MAP_PRIVATE,
+  		    fd, offset_rounded);
+  		if (mapped == MAP_FAILED) {
+! 			event_warn("%s: mmap(%d, %d, %zu) failed",
+! 			    __func__, fd, 0, (size_t)(offset + length));
+  		} else {
+  			seg->mapping = mapped;
+  			seg->contents = (char*)mapped+offset_leftover;
+--- 3076,3083 ----
+  		    MAP_PRIVATE,
+  		    fd, offset_rounded);
+  		if (mapped == MAP_FAILED) {
+! 			event_warn("%s: mmap(%d, %d, %lu) failed",
+! 			    __func__, fd, 0, (unsigned long)(offset + length));
+  		} else {
+  			seg->mapping = mapped;
+  			seg->contents = (char*)mapped+offset_leftover;
+*** libevent-2.1.13-stable/util-internal.h.orig	Sun Jun 21 16:50:37 2026
+--- libevent-2.1.13-stable/util-internal.h	Sat Dec 12 21:52:41 2026
+***************
+*** 483,489 ****
+  #define EV_SOCK_ARG(x) (x)
+  #endif
+  
+! #if defined(__STDC__) && defined(__STDC_VERSION__) && !defined(__MINGW64_VERSION_MAJOR)
+  #if (__STDC_VERSION__ >= 199901L)
+  #define EV_SIZE_FMT "%zu"
+  #define EV_SSIZE_FMT "%zd"
+--- 483,490 ----
+  #define EV_SOCK_ARG(x) (x)
+  #endif
+  
+! #if defined(__STDC__) && defined(__STDC_VERSION__) && !defined(__MINGW64_VERSION_MAJOR) \
+! 	&& !defined(__sgi)
+  #if (__STDC_VERSION__ >= 199901L)
+  #define EV_SIZE_FMT "%zu"
+  #define EV_SSIZE_FMT "%zd"
+*** libevent-2.1.13-stable/test/regress_http.c.orig	Wed Jul  1 14:09:33 2026
+--- libevent-2.1.13-stable/test/regress_http.c	Sat Dec 12 21:26:21 2026
+***************
+*** 4108,4114 ****
+  	evhttp_connection_set_local_address(evcon, "127.0.0.1");
+  
+  	evhttp_set_max_headers_size(http, size - 1);
+! 	TT_BLATHER(("Set max header size %zu", size - 1));
+  
+  	req = evhttp_request_new(http_data_length_constraints_test_done, data->base);
+  	tt_assert(req);
+--- 4108,4114 ----
+  	evhttp_connection_set_local_address(evcon, "127.0.0.1");
+  
+  	evhttp_set_max_headers_size(http, size - 1);
+! 	TT_BLATHER(("Set max header size %lu", (unsigned long)(size - 1)));
+  
+  	req = evhttp_request_new(http_data_length_constraints_test_done, data->base);
+  	tt_assert(req);
+***************
+*** 4131,4137 ****
+  	event_base_dispatch(data->base);
+  
+  	evhttp_set_max_body_size(http, size - 2);
+! 	TT_BLATHER(("Set body header size %zu", size - 2));
+  
+  	if (read_on_write_error)
+  		cb = http_large_entity_test_done;
+--- 4131,4137 ----
+  	event_base_dispatch(data->base);
+  
+  	evhttp_set_max_body_size(http, size - 2);
+! 	TT_BLATHER(("Set body header size %lu", (unsigned long)(size - 2)));
+  
+  	if (read_on_write_error)
+  		cb = http_large_entity_test_done;

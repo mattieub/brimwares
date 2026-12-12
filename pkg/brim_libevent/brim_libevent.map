@@ -1,0 +1,12 @@
+# brim_libevent: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libevent[a-z_]*-2\.1\.so\.[0-9.]+$	brim_libevent.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/libevent[a-z_]*(-2\.1)?\.so$	brim_libevent.sw.hdr
+^usr/brimbelle/lib32/libevent[a-z_]*\.a$	brim_libevent.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libevent.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libevent.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libevent.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libevent/.*\.patch$	brim_libevent.opt.patches	norqs
+^usr/brimbelle/src/	brim_libevent.opt.src	norqs
+^usr/brimbelle/dist/	brim_libevent.opt.dist	norqs

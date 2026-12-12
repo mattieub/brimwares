@@ -1,0 +1,113 @@
+PACKAGE NAME:
+-------------
+
+brim_libevent
+
+
+SOURCE/VERSION:
+---------------
+
+libevent-2.1.13-stable / 1
+https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz
+SHA-256 f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
+(the same as in Mattieu's notes; the GPG signature was not checked: no
+gpg on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libevent-2.1.so.8, libevent_core-2.1.so.8,
+  libevent_extra-2.1.so.8, libevent_pthreads-2.1.so.8
+                                              (brim_libevent.sw.lib)
+  /usr/brimbelle/include/event2/, include/ev*.h, lib32/*.a,
+  lib32/*.so, lib32/pkgconfig/*.pc            (brim_libevent.sw.hdr)
+
+Without OpenSSL/LibreSSL support (libevent_openssl) and without
+event_rpcgen.py (it needs Python).
+
+Event methods: poll and select. libevent does not use /dev/poll on
+IRIX: it does not report activity on ptys there (tmux hangs, see
+Mattieu's notes), so it is turned off at configure time and every
+program gets poll(), without having to set EVENT_NODEVPOLL.
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc),
+or LD_LIBRARYN32_PATH; the .pc files do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libevent.build.sh (brim_libevent.opt.dist)
+and /usr/brimbelle/src/brim_libevent/libevent-2.1.13-irix.patch
+(brim_libevent.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash ac_cv_header_sys_devpoll_h=no \
+  CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196 -woff 3970" \
+  LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-dependency-tracking \
+      --disable-openssl --disable-samples --disable-debug-mode
+  gmake && gmake install DESTDIR=...
+
+The patch: the IRIX printf does not know %zu and %zd. libevent chose
+them for EV_SIZE_FMT as soon as the compiler is C99, which c99 is:
+the Content-Length header of every HTTP message it sent was empty, and
+its own HTTP client refused them. util-internal.h now uses %lu/%ld on
+IRIX; also a warning in buffer.c and two test messages. Based on
+Mattieu's IRIX notes for tmux.
+
+
+TESTS:
+------
+
+The test suite (test/test.sh for each method, with a 120 s timeout per
+test instead of 30 s: some HTTP tests take 45 s on a 400 MHz R12000).
+
+  poll:   test-eof, test-closed, test-weof, test-time, test-changelist,
+          test-fdleak, test-dumpevents OK; regress and regress_debug:
+          299 or 300 of 302 tests pass (48 skipped)
+  select: the same; regress: 298 or 299 of 301 pass (49 skipped)
+(two runs)
+
+Failures, none from the port:
+  - thread/no_events, main/persistent_active_timeout, util/usleep:
+    timers 1 to 25 ms beyond the 50 ms the test allows (one CPU);
+  - util/getaddrinfo, dns/getaddrinfo_async: with AI_NUMERICHOST and a
+    host name, the IRIX getaddrinfo returns EAI_NODATA, where the test
+    expects EAI_NONAME; libevent passes the code through.
+Skipped: the tests for IPv6, Windows, epoll, kqueue, OpenSSL and
+mbedTLS.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc and libpthread only. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libevent is (C) Niels Provos, Nick Mathewson and others, 3-clause BSD
+license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.1.13 / 1   Mattieu (brimbelle)

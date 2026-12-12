@@ -1,0 +1,61 @@
+f 0644 root sys usr/brimbelle/dist/brim_libevent.build.sh usr/brimbelle/dist/brim_libevent.build.sh brim_libevent.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libevent.idb usr/brimbelle/dist/brim_libevent.idb brim_libevent.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libevent.map usr/brimbelle/dist/brim_libevent.map brim_libevent.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libevent.spec usr/brimbelle/dist/brim_libevent.spec brim_libevent.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/evdns.h usr/brimbelle/include/evdns.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event.h usr/brimbelle/include/event.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/buffer.h usr/brimbelle/include/event2/buffer.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/buffer_compat.h usr/brimbelle/include/event2/buffer_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/bufferevent.h usr/brimbelle/include/event2/bufferevent.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/bufferevent_compat.h usr/brimbelle/include/event2/bufferevent_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/bufferevent_struct.h usr/brimbelle/include/event2/bufferevent_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/dns.h usr/brimbelle/include/event2/dns.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/dns_compat.h usr/brimbelle/include/event2/dns_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/dns_struct.h usr/brimbelle/include/event2/dns_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/event-config.h usr/brimbelle/include/event2/event-config.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/event.h usr/brimbelle/include/event2/event.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/event_compat.h usr/brimbelle/include/event2/event_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/event_struct.h usr/brimbelle/include/event2/event_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/http.h usr/brimbelle/include/event2/http.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/http_compat.h usr/brimbelle/include/event2/http_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/http_struct.h usr/brimbelle/include/event2/http_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/keyvalq_struct.h usr/brimbelle/include/event2/keyvalq_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/listener.h usr/brimbelle/include/event2/listener.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/rpc.h usr/brimbelle/include/event2/rpc.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/rpc_compat.h usr/brimbelle/include/event2/rpc_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/rpc_struct.h usr/brimbelle/include/event2/rpc_struct.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/tag.h usr/brimbelle/include/event2/tag.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/tag_compat.h usr/brimbelle/include/event2/tag_compat.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/thread.h usr/brimbelle/include/event2/thread.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/util.h usr/brimbelle/include/event2/util.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/event2/visibility.h usr/brimbelle/include/event2/visibility.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/evhttp.h usr/brimbelle/include/evhttp.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/evrpc.h usr/brimbelle/include/evrpc.h brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/evutil.h usr/brimbelle/include/evutil.h brim_libevent.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libevent-2.1.so usr/brimbelle/lib32/libevent-2.1.so brim_libevent.sw.hdr symval(libevent-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent-2.1.so.8 usr/brimbelle/lib32/libevent-2.1.so.8 brim_libevent.sw.lib stripdso symval(libevent-2.1.so.8.2)
+f 0755 root sys usr/brimbelle/lib32/libevent-2.1.so.8.2 usr/brimbelle/lib32/libevent-2.1.so.8.2 brim_libevent.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libevent.a usr/brimbelle/lib32/libevent.a brim_libevent.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libevent.so usr/brimbelle/lib32/libevent.so brim_libevent.sw.hdr symval(libevent-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_core-2.1.so usr/brimbelle/lib32/libevent_core-2.1.so brim_libevent.sw.hdr symval(libevent_core-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_core-2.1.so.8 usr/brimbelle/lib32/libevent_core-2.1.so.8 brim_libevent.sw.lib stripdso symval(libevent_core-2.1.so.8.2)
+f 0755 root sys usr/brimbelle/lib32/libevent_core-2.1.so.8.2 usr/brimbelle/lib32/libevent_core-2.1.so.8.2 brim_libevent.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libevent_core.a usr/brimbelle/lib32/libevent_core.a brim_libevent.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libevent_core.so usr/brimbelle/lib32/libevent_core.so brim_libevent.sw.hdr symval(libevent_core-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_extra-2.1.so usr/brimbelle/lib32/libevent_extra-2.1.so brim_libevent.sw.hdr symval(libevent_extra-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_extra-2.1.so.8 usr/brimbelle/lib32/libevent_extra-2.1.so.8 brim_libevent.sw.lib stripdso symval(libevent_extra-2.1.so.8.2)
+f 0755 root sys usr/brimbelle/lib32/libevent_extra-2.1.so.8.2 usr/brimbelle/lib32/libevent_extra-2.1.so.8.2 brim_libevent.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libevent_extra.a usr/brimbelle/lib32/libevent_extra.a brim_libevent.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libevent_extra.so usr/brimbelle/lib32/libevent_extra.so brim_libevent.sw.hdr symval(libevent_extra-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_pthreads-2.1.so usr/brimbelle/lib32/libevent_pthreads-2.1.so brim_libevent.sw.hdr symval(libevent_pthreads-2.1.so.8.2)
+l 0755 root sys usr/brimbelle/lib32/libevent_pthreads-2.1.so.8 usr/brimbelle/lib32/libevent_pthreads-2.1.so.8 brim_libevent.sw.lib stripdso symval(libevent_pthreads-2.1.so.8.2)
+f 0755 root sys usr/brimbelle/lib32/libevent_pthreads-2.1.so.8.2 usr/brimbelle/lib32/libevent_pthreads-2.1.so.8.2 brim_libevent.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libevent_pthreads.a usr/brimbelle/lib32/libevent_pthreads.a brim_libevent.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libevent_pthreads.so usr/brimbelle/lib32/libevent_pthreads.so brim_libevent.sw.hdr symval(libevent_pthreads-2.1.so.8.2)
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libevent.pc usr/brimbelle/lib32/pkgconfig/libevent.pc brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libevent_core.pc usr/brimbelle/lib32/pkgconfig/libevent_core.pc brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libevent_extra.pc usr/brimbelle/lib32/pkgconfig/libevent_extra.pc brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libevent_pthreads.pc usr/brimbelle/lib32/pkgconfig/libevent_pthreads.pc brim_libevent.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libevent.txt usr/brimbelle/relnotes/brim_libevent.txt brim_libevent.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_libevent/libevent-2.1.13-irix.patch usr/brimbelle/src/brim_libevent/libevent-2.1.13-irix.patch brim_libevent.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libevent/libevent-2.1.13-stable.tar.gz usr/brimbelle/src/brim_libevent/libevent-2.1.13-stable.tar.gz brim_libevent.opt.src norqs
