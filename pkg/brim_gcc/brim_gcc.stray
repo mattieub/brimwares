@@ -1,0 +1,10 @@
+# brim_gcc: files that name /usr/local without depending on it (see mkdist.sh)
+# /usr/local/include is in the default include search path of every gcc
+^usr/brimbelle/gcc-4\.7/libexec/gcc/mips-sgi-irix6\.5/4\.7\.4/cc1$
+^usr/brimbelle/gcc-4\.7/libexec/gcc/mips-sgi-irix6\.5/4\.7\.4/cc1plus$
+# the manual describes the default directories
+^usr/brimbelle/gcc-4\.7/share/man/man1/g(cc|\+\+)\.1$
+# fixincludes copy of the IRIX FlexLM header (default license file path)
+^usr/brimbelle/gcc-4\.7/lib/gcc/mips-sgi-irix6\.5/4\.7\.4/include-fixed/(lmsgi8/)?lmclient\.h$
+# a comment showing an example diagnostic
+^usr/brimbelle/gcc-4\.7/lib/gcc/mips-sgi-irix6\.5/4\.7\.4/plugin/include/diagnostic\.h$

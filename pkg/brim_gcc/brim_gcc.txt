@@ -1,0 +1,176 @@
+PACKAGE NAME:
+-------------
+
+brim_gcc
+
+
+SOURCE/VERSION:
+---------------
+
+gcc-4.7.4 / 1, with binutils-2.23.1
+https://ftp.gnu.org/gnu/gcc/gcc-4.7.4/gcc-4.7.4.tar.bz2
+SHA-256 92e61c6dc3a0a449e62d72a38185fda550168a86702dea07125ebd3ec3996282
+https://ftp.gnu.org/gnu/binutils/binutils-2.23.1.tar.bz2
+SHA-256 2ab2e5b03e086d12c6295f831adad46b3e1410a3a234933a2e8fac66cb2e7a19
+
+Linked into cc1 and cc1plus (nothing of them is installed):
+https://ftp.gnu.org/gnu/gmp/gmp-5.1.3.tar.bz2
+SHA-256 752079520b4690531171d0f4532e40f08600215feefede70b24fabdc6f1ab160
+https://ftp.gnu.org/gnu/mpfr/mpfr-3.1.6.tar.bz2
+SHA-256 cf4f4b2d80abb79e820e78c8077b6725bbbb4e8f41896783c899087be0e94068
+https://ftp.gnu.org/gnu/mpc/mpc-1.0.3.tar.gz
+SHA-256 617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3
+
+GCC 4.7 is the last GCC release that supports IRIX (it was declared
+obsolete in 4.7 and removed in 4.8).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / built with gcc 4.7.1 (see BUILD), n32, MIPS IV (any
+R5000, R8000, R10000, R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle/gcc-4.7:
+
+  bin/gcc, cpp, gcov, gcc-ar, gcc-nm, gcc-ranlib, libexec/.../cc1,
+  lib/gcc (libgcc, fixed IRIX headers), lib32/libgomp.a and
+  lib64/libgomp.a        C compiler and OpenMP (brim_gcc.sw.gcc)
+  bin/g++, c++, libexec/.../cc1plus, include/c++,
+  lib32 and lib64/libstdc++.a, libsupc++.a
+                         C++ compiler (brim_gcc.sw.cxx)
+  bin/as, ar, nm, ranlib, objdump, objcopy, readelf, size, strings,
+  addr2line, c++filt, elfedit
+                         GNU binutils (brim_gcc.sw.binutils)
+  share/man/man1         man pages (brim_gcc.man.manpages, add
+                         /usr/brimbelle/gcc-4.7/share/man to MANPATH)
+
+Put /usr/brimbelle/gcc-4.7/bin in PATH to use it, before
+/usr/nekoware/gcc-4.7/bin if Nekoware's gcc is also installed. Nothing
+is put in /usr/brimbelle/bin: cc stays the MIPSpro compiler, and gcc is
+only found when asked for.
+
+Compiler and assembler: GCC uses the GNU as of this package (found in
+/usr/brimbelle/gcc-4.7/mips-sgi-irix6.5/bin) and the IRIX linker
+/usr/bin/ld (ld32 for n32, ld64 for 64). GNU ld cannot link for IRIX
+and is not included. GNU strip is not included either: it damages IRIX
+objects. Use /usr/bin/strip.
+
+ABIs: n32 by default (-mips4); -mabi=64 builds 64-bit programs, with
+its own libstdc++ and libgomp in lib64. The old o32 ABI is not
+supported.
+
+Languages: C (default -std=gnu89; use -std=gnu99 or -std=c99 for C99:
+some IRIX headers, such as complex.h, need it) and C++ (default
+-std=gnu++98; -std=c++11 is partial in GCC 4.7). No Fortran, Ada, Go,
+Objective-C or Java.
+
+Libraries are static only: libgcc, libstdc++ and libgomp are linked
+into each program, which then needs only the IRIX libraries (libc, libm,
+libpthread). A C++ program that uses iostreams, containers and threads
+is about 2 MB once stripped; one that only calls C functions pays nothing.
+Do not throw C++ exceptions or pass standard library objects
+across shared libraries that each contain their own libstdc++.
+
+Threads: POSIX threads (-pthread). OpenMP 3.1 with -fopenmp; libgomp
+counts the CPUs with sysconf(_SC_NPROC_ONLN) (see the patch).
+
+Fixed headers: GCC keeps corrected copies of some IRIX headers in
+lib/gcc/mips-sgi-irix6.5/4.7.4/include-fixed. After an IRIX update that
+changes /usr/include, rebuild them as root with
+
+  /usr/brimbelle/gcc-4.7/libexec/gcc/mips-sgi-irix6.5/4.7.4/install-tools/mkheaders
+
+Like every GCC, it also looks for headers in /usr/local/include.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gcc.build.sh (brim_gcc.opt.dist).
+Patch in /usr/brimbelle/src/brim_gcc (brim_gcc.opt.patches):
+
+  gcc-4.7.4-libgomp-irix.patch
+      libgomp asks sysconf(_SC_NPROCESSORS_ONLN) for the number of CPUs;
+      IRIX names it _SC_NPROC_ONLN, so OpenMP programs always ran one
+      thread on multiprocessor systems.
+
+Built with the Nekoware gcc 4.7.1 in one stage (--disable-bootstrap),
+with the Nekoware bash, gmake, bzip2 and GNU as 2.23.1 at build time
+only. Nothing of Nekoware is needed to install or run it: the built
+programs and libraries name no Nekoware path. A later release will be
+built by brim_gcc itself, with a full three-stage bootstrap.
+
+GMP 5.1.3 (ABI=n32), MPFR 3.1.6 and MPC 1.0.3, static, in a private
+directory. binutils:
+
+  configure --prefix=/usr/brimbelle/gcc-4.7 --disable-nls --disable-ld \
+      --disable-gold --disable-werror --without-docdir
+
+gcc:
+
+  configure --prefix=/usr/brimbelle/gcc-4.7 --with-gmp=... \
+      --with-mpfr=... --with-mpc=... --with-gnu-as --without-gnu-ld \
+      --with-ld=/usr/bin/ld --disable-bootstrap --disable-libssp \
+      --disable-nls --disable-lto --disable-shared --enable-static \
+      --enable-threads=posix --enable-libgomp --enable-obsolete \
+      --enable-checking=release --enable-languages=c,c++ \
+      --with-arch=mips4 --with-abi=n32
+  gmake && gmake install DESTDIR=...
+
+The programs are stripped with the IRIX strip -s (the plain strip keeps
+the DWARF sections). Not installed: info pages, libbfd and libopcodes,
+libiberty, and the gdb pretty-printers of libstdc++.
+
+
+TESTS:
+------
+
+GMP 5.1.3: all 165 tests passed. MPFR 3.1.6: 159 passed, 0 failed.
+MPC 1.0.3: 64 passed, 0 failed.
+
+GCC, n32 and 64: C99 programs (designated initializers, bool, complex),
+C++11 programs (containers, shared_ptr, exceptions, std::thread,
+iostreams) and an OpenMP reduction build and give the right results.
+Neither of the two MIPSpro 7.4.4m miscompilations of brimbelle's
+tools/mipspro occurs with GCC.
+
+The GCC test suites (DejaGnu) have not been run for this release.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX development environment: headers (irix_dev.sw.headers), start-up
+files (dev.sw.lib; dev.sw64.lib for -mabi=64), libm (compiler_eoe.sw.lib)
+and the linker (compiler_dev.sw.ld). No Nekoware nor freeware package
+is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+No LTO (-flto), no graphite loop optimizations (built without PPL and
+CLooG), no national language support (messages in English), no
+-fstack-protector (libssp).
+
+ld32 warns "libm.so is not used for resolving any symbol" when g++
+links a program that does not use libm (g++ always adds -lm): it is
+harmless.
+
+GCC and binutils are (C) the Free Software Foundation, GNU GPL version
+3; libgcc, libstdc++ and libgomp have the GCC Runtime Library Exception
+(programs built with them may use any license). See COPYING* in the
+source archives of brim_gcc.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.7.4 / 1    Mattieu (brimbelle)

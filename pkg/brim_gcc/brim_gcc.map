@@ -1,0 +1,18 @@
+# brim_gcc: file -> subsystem (first match wins)
+# binutils: GNU as is the assembler of gcc (the linker is the IRIX ld)
+^usr/brimbelle/gcc-4\.7/bin/(addr2line|ar|as|c\+\+filt|elfedit|nm|objcopy|objdump|ranlib|readelf|size|strings)$	brim_gcc.sw.binutils
+^usr/brimbelle/gcc-4\.7/mips-sgi-irix6\.5/bin/	brim_gcc.sw.binutils
+# C++: driver, cc1plus, headers and the static libstdc++
+^usr/brimbelle/gcc-4\.7/bin/(g\+\+|c\+\+|mips-sgi-irix6\.5-[gc]\+\+)$	brim_gcc.sw.cxx
+^usr/brimbelle/gcc-4\.7/libexec/gcc/mips-sgi-irix6\.5/4\.7\.4/cc1plus$	brim_gcc.sw.cxx
+^usr/brimbelle/gcc-4\.7/include/c\+\+/	brim_gcc.sw.cxx	norqs
+^usr/brimbelle/gcc-4\.7/lib(32|64)/lib(std|sup)c\+\+\.a$	brim_gcc.sw.cxx	norqs
+^usr/brimbelle/gcc-4\.7/share/man/	brim_gcc.man.manpages	norqs
+# C: driver, cpp, cc1, libgcc, libgomp, the fixed IRIX headers
+^usr/brimbelle/gcc-4\.7/bin/	brim_gcc.sw.gcc
+^usr/brimbelle/gcc-4\.7/libexec/gcc/mips-sgi-irix6\.5/4\.7\.4/(cc1|collect2|lto-wrapper|install-tools/fixincl|plugin/gengtype)$	brim_gcc.sw.gcc
+^usr/brimbelle/gcc-4\.7/	brim_gcc.sw.gcc	norqs
+^usr/brimbelle/relnotes/	brim_gcc.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gcc/.*\.patch$	brim_gcc.opt.patches	norqs
+^usr/brimbelle/src/	brim_gcc.opt.src	norqs
+^usr/brimbelle/dist/	brim_gcc.opt.dist	norqs

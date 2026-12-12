@@ -1,0 +1,16 @@
+*** libgomp/config/posix/proc.c.orig	Fri Dec 11 20:51:46 2026
+--- libgomp/config/posix/proc.c	Fri Dec 11 20:51:46 2026
+***************
+*** 37,42 ****
+--- 37,47 ----
+  # endif
+  #endif
+  
++ /* IRIX names it _SC_NPROC_ONLN */
++ #if !defined(_SC_NPROCESSORS_ONLN) && defined(_SC_NPROC_ONLN)
++ #define _SC_NPROCESSORS_ONLN _SC_NPROC_ONLN
++ #endif
++ 
+  
+  /* At startup, determine the default number of threads.  It would seem
+     this should be related to the number of cpus online.  */
