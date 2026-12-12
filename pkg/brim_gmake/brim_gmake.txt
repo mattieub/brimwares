@@ -1,0 +1,105 @@
+PACKAGE NAME:
+-------------
+
+brim_gmake
+
+
+SOURCE/VERSION:
+---------------
+
+make-4.4.1 / 1
+https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
+SHA-256 dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/gmake        GNU make (brim_gmake.sw.eoe)
+  /usr/brimbelle/share/man/man1/gmake.1
+                                  man page (brim_gmake.man.manpages)
+
+The command is gmake, so that make stays the IRIX make (smake/pmake
+makefiles keep working). The man page is the GNU make one: read "gmake"
+where it says "make". Put /usr/brimbelle/bin in PATH before
+/usr/nekoware/bin if Nekoware's gmake is also installed.
+
+Built without NLS (messages in English) and without Guile.
+
+The include directive looks for makefiles not found in the current
+directory (or -I) in /usr/brimbelle/include, /usr/gnu/include,
+/usr/local/include and /usr/include, as GNU make does everywhere.
+
+Not supported on IRIX: the load limit (-l / --load-average, .LOADAVG):
+IRIX has no getloadavg() and its load average is only readable from
+/dev/kmem by root. gmake prints "cannot enforce load limit" and runs
+the jobs that -j allows. -j and the jobserver work.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gmake.build.sh (brim_gmake.opt.dist).
+Patch in /usr/brimbelle/src/brim_gmake (brim_gmake.opt.patches):
+
+  make-4.4.1-irix.patch
+      gnulib getloadavg.c opens /dev/kmem with O_CLOEXEC, which IRIX
+      lacks: open it, then set FD_CLOEXEC with fcntl().
+
+Built with the IRIX tools only: no make is needed (make's build.sh
+compiles it) and nothing of Nekoware or freeware is used.
+
+  PATH=/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  /bin/sh ./configure --prefix=/usr/brimbelle --disable-nls \
+      --without-guile --disable-dependency-tracking
+  /bin/ksh ./build.sh
+
+build.sh needs a POSIX shell: the IRIX shell runs it when called as ksh,
+not as sh. The sources contain neither of the MIPSpro 7.4.4m
+miscompilation patterns (brimbelle tools/mipspro).
+
+
+TESTS:
+------
+
+run_make_tests.pl with perl 5.8.9 (the IRIX perl 5.004 is too old):
+1436 tests passed in 132 scripts, 4 scripts failed, 4 not applicable.
+
+  features/output-sync, features/temp_stdin: make was killed by SIGTERM
+      (status 15) as expected; the test compares it with POSIX::SIGTERM,
+      which perl 5.8 does not resolve there.
+  targets/ONESHELL (2 of 11): the test runs its recipes with perl -E,
+      which needs perl 5.10.
+  options/dash-l: no load average on IRIX (see INSTALLATION).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The load directive (loadable objects) is built in but has not been
+tested on IRIX.
+
+GNU make is (C) the Free Software Foundation, GNU GPL version 3.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.4.1 / 1    Mattieu (brimbelle)

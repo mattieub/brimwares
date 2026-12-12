@@ -1,0 +1,9 @@
+f 0755 root sys usr/brimbelle/bin/gmake usr/brimbelle/bin/gmake brim_gmake.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_gmake.build.sh usr/brimbelle/dist/brim_gmake.build.sh brim_gmake.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gmake.idb usr/brimbelle/dist/brim_gmake.idb brim_gmake.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gmake.map usr/brimbelle/dist/brim_gmake.map brim_gmake.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gmake.spec usr/brimbelle/dist/brim_gmake.spec brim_gmake.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_gmake.txt usr/brimbelle/relnotes/brim_gmake.txt brim_gmake.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gmake.1 usr/brimbelle/share/man/man1/gmake.1 brim_gmake.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_gmake/make-4.4.1-irix.patch usr/brimbelle/src/brim_gmake/make-4.4.1-irix.patch brim_gmake.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_gmake/make-4.4.1.tar.gz usr/brimbelle/src/brim_gmake/make-4.4.1.tar.gz brim_gmake.opt.src norqs

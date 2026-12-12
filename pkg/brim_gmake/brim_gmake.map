@@ -1,0 +1,7 @@
+# brim_gmake: file -> subsystem (first match wins)
+^usr/brimbelle/bin/gmake$	brim_gmake.sw.eoe
+^usr/brimbelle/share/man/	brim_gmake.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_gmake.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gmake/.*\.patch$	brim_gmake.opt.patches	norqs
+^usr/brimbelle/src/	brim_gmake.opt.src	norqs
+^usr/brimbelle/dist/	brim_gmake.opt.dist	norqs

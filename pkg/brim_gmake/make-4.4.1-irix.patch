@@ -1,0 +1,16 @@
+--- make-4.4.1/lib/getloadavg.c.orig
++++ make-4.4.1/lib/getloadavg.c
+@@ -875,7 +875,13 @@
+   if (!getloadavg_initialized)
+     {
+ #  ifndef SUNOS_5
++#   ifdef O_CLOEXEC
+       int fd = open ("/dev/kmem", O_RDONLY | O_CLOEXEC);
++#   else  /* IRIX has no O_CLOEXEC */
++      int fd = open ("/dev/kmem", O_RDONLY);
++      if (0 <= fd)
++        fcntl (fd, F_SETFD, FD_CLOEXEC);
++#   endif
+       if (0 <= fd)
+         {
+           channel = fd;

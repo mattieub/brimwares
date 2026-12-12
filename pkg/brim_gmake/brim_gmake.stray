@@ -1,0 +1,4 @@
+# brim_gmake: files that name /usr/local without depending on it (see mkdist.sh)
+# default directories of the include directive: /usr/brimbelle/include,
+# /usr/gnu/include, /usr/local/include, /usr/include
+^usr/brimbelle/bin/gmake$
