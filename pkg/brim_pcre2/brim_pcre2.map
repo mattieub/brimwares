@@ -1,0 +1,16 @@
+# brim_pcre2: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libpcre2-[a-z0-9]+\.so\.[0-9.]+$	brim_pcre2.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/libpcre2-[a-z0-9]+\.so$	brim_pcre2.sw.hdr
+^usr/brimbelle/lib32/libpcre2-[a-z0-9]+\.a$	brim_pcre2.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_pcre2.sw.hdr	norqs
+^usr/brimbelle/include/	brim_pcre2.sw.hdr	norqs
+^usr/brimbelle/bin/pcre2-config$	brim_pcre2.sw.hdr
+^usr/brimbelle/share/man/man3/	brim_pcre2.man.manpages	norqs
+# pcre2grep and pcre2test
+^usr/brimbelle/bin/	brim_pcre2.sw.eoe
+^usr/brimbelle/share/man/	brim_pcre2.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_pcre2.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_pcre2.opt.src	norqs
+^usr/brimbelle/dist/	brim_pcre2.opt.dist	norqs

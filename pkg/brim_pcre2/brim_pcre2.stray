@@ -1,0 +1,4 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/share/man/man1/pcre2-config\.1$	# example prefixes in the description
+usr/brimbelle/share/man/man3/pcre2demo\.3$	# example compile command for the demo program
+usr/brimbelle/share/man/man3/pcre2sample\.3$	# example compile command for the demo program

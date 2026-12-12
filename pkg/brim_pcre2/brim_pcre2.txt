@@ -1,0 +1,110 @@
+PACKAGE NAME:
+-------------
+
+brim_pcre2
+
+
+SOURCE/VERSION:
+---------------
+
+pcre2-10.49 / 1
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
+SHA-256 929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
+(its 458 files that are also in the archive GitHub makes from the
+pcre2-10.49 tag are identical; the other 35 are generated: configure...)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libpcre2-8.so.1.1, libpcre2-8.so.1,
+  libpcre2-posix.so.4.9, libpcre2-posix.so.4  (brim_pcre2.sw.lib)
+  /usr/brimbelle/bin/pcre2grep, pcre2test     (brim_pcre2.sw.eoe)
+  /usr/brimbelle/include/pcre2.h, pcre2posix.h, lib32/*.a, lib32/*.so,
+  lib32/pkgconfig/*.pc, bin/pcre2-config      (brim_pcre2.sw.hdr)
+  /usr/brimbelle/share/man/                   (brim_pcre2.man.manpages)
+
+The 8-bit library (UTF-8 and Unicode properties) and its POSIX wrapper;
+no 16-bit or 32-bit library, no JIT (sljit does not support MIPS n32).
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc),
+or LD_LIBRARYN32_PATH; pcre2-config and the .pc files do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pcre2.build.sh (brim_pcre2.opt.dist).
+No source patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it. Mattieu's notes (for zsh) built it with
+gcc, static only; it builds and passes its tests with MIPSpro as well.
+
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+  LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-percent-zt --disable-jit \
+      --disable-pcre2grep-libz --disable-pcre2grep-libbz2 \
+      --disable-pcre2test-libreadline
+  gmake && gmake install DESTDIR=...
+
+--disable-percent-zt is needed: the IRIX printf knows neither %zu nor
+%td, and pcre2test and pcre2grep then printed gigabytes of spaces and
+crashed (Mattieu's notes). PCRE2 provides this option: it then uses
+%lu and %ld, right in n32.
+
+libtool cannot relink programs against libraries installed in DESTDIR
+on IRIX: it installed its wrapper scripts for pcre2grep and pcre2test.
+They are linked by hand against the staged libraries, with
+/usr/brimbelle/lib32 as their only rpath.
+
+
+TESTS:
+------
+
+gmake check: pcre2posix_test passes. RunTest: tests 0 to 29 pass
+(11 to 13 for the 16-bit and 32-bit libraries, 17 for the JIT, 23 for a
+build without \C and 28, 29 for EBCDIC are skipped) but test 3, the "fr"
+locale test: the IRIX classification of accented letters differs
+from the expected ones (the output matches none of the four variants).
+RunGrepTest stops at its first failing group: with /bin/sh, test 126
+fails because the printf of the IRIX sh stops at \0, and test 150 has
+one more line, "SetLocale : Error 0", written by the IRIX libc for a bad
+locale. Run again with bash and that line expected, every group passes
+(main features, UTF-8, newlines, newlines with UTF-8, callouts, callouts
+with UTF-8, miscellaneous arguments).
+
+The installed pcre2test and pcre2grep, against the staged libraries:
+testinput1, 2, 4 and 5 give exactly testoutput1, 2, 4 and 5.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+PCRE2 is (C) University of Cambridge, Philip Hazel, Zoltan Herczeg and
+others, BSD license with the PCRE2 exception for binaries.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+10.49 / 1    Mattieu (brimbelle)
