@@ -1,0 +1,51 @@
+*** bzip2-1.0.8/bzdiff	Sat Jul 13 17:50:05 2019
+--- bzip2-1.0.8/bzdiff	Sat Dec 12 16:26:55 2026
+***************
+*** 49,62 ****
+                  case "$2" in
+  	        *.bz2)
+  			F=`echo "$2" | sed 's|.*/||;s|.bz2$||'`
+! 			tmp=`mktemp "${TMPDIR:-/tmp}"/bzdiff.XXXXXXXXXX` || {
+  			      echo 'cannot create a temporary file' >&2
+  			      exit 1
+  			}
+                          bzip2 -cdfq "$2" > "$tmp"
+                          bzip2 -cdfq "$1" | $comp $OPTIONS - "$tmp"
+                          STAT="$?"
+! 			/bin/rm -f "$tmp";;
+  
+                  *)      bzip2 -cdfq "$1" | $comp $OPTIONS - "$2"
+                          STAT="$?";;
+--- 49,66 ----
+                  case "$2" in
+  	        *.bz2)
+  			F=`echo "$2" | sed 's|.*/||;s|.bz2$||'`
+! 			# IRIX has no mktemp command: a private directory
+! 			# (mkdir fails if it exists) holds the temporary file
+! 			tmpdir="${TMPDIR:-/tmp}/bzdiff.$$"
+! 			mkdir -m 700 "$tmpdir" || {
+  			      echo 'cannot create a temporary file' >&2
+  			      exit 1
+  			}
++ 			tmp="$tmpdir/$F"
+                          bzip2 -cdfq "$2" > "$tmp"
+                          bzip2 -cdfq "$1" | $comp $OPTIONS - "$tmp"
+                          STAT="$?"
+! 			/bin/rm -rf "$tmpdir";;
+  
+                  *)      bzip2 -cdfq "$1" | $comp $OPTIONS - "$2"
+                          STAT="$?";;
+*** bzip2-1.0.8/bzgrep	Sat Jul 13 17:50:05 2019
+--- bzip2-1.0.8/bzgrep	Sat Dec 12 16:26:55 2026
+***************
+*** 1,4 ****
+! #!/bin/sh
+  
+  # Bzgrep wrapped for bzip2, 
+  # adapted from zgrep by Philippe Troin <phil@fifi.org> for Debian GNU/Linux.
+--- 1,5 ----
+! #!/bin/ksh
+! # IRIX: /bin/sh does not know $( ), /bin/ksh is its POSIX shell
+  
+  # Bzgrep wrapped for bzip2, 
+  # adapted from zgrep by Philippe Troin <phil@fifi.org> for Debian GNU/Linux.

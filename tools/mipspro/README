@@ -22,6 +22,11 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
    ! on a bool variable, comparisons and ! on other casts are correct.
    Broke curl (no transfer ever ended: !Curl_cwriter_is_paused()):
    curl-8.24.0-mipspro.patch writes those macros with ?: instead.
+   gnulib has it too: its replacement <stdckdint.h> defines ckd_add,
+   ckd_sub and ckd_mul as ((bool) ...), and gnulib code often tests
+   "! ckd_add (...)" (malloca, mktime, backupfile...): grep every
+   gnulib-based package for "! *ckd_". brim_tar patches stdckdint.in.h
+   to compare with 0 when built with MIPSpro.
      notbool.c
      findnotbool.sh DIR...    finds the pattern, directly or through a
                               macro that expands to a (bool) cast

@@ -1,0 +1,10 @@
+l 0755 root sys usr/brimbelle/bin/gtar usr/brimbelle/bin/gtar brim_tar.sw.eoe symval(tar)
+f 0755 root sys usr/brimbelle/bin/tar usr/brimbelle/bin/tar brim_tar.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_tar.build.sh usr/brimbelle/dist/brim_tar.build.sh brim_tar.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tar.idb usr/brimbelle/dist/brim_tar.idb brim_tar.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tar.map usr/brimbelle/dist/brim_tar.map brim_tar.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tar.spec usr/brimbelle/dist/brim_tar.spec brim_tar.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_tar.txt usr/brimbelle/relnotes/brim_tar.txt brim_tar.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/tar.1 usr/brimbelle/share/man/man1/tar.1 brim_tar.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_tar/tar-1.35-irix.patch usr/brimbelle/src/brim_tar/tar-1.35-irix.patch brim_tar.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_tar/tar-1.35.tar.gz usr/brimbelle/src/brim_tar/tar-1.35.tar.gz brim_tar.opt.src norqs

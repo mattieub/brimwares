@@ -1,0 +1,128 @@
+PACKAGE NAME:
+-------------
+
+brim_tar
+
+
+SOURCE/VERSION:
+---------------
+
+tar-1.35 / 1
+https://ftp.gnu.org/gnu/tar/tar-1.35.tar.gz
+SHA-256 14d55e32063ea9526e057fbf35fcabd53378e769787eff7919c3755b02d2b57e
+(two downloads agree; the GPG signature was not checked: no gpg on the
+build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/tar, gtar (link)    (brim_tar.sw.eoe)
+  /usr/brimbelle/share/man/man1/tar.1    (brim_tar.man.manpages)
+
+The command is tar, with a gtar link for scripts that ask for GNU tar by
+name. With /usr/brimbelle/bin before /usr/bin in PATH, "tar" is GNU tar;
+/usr/bin/tar stays the IRIX tar.
+
+GNU tar reads and writes the GNU and pax archive formats used by most
+source archives. It compresses through external programs found in
+PATH: -z gzip (IRIX /usr/sbin/gzip), -Z compress (IRIX
+/usr/bsd/compress), -j bzip2 (brim_bzip2); xz, lzip, zstd... are not
+provided.
+
+Remote archives (host:file) run the IRIX rmt, /etc/rmt, on the remote
+host: GNU rmt is not installed. Messages in English (no NLS); no ACLs,
+extended attributes nor SELinux. Default archive: standard input and
+output.
+
+time_t is 32 bits in IRIX n32: dates after 2038-01-19 cannot be
+represented, as for the rest of IRIX.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_tar.build.sh (brim_tar.opt.dist).
+Patch in /usr/brimbelle/src/brim_tar (brim_tar.opt.patches):
+
+  tar-1.35-irix.patch
+      gnu/stdckdint.in.h (gnulib): ckd_add, ckd_sub and ckd_mul are
+      written ((bool) ...), and MIPSpro drops a "!" applied to a (bool)
+      cast, at every optimization level: "! ckd_add (...)", tested in
+      malloca, mktime, backupfile, timespec-sub and group-member, gave
+      the opposite result. With MIPSpro they compare with 0 instead.
+      (brimbelle tools/mipspro, bug 2.)
+      tests/checkseekhole.c: EX_OK is a macro in the IRIX <unistd.h>;
+      #undef it before the test's own enum (test suite only).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC=c99 \
+  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  bash ./configure --prefix=/usr/brimbelle --disable-nls \
+      --disable-dependency-tracking --without-selinux \
+      --without-posix-acls --without-xattrs --disable-year2038 \
+      --with-rmt=/etc/rmt
+  gmake && gmake install DESTDIR=...
+
+The linker warns about multiply defined functions (C99 inline functions
+of gnulib, one copy per object with MIPSpro): harmless, the copies are
+identical.
+
+
+TESTS:
+------
+
+gmake check: 244 tests, 211 run, 208 passed, 3 failed, 33 skipped.
+
+Failed, for reasons of IRIX or of the tests, not of tar:
+  77  --exclude-vcs extract list compare: IRIX keeps file times in
+      nanoseconds but can only set them in microseconds (no utimensat):
+      after extraction from a pax archive, which keeps nanoseconds,
+      tar -d reports "Mod time differs" by less than a microsecond.
+  92  extracting when . and .. are unreadable: without openat, tar
+      needs to read the current directory.
+  104 delay-directory-restore: the test runs "ln -s TARGET" with one
+      argument, which the IRIX ln refuses.
+
+Skipped: xz, lzip, lzop, zstd (not on IRIX) and bzip2 (brim_bzip2 was
+not installed yet); xattrs, ACLs, SELinux and capabilities (disabled);
+SEEK_HOLE (not on IRIX: sparse files are read whole, which is slow for
+very large ones); tests that need root, a remount or the archives of
+the separate star test suite.
+
+With the IRIX printf, the test helper genfile crashed or printed
+nothing on %jd: five tests failed until tests/genfile.c was patched.
+The sparse file tests of 8 GiB and more pass (two hours and a half for
+the whole suite on an R12000 at 400 MHz).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc and libgen only. brim_bzip2 for -j. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU tar is (C) the Free Software Foundation, GNU GPL version 3.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.35 / 1     Mattieu (brimbelle)

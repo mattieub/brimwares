@@ -1,0 +1,322 @@
+*** tar-1.35/gnu/stdckdint.in.h.orig	Tue Apr 18 09:41:32 2023
+--- tar-1.35/gnu/stdckdint.in.h	Sat Dec 12 16:04:03 2026
+***************
+*** 28,35 ****
+     These are like the standard macros introduced in C23, except that
+     arguments should not have side effects.  */
+  
+! #define ckd_add(r, a, b) ((bool) _GL_INT_ADD_WRAPV (a, b, r))
+! #define ckd_sub(r, a, b) ((bool) _GL_INT_SUBTRACT_WRAPV (a, b, r))
+! #define ckd_mul(r, a, b) ((bool) _GL_INT_MULTIPLY_WRAPV (a, b, r))
+  
+  #endif /* _GL_STDCKDINT_H */
+--- 28,43 ----
+     These are like the standard macros introduced in C23, except that
+     arguments should not have side effects.  */
+  
+! #if defined __sgi && !defined __GNUC__
+! /* MIPSpro 7.4 drops a "!" applied to a (bool) cast: "! ckd_add (...)"
+!    would be the same as "ckd_add (...)".  Compare with 0 instead.  */
+! # define ckd_add(r, a, b) (_GL_INT_ADD_WRAPV (a, b, r) != 0)
+! # define ckd_sub(r, a, b) (_GL_INT_SUBTRACT_WRAPV (a, b, r) != 0)
+! # define ckd_mul(r, a, b) (_GL_INT_MULTIPLY_WRAPV (a, b, r) != 0)
+! #else
+! # define ckd_add(r, a, b) ((bool) _GL_INT_ADD_WRAPV (a, b, r))
+! # define ckd_sub(r, a, b) ((bool) _GL_INT_SUBTRACT_WRAPV (a, b, r))
+! # define ckd_mul(r, a, b) ((bool) _GL_INT_MULTIPLY_WRAPV (a, b, r))
+! #endif
+  
+  #endif /* _GL_STDCKDINT_H */
+*** tar-1.35/lib/paxerror.c.orig	Thu May 18 07:34:00 2023
+--- tar-1.35/lib/paxerror.c	Sat Dec 12 16:34:04 2026
+***************
+*** 101,107 ****
+  {
+    uintmax_t u = uid, g = gid;
+    int e = errno;
+!   ERROR ((0, e, _("%s: Cannot change ownership to uid %ju, gid %ju"),
+  	  quotearg_colon (name), u, g));
+  }
+  
+--- 101,107 ----
+  {
+    uintmax_t u = uid, g = gid;
+    int e = errno;
+!   ERROR ((0, e, _("%s: Cannot change ownership to uid %llu, gid %llu"),
+  	  quotearg_colon (name), u, g));
+  }
+  
+***************
+*** 179,186 ****
+    intmax_t off = offset;
+    int e = errno;
+    ERROR ((0, e,
+! 	  ngettext ("%s: Read error at byte %jd, while reading %zu byte",
+! 		    "%s: Read error at byte %jd, while reading %zu bytes",
+  		    size),
+  	  quotearg_colon (name), off, size));
+  }
+--- 179,186 ----
+    intmax_t off = offset;
+    int e = errno;
+    ERROR ((0, e,
+! 	  ngettext ("%s: Read error at byte %lld, while reading %lu byte",
+! 		    "%s: Read error at byte %lld, while reading %lu bytes",
+  		    size),
+  	  quotearg_colon (name), off, size));
+  }
+***************
+*** 191,198 ****
+    intmax_t off = offset;
+    int e = errno;
+    WARN ((0, e,
+! 	 ngettext ("%s: Warning: Read error at byte %jd, while reading %zu byte",
+! 		   "%s: Warning: Read error at byte %jd, while reading %zu bytes",
+  		   size),
+  	 quotearg_colon (name), off, size));
+  }
+--- 191,198 ----
+    intmax_t off = offset;
+    int e = errno;
+    WARN ((0, e,
+! 	 ngettext ("%s: Warning: Read error at byte %lld, while reading %lu byte",
+! 		   "%s: Warning: Read error at byte %lld, while reading %lu bytes",
+  		   size),
+  	 quotearg_colon (name), off, size));
+  }
+***************
+*** 209,216 ****
+    intmax_t off = offset;
+    int e = errno;
+    FATAL_ERROR ((0, e,
+! 		ngettext ("%s: Read error at byte %jd, while reading %zu byte",
+! 			  "%s: Read error at byte %jd, while reading %zu bytes",
+  			  size),
+  		quotearg_colon (name), off, size));
+  }
+--- 209,216 ----
+    intmax_t off = offset;
+    int e = errno;
+    FATAL_ERROR ((0, e,
+! 		ngettext ("%s: Read error at byte %lld, while reading %lu byte",
+! 			  "%s: Read error at byte %lld, while reading %lu bytes",
+  			  size),
+  		quotearg_colon (name), off, size));
+  }
+***************
+*** 256,262 ****
+  {
+    intmax_t off = offset;
+    int e = errno;
+!   ERROR ((0, e, _("%s: Cannot seek to %jd"), quotearg_colon (name), off));
+  }
+  
+  void
+--- 256,262 ----
+  {
+    intmax_t off = offset;
+    int e = errno;
+!   ERROR ((0, e, _("%s: Cannot seek to %lld"), quotearg_colon (name), off));
+  }
+  
+  void
+***************
+*** 270,276 ****
+  {
+    intmax_t off = offset;
+    int e = errno;
+!   WARN ((0, e, _("%s: Warning: Cannot seek to %jd"),
+  	 quotearg_colon (name), off));
+  }
+  
+--- 270,276 ----
+  {
+    intmax_t off = offset;
+    int e = errno;
+!   WARN ((0, e, _("%s: Warning: Cannot seek to %lld"),
+  	 quotearg_colon (name), off));
+  }
+  
+***************
+*** 343,350 ****
+      write_error (name);
+    else
+      ERROR ((0, 0,
+! 	    ngettext ("%s: Wrote only %zu of %zu byte",
+! 		      "%s: Wrote only %zu of %zu bytes",
+  		      size),
+  	    name, status, size));
+  }
+--- 343,350 ----
+      write_error (name);
+    else
+      ERROR ((0, 0,
+! 	    ngettext ("%s: Wrote only %lu of %lu byte",
+! 		      "%s: Wrote only %lu of %lu bytes",
+  		      size),
+  	    name, status, size));
+  }
+*** tar-1.35/lib/rtapelib.c.orig	Sat Jun 17 08:46:55 2023
+--- tar-1.35/lib/rtapelib.c	Sat Dec 12 16:34:04 2026
+***************
+*** 611,617 ****
+    size_t rlen;
+    size_t counter;
+  
+!   sprintf (command_buffer, "R%zu\n", length);
+    if (do_command (handle, command_buffer) == -1
+        || (status = get_status (handle)) == SAFE_READ_ERROR
+        || status > length)
+--- 611,617 ----
+    size_t rlen;
+    size_t counter;
+  
+!   sprintf (command_buffer, "R%lu\n", length);
+    if (do_command (handle, command_buffer) == -1
+        || (status = get_status (handle)) == SAFE_READ_ERROR
+        || status > length)
+***************
+*** 639,645 ****
+    void (*pipe_handler) (int);
+    size_t written;
+  
+!   sprintf (command_buffer, "W%zu\n", length);
+    if (do_command (handle, command_buffer) == -1)
+      return 0;
+  
+--- 639,645 ----
+    void (*pipe_handler) (int);
+    size_t written;
+  
+!   sprintf (command_buffer, "W%lu\n", length);
+    if (do_command (handle, command_buffer) == -1)
+      return 0;
+  
+***************
+*** 677,683 ****
+      default: abort ();
+      }
+  
+!   sprintf (command_buffer, "L%d\n%jd\n", whence, (intmax_t) offset);
+  
+    if (do_command (handle, command_buffer) == -1)
+      return -1;
+--- 677,683 ----
+      default: abort ();
+      }
+  
+!   sprintf (command_buffer, "L%d\n%lld\n", whence, (intmax_t) offset);
+  
+    if (do_command (handle, command_buffer) == -1)
+      return -1;
+***************
+*** 707,713 ****
+  	/* MTIOCTOP is the easy one.  Nothing is transferred in binary.  */
+  
+  	intmax_t count = mtop->mt_count;
+! 	sprintf (command_buffer, "I%d\n%jd\n", mtop->mt_op, count);
+  	if (do_command (handle, command_buffer) == -1)
+  	  return -1;
+  
+--- 707,713 ----
+  	/* MTIOCTOP is the easy one.  Nothing is transferred in binary.  */
+  
+  	intmax_t count = mtop->mt_count;
+! 	sprintf (command_buffer, "I%d\n%lld\n", mtop->mt_op, count);
+  	if (do_command (handle, command_buffer) == -1)
+  	  return -1;
+  
+*** tar-1.35/tests/checkseekhole.c.orig	Mon Jul 10 09:29:18 2023
+--- tar-1.35/tests/checkseekhole.c	Sat Dec 12 16:12:15 2026
+***************
+*** 26,31 ****
+--- 26,34 ----
+  #include <stdlib.h>
+  #include <fcntl.h>
+  
++ /* IRIX <unistd.h> defines EX_OK for access().  */
++ #undef EX_OK
++ 
+  enum {
+      EX_OK = 0,    /* SEEK_HOLE support */
+      EX_FAIL,      /* test failed - no SEEK_HOLE support */
+*** tar-1.35/tests/genfile.c.orig	Thu May 18 07:34:00 2023
+--- tar-1.35/tests/genfile.c	Sat Dec 12 16:34:04 2026
+***************
+*** 281,287 ****
+        if (st.st_size != file_length + seek_offset)
+  	{
+  	  intmax_t requested = st.st_size, actual = file_length;
+! 	  error (EXIT_FAILURE, 0, _("requested file length %jd, actual %jd"),
+  		 requested, actual);
+  	}
+  
+--- 281,287 ----
+        if (st.st_size != file_length + seek_offset)
+  	{
+  	  intmax_t requested = st.st_size, actual = file_length;
+! 	  error (EXIT_FAILURE, 0, _("requested file length %lld, actual %lld"),
+  		 requested, actual);
+  	}
+  
+***************
+*** 643,654 ****
+        if (EXPR_SIGNED (expr)) \
+  	{ \
+  	  intmax_t printval = expr; \
+! 	  printf ("%jd", printval); \
+  	} \
+        else \
+  	{ \
+  	  uintmax_t printval = expr; \
+! 	  printf ("%ju", printval); \
+  	} \
+      } \
+    while (false)
+--- 643,654 ----
+        if (EXPR_SIGNED (expr)) \
+  	{ \
+  	  intmax_t printval = expr; \
+! 	  printf ("%lld", printval); \
+  	} \
+        else \
+  	{ \
+  	  uintmax_t printval = expr; \
+! 	  printf ("%llu", printval); \
+  	} \
+      } \
+    while (false)
+***************
+*** 704,710 ****
+  	      printf ("\n");
+  	      error (EXIT_USAGE, 0, _("Unknown field `%s'"), p);
+  	    }
+! 	  printf ("%0jo", val);
+  	}
+        else if (strcmp (p, "nlink") == 0)
+  	PRINT_INT (st.st_nlink);
+--- 704,710 ----
+  	      printf ("\n");
+  	      error (EXIT_USAGE, 0, _("Unknown field `%s'"), p);
+  	    }
+! 	  printf ("%0llo", val);
+  	}
+        else if (strcmp (p, "nlink") == 0)
+  	PRINT_INT (st.st_nlink);
+***************
+*** 763,769 ****
+  exec_checkpoint (struct action *p)
+  {
+    if (verbose)
+!     printf ("processing checkpoint %ju\n", p->checkpoint);
+    switch (p->action)
+      {
+      case OPT_TOUCH:
+--- 763,769 ----
+  exec_checkpoint (struct action *p)
+  {
+    if (verbose)
+!     printf ("processing checkpoint %llu\n", p->checkpoint);
+    switch (p->action)
+      {
+      case OPT_TOUCH:

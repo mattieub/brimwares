@@ -1,0 +1,7 @@
+# brim_tar: file -> subsystem (first match wins)
+^usr/brimbelle/bin/g?tar$	brim_tar.sw.eoe
+^usr/brimbelle/share/man/	brim_tar.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_tar.opt.relnotes	norqs
+^usr/brimbelle/src/brim_tar/.*\.patch$	brim_tar.opt.patches	norqs
+^usr/brimbelle/src/	brim_tar.opt.src	norqs
+^usr/brimbelle/dist/	brim_tar.opt.dist	norqs
