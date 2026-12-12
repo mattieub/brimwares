@@ -1,0 +1,5 @@
+# brim_bash: files that name /usr/local without depending on it (see mkdist.sh)
+# bashbug looks for an editor in /usr/local/bin among others
+^usr/brimbelle/bin/bashbug$
+# the manual shows the upstream default PATH and an example
+^usr/brimbelle/share/man/man1/bash\.1$

@@ -1,0 +1,128 @@
+PACKAGE NAME:
+-------------
+
+brim_bash
+
+
+SOURCE/VERSION:
+---------------
+
+bash-5.3 with the official patches bash53-001 to bash53-020 (5.3.20) / 1
+https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+SHA-256 0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba
+https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-001 ... bash53-020
+SHA-256 of the 20 patches concatenated in order:
+67aa3c11559c91dde818a8466a6a0b312de5f42b0c3f6b90cdd61ec4b7c8fd4d
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/bash, bashbug       (brim_bash.sw.eoe)
+  /usr/brimbelle/share/man/man1/bash.1, bashbug.1
+                                         (brim_bash.man.manpages)
+
+To use bash as a login shell, add /usr/brimbelle/bin/bash to
+/etc/shells (as root) and change the shell with passwd -s or in the
+User Manager. Scripts that need bash can start with
+#!/usr/brimbelle/bin/bash.
+
+Built-in readline (command line editing and history). Messages in
+English (no NLS). The bash malloc is not used (IRIX malloc). The
+loadable builtins and their headers are not installed.
+
+IRIX has no UTF-8 locale: bash works in the C, en_US and
+en_US.ISO8859-15 locales; LANG=en_US.UTF-8 only gives a warning.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_bash.build.sh (brim_bash.opt.dist).
+Patch in /usr/brimbelle/src/brim_bash (brim_bash.opt.patches):
+
+  bash-5.3-irix.patch
+      lib/readline/parens.c uses sigset_t (through rlprivate.h) without
+      including <signal.h>, which IRIX needs.
+      lib/readline/rltty.c: the IRIX tcgetattr() fails with ENOSYS, not
+      ENOTTY, on a pipe; readline then did not echo the lines it read,
+      so "bash -i" reading a pipe showed the prompts without the
+      commands.
+      config-top.h: the default PATH (used when PATH is not set) is
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/usr/bin/X11
+      instead of /usr/local/bin:...:. and the loadable builtins are looked
+      for in /usr/brimbelle/lib32/bash.
+
+Built with MIPSpro, the IRIX tools and brim_gmake: nothing of Nekoware
+or freeware is used.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  bash_cv_getenv_redef=no CC=c99 \
+  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  /bin/sh ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-nls --without-bash-malloc
+  gmake subst.o CFLAGS="-n32 -mips4 -O1 -diag_error 1035,1196"
+  gmake && gmake install DESTDIR=...
+
+bash_cv_getenv_redef=no: the IRIX putenv() takes a const char *, which
+the getenv/putenv replacement of lib/sh/getenv.c does not match. bash
+keeps its own copy of the environment anyway.
+
+subst.c is compiled with -O1: MIPSpro 7.4.4m miscompiles it at -O2, and
+$( ) and $(( )) then lose the first character of their text ("echo"
+runs "cho"). -O0 and -O1 give a correct bash; every other file is right
+at -O2. The sources contain neither of the two MIPSpro miscompilation
+patterns known before (brimbelle tools/mipspro): this is a third one,
+not reduced to a small case yet.
+
+
+TESTS:
+------
+
+The bash test suite (tests/run-all), run by the new bash: the IRIX
+/bin/sh cannot run it, which is why gmake check is not used. Without a
+terminal (as in a batch build) every difference comes from the system:
+
+  - no UTF-8 locale (intl, and parts of glob-test, printf, alias,
+    builtins);
+  - no terminal: no job control, /dev/tty missing (execscript, history,
+    read, test, vredir; read and history pass when run in a pty);
+  - IRIX error texts: "Bad file number" for EBADF (errors, vredir,
+    execscript), EINVAL for "." (a directory) and for a ulimit;
+  - IRIX tools without GNU options: sleep (fractions), date +%s
+    (dynvar), sed l, grep messages; no hexdump, mktemp, /dev/stdin;
+  - IRIX strftime has no %z (printf);
+  - sshd starts the session with SIGXCPU and SIGXFSZ ignored (trap,
+    varenv, execscript);
+  - /var/empty exists on IRIX (root only): exec gives 126, not 127.
+
+nameref: "declare -r RO RO_PID; coproc RO ..." ends with RO_PID unset
+after wait; the same at -O0, so not a compiler problem.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc, libcurses (termcap functions) and libdl. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+bash is (C) the Free Software Foundation, GNU GPL version 3.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.3.20 / 1   Mattieu (brimbelle)

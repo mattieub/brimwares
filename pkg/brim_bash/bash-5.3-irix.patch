@@ -1,0 +1,47 @@
+*** bash-5.3/lib/readline/parens.c.orig	Sat Dec 12 12:04:15 2026
+--- bash-5.3/lib/readline/parens.c	Sat Dec 12 12:04:15 2026
+***************
+*** 33,38 ****
+--- 33,39 ----
+  
+  #include <stdio.h>
+  #include <sys/types.h>
++ #include <signal.h>	/* sigset_t, used in rlprivate.h (IRIX) */
+  
+  #if defined (HAVE_UNISTD_H)
+  #  include <unistd.h>
+*** bash-5.3/lib/readline/rltty.c.orig	Sat Dec 12 12:27:12 2026
+--- bash-5.3/lib/readline/rltty.c	Sat Dec 12 12:27:12 2026
+***************
+*** 620,625 ****
+--- 620,630 ----
+  
+    if (get_tty_settings (tty, &tio) < 0)
+      {
++ #if defined (__sgi) && defined (ENOSYS)
++       /* IRIX returns ENOSYS for a pipe */
++       if (errno == ENOSYS)
++ 	errno = ENOTTY;
++ #endif
+  #if defined (ENOTSUP)
+        /* MacOS X and Linux, at least, lie about the value of errno if
+  	 tcgetattr fails. */
+*** bash-5.3/config-top.h.orig	Sat Dec 12 13:04:52 2026
+--- bash-5.3/config-top.h	Sat Dec 12 13:04:52 2026
+***************
+*** 55,60 ****
+--- 55,68 ----
+     due to EPIPE. */
+  /* #define DONT_REPORT_BROKEN_PIPE_WRITE_ERRORS */
+  
++ /* brimbelle on IRIX: its own directory, then the IRIX system path
++    (getconf PATH without /usr/local/bin), and no current directory. */
++ #if defined (__sgi)
++ #  define DEFAULT_PATH_VALUE \
++   "/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/usr/bin/X11"
++ #  define DEFAULT_LOADABLE_BUILTINS_PATH "/usr/brimbelle/lib32/bash"
++ #endif
++ 
+  /* The default value of the PATH variable. */
+  #ifndef DEFAULT_PATH_VALUE
+  #define DEFAULT_PATH_VALUE \

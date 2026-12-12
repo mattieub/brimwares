@@ -1,0 +1,12 @@
+f 0755 root sys usr/brimbelle/bin/bash usr/brimbelle/bin/bash brim_bash.sw.eoe
+f 0755 root sys usr/brimbelle/bin/bashbug usr/brimbelle/bin/bashbug brim_bash.sw.eoe norqs
+f 0644 root sys usr/brimbelle/dist/brim_bash.build.sh usr/brimbelle/dist/brim_bash.build.sh brim_bash.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bash.idb usr/brimbelle/dist/brim_bash.idb brim_bash.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bash.map usr/brimbelle/dist/brim_bash.map brim_bash.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_bash.spec usr/brimbelle/dist/brim_bash.spec brim_bash.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_bash.txt usr/brimbelle/relnotes/brim_bash.txt brim_bash.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bash.1 usr/brimbelle/share/man/man1/bash.1 brim_bash.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bashbug.1 usr/brimbelle/share/man/man1/bashbug.1 brim_bash.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_bash/bash-5.3-irix.patch usr/brimbelle/src/brim_bash/bash-5.3-irix.patch brim_bash.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_bash/bash-5.3-patches.tar usr/brimbelle/src/brim_bash/bash-5.3-patches.tar brim_bash.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_bash/bash-5.3.tar.gz usr/brimbelle/src/brim_bash/bash-5.3.tar.gz brim_bash.opt.src norqs

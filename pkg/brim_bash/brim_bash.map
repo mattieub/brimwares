@@ -1,0 +1,8 @@
+# brim_bash: file -> subsystem (first match wins)
+^usr/brimbelle/bin/bash$	brim_bash.sw.eoe
+^usr/brimbelle/bin/bashbug$	brim_bash.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_bash.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_bash.opt.relnotes	norqs
+^usr/brimbelle/src/brim_bash/.*\.patch$	brim_bash.opt.patches	norqs
+^usr/brimbelle/src/	brim_bash.opt.src	norqs
+^usr/brimbelle/dist/	brim_bash.opt.dist	norqs
