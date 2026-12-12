@@ -1,0 +1,202 @@
+*** utf8proc-2.12.0/test/custom.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/custom.c	Sat Dec 12 22:48:52 2026
+***************
+*** 42,48 ****
+          utf8proc_ssize_t r = utf8proc_map_custom(in, 0, &out,
+              UTF8PROC_NULLTERM | UTF8PROC_DECOMPOSE, inconsistent, &calls);
+          check(r == UTF8PROC_ERROR_OVERFLOW,
+!               "inconsistent custom_func must fail, not overflow the buffer (got %zd)", r);
+          check(out == NULL, "no buffer should be returned on error");
+          printf("map_custom inconsistent-callback test SUCCEEDED.\n");
+      }
+--- 42,48 ----
+          utf8proc_ssize_t r = utf8proc_map_custom(in, 0, &out,
+              UTF8PROC_NULLTERM | UTF8PROC_DECOMPOSE, inconsistent, &calls);
+          check(r == UTF8PROC_ERROR_OVERFLOW,
+!               "inconsistent custom_func must fail, not overflow the buffer (got %ld)", r);
+          check(out == NULL, "no buffer should be returned on error");
+          printf("map_custom inconsistent-callback test SUCCEEDED.\n");
+      }
+*** utf8proc-2.12.0/test/graphemetest.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/graphemetest.c	Sat Dec 12 22:48:52 2026
+***************
+*** 47,53 ****
+          glen = utf8proc_map(utf8, (utf8proc_ssize_t)j, &g, UTF8PROC_CHARBOUND);
+          if (glen == UTF8PROC_ERROR_INVALIDUTF8) {
+              /* the test file contains surrogate codepoints, which are only for UTF-16 */
+!             printf("line %zd: ignoring invalid UTF-8 codepoints\n", lineno);
+          }
+          else {
+              check(glen >= 0, "utf8proc_map error = %s",
+--- 47,53 ----
+          glen = utf8proc_map(utf8, (utf8proc_ssize_t)j, &g, UTF8PROC_CHARBOUND);
+          if (glen == UTF8PROC_ERROR_INVALIDUTF8) {
+              /* the test file contains surrogate codepoints, which are only for UTF-16 */
+!             printf("line %ld: ignoring invalid UTF-8 codepoints\n", lineno);
+          }
+          else {
+              check(glen >= 0, "utf8proc_map error = %s",
+***************
+*** 94,105 ****
+      check(f != NULL, "error opening GraphemeBreakTest.txt");
+      while (simple_getline(buf, f) > 0) {
+          if ((++lineno) % 100 == 0)
+!             printf("checking line %zd...\n", lineno);
+          if (buf[0] == '#') continue;
+          checkline((char *) buf, false);
+      }
+      fclose(f);
+!     printf("Passed tests after %zd lines!\n", lineno);
+      lineno = 0; /* no line numbers for subsequent tests */
+  
+      printf("Performing regression tests...\n");
+--- 94,105 ----
+      check(f != NULL, "error opening GraphemeBreakTest.txt");
+      while (simple_getline(buf, f) > 0) {
+          if ((++lineno) % 100 == 0)
+!             printf("checking line %ld...\n", lineno);
+          if (buf[0] == '#') continue;
+          checkline((char *) buf, false);
+      }
+      fclose(f);
+!     printf("Passed tests after %ld lines!\n", lineno);
+      lineno = 0; /* no line numbers for subsequent tests */
+  
+      printf("Performing regression tests...\n");
+***************
+*** 125,131 ****
+          utf8proc_ssize_t glen;
+          utf8proc_uint8_t *g;
+          glen = utf8proc_map(input, 0, &g, UTF8PROC_NULLTERM | UTF8PROC_CHARBOUND | UTF8PROC_COMPOSE);
+!         check(glen == 7, "CHARBOUND|COMPOSE returned length %zd, expected 7", glen);
+          check(!strcmp((char*)g, (char*)output), "CHARBOUND|COMPOSE dropped grapheme markers");
+          utf8proc_free(g);
+  
+--- 125,131 ----
+          utf8proc_ssize_t glen;
+          utf8proc_uint8_t *g;
+          glen = utf8proc_map(input, 0, &g, UTF8PROC_NULLTERM | UTF8PROC_CHARBOUND | UTF8PROC_COMPOSE);
+!         check(glen == 7, "CHARBOUND|COMPOSE returned length %ld, expected 7", glen);
+          check(!strcmp((char*)g, (char*)output), "CHARBOUND|COMPOSE dropped grapheme markers");
+          utf8proc_free(g);
+  
+***************
+*** 133,139 ****
+          {
+              utf8proc_uint8_t nfd[] = {0xff,0x65,0xcc,0x81,0xff,0x78,0xff,0x79,0x00};
+              glen = utf8proc_map(input, 0, &g, UTF8PROC_NULLTERM | UTF8PROC_CHARBOUND | UTF8PROC_DECOMPOSE);
+!             check(glen == 8, "CHARBOUND|DECOMPOSE returned length %zd, expected 8", glen);
+              check(!strcmp((char*)g, (char*)nfd), "CHARBOUND|DECOMPOSE dropped grapheme markers");
+              utf8proc_free(g);
+          }
+--- 133,139 ----
+          {
+              utf8proc_uint8_t nfd[] = {0xff,0x65,0xcc,0x81,0xff,0x78,0xff,0x79,0x00};
+              glen = utf8proc_map(input, 0, &g, UTF8PROC_NULLTERM | UTF8PROC_CHARBOUND | UTF8PROC_DECOMPOSE);
+!             check(glen == 8, "CHARBOUND|DECOMPOSE returned length %ld, expected 8", glen);
+              check(!strcmp((char*)g, (char*)nfd), "CHARBOUND|DECOMPOSE dropped grapheme markers");
+              utf8proc_free(g);
+          }
+*** utf8proc-2.12.0/test/iterate.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/iterate.c	Sat Dec 12 22:48:52 2026
+***************
+*** 25,31 ****
+          for (utf8proc_ssize_t i = 0; i < len ; i++) {
+              fprintf(stderr, " 0x%02x", tmp[i]);
+          }
+!         fprintf(stderr, " -> %zd\n", ret);
+          error++;
+      }
+  }
+--- 25,31 ----
+          for (utf8proc_ssize_t i = 0; i < len ; i++) {
+              fprintf(stderr, " 0x%02x", tmp[i]);
+          }
+!         fprintf(stderr, " -> %ld\n", ret);
+          error++;
+      }
+  }
+*** utf8proc-2.12.0/test/misc.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/misc.c	Sat Dec 12 22:48:52 2026
+***************
+*** 56,64 ****
+      check(len <= (utf8proc_ssize_t) (sizeof(buffer)/sizeof(*buffer)), "%s: test buffer too small", name);
+      for (i = 0; i < len; ++i) buffer[i] = input[i];
+      result = utf8proc_normalize_utf32(buffer, len, UTF8PROC_COMPOSE);
+!     check(result == expected_len, "%s: returned length %zd, expected %zd", name, result, expected_len);
+      for (i = 0; i < expected_len; ++i)
+!         check(buffer[i] == expected[i], "%s: buffer[%zd] = 0x%x, expected 0x%x",
+                name, i, buffer[i], expected[i]);
+  }
+  
+--- 56,64 ----
+      check(len <= (utf8proc_ssize_t) (sizeof(buffer)/sizeof(*buffer)), "%s: test buffer too small", name);
+      for (i = 0; i < len; ++i) buffer[i] = input[i];
+      result = utf8proc_normalize_utf32(buffer, len, UTF8PROC_COMPOSE);
+!     check(result == expected_len, "%s: returned length %ld, expected %ld", name, result, expected_len);
+      for (i = 0; i < expected_len; ++i)
+!         check(buffer[i] == expected[i], "%s: buffer[%ld] = 0x%x, expected 0x%x",
+                name, i, buffer[i], expected[i]);
+  }
+  
+*** utf8proc-2.12.0/test/normtest.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/normtest.c	Sat Dec 12 22:48:52 2026
+***************
+*** 19,29 ****
+            lineno += 1;
+  
+            if (buf[0] == '@') {
+!                printf("line %zd: %s", lineno, buf + 1);
+                 continue;
+            }
+            else if (lineno % 1000 == 0)
+!                printf("checking line %zd...\n", lineno);
+  
+            if (buf[0] == '#') continue;
+  
+--- 19,29 ----
+            lineno += 1;
+  
+            if (buf[0] == '@') {
+!                printf("line %ld: %s", lineno, buf + 1);
+                 continue;
+            }
+            else if (lineno % 1000 == 0)
+!                printf("checking line %ld...\n", lineno);
+  
+            if (buf[0] == '#') continue;
+  
+***************
+*** 59,64 ****
+            CHECK_NORM(NFKD, NFKD, NFKD);
+       }
+       fclose(f);
+!      printf("Passed tests after %zd lines!\n", lineno);
+       return 0;
+  }
+--- 59,64 ----
+            CHECK_NORM(NFKD, NFKD, NFKD);
+       }
+       fclose(f);
+!      printf("Passed tests after %ld lines!\n", lineno);
+       return 0;
+  }
+*** utf8proc-2.12.0/test/tests.c.orig	Sat Dec 12 22:48:52 2026
+--- utf8proc-2.12.0/test/tests.c	Sat Dec 12 22:48:52 2026
+***************
+*** 9,15 ****
+       if (!cond) {
+            va_list args;
+            if (lineno)
+!                fprintf(stderr, "FAILED at line %zd: ", lineno);
+            else
+                 fprintf(stderr, "FAILED: ");
+            va_start(args, format);
+--- 9,15 ----
+       if (!cond) {
+            va_list args;
+            if (lineno)
+!                fprintf(stderr, "FAILED at line %ld: ", lineno);
+            else
+                 fprintf(stderr, "FAILED: ");
+            va_start(args, format);

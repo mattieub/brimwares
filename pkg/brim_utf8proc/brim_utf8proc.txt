@@ -1,0 +1,116 @@
+PACKAGE NAME:
+-------------
+
+brim_utf8proc
+
+
+SOURCE/VERSION:
+---------------
+
+utf8proc-2.12.0 / 1
+https://github.com/JuliaStrings/utf8proc/releases/download/v2.12.0/utf8proc-2.12.0.tar.gz
+SHA-256 a393fbef160835fb315bc3e91ba8d86f7a73a7cec9e6198b6c60b848b498bfeb
+(its files are identical to the archive GitHub makes from the v2.12.0
+tag)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libutf8proc.so.3.3.0, libutf8proc.so.3
+                                              (brim_utf8proc.sw.lib)
+  /usr/brimbelle/include/utf8proc.h, lib32/libutf8proc.a,
+  lib32/libutf8proc.so, lib32/pkgconfig/libutf8proc.pc
+                                              (brim_utf8proc.sw.hdr)
+
+utf8proc gives Unicode 18.0 data (character widths, normalization, case,
+grapheme clusters) to programs such as tmux (--enable-utf8proc), which
+cannot rely on the IRIX libc for UTF-8.
+
+Shared library with soname libutf8proc.so.3, and static library. As
+upstream, the Version of libutf8proc.pc is the ABI version, 3.3.0.
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; the .pc file does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_utf8proc.build.sh (brim_utf8proc.opt.dist)
+and /usr/brimbelle/src/brim_utf8proc/utf8proc-2.12.0-irix.patch
+(brim_utf8proc.opt.patches).
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it. Mattieu's notes for tmux built it with gcc, static
+only; it builds and passes its tests with MIPSpro as well.
+
+  gmake CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196 -woff 3970" \
+      PICFLAG= C99FLAG= WCFLAGS= libutf8proc.a
+  c99 -n32 -shared -soname libutf8proc.so.3 -o libutf8proc.so.3.3.0 utf8proc.o
+
+The Makefile's flags are gcc's, and it links the shared library with
+-Wl,-soname, which the IRIX ld does not know: the shared library is
+linked by hand, and the files installed by hand (the IRIX install is not
+the BSD one).
+
+The patch changes only the test programs: they printed with %zd and %zu,
+which the IRIX printf does not know (normtest crashed). The library has
+none.
+
+
+TESTS:
+------
+
+All the tests of "make check" pass, built with MIPSpro: normtest
+(Unicode 18.0.0 NormalizationTest.txt, 20232 lines; once more linked
+with the shared library), graphemetest (GraphemeBreakTest.txt),
+charwidth, misc, valid, iterate, case, iscase, custom, maxdecomposition.
+Not run: bench and test_install_uninstall (it needs mktemp -d and the
+BSD install).
+
+The Unicode test data comes from https://www.unicode.org/Public/18.0.0/
+(SHA-256):
+  25a50d816764b04abfb4a646d3eb2b2a803284c3873d9a06757b94fe4513dde3
+      NormalizationTest.txt
+  b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31
+      GraphemeBreakTest.txt
+  09c928886a178fcafd93c29e4bd59073a058e5a100b716d425cb563ab50f68c9
+      DerivedCoreProperties.txt (iscase's Uppercase.txt and Lowercase.txt
+      extracted with perl instead of Julia)
+
+A program built with brim_gcc against the shared library: NFC
+composition, utf8proc_iterate and utf8proc_charwidth give the expected
+results.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+utf8proc is (C) Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas
+Fonseca and other contributors, and (C) 2009 Public Software Group e.V.,
+Berlin; MIT license. The Unicode data tables are under the Unicode
+license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.12.0 / 1   Mattieu (brimbelle)

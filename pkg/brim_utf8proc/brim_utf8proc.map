@@ -1,0 +1,12 @@
+# brim_utf8proc: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libutf8proc\.so\.[0-9.]+$	brim_utf8proc.sw.lib	stripdso
+# development: header, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libutf8proc\.so$	brim_utf8proc.sw.hdr
+^usr/brimbelle/lib32/libutf8proc\.a$	brim_utf8proc.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_utf8proc.sw.hdr	norqs
+^usr/brimbelle/include/	brim_utf8proc.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_utf8proc.opt.relnotes	norqs
+^usr/brimbelle/src/brim_utf8proc/.*\.patch$	brim_utf8proc.opt.patches	norqs
+^usr/brimbelle/src/	brim_utf8proc.opt.src	norqs
+^usr/brimbelle/dist/	brim_utf8proc.opt.dist	norqs
