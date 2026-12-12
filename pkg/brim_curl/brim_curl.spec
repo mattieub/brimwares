@@ -8,8 +8,10 @@ product brim_curl
         subsys lib default
             id "libcurl shared library"
             replaces self
-            prereq ( brim_libressl.sw.lib 1 maxint )
-            prereq ( brim_zlib.sw.lib 1 maxint )
+            prereq (
+                brim_libressl.sw.lib 1 maxint
+                brim_zlib.sw.lib 1 maxint
+            )
             exp brim_curl.sw.lib
         endsubsys
         subsys eoe default

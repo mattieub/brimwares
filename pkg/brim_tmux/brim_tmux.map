@@ -1,0 +1,7 @@
+# brim_tmux: file -> subsystem (first match wins)
+^usr/brimbelle/bin/tmux$	brim_tmux.sw.eoe
+^usr/brimbelle/share/man/	brim_tmux.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_tmux.opt.relnotes	norqs
+^usr/brimbelle/src/brim_tmux/.*\.patch$	brim_tmux.opt.patches	norqs
+^usr/brimbelle/src/	brim_tmux.opt.src	norqs
+^usr/brimbelle/dist/	brim_tmux.opt.dist	norqs

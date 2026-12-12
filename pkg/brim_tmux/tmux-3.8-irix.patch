@@ -1,0 +1,242 @@
+--- tmux-3.8.orig/compat/setenv.c	lundi 25 avril 2022, 10:25:13
++++ tmux-3.8/compat/setenv.c	jeudi 03 décembre 2026, 23:04:20
+@@ -21,6 +21,7 @@
+ #include <string.h>
+ 
+ #include "compat.h"
++extern char **environ;
+ 
+ int
+ setenv(const char *name, const char *value, __unused int overwrite)
+--- tmux-3.8.orig/compat/imsg-buffer.c	jeudi 21 mai 2026, 09:29:01
++++ tmux-3.8/compat/imsg-buffer.c	vendredi 04 décembre 2026, 00:13:56
+@@ -16,7 +16,11 @@
+  * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
++#define _XOPEN_SOURCE 500
+ 
++#undef snprintf
++#undef vsnprintf
++
+ #include <sys/types.h>
+ #include <sys/socket.h>
+ #include <sys/uio.h>
+@@ -29,8 +33,16 @@
+ #include <string.h>
+ #include <unistd.h>
+ 
++typedef unsigned char u_char;
++struct winsize;
++size_t strlcpy(char *, const char *, size_t);
++
+ #include "compat.h"
+ #include "imsg.h"
++
++#ifndef IOV_MAX
++#define IOV_MAX 16
++#endif
+ 
+ #undef htobe16
+ #define htobe16 htons
+--- tmux-3.8.orig/compat/asprintf.c	lundi 25 avril 2022, 10:25:13
++++ tmux-3.8/compat/asprintf.c	vendredi 04 décembre 2026, 00:00:30
+@@ -42,10 +42,11 @@
+ {
+ 	int	 n;
+ 	va_list  ap2;
++	char c;
+ 
+ 	va_copy(ap2, ap);
+ 
+-	if ((n = vsnprintf(NULL, 0, fmt, ap)) < 0)
++	if ((n = vsnprintf(&c, 1, fmt, ap)) < 0)
+ 		goto error;
+ 
+ 	*ret = xmalloc(n + 1);
+--- tmux-3.8.orig/tmux.c	jeudi 08 octobre 2026, 09:10:01
++++ tmux-3.8/tmux.c	jeudi 03 décembre 2026, 23:41:16
+@@ -406,7 +406,7 @@
+ 			errx(1, "invalid LC_ALL, LC_CTYPE or LANG");
+ 		s = nl_langinfo(CODESET);
+ 		if (strcasecmp(s, "UTF-8") != 0 && strcasecmp(s, "UTF8") != 0)
+-			errx(1, "need UTF-8 locale (LC_CTYPE) but have %s", s);
++			/* errx(1, "need UTF-8 locale (LC_CTYPE) but have %s", s); */ ;
+ 	}
+ 
+ 	setlocale(LC_TIME, "");
+--- tmux-3.8.orig/osdep-unknown.c	vendredi 03 avril 2026, 11:57:03
++++ tmux-3.8/osdep-unknown.c	vendredi 04 décembre 2026, 15:04:04
+@@ -16,18 +16,87 @@
+  * OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  */
+ 
++/*
++ * IRIX: tcgetpgrp()/TIOCGPGRP only work on the caller's controlling
++ * terminal, so scan /proc/pinfo for processes attached to the pane's
++ * tty and guess the foreground one: the most recently started process
++ * that is not the session leader (the shell) and not stopped.
++ * Limitation: a still-running background job (&) may be reported.
++ */
++
+ #include <sys/types.h>
++#include <sys/ioctl.h>
++#include <sys/procfs.h>
++#include <sys/stat.h>
++
++#include <dirent.h>
++#include <fcntl.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <unistd.h>
+ 
+ #include "tmux.h"
+ 
++static int
++osdep_newer(const timespec_t *a, const timespec_t *b)
++{
++	if (a->tv_sec != b->tv_sec)
++		return (a->tv_sec > b->tv_sec);
++	return (a->tv_nsec > b->tv_nsec);
++}
++
+ char *
+-osdep_get_name(__unused int fd, __unused char *tty)
++osdep_get_name(__unused int fd, char *tty)
+ {
++	struct stat	 sb;
++	DIR		*d;
++	struct dirent	*de;
++	prpsinfo_t	 psi, best, shell;
++	char		 path[64];
++	int		 pfd, have_best = 0, have_shell = 0;
++
++	if (tty == NULL || stat(tty, &sb) != 0)
++		return (NULL);
++	if ((d = opendir("/proc/pinfo")) == NULL)
++		return (NULL);
++
++	while ((de = readdir(d)) != NULL) {
++		if (de->d_name[0] < '0' || de->d_name[0] > '9')
++			continue;
++		snprintf(path, sizeof path, "/proc/pinfo/%s", de->d_name);
++		if ((pfd = open(path, O_RDONLY)) == -1)
++			continue;
++		if (ioctl(pfd, PIOCPSINFO, &psi) == -1) {
++			close(pfd);
++			continue;
++		}
++		close(pfd);
++
++		if (psi.pr_ttydev != sb.st_rdev)
++			continue;
++		if (psi.pr_sname == 'Z' || psi.pr_sname == 'T')
++			continue;
++		if (psi.pr_pid == psi.pr_sid) {
++			shell = psi;
++			have_shell = 1;
++			continue;
++		}
++		if (!have_best || osdep_newer(&psi.pr_start, &best.pr_start)) {
++			best = psi;
++			have_best = 1;
++		}
++	}
++	closedir(d);
++
++	if (have_best && best.pr_fname[0] != '\0')
++		return (xstrdup(best.pr_fname));
++	if (have_shell && shell.pr_fname[0] != '\0')
++		return (xstrdup(shell.pr_fname));
+ 	return (NULL);
+ }
+ 
+ char *
+-osdep_get_cwd(int fd)
++osdep_get_cwd(__unused int fd)
+ {
+ 	return (NULL);
+ }
+@@ -35,5 +104,10 @@
+ struct event_base *
+ osdep_event_init(void)
+ {
+-	return (event_init());
++	struct event_base	*base;
++
++	setenv("EVENT_NODEVPOLL", "1", 1);
++	base = event_init();
++	unsetenv("EVENT_NODEVPOLL");
++	return (base);
+ }
+--- /dev/null	vendredi 04 décembre 2026, 15:10:10
++++ tmux-3.8/compat/forkpty-unknown.c	jeudi 03 décembre 2026, 23:00:59
+@@ -0,0 +1,55 @@
++/*
++ * forkpty() pour IRIX via _getpty(3C).
++ * Derive de compat/forkpty-sunos.c (Nicholas Marriott, licence ISC).
++ */
++
++#include <sys/types.h>
++#include <sys/ioctl.h>
++
++#include <fcntl.h>
++#include <stdlib.h>
++#include <string.h>
++#include <termios.h>
++#include <unistd.h>
++
++#include "compat.h"
++
++void fatal(const char *, ...);
++
++pid_t
++forkpty(int *master, char *name, struct termios *tio, struct winsize *ws)
++{
++	char	*path;
++	int	 slave;
++	pid_t	 pid;
++
++	if ((path = _getpty(master, O_RDWR|O_NOCTTY, 0600, 0)) == NULL)
++		return (-1);
++	if (name != NULL)
++		strlcpy(name, path, TTY_NAME_MAX);
++
++	switch (pid = fork()) {
++	case -1:
++		close(*master);
++		return (-1);
++	case 0:
++		close(*master);
++		setsid();
++		if ((slave = open(path, O_RDWR)) == -1)
++			fatal("open %s failed", path);
++#ifdef TIOCSCTTY
++		ioctl(slave, TIOCSCTTY, NULL);
++#endif
++		if (tio != NULL && tcsetattr(slave, TCSAFLUSH, tio) == -1)
++			fatal("tcsetattr failed");
++		if (ws != NULL && ioctl(slave, TIOCSWINSZ, ws) == -1)
++			fatal("ioctl failed");
++		dup2(slave, 0);
++		dup2(slave, 1);
++		dup2(slave, 2);
++		if (slave > 2)
++			close(slave);
++		return (0);
++	}
++	return (pid);
++}
+--- /dev/null	vendredi 04 décembre 2026, 15:10:10
++++ tmux-3.8/compat/strsignal-irix.c	jeudi 03 décembre 2026, 23:33:45
+@@ -0,0 +1,10 @@
++#include <stdio.h>
++
++char *
++strsignal(int sig)
++{
++    static char buf[32];
++
++    snprintf(buf, sizeof buf, "Signal %d", sig);
++    return (buf);
++}

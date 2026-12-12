@@ -8,9 +8,11 @@ product brim_ioquake3
         subsys eoe default
             id "ioquake3 game client"
             replaces self
-            prereq ( brim_sdl2.sw.lib 1 maxint )
-            prereq ( brim_curl.sw.lib 1 maxint )
-            prereq ( brim_ioquake3.sw.game 1 maxint )
+            prereq (
+                brim_sdl2.sw.lib 1 maxint
+                brim_curl.sw.lib 1 maxint
+                brim_ioquake3.sw.game 1 maxint
+            )
             exp brim_ioquake3.sw.eoe
         endsubsys
         subsys server default

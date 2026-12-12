@@ -1,0 +1,143 @@
+PACKAGE NAME:
+-------------
+
+brim_tmux
+
+
+SOURCE/VERSION:
+---------------
+
+tmux-3.8 / 1
+https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz
+SHA-256 e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e
+(its 217 files that are also in the archive GitHub makes from the 3.8
+tag are identical; the other 11 are generated: configure...)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / brim_gcc 4.7.4 (GNU as, IRIX ld), n32, MIPS IV (any
+R5000, R8000, R10000, R12000, R14000 or R16000 system), scheduled for
+the R12000 (-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/tmux                     (brim_tmux.sw.eoe)
+  /usr/brimbelle/share/man/man1/tmux.1        (brim_tmux.man.manpages)
+
+Needs brim_ncurses (library and terminfo), brim_libevent and
+brim_utf8proc.
+
+IRIX has no UTF-8 locale: start tmux with -u (for example
+"alias tmux='tmux -u'"), which tells it the terminal is UTF-8. tmux
+does not refuse to start without a UTF-8 locale (it does on other
+systems). Inside tmux, programs that write ISO-8859-1 (the IRIX "fr" or
+"en_US" locales) show replacement characters: set LANG=C in tmux
+(set-environment -g LANG C), as in Mattieu's notes.
+
+default-terminal: "tmux-256color" (the default) is in the brim_ncurses
+terminfo database, but not in the IRIX one, which programs built with the
+IRIX curses read (IRIX vi, for instance): they know "screen". Set
+"set -g default-terminal screen" in ~/.tmux.conf if they matter (as in
+Mattieu's notes).
+
+The server socket is in /tmp/tmux-UID/ (TMUX_TMPDIR to change it). Event
+method: poll() (brim_libevent does not use /dev/poll, which does not
+report pty activity on IRIX).
+
+Automatic window names (pane_current_command) come from /proc/pinfo: the
+most recent process on the pane's tty that is not the shell and not
+stopped; a background job (&) still running may be taken for the
+foreground program. pane_current_path is not available.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_tmux.build.sh (brim_tmux.opt.dist) and the
+two patches in /usr/brimbelle/src/brim_tmux (brim_tmux.opt.patches).
+
+Built with brim_gcc, brim_bash, brim_gmake and brim_pkgconf: nothing of
+Nekoware or freeware is used to build it. MIPSpro cannot build tmux 3.8:
+it refuses the anonymous unions of tmux.h (C11) and truncates the 64-bit
+enum constants of the key codes.
+
+  CC="gcc -mabi=n32 -mips4" CFLAGS="-O2 -mtune=r12000" \
+  LDFLAGS="-Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --enable-utf8proc
+  gcc ... -c -o compat/strsignal-irix.o compat/strsignal-irix.c
+  gmake "CPPFLAGS=-Dsnprintf=_xpg5_snprintf -Dvsnprintf=_xpg5_vsnprintf" \
+      "LIBS=compat/strsignal-irix.o -lgen -lxnet -L/usr/brimbelle/lib32 \
+      -lutf8proc -lncursesw -levent_core -lm"
+
+tmux-3.8-irix.patch is Mattieu's port: forkpty() with _getpty(3C)
+(compat/forkpty-unknown.c), the XPG5 struct msghdr in
+compat/imsg-buffer.c (with the default BSD 4.3 one, the passed file
+descriptors would be wrong), vasprintf without vsnprintf(NULL, 0),
+strsignal, environ for setenv, no UTF-8 locale check, and
+osdep-unknown.c (/proc/pinfo for the process names, no /dev/poll).
+The XPG5 snprintf/vsnprintf return the length needed when the buffer is
+too short, as tmux expects.
+
+tmux-3.8-brim.patch: %zu and %zd, which the IRIX printf does not know,
+XPG5 included, become %lu and %ld (size_t is 32-bit in n32): formats
+such as #{buffer_size}, #{history_bytes}, #{client_written} and #{n:}
+gave wrong values, and a message with %zu before a %s could crash
+tmux. Also declarations of strsignal and xasprintf.
+
+
+TESTS:
+------
+
+tmux has no test suite that runs without a terminal. check.sh
+(/usr/brimbelle/dist/brim_tmux.check.sh) drives a detached server
+through send-keys, capture-pane and formats:
+
+  ok   version
+  ok   new-session, list-sessions
+  ok   pane output within 3 s (poll)
+  ok   UTF-8 line in a pane (été 中文 |)
+  ok   display width with utf8proc (#{w:} of été 中文)
+  ok   length in bytes (#{n:} of été 中文)
+  ok   #{buffer_size}
+  ok   #{n:} (printed with %zu)
+  ok   #{history_bytes} is a number
+  ok   load-buffer - (stdin passed to the server)
+  ok   save-buffer - (stdout passed to the server)
+  ok   run-shell
+  ok   split-window
+  ok   new-window
+  ok   #{pane_current_command} (/proc/pinfo)
+  ok   64-bit key code (M-F12)
+  ok   control mode (-C)
+  ok   kill-server
+  18 ok, 0 failed
+
+
+Not tested here: an interactive client on a real terminal (keys,
+drawing, detach and attach); Mattieu used the same port interactively
+(his notes), built with the Nekoware gcc.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses, brim_libevent, brim_utf8proc; IRIX libc, libgen, libxnet,
+libm. No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+tmux is (C) Nicholas Marriott and others, ISC license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.8 / 1      Mattieu (brimbelle)

@@ -1,0 +1,399 @@
+--- tmux-3.8.orig/cmd-pipe-pane.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/cmd-pipe-pane.c	Sat Dec 12 22:56:21 2026
+@@ -202,7 +202,7 @@
+ 	evb = wp->pipe_event->input;
+ 
+ 	available = EVBUFFER_LENGTH(evb);
+-	log_debug("%%%u pipe read %zu", wp->id, available);
++	log_debug("%%%u pipe read %lu", wp->id, available);
+ 
+ 	bufferevent_write(wp->event, EVBUFFER_DATA(evb), available);
+ 	evbuffer_drain(evb, available);
+--- tmux-3.8.orig/control.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/control.c	Sat Dec 12 22:56:21 2026
+@@ -439,7 +439,7 @@
+ 	if (size < CONTROL_MAXIMUM_REPLY_BUFFER)
+ 		return (0);
+ 
+-	log_debug("%s: %s: %zu bytes of replies buffered", __func__, c->name,
++	log_debug("%s: %s: %lu bytes of replies buffered", __func__, c->name,
+ 	    size);
+ 	if (~c->flags & CLIENT_EXIT) {
+ 		c->exit_message = xstrdup("too far behind");
+@@ -649,7 +649,7 @@
+ 	cb->t = get_timer();
+ 
+ 	TAILQ_INSERT_TAIL(&cp->blocks, cb, entry);
+-	log_debug("%s: %s: new output block of %zu for %%%u", __func__, c->name,
++	log_debug("%s: %s: new output block of %lu for %%%u", __func__, c->name,
+ 	    cb->size, wp->id);
+ 
+ 	if (!cp->pending_flag) {
+@@ -825,7 +825,7 @@
+ 
+ 	new_data = window_pane_get_new_data(wp, &cp->offset, &new_size);
+ 	if (new_size < size)
+-		fatalx("not enough data: %zu < %zu", new_size, size);
++		fatalx("not enough data: %lu < %lu", new_size, size);
+ 	for (i = 0; i < size; i++) {
+ 		if (new_data[i] < ' ' || new_data[i] == '\\') {
+ 			evbuffer_add_printf(message, "\\%03o", new_data[i]);
+@@ -890,8 +890,8 @@
+ 			age = t - cb->t;
+ 		else
+ 			age = 0;
+-		log_debug("%s: %s: output block %zu (age %llu) for %%%u "
+-		    "(used %zu/%zu)", __func__, c->name, cb->size,
++		log_debug("%s: %s: output block %lu (age %llu) for %%%u "
++		    "(used %lu/%lu)", __func__, c->name, cb->size,
+ 		    (unsigned long long)age, cp->pane, used, limit);
+ 
+ 		size = cb->size;
+@@ -937,7 +937,7 @@
+ 		if (cs->pending_count == 0)
+ 			break;
+ 		space = CONTROL_BUFFER_HIGH - EVBUFFER_LENGTH(evb);
+-		log_debug("%s: %s: %zu bytes available, %u panes", __func__,
++		log_debug("%s: %s: %lu bytes available, %u panes", __func__,
+ 		    c->name, space, cs->pending_count);
+ 
+ 		limit = (space / cs->pending_count / 3); /* 3 bytes for \xxx */
+--- tmux-3.8.orig/file.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/file.c	Sat Dec 12 22:56:21 2026
+@@ -494,7 +494,7 @@
+ 		evbuffer_drain(cf->buffer, sent);
+ 
+ 		left = EVBUFFER_LENGTH(cf->buffer);
+-		log_debug("file %d sent %zu, left %zu", cf->stream, sent, left);
++		log_debug("file %d sent %lu, left %lu", cf->stream, sent, left);
+ 	}
+ 	if (left != 0) {
+ 		cf->references++;
+@@ -522,7 +522,7 @@
+ 		left = EVBUFFER_LENGTH(cf->event->output);
+ 		if (left != 0) {
+ 			waiting++;
+-			log_debug("file %u %zu bytes left", cf->stream, left);
++			log_debug("file %u %lu bytes left", cf->stream, left);
+ 		}
+ 	}
+ 	return (waiting != 0);
+@@ -675,7 +675,7 @@
+ 	find.stream = msg->stream;
+ 	if ((cf = RB_FIND(client_files, files, &find)) == NULL)
+ 		fatalx("unknown stream number");
+-	log_debug("write %zu to file %d", size, cf->stream);
++	log_debug("write %lu to file %d", size, cf->stream);
+ 
+ 	if (cf->event != NULL)
+ 		bufferevent_write(cf->event, msg + 1, size);
+@@ -741,7 +741,7 @@
+ 			break;
+ 		if (bsize > MAX_IMSGSIZE - IMSG_HEADER_SIZE - sizeof *msg)
+ 			bsize = MAX_IMSGSIZE - IMSG_HEADER_SIZE - sizeof *msg;
+-		log_debug("read %zu from file %d", bsize, cf->stream);
++		log_debug("read %lu from file %d", bsize, cf->stream);
+ 
+ 		msglen = (sizeof *msg) + bsize;
+ 		msg = xrealloc(msg, msglen);
+@@ -895,7 +895,7 @@
+ 	if ((cf = RB_FIND(client_files, files, &find)) == NULL)
+ 		return (0);
+ 
+-	log_debug("file %d read %zu bytes", cf->stream, bsize);
++	log_debug("file %d read %lu bytes", cf->stream, bsize);
+ 	if (cf->error == 0 && !cf->closed) {
+ 		if (evbuffer_add(cf->buffer, bdata, bsize) != 0) {
+ 			cf->error = ENOMEM;
+--- tmux-3.8.orig/format.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/format.c	Sat Dec 12 22:56:21 2026
+@@ -1015,7 +1015,7 @@
+ 	}
+ 	size += (gd->hsize + gd->sy) * sizeof *gl;
+ 
+-	xasprintf(&value, "%zu", size);
++	xasprintf(&value, "%lu", size);
+ 	return (value);
+ }
+ 
+@@ -1040,7 +1040,7 @@
+ 		extended_cells += gl->extdsize;
+ 	}
+ 
+-	xasprintf(&value, "%u,%zu,%u,%zu,%u,%zu", lines,
++	xasprintf(&value, "%u,%lu,%u,%lu,%u,%lu", lines,
+ 	    lines * sizeof *gl, cells, cells * sizeof *gl->celldata,
+ 	    extended_cells, extended_cells * sizeof *gl->extddata);
+ 	return (value);
+@@ -1531,7 +1531,7 @@
+ 
+ 	if (ft->pb != NULL) {
+ 		paste_buffer_data(ft->pb, &size);
+-		return (format_printf("%zu", size));
++		return (format_printf("%lu", size));
+ 	}
+ 	return (NULL);
+ }
+@@ -1598,7 +1598,7 @@
+ format_cb_client_discarded(struct format_tree *ft)
+ {
+ 	if (ft->c != NULL)
+-		return (format_printf("%zu", ft->c->discarded));
++		return (format_printf("%lu", ft->c->discarded));
+ 	return (NULL);
+ }
+ 
+@@ -1792,7 +1792,7 @@
+ format_cb_client_written(struct format_tree *ft)
+ {
+ 	if (ft->c != NULL)
+-		return (format_printf("%zu", ft->c->written));
++		return (format_printf("%lu", ft->c->written));
+ 	return (NULL);
+ }
+ 
+@@ -6663,7 +6663,7 @@
+ 
+ 	/* Replace with the length or width if needed. */
+ 	if (modifiers & FORMAT_LENGTH) {
+-		xasprintf(&new, "%zu", strlen(value));
++		xasprintf(&new, "%lu", strlen(value));
+ 		free(value);
+ 		value = new;
+ 		format_log(es, "replacing with length: %s", new);
+@@ -6820,7 +6820,7 @@
+ 			}
+ 			if (*ptr == '[') {
+ 				style_end = format_skip1(es, fmt - 2, "]");
+-				format_log(es, "found #*%zu[", n);
++				format_log(es, "found #*%lu[", n);
+ 				while (len - off < n + 2) {
+ 					buf = xreallocarray(buf, 2, len);
+ 					len *= 2;
+--- tmux-3.8.orig/input.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/input.c	Sat Dec 12 22:56:21 2026
+@@ -1067,7 +1067,7 @@
+ 	else
+ 		screen_write_start(sctx, &wp->base);
+ 
+-	log_debug("%s: %%%u %s, %zu bytes: %.*s", __func__, wp->id,
++	log_debug("%s: %%%u %s, %lu bytes: %.*s", __func__, wp->id,
+ 	    ictx->state->name, len, (int)len, buf);
+ 
+ 	input_parse(ictx, buf, len);
+@@ -2639,7 +2639,7 @@
+ 		oo = wp->options;
+ 
+ 	if (ictx->flags & INPUT_DISCARD) {
+-		log_debug("%s: %zu bytes (discard)", __func__, len);
++		log_debug("%s: %lu bytes (discard)", __func__, len);
+ 		return (0);
+ 	}
+ 
+--- tmux-3.8.orig/job.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/job.c	Sat Dec 12 22:56:21 2026
+@@ -325,7 +325,7 @@
+ 	struct job	*job = data;
+ 	size_t		 len = EVBUFFER_LENGTH(EVBUFFER_OUTPUT(job->event));
+ 
+-	log_debug("job write %p: %s, pid %ld, output left %zu", job, job->cmd,
++	log_debug("job write %p: %s, pid %ld, output left %lu", job, job->cmd,
+ 	    (long) job->pid, len);
+ 
+ 	if (len == 0 && (~job->flags & JOB_KEEPWRITE)) {
+--- tmux-3.8.orig/proc.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/proc.c	Sat Dec 12 22:56:21 2026
+@@ -172,7 +172,7 @@
+ 
+ 	if (peer->flags & PEER_BAD)
+ 		return (-1);
+-	log_debug("sending message %d to peer %p (%zu bytes)", type, peer, len);
++	log_debug("sending message %d to peer %p (%lu bytes)", type, peer, len);
+ 
+ 	retval = imsg_compose(ibuf, type, PROTOCOL_VERSION, -1, fd, vp, len);
+ 	if (retval != 1)
+--- tmux-3.8.orig/server-client.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/server-client.c	Sat Dec 12 22:56:21 2026
+@@ -2078,7 +2078,7 @@
+ 			off = 0;
+ 
+ 		window_pane_get_new_data(wp, wpo, &new_size);
+-		log_debug("%s: %s has %zu bytes used and %zu left for %%%u",
++		log_debug("%s: %s has %lu bytes used and %lu left for %%%u",
+ 		    __func__, c->name, wpo->used - wp->base_offset, new_size,
+ 		    wp->id);
+ 		if (wpo->used < minimum)
+@@ -2091,7 +2091,7 @@
+ 		goto out;
+ 
+ 	/* Drain the buffer. */
+-	log_debug("%s: %%%u has %zu minimum (of %zu) bytes used", __func__,
++	log_debug("%s: %%%u has %lu minimum (of %lu) bytes used", __func__,
+ 	    wp->id, minimum, EVBUFFER_LENGTH(evb));
+ 	evbuffer_drain(evb, minimum);
+ 
+@@ -2537,7 +2537,7 @@
+ 	n = EVBUFFER_LENGTH(tty->out);
+ 	if (n != 0 || (tty->flags & TTY_BLOCK)) {
+ 		if (n != 0)
+-			log_debug("%s: redraw deferred (%zu left)", c->name, n);
++			log_debug("%s: redraw deferred (%lu left)", c->name, n);
+ 		else
+ 			log_debug("%s: redraw deferred (blocked)", c->name);
+ 		if (!evtimer_initialized(&ev))
+@@ -2606,7 +2606,7 @@
+ 	c->flags &= ~(CLIENT_ALLREDRAWFLAGS|CLIENT_REDRAWSCROLLBARS|
+ 	    CLIENT_STATUSFORCE);
+ 	c->redraw = EVBUFFER_LENGTH(tty->out);
+-	log_debug("%s: redraw added %zu bytes", c->name, c->redraw);
++	log_debug("%s: redraw added %lu bytes", c->name, c->redraw);
+ }
+ 
+ /* Set client title. */
+--- tmux-3.8.orig/tty-keys.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/tty-keys.c	Sat Dec 12 22:56:21 2026
+@@ -626,7 +626,7 @@
+ 	utf8_char		 uc;
+ 	u_int			 i;
+ 
+-	log_debug("%s: next key is %zu (%.*s) (expired=%d)", c->name, len,
++	log_debug("%s: next key is %lu (%.*s) (expired=%d)", c->name, len,
+ 	    (int)len, buf, expired);
+ 
+ 	/* Is this a known key? */
+@@ -759,7 +759,7 @@
+ 	len = EVBUFFER_LENGTH(tty->in);
+ 	if (len == 0)
+ 		return (0);
+-	log_debug("%s: keys are %zu (%.*s)", c->name, len, (int)len, buf);
++	log_debug("%s: keys are %lu (%.*s)", c->name, len, (int)len, buf);
+ 
+ 	/* If the client has no session, there is nowhere to send input. */
+ 	if (c->session == NULL) {
+--- tmux-3.8.orig/tty.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/tty.c	Sat Dec 12 22:56:21 2026
+@@ -188,7 +188,7 @@
+ 		server_client_lost(tty->client);
+ 		return;
+ 	}
+-	log_debug("%s: read %d bytes (already %zu)", name, nread, size);
++	log_debug("%s: read %d bytes (already %lu)", name, nread, size);
+ 
+ 	while (tty_keys_next(tty))
+ 		;
+@@ -201,7 +201,7 @@
+ 	struct client	*c = tty->client;
+ 	struct timeval	 tv = { .tv_usec = TTY_BLOCK_INTERVAL };
+ 
+-	log_debug("%s: %zu discarded", c->name, tty->discarded);
++	log_debug("%s: %lu discarded", c->name, tty->discarded);
+ 
+ 	c->flags |= CLIENT_ALLREDRAWFLAGS;
+ 	c->discarded += tty->discarded;
+@@ -234,7 +234,7 @@
+ 		return (1);
+ 	tty->flags |= TTY_BLOCK;
+ 
+-	log_debug("%s: can't keep up, %zu discarded", c->name, size);
++	log_debug("%s: can't keep up, %lu discarded", c->name, size);
+ 
+ 	evbuffer_drain(tty->out, size);
+ 	c->discarded += size;
+@@ -255,7 +255,7 @@
+ 	nwrite = evbuffer_write(tty->out, c->fd);
+ 	if (nwrite == -1)
+ 		return;
+-	log_debug("%s: wrote %d bytes (of %zu)", c->name, nwrite, size);
++	log_debug("%s: wrote %d bytes (of %lu)", c->name, nwrite, size);
+ 
+ 	if (c->redraw > 0) {
+ 		if ((size_t)nwrite >= c->redraw)
+@@ -262,7 +262,7 @@
+ 			c->redraw = 0;
+ 		else
+ 			c->redraw -= nwrite;
+-		log_debug("%s: waiting for redraw, %zu bytes left", c->name,
++		log_debug("%s: waiting for redraw, %lu bytes left", c->name,
+ 		    c->redraw);
+ 	} else if (tty_block_maybe(tty))
+ 		return;
+@@ -2211,7 +2211,7 @@
+ 		data = sixel_print(new, si, &size);
+ 	}
+ 	if (data != NULL) {
+-		log_debug("%s: %zu bytes: %s", __func__, size, data);
++		log_debug("%s: %lu bytes: %s", __func__, size, data);
+ 		tty_region_off(tty);
+ 		tty_margin_off(tty);
+ 		tty_cursor(tty, x, y);
+--- tmux-3.8.orig/window.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/window.c	Sat Dec 12 22:56:21 2026
+@@ -1648,7 +1648,7 @@
+ 		}
+ 	}
+ 
+-	log_debug("%%%u has %zu bytes", wp->id, size);
++	log_debug("%%%u has %lu bytes", wp->id, size);
+ 	TAILQ_FOREACH(c, &clients, entry) {
+ 		if (c->session != NULL && (c->flags & CLIENT_CONTROL))
+ 			control_write_output(c, wp);
+--- tmux-3.8.orig/xmalloc.c	Sat Dec 12 22:56:21 2026
++++ tmux-3.8/xmalloc.c	Sat Dec 12 22:56:21 2026
+@@ -32,7 +32,7 @@
+ 		fatalx("xmalloc: zero size");
+ 	ptr = malloc(size);
+ 	if (ptr == NULL)
+-		fatal("xmalloc: allocating %zu bytes", size);
++		fatal("xmalloc: allocating %lu bytes", size);
+ 	return ptr;
+ }
+ 
+@@ -47,7 +47,7 @@
+ 		fatalx("xcalloc: nmemb * size > SIZE_MAX");
+ 	ptr = calloc(nmemb, size);
+ 	if (ptr == NULL)
+-		fatal("xcalloc: allocating %zu bytes", size * nmemb);
++		fatal("xcalloc: allocating %lu bytes", size * nmemb);
+ 	return ptr;
+ }
+ 
+@@ -66,7 +66,7 @@
+ 		fatalx("xreallocarray: zero size");
+ 	new_ptr = reallocarray(ptr, nmemb, size);
+ 	if (new_ptr == NULL)
+-		fatal("xreallocarray: allocating %zu bytes", size * nmemb);
++		fatal("xreallocarray: allocating %lu bytes", size * nmemb);
+ 	return new_ptr;
+ }
+ 
+@@ -79,7 +79,7 @@
+ 		fatalx("xrecallocarray: zero size");
+ 	new_ptr = recallocarray(ptr, oldnmemb, nmemb, size);
+ 	if (new_ptr == NULL)
+-		fatal("xrecallocarray: allocating %zu bytes", size * nmemb);
++		fatal("xrecallocarray: allocating %lu bytes", size * nmemb);
+ 	return new_ptr;
+ }
+ 
+--- tmux-3.8.orig/compat.h	Sat Dec 12 23:23:18 2026
++++ tmux-3.8/compat.h	Sat Dec 12 23:23:18 2026
+@@ -477,4 +477,9 @@
+ #define optreset           BSDoptreset
+ #define optarg             BSDoptarg
+ 
++#ifdef __sgi
++/* compat/strsignal-irix.c: IRIX has no strsignal */
++char		*strsignal(int);
++#endif
++
+ #endif /* COMPAT_H */
+--- tmux-3.8.orig/compat/setenv.c	Sat Dec 12 23:23:18 2026
++++ tmux-3.8/compat/setenv.c	Sat Dec 12 23:23:18 2026
+@@ -22,6 +22,7 @@
+ 
+ #include "compat.h"
+ extern char **environ;
++int	xasprintf(char **, const char *, ...);
+ 
+ int
+ setenv(const char *name, const char *value, __unused int overwrite)

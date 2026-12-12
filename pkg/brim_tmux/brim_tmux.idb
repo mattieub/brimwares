@@ -1,0 +1,11 @@
+f 0755 root sys usr/brimbelle/bin/tmux usr/brimbelle/bin/tmux brim_tmux.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_tmux.build.sh usr/brimbelle/dist/brim_tmux.build.sh brim_tmux.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tmux.check.sh usr/brimbelle/dist/brim_tmux.check.sh brim_tmux.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tmux.idb usr/brimbelle/dist/brim_tmux.idb brim_tmux.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tmux.map usr/brimbelle/dist/brim_tmux.map brim_tmux.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tmux.spec usr/brimbelle/dist/brim_tmux.spec brim_tmux.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_tmux.txt usr/brimbelle/relnotes/brim_tmux.txt brim_tmux.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/tmux.1 usr/brimbelle/share/man/man1/tmux.1 brim_tmux.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_tmux/tmux-3.8-brim.patch usr/brimbelle/src/brim_tmux/tmux-3.8-brim.patch brim_tmux.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_tmux/tmux-3.8-irix.patch usr/brimbelle/src/brim_tmux/tmux-3.8-irix.patch brim_tmux.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_tmux/tmux-3.8.tar.gz usr/brimbelle/src/brim_tmux/tmux-3.8.tar.gz brim_tmux.opt.src norqs
