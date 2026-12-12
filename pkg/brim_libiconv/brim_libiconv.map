@@ -1,0 +1,15 @@
+# brim_libiconv: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/lib(iconv|charset)\.so\.[0-9.]+$	brim_libiconv.sw.lib	stripdso
+# development: headers, static libraries, link-time names
+^usr/brimbelle/lib32/lib(iconv|charset)\.so$	brim_libiconv.sw.hdr
+^usr/brimbelle/lib32/lib(iconv|charset)\.a$	brim_libiconv.sw.hdr	nostrip norqs
+^usr/brimbelle/include/	brim_libiconv.sw.hdr	norqs
+^usr/brimbelle/share/man/man3/	brim_libiconv.man.manpages	norqs
+# the iconv command
+^usr/brimbelle/bin/	brim_libiconv.sw.eoe
+^usr/brimbelle/share/man/	brim_libiconv.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libiconv.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libiconv/.*\.patch$	brim_libiconv.opt.patches	norqs
+^usr/brimbelle/src/	brim_libiconv.opt.src	norqs
+^usr/brimbelle/dist/	brim_libiconv.opt.dist	norqs

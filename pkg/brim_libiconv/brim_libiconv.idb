@@ -1,0 +1,26 @@
+l 0755 root sys usr/brimbelle/bin/giconv usr/brimbelle/bin/giconv brim_libiconv.sw.eoe symval(iconv)
+f 0755 root sys usr/brimbelle/bin/iconv usr/brimbelle/bin/iconv brim_libiconv.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_libiconv.build.sh usr/brimbelle/dist/brim_libiconv.build.sh brim_libiconv.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libiconv.idb usr/brimbelle/dist/brim_libiconv.idb brim_libiconv.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libiconv.map usr/brimbelle/dist/brim_libiconv.map brim_libiconv.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libiconv.spec usr/brimbelle/dist/brim_libiconv.spec brim_libiconv.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/iconv.h usr/brimbelle/include/iconv.h brim_libiconv.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcharset.h usr/brimbelle/include/libcharset.h brim_libiconv.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/localcharset.h usr/brimbelle/include/localcharset.h brim_libiconv.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libcharset.a usr/brimbelle/lib32/libcharset.a brim_libiconv.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libcharset.so usr/brimbelle/lib32/libcharset.so brim_libiconv.sw.hdr symval(libcharset.so.2.0)
+l 0755 root sys usr/brimbelle/lib32/libcharset.so.2 usr/brimbelle/lib32/libcharset.so.2 brim_libiconv.sw.lib stripdso symval(libcharset.so.2.0)
+f 0755 root sys usr/brimbelle/lib32/libcharset.so.2.0 usr/brimbelle/lib32/libcharset.so.2.0 brim_libiconv.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libiconv.a usr/brimbelle/lib32/libiconv.a brim_libiconv.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libiconv.so usr/brimbelle/lib32/libiconv.so brim_libiconv.sw.hdr symval(libiconv.so.3.2)
+l 0755 root sys usr/brimbelle/lib32/libiconv.so.3 usr/brimbelle/lib32/libiconv.so.3 brim_libiconv.sw.lib stripdso symval(libiconv.so.3.2)
+f 0755 root sys usr/brimbelle/lib32/libiconv.so.3.2 usr/brimbelle/lib32/libiconv.so.3.2 brim_libiconv.sw.lib stripdso
+f 0644 root sys usr/brimbelle/relnotes/brim_libiconv.txt usr/brimbelle/relnotes/brim_libiconv.txt brim_libiconv.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/iconv.1 usr/brimbelle/share/man/man1/iconv.1 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/iconv.3 usr/brimbelle/share/man/man3/iconv.3 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/iconv_close.3 usr/brimbelle/share/man/man3/iconv_close.3 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/iconv_open.3 usr/brimbelle/share/man/man3/iconv_open.3 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/iconv_open_into.3 usr/brimbelle/share/man/man3/iconv_open_into.3 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/iconvctl.3 usr/brimbelle/share/man/man3/iconvctl.3 brim_libiconv.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libiconv/libiconv-1.19.1-irix.patch usr/brimbelle/src/brim_libiconv/libiconv-1.19.1-irix.patch brim_libiconv.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libiconv/libiconv-1.19.1.tar.gz usr/brimbelle/src/brim_libiconv/libiconv-1.19.1.tar.gz brim_libiconv.opt.src norqs

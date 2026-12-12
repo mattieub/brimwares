@@ -1,0 +1,118 @@
+PACKAGE NAME:
+-------------
+
+brim_libiconv
+
+
+SOURCE/VERSION:
+---------------
+
+libiconv-1.19.1 / 1
+https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.1.tar.gz
+SHA-256 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab
+(the same from mirrors.kernel.org; the GPG signature was not checked: no
+gpg on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libiconv.so.3.2, libiconv.so.3, libcharset.so.2.0,
+  libcharset.so.2                             (brim_libiconv.sw.lib)
+  /usr/brimbelle/bin/iconv, giconv            (brim_libiconv.sw.eoe)
+  /usr/brimbelle/include/iconv.h, libcharset.h, localcharset.h,
+  lib32/*.a, lib32/*.so                       (brim_libiconv.sw.hdr)
+  /usr/brimbelle/share/man/                   (brim_libiconv.man.manpages)
+
+GNU libiconv converts between more than a hundred character sets (349
+names with their aliases, iconv -l), UTF-8 included, which the IRIX
+iconv mostly lacks. zsh uses it (with the IRIX iconv, its
+A03quoting test fails, in Mattieu's notes).
+
+Important: /usr/brimbelle/include/iconv.h renames iconv_open, iconv and
+iconv_close to libiconv_open, libiconv and libiconv_close. A program
+compiled with -I/usr/brimbelle/include that uses iconv must be linked
+with -L/usr/brimbelle/lib32 -liconv (and the rpath below); configure
+scripts that look for libiconv find it so.
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc),
+or LD_LIBRARYN32_PATH.
+
+With /usr/brimbelle/bin before /usr/bin in PATH, iconv is the GNU one
+(also as giconv); the IRIX iconv stays in /usr/bin.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libiconv.build.sh (brim_libiconv.opt.dist)
+and /usr/brimbelle/src/brim_libiconv/libiconv-1.19.1-irix.patch
+(brim_libiconv.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it. Mattieu's notes (for zsh) built it with
+gcc, static only.
+
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+  LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-nls --enable-shared --enable-static
+  gmake && gmake install DESTDIR=...
+
+The patch changes two gnulib files:
+  - srclib/getprogname.c: gnulib no longer knows IRIX ("#error ... not
+    ported to this OS"). The IRIX code gnulib had before it dropped IRIX
+    (the process name from /proc/pinfo) is put back, as in brim_sed.
+    Mattieu's patch returned "iconv".
+  - srclib/stdckdint.in.h: MIPSpro 7.4 drops a "!" applied to a (bool)
+    cast, and gnulib's ckd_add is a (bool) cast: "! ckd_add (...)" in
+    srclib/malloca.c would test the opposite. ckd_add, ckd_sub and
+    ckd_mul compare with 0 instead (as in brim_tar).
+
+src/Makefile links iconv at install time against the library in DESTDIR,
+with DESTDIR in its rpath: build.sh links it again with
+/usr/brimbelle/lib32 as its only rpath.
+
+
+TESTS:
+------
+
+gmake check passes entirely: the conversion tables of every character
+set in both directions (check-stateless, check-stateful), transliteration
+and its failures, substitutions, EBCDIC, tags, shift sequences, wchar_t,
+BOM state and discarding.
+
+The installed iconv, against the staged library: UTF-8 "été €" to
+ISO-8859-15 gives the right bytes (E9 74 E9 20 A4); its messages carry
+its name from /proc/pinfo.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU libiconv is (C) the Free Software Foundation: the library is under
+the LGPL 2.1 or later, the iconv program under the GPL 3 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.19.1 / 1   Mattieu (brimbelle)

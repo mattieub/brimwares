@@ -1,0 +1,79 @@
+*** libiconv-1.19.1/srclib/stdckdint.in.h.orig	Sat Dec 12 23:58:01 2026
+--- libiconv-1.19.1/srclib/stdckdint.in.h	Sat Dec 12 23:58:01 2026
+***************
+*** 49,57 ****
+--- 49,65 ----
+     arguments should not have side effects.  The C++26 standard is
+     expected to add this header and its macros.  */
+  
++ #  if defined __sgi && !defined __GNUC__
++ /* MIPSpro 7.4 drops a "!" applied to a (bool) cast: "! ckd_add (...)"
++    would be the same as "ckd_add (...)".  Compare with 0 instead.  */
++ #   define ckd_add(r, a, b) (_GL_INT_ADD_WRAPV (a, b, r) != 0)
++ #   define ckd_sub(r, a, b) (_GL_INT_SUBTRACT_WRAPV (a, b, r) != 0)
++ #   define ckd_mul(r, a, b) (_GL_INT_MULTIPLY_WRAPV (a, b, r) != 0)
++ #  else
+  #  define ckd_add(r, a, b) ((bool) _GL_INT_ADD_WRAPV (a, b, r))
+  #  define ckd_sub(r, a, b) ((bool) _GL_INT_SUBTRACT_WRAPV (a, b, r))
+  #  define ckd_mul(r, a, b) ((bool) _GL_INT_MULTIPLY_WRAPV (a, b, r))
++ #  endif
+  
+  # endif /* defined __cplusplus ? @HAVE_WORKING_CXX_STDCKDINT_H@ : @HAVE_WORKING_C_STDCKDINT_H@ */
+  #endif /* _@GUARD_PREFIX@_STDCKDINT_H */
+*** libiconv-1.19.1/srclib/getprogname.c.orig	Sat Dec 12 23:58:01 2026
+--- libiconv-1.19.1/srclib/getprogname.c	Sat Dec 12 23:58:01 2026
+***************
+*** 47,52 ****
+--- 47,61 ----
+  # include <string.h>
+  #endif
+  
++ #ifdef __sgi
++ # include <stdio.h>
++ # include <string.h>
++ # include <fcntl.h>
++ # include <unistd.h>
++ # include <sys/ioctl.h>
++ # include <sys/procfs.h>
++ #endif
++ 
+  #include "basename-lgpl.h"
+  
+  #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+***************
+*** 249,254 ****
+--- 258,291 ----
+              }
+          }
+        close (fd);
++     }
++   return "?";
++ # elif defined __sgi                                        /* IRIX */
++   /* the IRIX code that gnulib had before it dropped IRIX support */
++   char filename[50];
++   int fd;
++ 
++   sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++   fd = open (filename, O_RDONLY);
++   if (0 <= fd)
++     {
++       prpsinfo_t buf;
++       int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++       close (fd);
++       if (ioctl_ok)
++         {
++           char *name = buf.pr_fname;
++           size_t namesize = sizeof buf.pr_fname;
++           /* It may not be NUL-terminated.  */
++           char *namenul = memchr (name, '\0', namesize);
++           size_t namelen = namenul ? namenul - name : namesize;
++           char *namecopy = malloc (namelen + 1);
++           if (namecopy)
++             {
++               namecopy[namelen] = '\0';
++               return memcpy (namecopy, name, namelen);
++             }
++         }
+      }
+    return "?";
+  # else
