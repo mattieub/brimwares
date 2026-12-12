@@ -1,0 +1,12 @@
+# brim_pkgconf: file -> subsystem (first match wins)
+^usr/brimbelle/bin/	brim_pkgconf.sw.eoe
+^usr/brimbelle/share/aclocal/	brim_pkgconf.sw.eoe	norqs
+# development: libpkgconf (static) and its headers
+^usr/brimbelle/lib32/libpkgconf\.a$	brim_pkgconf.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_pkgconf.sw.hdr	norqs
+^usr/brimbelle/include/	brim_pkgconf.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_pkgconf.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_pkgconf.opt.relnotes	norqs
+^usr/brimbelle/src/brim_pkgconf/.*\.patch$	brim_pkgconf.opt.patches	norqs
+^usr/brimbelle/src/	brim_pkgconf.opt.src	norqs
+^usr/brimbelle/dist/	brim_pkgconf.opt.dist	norqs

@@ -1,0 +1,124 @@
+PACKAGE NAME:
+-------------
+
+brim_pkgconf
+
+
+SOURCE/VERSION:
+---------------
+
+pkgconf-2.5.1 / 1
+https://distfiles.ariadne.space/pkgconf/pkgconf-2.5.1.tar.gz
+SHA-256 ab89d59810d9cad5dfcd508f25efab8ea0b1c8e7bad91c2b6351f13e6a5940d8
+(the same from distfiles.dereferenced.org; the GPG signature was not
+checked: no gpg on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/pkgconf, pkg-config (link), bomtool
+  /usr/brimbelle/share/aclocal/pkg.m4         (brim_pkgconf.sw.eoe)
+  /usr/brimbelle/lib32/libpkgconf.a, lib32/pkgconfig/libpkgconf.pc,
+  include/pkgconf/libpkgconf/                 (brim_pkgconf.sw.hdr)
+  /usr/brimbelle/share/man/                   (brim_pkgconf.man.manpages)
+
+pkg-config is pkgconf: configure scripts and meson find it under either
+name. Search path: /usr/brimbelle/lib32/pkgconfig and
+/usr/brimbelle/share/pkgconfig, then PKG_CONFIG_PATH. -L/usr/lib32 and
+-I/usr/include, the IRIX system directories, are left out of the
+results.
+
+libpkgconf is only built as a static library: libtool cannot relink the
+programs against a shared libpkgconf installed with DESTDIR on IRIX, and
+no brimbelle package needs the shared one. pkgconf depends on the IRIX
+libc and libgen only.
+
+bomtool, which writes SPDX bills of materials from .pc files, comes with
+pkgconf.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pkgconf.build.sh (brim_pkgconf.opt.dist).
+Patch in /usr/brimbelle/src/brim_pkgconf (brim_pkgconf.opt.patches):
+
+  pkgconf-2.5.1-irix.patch
+      libpkgconf/pkg.c, stdinc.h (from Mattieu's IRIX notes): IRIX has
+      neither readlinkat() nor O_DIRECTORY, used to resolve symbolic
+      links to .pc files (readlink() on the full name), nor %zu in its
+      printf (%lu, the same size in n32 and 64).
+      libpkgconf/client.c: errors, warnings and traces were all lost.
+      Their length was computed with vsnprintf(NULL, 0, ...), which
+      returns -1 on IRIX (pre-C99); a growing buffer finds it instead.
+      libpkgconf/libpkgconf-api.h: the visibility attribute is only for
+      GCC; libtool already exports the pkgconf_ symbols.
+      libpkgconf/pkg.c: the built-in pkg-config and pkgconf packages
+      were initialized with nested compound literals, on which the
+      MIPSpro front end crashes; they are named static objects instead,
+      with the same data.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash LIBS=-lgen CC=c99 \
+  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --disable-shared \
+      --with-pkg-config-dir=/usr/brimbelle/lib32/pkgconfig:/usr/brimbelle/share/pkgconfig \
+      --with-system-libdir=/usr/lib32 --with-system-includedir=/usr/include
+  gmake && gmake install DESTDIR=...
+
+LIBS=-lgen: dirname() and basename() are in libgen on IRIX, and
+configure does not notice; without it, resolving a symbolic link to a
+.pc file failed silently.
+
+
+TESTS:
+------
+
+The upstream test suite (the ten test programs that tests/Kyuafile
+lists) needs ATF and kyua, which IRIX lacks: it was run with
+brimbelle tools/atf-lite.sh, a small bash stand-in for the part of ATF
+it uses. 163 test cases, 163 passed.
+
+Before the client.c and LIBS=-lgen fixes, 9 failed: all the error and
+warning messages were missing, and pcfiledir through symbolic links
+failed. tests/builtins.sh is not run upstream (not in Kyuafile, and its
+expected values are out of date): it is left out.
+
+Also checked with the brimbelle .pc files: --modversion, --cflags,
+--libs, --static, version comparisons, --print-requires-private,
+--list-all, and the pc_path and pc_system_* variables of the built-in
+pkg-config and pkgconf packages.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc and libgen only. No Nekoware nor freeware package is needed
+to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+pkgconf is (C) its authors (AUTHORS in the sources), ISC license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.5.1 / 1    Mattieu (brimbelle)

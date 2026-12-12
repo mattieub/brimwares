@@ -1,0 +1,24 @@
+f 0755 root sys usr/brimbelle/bin/bomtool usr/brimbelle/bin/bomtool brim_pkgconf.sw.eoe
+l 0755 root sys usr/brimbelle/bin/pkg-config usr/brimbelle/bin/pkg-config brim_pkgconf.sw.eoe symval(pkgconf)
+f 0755 root sys usr/brimbelle/bin/pkgconf usr/brimbelle/bin/pkgconf brim_pkgconf.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_pkgconf.build.sh usr/brimbelle/dist/brim_pkgconf.build.sh brim_pkgconf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pkgconf.idb usr/brimbelle/dist/brim_pkgconf.idb brim_pkgconf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pkgconf.map usr/brimbelle/dist/brim_pkgconf.map brim_pkgconf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pkgconf.spec usr/brimbelle/dist/brim_pkgconf.spec brim_pkgconf.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/pkgconf/libpkgconf/bsdstubs.h usr/brimbelle/include/pkgconf/libpkgconf/bsdstubs.h brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pkgconf/libpkgconf/iter.h usr/brimbelle/include/pkgconf/libpkgconf/iter.h brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pkgconf/libpkgconf/libpkgconf-api.h usr/brimbelle/include/pkgconf/libpkgconf/libpkgconf-api.h brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pkgconf/libpkgconf/libpkgconf.h usr/brimbelle/include/pkgconf/libpkgconf/libpkgconf.h brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pkgconf/libpkgconf/stdinc.h usr/brimbelle/include/pkgconf/libpkgconf/stdinc.h brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libpkgconf.a usr/brimbelle/lib32/libpkgconf.a brim_pkgconf.sw.hdr nostrip norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libpkgconf.pc usr/brimbelle/lib32/pkgconfig/libpkgconf.pc brim_pkgconf.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_pkgconf.txt usr/brimbelle/relnotes/brim_pkgconf.txt brim_pkgconf.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/pkg.m4 usr/brimbelle/share/aclocal/pkg.m4 brim_pkgconf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/man/man1/bomtool.1 usr/brimbelle/share/man/man1/bomtool.1 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/pkg-config.1 usr/brimbelle/share/man/man1/pkg-config.1 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/pkgconf.1 usr/brimbelle/share/man/man1/pkgconf.1 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/pc.5 usr/brimbelle/share/man/man5/pc.5 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/pkgconf-personality.5 usr/brimbelle/share/man/man5/pkgconf-personality.5 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/pkg.m4.7 usr/brimbelle/share/man/man7/pkg.m4.7 brim_pkgconf.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_pkgconf/pkgconf-2.5.1-irix.patch usr/brimbelle/src/brim_pkgconf/pkgconf-2.5.1-irix.patch brim_pkgconf.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_pkgconf/pkgconf-2.5.1.tar.gz usr/brimbelle/src/brim_pkgconf/pkgconf-2.5.1.tar.gz brim_pkgconf.opt.src norqs

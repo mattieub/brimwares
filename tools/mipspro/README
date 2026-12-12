@@ -46,3 +46,19 @@ Other MIPSpro pitfalls (not miscompilations):
   give wrong answers.
 - No __attribute__, no ##__VA_ARGS__ with zero arguments, no -idirafter.
 - ld32 ignores unknown options: configure tests of linker options pass.
+- The front end (fec) crashes, "Segmentation fault in phase Scope
+  Setup", on nested compound literals in a static initializer
+  (.head = &(node_t){ .next = &(node_t){ ... } }): write named static
+  objects instead (brim_pkgconf).
+- c99 -E does not handle variadic macros: preprocessed output of C99
+  code is not reliable; reduce failing files from the source instead.
+
+IRIX libc pitfalls met in C99 code (whatever the compiler):
+- printf does not know %jd, %zu, %td (it may print garbage, crash or
+  loop): %lld, %lu, %ld are the same sizes in n32 and 64.
+- snprintf/vsnprintf predate C99: with a size of 0 they return -1, and
+  with a short buffer the number of bytes written, not the length
+  needed. Code that sizes a buffer with vsnprintf(NULL, 0, ...) loses
+  the message (brim_pkgconf: every error and warning).
+- dirname() and basename() are in libgen (-lgen); configure scripts
+  often miss it, and a shared library then fails at run time.

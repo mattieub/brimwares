@@ -1,0 +1,321 @@
+*** pkgconf-2.5.1/libpkgconf/client.c.orig	Wed Jun 25 00:49:00 2025
+--- pkgconf-2.5.1/libpkgconf/client.c	Sat Dec 12 19:46:56 2026
+***************
+*** 17,23 ****
+--- 17,57 ----
+  #include <libpkgconf/stdinc.h>
+  #include <libpkgconf/libpkgconf.h>
+  
++ #ifdef __sgi
+  /*
++  * The IRIX vsnprintf predates C99: with a size of 0 it returns -1, and
++  * when the buffer is too small it returns the number of bytes written,
++  * not the length needed.  Find the length with a growing buffer.
++  */
++ static ssize_t
++ pkgconf_vsnprintf_len(const char *format, va_list va)
++ {
++ 	size_t size = 256;
++ 
++ 	for (;;)
++ 	{
++ 		char *buf = malloc(size);
++ 		va_list vc;
++ 		ssize_t n;
++ 
++ 		if (buf == NULL)
++ 			return -1;
++ 		va_copy(vc, va);
++ 		n = vsnprintf(buf, size, format, vc);
++ 		va_end(vc);
++ 		free(buf);
++ 		if (n >= 0 && (size_t) n < size - 1)
++ 			return n;
++ 		if (size >= (size_t) 1 << 24)
++ 			return -1;
++ 		size *= 2;
++ 	}
++ }
++ #else
++ #define pkgconf_vsnprintf_len(format, va) vsnprintf(NULL, 0, format, va)
++ #endif
++ 
++ /*
+   * !doc
+   *
+   * libpkgconf `client` module
+***************
+*** 349,355 ****
+  	va_list va;
+  
+  	va_start(va, format);
+! 	msgsize = vsnprintf(NULL, 0, format, va);
+  	va_end(va);
+  
+  	if (msgsize < 0)
+--- 383,389 ----
+  	va_list va;
+  
+  	va_start(va, format);
+! 	msgsize = pkgconf_vsnprintf_len(format, va);
+  	va_end(va);
+  
+  	if (msgsize < 0)
+***************
+*** 392,398 ****
+  	va_list va;
+  
+  	va_start(va, format);
+! 	msgsize = vsnprintf(NULL, 0, format, va);
+  	va_end(va);
+  
+  	if (msgsize < 0)
+--- 426,432 ----
+  	va_list va;
+  
+  	va_start(va, format);
+! 	msgsize = pkgconf_vsnprintf_len(format, va);
+  	va_end(va);
+  
+  	if (msgsize < 0)
+***************
+*** 446,452 ****
+  	snprintf(prefix, sizeof prefix, "%s:" SIZE_FMT_SPECIFIER " [%s]:", filename, lineno, funcname);
+  
+  	va_start(va, format);
+! 	errlen = vsnprintf(NULL, 0, format, va);
+  	va_end(va);
+  
+  	if (errlen < 0)
+--- 480,486 ----
+  	snprintf(prefix, sizeof prefix, "%s:" SIZE_FMT_SPECIFIER " [%s]:", filename, lineno, funcname);
+  
+  	va_start(va, format);
+! 	errlen = pkgconf_vsnprintf_len(format, va);
+  	va_end(va);
+  
+  	if (errlen < 0)
+***************
+*** 461,467 ****
+--- 495,505 ----
+  	vsnprintf(errbuf, errlen, format, va);
+  	va_end(va);
+  
++ #ifdef __sgi
++ 	finallen = strlen(prefix) + 1 + strlen(errbuf) + 1;
++ #else
+  	finallen = snprintf(NULL, 0, "%s %s\n", prefix, errbuf);
++ #endif
+  	if (finallen < 0)
+  		return false;
+  
+*** pkgconf-2.5.1/libpkgconf/libpkgconf-api.h.orig	Wed Jun 25 00:49:00 2025
+--- pkgconf-2.5.1/libpkgconf/libpkgconf-api.h	Sat Dec 12 19:38:45 2026
+***************
+*** 12,19 ****
+  # else
+  #  define PKGCONF_API __declspec(dllimport)
+  # endif
+! #else
+  # define PKGCONF_API __attribute__((visibility("default")))
+  #endif
+  
+  #endif
+--- 12,22 ----
+  # else
+  #  define PKGCONF_API __declspec(dllimport)
+  # endif
+! #elif defined(__GNUC__)
+  # define PKGCONF_API __attribute__((visibility("default")))
++ #else
++ /* MIPSpro: no visibility attribute; libtool exports the pkgconf_ symbols */
++ # define PKGCONF_API
+  #endif
+  
+  #endif
+*** pkgconf-2.5.1/libpkgconf/pkg.c.orig	Wed Jun 25 00:49:00 2025
+--- pkgconf-2.5.1/libpkgconf/pkg.c	Sat Dec 12 19:41:51 2026
+***************
+*** 97,108 ****
+  		pkgconf_strlcpy(dirnamebuf, buf, sizeof(dirnamebuf));
+  		const char* targetdir = dirname(dirnamebuf);
+  
+! 		const int dirfd = open(targetdir, O_DIRECTORY);
+  		if (dirfd == -1)
+  			break;
+  
+  		char sourcebuf[PKGCONF_ITEM_SIZE];
+! 		ssize_t len = readlinkat(dirfd, targetfilename, sourcebuf, sizeof(sourcebuf) - 1);
+  		close(dirfd);
+  
+  		if (len == -1)
+--- 97,108 ----
+  		pkgconf_strlcpy(dirnamebuf, buf, sizeof(dirnamebuf));
+  		const char* targetdir = dirname(dirnamebuf);
+  
+! 		const int dirfd = open(targetdir, O_RDONLY);
+  		if (dirfd == -1)
+  			break;
+  
+  		char sourcebuf[PKGCONF_ITEM_SIZE];
+! 		ssize_t len = readlink(buf, sourcebuf, sizeof(sourcebuf) - 1);
+  		close(dirfd);
+  
+  		if (len == -1)
+***************
+*** 1087,1092 ****
+--- 1087,1121 ----
+  	return 1;
+  }
+  
++ /*
++  * Named objects instead of nested compound literals: the MIPSpro 7.4
++  * front end crashes (segmentation fault in "Scope Setup") on the
++  * nested &(type){...} initializers.  Same data, same order.
++  */
++ static pkgconf_tuple_t pkg_config_virtual_libdirs = {
++ 	.key = "pc_system_libdirs",
++ 	.value = SYSTEM_LIBDIR,
++ };
++ static pkgconf_tuple_t pkg_config_virtual_includedirs = {
++ 	.key = "pc_system_includedirs",
++ 	.value = SYSTEM_INCLUDEDIR,
++ };
++ static pkgconf_tuple_t pkg_config_virtual_path = {
++ 	.key = "pc_path",
++ 	.value = PKG_DEFAULT_PATH,
++ };
++ static pkgconf_node_t pkg_config_virtual_node3 = {
++ 	.data = &pkg_config_virtual_libdirs,
++ };
++ static pkgconf_node_t pkg_config_virtual_node2 = {
++ 	.next = &pkg_config_virtual_node3,
++ 	.data = &pkg_config_virtual_includedirs,
++ };
++ static pkgconf_node_t pkg_config_virtual_node1 = {
++ 	.next = &pkg_config_virtual_node2,
++ 	.data = &pkg_config_virtual_path,
++ };
++ 
+  static pkgconf_pkg_t pkg_config_virtual = {
+  	.id = "pkg-config",
+  	.realname = "pkg-config",
+***************
+*** 1095,1122 ****
+  	.version = PACKAGE_VERSION,
+  	.flags = PKGCONF_PKG_PROPF_STATIC,
+  	.vars = {
+! 		.head = &(pkgconf_node_t){
+! 			.next = &(pkgconf_node_t){
+! 				.next = &(pkgconf_node_t){
+! 					.data = &(pkgconf_tuple_t){
+! 						.key = "pc_system_libdirs",
+! 						.value = SYSTEM_LIBDIR,
+! 					}
+! 				},
+! 				.data = &(pkgconf_tuple_t){
+! 					.key = "pc_system_includedirs",
+! 					.value = SYSTEM_INCLUDEDIR,
+! 				}
+! 			},
+! 			.data = &(pkgconf_tuple_t){
+! 				.key = "pc_path",
+! 				.value = PKG_DEFAULT_PATH,
+! 			},
+! 		},
+  		.tail = NULL,
+  	}
+  };
+  
+  static pkgconf_pkg_t pkgconf_virtual = {
+  	.id = "pkgconf",
+  	.realname = "pkgconf",
+--- 1124,1158 ----
+  	.version = PACKAGE_VERSION,
+  	.flags = PKGCONF_PKG_PROPF_STATIC,
+  	.vars = {
+! 		.head = &pkg_config_virtual_node1,
+  		.tail = NULL,
+  	}
+  };
+  
++ static pkgconf_tuple_t pkgconf_virtual_libdirs = {
++ 	.key = "pc_system_libdirs",
++ 	.value = SYSTEM_LIBDIR,
++ };
++ static pkgconf_tuple_t pkgconf_virtual_includedirs = {
++ 	.key = "pc_system_includedirs",
++ 	.value = SYSTEM_INCLUDEDIR,
++ };
++ static pkgconf_tuple_t pkgconf_virtual_path = {
++ 	.key = "pc_path",
++ 	.value = PKG_DEFAULT_PATH,
++ };
++ static pkgconf_node_t pkgconf_virtual_node3 = {
++ 	.data = &pkgconf_virtual_libdirs,
++ };
++ static pkgconf_node_t pkgconf_virtual_node2 = {
++ 	.next = &pkgconf_virtual_node3,
++ 	.data = &pkgconf_virtual_includedirs,
++ };
++ static pkgconf_node_t pkgconf_virtual_node1 = {
++ 	.next = &pkgconf_virtual_node2,
++ 	.data = &pkgconf_virtual_path,
++ };
++ 
+  static pkgconf_pkg_t pkgconf_virtual = {
+  	.id = "pkgconf",
+  	.realname = "pkgconf",
+***************
+*** 1126,1149 ****
+  	.license = "ISC",
+  	.flags = PKGCONF_PKG_PROPF_STATIC,
+  	.vars = {
+! 		.head = &(pkgconf_node_t){
+! 			.next = &(pkgconf_node_t){
+! 				.next = &(pkgconf_node_t){
+! 					.data = &(pkgconf_tuple_t){
+! 						.key = "pc_system_libdirs",
+! 						.value = SYSTEM_LIBDIR,
+! 					}
+! 				},
+! 				.data = &(pkgconf_tuple_t){
+! 					.key = "pc_system_includedirs",
+! 					.value = SYSTEM_INCLUDEDIR,
+! 				}
+! 			},
+! 			.data = &(pkgconf_tuple_t){
+! 				.key = "pc_path",
+! 				.value = PKG_DEFAULT_PATH,
+! 			},
+! 		},
+  		.tail = NULL,
+  	},
+  };
+--- 1162,1168 ----
+  	.license = "ISC",
+  	.flags = PKGCONF_PKG_PROPF_STATIC,
+  	.vars = {
+! 		.head = &pkgconf_virtual_node1,
+  		.tail = NULL,
+  	},
+  };
+*** pkgconf-2.5.1/libpkgconf/stdinc.h.orig	Wed Jun 25 00:49:00 2025
+--- pkgconf-2.5.1/libpkgconf/stdinc.h	Sat Dec 12 19:37:54 2026
+***************
+*** 57,63 ****
+  # define PKGCONF_ITEM_SIZE (_MAX_PATH + 1024)
+  #else
+  # define PATH_DEV_NULL	"/dev/null"
+! # define SIZE_FMT_SPECIFIER	"%zu"
+  # ifdef __HAIKU__
+  #  include <FindDirectory.h>
+  # endif
+--- 57,63 ----
+  # define PKGCONF_ITEM_SIZE (_MAX_PATH + 1024)
+  #else
+  # define PATH_DEV_NULL	"/dev/null"
+! # define SIZE_FMT_SPECIFIER	"%lu"
+  # ifdef __HAIKU__
+  #  include <FindDirectory.h>
+  # endif
