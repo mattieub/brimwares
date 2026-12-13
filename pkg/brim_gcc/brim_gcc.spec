@@ -1,4 +1,4 @@
-# tardist 4.7.4-1
+# tardist 4.7.4-2
 product brim_gcc
     id "GCC 4.7.4 C and C++ compilers, GNU binutils 2.23.1"
     image sw
