@@ -10,6 +10,11 @@ set -e
 G=52088b9eae247d8e321c8dc1fb49a879652854f9
 V=52088b9
 D=${BRIM:-$HOME/brimbelle}
+# the compilers (MIPSpro: /tmp/ctm*, gcc: /var/tmp/cc*) and the tests
+# write their temporary files in TMPDIR: keep them out of /tmp
+TMPDIR=$D/build/tmp
+mkdir -p $TMPDIR
+export TMPDIR
 K=$D/pkg/brim_ioquake3
 S=$D/stage/brim_ioquake3
 B=/usr/brimbelle

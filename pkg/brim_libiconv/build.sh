@@ -5,6 +5,11 @@
 set -e
 V=1.19.1
 D=${BRIM:-$HOME/brimbelle}
+# the compilers (MIPSpro: /tmp/ctm*, gcc: /var/tmp/cc*) and the tests
+# write their temporary files in TMPDIR: keep them out of /tmp
+TMPDIR=$D/build/tmp
+mkdir -p $TMPDIR
+export TMPDIR
 K=$D/pkg/brim_libiconv
 S=$D/stage/brim_libiconv
 B=/usr/brimbelle

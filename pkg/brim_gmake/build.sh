@@ -7,6 +7,11 @@
 set -e
 V=4.4.1
 D=${BRIM:-$HOME/brimbelle}
+# the compilers (MIPSpro: /tmp/ctm*, gcc: /var/tmp/cc*) and the tests
+# write their temporary files in TMPDIR: keep them out of /tmp
+TMPDIR=$D/build/tmp
+mkdir -p $TMPDIR
+export TMPDIR
 K=$D/pkg/brim_gmake
 S=$D/stage/brim_gmake
 B=/usr/brimbelle
