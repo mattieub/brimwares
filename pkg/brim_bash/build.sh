@@ -51,8 +51,19 @@ gmake
 if [ -n "$CHECK" ]; then
 	mkdir -p $W/tmp
 	gmake recho zecho printenv xcase
+	# four tests write in /tmp whatever TMPDIR says (exec17.sub leaves
+	# /tmp/output-PID behind): point them to $W/tmp (builtins.right
+	# prints the directory of builtins1.sub)
+	/usr/bin/perl -pi -e "s|/tmp/|$W/tmp/|g" tests/exec6.sub \
+		tests/exec17.sub tests/glob10.sub
+	/usr/bin/perl -pi -e "s|/tmp/bash-dir-a|$W/tmp/bash-dir-a|g; \
+		s|CDPATH=\.:/tmp\$|CDPATH=.:$W/tmp|" tests/builtins1.sub \
+		tests/builtins.right
+	touch $W/tmp/marker
 	(cd tests && PATH=$W/bash-$V:$PATH TMPDIR=$W/tmp THIS_SH=$W/bash-$V/bash \
 		BUILD_DIR=$W/bash-$V $W/bash-$V/bash run-all) > $W/check.log 2>&1 || true
+	echo "files left in /tmp and /var/tmp:"
+	find /tmp /var/tmp -user `id -un` -newer $W/tmp/marker -print 2> /dev/null || true
 fi
 
 rm -rf $S
