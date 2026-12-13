@@ -7,7 +7,7 @@ brim_doas
 SOURCE/VERSION:
 ---------------
 
-opendoas-6.8.2 / 1
+opendoas-6.8.2 / 2
 https://github.com/Duncaen/OpenDoas/releases/download/v6.8.2/opendoas-6.8.2.tar.gz
 SHA-256 28dca29adec5f4336465812d9e2243f599e62a78903de71c24f0cd6fe667edac
 (its contents are identical to the archive GitHub makes from the v6.8.2
@@ -45,11 +45,13 @@ Before using it (as root):
     The package installs none: without it, doas allows nothing.
 Check a configuration with: doas -C /etc/doas.conf [command]
 
-The commands doas runs get the PATH of OpenDoas, kept as upstream:
-  /bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
-whatever keepenv says; without /usr/bsd, /etc, /usr/etc nor
-/usr/brimbelle/bin. A rule without "cmd" looks the command up in the
-PATH of the caller, but the command itself gets that PATH. For
+The commands doas runs get this PATH, whatever keepenv says:
+  /bin:/sbin:/usr/bin:/usr/sbin:/usr/bsd:/usr/brimbelle/bin:
+  /usr/local/bin:/usr/local/sbin
+(upstream has neither /usr/bsd nor /usr/brimbelle/bin; the IRIX
+directories stay first, so that doas sed or doas tar run the IRIX
+tools). A rule without "cmd" looks the command up in the PATH of the
+caller, but the command itself gets that PATH. For
 instance: doas env PATH="$PATH" gmake install
 
 No "persist" (no timestamp support for IRIX: the password is asked each
@@ -64,9 +66,9 @@ commands as root, or run such commands without a terminal.
 BUILD:
 ------
 
-See /usr/brimbelle/dist/brim_doas.build.sh (brim_doas.opt.dist) and
-/usr/brimbelle/src/brim_doas/opendoas-6.8.2-irix.patch
-(brim_doas.opt.patches).
+See /usr/brimbelle/dist/brim_doas.build.sh (brim_doas.opt.dist) and the
+two patches in /usr/brimbelle/src/brim_doas (brim_doas.opt.patches):
+opendoas-6.8.2-irix.patch and opendoas-6.8.2-safepath.patch.
 
 Built with brim_gcc, brim_bash, brim_gmake and the IRIX yacc: nothing of
 Nekoware or freeware is used to build it. gcc, rather than MIPSpro, as
@@ -78,7 +80,7 @@ for the other security tools.
 
 configure runs under bash: the IRIX /bin/sh breaks config.h.
 
-The patch (Mattieu's):
+opendoas-6.8.2-irix.patch (Mattieu's):
   - libopenbsd/irix-compat.h, included in every file: alloca.h,
     bstring.h, _PATH_DEFPATH, _POSIX_HOST_NAME_MAX, GID_MAX, LOG_AUTHPRIV
     as LOG_AUTH, _NSIG, LLONG_MIN/MAX, prototypes;
@@ -92,6 +94,10 @@ The patch (Mattieu's):
     and refuses an empty or locked hash (*, !) or "x".
   - README.IRIX and build-irix.sh (Mattieu's notes and script, not used
     by build.sh).
+
+opendoas-6.8.2-safepath.patch: /usr/bsd and /usr/brimbelle/bin in the
+PATH of the commands run (safepath, in doas.c). build.sh checks that the
+binary holds it.
 
 
 TESTS:
@@ -137,3 +143,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 6.8.2 / 1    Mattieu (brimbelle)
+6.8.2 / 2    Mattieu (brimbelle)

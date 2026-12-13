@@ -1,4 +1,4 @@
-# tardist 6.8.2-1
+# tardist 6.8.2-2
 product brim_doas
     id "OpenDoas 6.8.2 Run Commands as Another User"
     image sw
@@ -31,7 +31,7 @@ product brim_doas
             exp brim_doas.opt.relnotes
         endsubsys
         subsys patches
-            id "IRIX patch"
+            id "IRIX patches"
             replaces self
             exp brim_doas.opt.patches
         endsubsys

@@ -1,0 +1,32 @@
+opendoas-6.8.2-safepath.patch (brimbelle)
+
+The commands doas runs get its fixed PATH (safepath), whatever keepenv
+says. Upstream: /bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin.
+On IRIX, /usr/bsd holds programs of the base system (rsh, rcp, more...)
+and brimbelle installs its programs in /usr/brimbelle/bin: both are added,
+after the IRIX directories so that root keeps the IRIX tools first.
+
+Apply after opendoas-6.8.2-irix.patch, with: patch -p1 < opendoas-6.8.2-safepath.patch
+
+diff -c a/doas.c b/doas.c
+*** a/doas.c	Sun Dec 13 09:37:21 2026
+--- b/doas.c	Sun Dec 13 09:37:21 2026
+***************
+*** 238,245 ****
+  int
+  main(int argc, char **argv)
+  {
+! 	const char *safepath = "/bin:/sbin:/usr/bin:/usr/sbin:"
+! 	    "/usr/local/bin:/usr/local/sbin";
+  	const char *confpath = NULL;
+  	char *shargv[] = { NULL, NULL };
+  	char *sh;
+--- 238,245 ----
+  int
+  main(int argc, char **argv)
+  {
+! 	const char *safepath = "/bin:/sbin:/usr/bin:/usr/sbin:/usr/bsd:"
+! 	    "/usr/brimbelle/bin:/usr/local/bin:/usr/local/sbin";
+  	const char *confpath = NULL;
+  	char *shargv[] = { NULL, NULL };
+  	char *sh;

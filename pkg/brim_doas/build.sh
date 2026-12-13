@@ -24,6 +24,9 @@ cd opendoas-$V
 # openlog before main) and shadow.c (on IRIX getpwnam() gives root the
 # shadow hash, not "x"). It also adds his build-irix.sh, not used here.
 patch -p1 -s < $K/opendoas-$V-irix.patch
+# the PATH of the commands run (safepath): /usr/bsd and /usr/brimbelle/bin
+# added after the IRIX directories (Mattieu, 2026-12-13)
+patch -p1 -s < $K/opendoas-$V-safepath.patch
 find . -name '*.orig' -print | xargs rm -f
 
 # configure must run under bash: the IRIX /bin/sh breaks config.h
@@ -77,6 +80,13 @@ if [ -n "$CHECK" ]; then
 	else
 		echo "ok:   not setuid: `head -1 $W/t3.out`"
 	fi
+	# the safepath of opendoas-6.8.2-safepath.patch is in the binary
+	p=/bin:/sbin:/usr/bin:/usr/sbin:/usr/bsd:/usr/brimbelle/bin:/usr/local/bin:/usr/local/sbin
+	if strings doas | grep "^$p\$" > /dev/null; then
+		echo "ok:   safepath $p"
+	else
+		echo "FAIL: safepath is not $p"; r=FAIL
+	fi
 	echo "$r: doas -C checks"
 fi
 
@@ -87,4 +97,5 @@ strip $S$B/bin/doas
 cp doas.1 $S$B/share/man/man1/
 cp doas.conf.5 $S$B/share/man/man5/
 mkdir -p $S$B/src/brim_doas
-cp $D/dl/opendoas-$V.tar.gz $K/opendoas-$V-irix.patch $S$B/src/brim_doas/
+cp $D/dl/opendoas-$V.tar.gz $K/opendoas-$V-irix.patch \
+    $K/opendoas-$V-safepath.patch $S$B/src/brim_doas/

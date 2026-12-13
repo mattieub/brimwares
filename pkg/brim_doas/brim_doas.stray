@@ -1,2 +1,2 @@
 # files that only name /usr/local in their text (not a dependency)
-usr/brimbelle/bin/doas$	# OpenDoas safepath (PATH of the commands run), kept as upstream: see the release notes
+usr/brimbelle/bin/doas$	# safepath (PATH of the commands run) ends in /usr/local/bin:/usr/local/sbin: see the release notes
