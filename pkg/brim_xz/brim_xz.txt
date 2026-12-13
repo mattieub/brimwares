@@ -1,0 +1,147 @@
+PACKAGE NAME:
+-------------
+
+brim_xz
+
+
+SOURCE/VERSION:
+---------------
+
+xz-5.8.5 / 1
+https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+SHA-256 7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789
+
+Checks made because of the 2024 xz backdoor (CVE-2024-3094, in the 5.6.0
+and 5.6.1 release archives only):
+  - of the 519 files of the archive that are also in the archive GitHub
+    makes from the v5.8.5 tag, 517 are identical; the other two are
+    generated (ChangeLog, from git, and po/lv.po);
+  - m4/build-to-host.m4, the file the backdoor was hidden in, is the
+    gnulib one (serial 5): the same as in libiconv 1.19.1, but for the
+    copyright year;
+  - configure has none of the strings of the backdoor loader
+    (gl_am_configmake, gl_path_map, "xz -d 2", "head -c").
+The backdoor targeted x86-64 Linux with glibc and systemd: it could not
+have run on IRIX in any case.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/liblzma.so.6.5, liblzma.so.6   (brim_xz.sw.lib)
+  /usr/brimbelle/bin/xz, unxz, xzcat, lzma, unlzma, lzcat, xzdec,
+  lzmadec, lzmainfo, xzgrep, xzegrep, xzfgrep, xzdiff, xzcmp, xzmore,
+  lzgrep, lzegrep, lzfgrep, lzdiff, lzcmp, lzmore     (brim_xz.sw.eoe)
+  /usr/brimbelle/include/lzma.h, include/lzma/, lib32/liblzma.a,
+  lib32/liblzma.so, lib32/pkgconfig/liblzma.pc        (brim_xz.sw.hdr)
+  /usr/brimbelle/share/man/                           (brim_xz.man.manpages)
+
+xz compresses and decompresses .xz and .lzma files (and decompresses
+.lz). zsh, and most of the GTK chain, are only released as .tar.xz:
+until now, the only xz on IRIX was the one of Nekoware, which brimbelle
+does not use. To unpack such an archive with the IRIX tar:
+  xz -dc archive.tar.xz | tar xf -
+or with brim_tar: tar xJf archive.tar.xz.
+
+xzless and lzless are not installed: they run less, which IRIX does not
+have (xzmore uses more).
+
+liblzma.so.6 is the IRIX name libtool gives to the liblzma.so.5 of other
+systems (same interface). Programs linked with it need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc),
+or LD_LIBRARYN32_PATH.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_xz.build.sh (brim_xz.opt.dist) and
+/usr/brimbelle/src/brim_xz/xz-5.8.5-irix.patch (brim_xz.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  ac_cv_header_sys_endian_h=no gl_cv_posix_shell=/bin/ksh LIBS=-lgen \
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+  LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-nls --enable-shared --enable-static
+  gmake && gmake install DESTDIR=...
+
+  - IRIX has a <sys/endian.h>, but without the BSD bswap16() and others
+    xz then uses: configure is told it has none, and xz uses its own
+    byte swapping.
+  - dirname() is in libgen on IRIX.
+  - The IRIX /bin/sh fails the POSIX shell test of configure; /bin/ksh,
+    part of IRIX, passes it, and xzgrep, xzdiff and xzmore use it.
+  - fsync() of a directory fails with EBADF on IRIX, as on AIX, for
+    which xz already leaves it out: xz-5.8.5-irix.patch leaves it out
+    on IRIX too. Without it, xz failed on every file it did not write
+    to standard output ("Synchronizing the directory of the file
+    failed: Bad file number").
+  - MIPSpro 7.4.4m -O2 miscompiles four files of liblzma, without any
+    diagnostic. They are compiled at -O1, everything else at -O2:
+      lzma/lzma_decoder.c,
+      lzma/lzma2_decoder.c                the decoder tests fail
+      lzma/lzma_encoder_optimum_normal.c  test_raw fails (presets 4-9)
+      lzma/lzma_encoder_optimum_fast.c    presets 0-3 crash or never end
+    With the whole library at -O2, xz -6 never ended on a 2.6 MB file.
+    They were found by linking liblzma from a mix of -O0 and -O2
+    objects; the cause was not reduced further.
+
+libtool cannot relink programs against a library installed in DESTDIR
+on IRIX: it installed its wrapper scripts for xz, xzdec, lzmadec and
+lzmainfo. They are linked by hand against the staged library, with
+/usr/brimbelle/lib32 as their only rpath.
+
+
+TESTS:
+------
+
+gmake check: 24 of the 25 tests pass; test_linux_cgroup.sh is skipped
+(Linux only). They cover liblzma (integrity checks, filters, index,
+block headers, raw and stream encoders and decoders, the multithreaded
+encoder, memory limits, .lzma, .lz and MicroLZMA) and the programs (the
+test files, suffixes, the compression of generated files with every
+filter, xzgrep, xzdiff).
+
+The installed programs, against the staged library:
+  - xz then unxz, in place, of a 2.6 MB text file: identical (458 KiB
+    compressed, 45 s at the default -6 on an R12000 at 400 MHz);
+  - every preset, -0 to -9, -6e and --threads=0 on a 320 KB file:
+    xz -dc gives it back identical (and xzdec, for -6e);
+  - xzgrep and xzdiff on a .xz file; xz --format=lzma, lzmainfo, lzcat;
+  - with brim_tar, tar xJf of a .tar.xz made by xz.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX only (libc, libpthread, libgen; /bin/ksh for the scripts). No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+liblzma is under the BSD Zero Clause License (0BSD). xz, xzdec, lzmadec
+and lzmainfo too, but IRIX has no getopt_long(): the GNU one (LGPL 2.1
+or later, lib/ in the source) is linked in. The scripts xzgrep, xzdiff
+and xzmore come from GNU gzip and are under the GPL 2 or later; their
+man pages are 0BSD. See COPYING in the source.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.8.5 / 1    Mattieu (brimbelle)

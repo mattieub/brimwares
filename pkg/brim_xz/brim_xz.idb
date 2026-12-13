@@ -1,0 +1,69 @@
+l 0755 root sys usr/brimbelle/bin/lzcat usr/brimbelle/bin/lzcat brim_xz.sw.eoe symval(xz)
+l 0755 root sys usr/brimbelle/bin/lzcmp usr/brimbelle/bin/lzcmp brim_xz.sw.eoe symval(xzdiff)
+l 0755 root sys usr/brimbelle/bin/lzdiff usr/brimbelle/bin/lzdiff brim_xz.sw.eoe symval(xzdiff)
+l 0755 root sys usr/brimbelle/bin/lzegrep usr/brimbelle/bin/lzegrep brim_xz.sw.eoe symval(xzgrep)
+l 0755 root sys usr/brimbelle/bin/lzfgrep usr/brimbelle/bin/lzfgrep brim_xz.sw.eoe symval(xzgrep)
+l 0755 root sys usr/brimbelle/bin/lzgrep usr/brimbelle/bin/lzgrep brim_xz.sw.eoe symval(xzgrep)
+l 0755 root sys usr/brimbelle/bin/lzma usr/brimbelle/bin/lzma brim_xz.sw.eoe symval(xz)
+f 0755 root sys usr/brimbelle/bin/lzmadec usr/brimbelle/bin/lzmadec brim_xz.sw.eoe
+f 0755 root sys usr/brimbelle/bin/lzmainfo usr/brimbelle/bin/lzmainfo brim_xz.sw.eoe
+l 0755 root sys usr/brimbelle/bin/lzmore usr/brimbelle/bin/lzmore brim_xz.sw.eoe symval(xzmore)
+l 0755 root sys usr/brimbelle/bin/unlzma usr/brimbelle/bin/unlzma brim_xz.sw.eoe symval(xz)
+l 0755 root sys usr/brimbelle/bin/unxz usr/brimbelle/bin/unxz brim_xz.sw.eoe symval(xz)
+f 0755 root sys usr/brimbelle/bin/xz usr/brimbelle/bin/xz brim_xz.sw.eoe
+l 0755 root sys usr/brimbelle/bin/xzcat usr/brimbelle/bin/xzcat brim_xz.sw.eoe symval(xz)
+l 0755 root sys usr/brimbelle/bin/xzcmp usr/brimbelle/bin/xzcmp brim_xz.sw.eoe symval(xzdiff)
+f 0755 root sys usr/brimbelle/bin/xzdec usr/brimbelle/bin/xzdec brim_xz.sw.eoe
+f 0755 root sys usr/brimbelle/bin/xzdiff usr/brimbelle/bin/xzdiff brim_xz.sw.eoe
+l 0755 root sys usr/brimbelle/bin/xzegrep usr/brimbelle/bin/xzegrep brim_xz.sw.eoe symval(xzgrep)
+l 0755 root sys usr/brimbelle/bin/xzfgrep usr/brimbelle/bin/xzfgrep brim_xz.sw.eoe symval(xzgrep)
+f 0755 root sys usr/brimbelle/bin/xzgrep usr/brimbelle/bin/xzgrep brim_xz.sw.eoe
+f 0755 root sys usr/brimbelle/bin/xzmore usr/brimbelle/bin/xzmore brim_xz.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_xz.build.sh usr/brimbelle/dist/brim_xz.build.sh brim_xz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xz.idb usr/brimbelle/dist/brim_xz.idb brim_xz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xz.map usr/brimbelle/dist/brim_xz.map brim_xz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xz.spec usr/brimbelle/dist/brim_xz.spec brim_xz.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/lzma.h usr/brimbelle/include/lzma.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/base.h usr/brimbelle/include/lzma/base.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/bcj.h usr/brimbelle/include/lzma/bcj.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/block.h usr/brimbelle/include/lzma/block.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/check.h usr/brimbelle/include/lzma/check.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/container.h usr/brimbelle/include/lzma/container.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/delta.h usr/brimbelle/include/lzma/delta.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/filter.h usr/brimbelle/include/lzma/filter.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/hardware.h usr/brimbelle/include/lzma/hardware.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/index.h usr/brimbelle/include/lzma/index.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/index_hash.h usr/brimbelle/include/lzma/index_hash.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/lzma12.h usr/brimbelle/include/lzma/lzma12.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/stream_flags.h usr/brimbelle/include/lzma/stream_flags.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/version.h usr/brimbelle/include/lzma/version.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lzma/vli.h usr/brimbelle/include/lzma/vli.h brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/liblzma.a usr/brimbelle/lib32/liblzma.a brim_xz.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/liblzma.so usr/brimbelle/lib32/liblzma.so brim_xz.sw.hdr symval(liblzma.so.6.5)
+l 0755 root sys usr/brimbelle/lib32/liblzma.so.6 usr/brimbelle/lib32/liblzma.so.6 brim_xz.sw.lib stripdso symval(liblzma.so.6.5)
+f 0755 root sys usr/brimbelle/lib32/liblzma.so.6.5 usr/brimbelle/lib32/liblzma.so.6.5 brim_xz.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/liblzma.pc usr/brimbelle/lib32/pkgconfig/liblzma.pc brim_xz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_xz.txt usr/brimbelle/relnotes/brim_xz.txt brim_xz.opt.relnotes norqs
+l 0755 root sys usr/brimbelle/share/man/man1/lzcat.1 usr/brimbelle/share/man/man1/lzcat.1 brim_xz.man.manpages norqs symval(xz.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzcmp.1 usr/brimbelle/share/man/man1/lzcmp.1 brim_xz.man.manpages norqs symval(xzdiff.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzdiff.1 usr/brimbelle/share/man/man1/lzdiff.1 brim_xz.man.manpages norqs symval(xzdiff.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzegrep.1 usr/brimbelle/share/man/man1/lzegrep.1 brim_xz.man.manpages norqs symval(xzgrep.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzfgrep.1 usr/brimbelle/share/man/man1/lzfgrep.1 brim_xz.man.manpages norqs symval(xzgrep.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzgrep.1 usr/brimbelle/share/man/man1/lzgrep.1 brim_xz.man.manpages norqs symval(xzgrep.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzma.1 usr/brimbelle/share/man/man1/lzma.1 brim_xz.man.manpages norqs symval(xz.1)
+l 0755 root sys usr/brimbelle/share/man/man1/lzmadec.1 usr/brimbelle/share/man/man1/lzmadec.1 brim_xz.man.manpages norqs symval(xzdec.1)
+f 0644 root sys usr/brimbelle/share/man/man1/lzmainfo.1 usr/brimbelle/share/man/man1/lzmainfo.1 brim_xz.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man1/lzmore.1 usr/brimbelle/share/man/man1/lzmore.1 brim_xz.man.manpages norqs symval(xzmore.1)
+l 0755 root sys usr/brimbelle/share/man/man1/unlzma.1 usr/brimbelle/share/man/man1/unlzma.1 brim_xz.man.manpages norqs symval(xz.1)
+l 0755 root sys usr/brimbelle/share/man/man1/unxz.1 usr/brimbelle/share/man/man1/unxz.1 brim_xz.man.manpages norqs symval(xz.1)
+f 0644 root sys usr/brimbelle/share/man/man1/xz.1 usr/brimbelle/share/man/man1/xz.1 brim_xz.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man1/xzcat.1 usr/brimbelle/share/man/man1/xzcat.1 brim_xz.man.manpages norqs symval(xz.1)
+l 0755 root sys usr/brimbelle/share/man/man1/xzcmp.1 usr/brimbelle/share/man/man1/xzcmp.1 brim_xz.man.manpages norqs symval(xzdiff.1)
+f 0644 root sys usr/brimbelle/share/man/man1/xzdec.1 usr/brimbelle/share/man/man1/xzdec.1 brim_xz.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/xzdiff.1 usr/brimbelle/share/man/man1/xzdiff.1 brim_xz.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man1/xzegrep.1 usr/brimbelle/share/man/man1/xzegrep.1 brim_xz.man.manpages norqs symval(xzgrep.1)
+l 0755 root sys usr/brimbelle/share/man/man1/xzfgrep.1 usr/brimbelle/share/man/man1/xzfgrep.1 brim_xz.man.manpages norqs symval(xzgrep.1)
+f 0644 root sys usr/brimbelle/share/man/man1/xzgrep.1 usr/brimbelle/share/man/man1/xzgrep.1 brim_xz.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/xzmore.1 usr/brimbelle/share/man/man1/xzmore.1 brim_xz.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_xz/xz-5.8.5-irix.patch usr/brimbelle/src/brim_xz/xz-5.8.5-irix.patch brim_xz.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_xz/xz-5.8.5.tar.gz usr/brimbelle/src/brim_xz/xz-5.8.5.tar.gz brim_xz.opt.src norqs

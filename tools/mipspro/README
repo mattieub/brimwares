@@ -1,7 +1,7 @@
 MIPSpro 7.4.4m miscompilations found while porting for brimbelle
 ================================================================
 
-Both bugs give wrong code at every optimization level (-O0 included) and
+Bugs 1 and 2 give wrong code at every optimization level (-O0 included) and
 without any diagnostic. Check new C99 code for them before building it
 with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
 
@@ -30,6 +30,31 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
      notbool.c
      findnotbool.sh DIR...    finds the pattern, directly or through a
                               macro that expands to a (bool) cast
+
+3. Optimizer bugs at -O2 (not reduced)
+
+   Right at -O1 and -O0, wrong at -O2, without diagnostic: always run
+   the test suite of a package built with MIPSpro -O2.
+
+   bash 5.3: subst.c at -O2 drops the first character of the text of
+   $( ) and $(( )) ("echo" runs "cho"). brim_bash compiles subst.c
+   at -O1.
+
+   xz 5.8.5: liblzma built at -O2 fails its decoder tests, and xz never
+   ends compressing a large file. Linking liblzma with one object at -O2
+   and all the others at -O0, for each object in turn, showed three
+   guilty files: lzma/lzma_decoder.c, lzma/lzma2_decoder.c and
+   lzma/lzma_encoder_optimum_normal.c. Then the presets 0 to 3 still
+   crashed: with every object at -O2 but one at -O0, halving the set of
+   -O0 objects found lzma/lzma_encoder_optimum_fast.c (the first search
+   missed it: its tests did not use the fast mode). At -O1 the four are
+   right: brim_xz compiles them at -O1 and the rest at -O2. The cause
+   was not reduced further.
+   Method, for a package whose tests fail at -O2 but pass at -O0: keep
+   the .libs/*.o of both builds and relink the library from a mix (the
+   link line is in the libtool output), running the failing tests
+   each time under a watchdog. Make the tests cover every mode of the
+   code (here the encoder presets 0 to 9), not only the failing tests.
 
 check.sh builds and runs the three tests with c99. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);

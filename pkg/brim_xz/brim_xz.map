@@ -1,0 +1,15 @@
+# brim_xz: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/liblzma\.so\.[0-9.]+$	brim_xz.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/liblzma\.so$	brim_xz.sw.hdr
+^usr/brimbelle/lib32/liblzma\.a$	brim_xz.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_xz.sw.hdr	norqs
+^usr/brimbelle/include/	brim_xz.sw.hdr	norqs
+# the commands: xz, xzdec, lzmainfo, the lzma names and the scripts
+^usr/brimbelle/bin/	brim_xz.sw.eoe
+^usr/brimbelle/share/man/	brim_xz.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_xz.opt.relnotes	norqs
+^usr/brimbelle/src/brim_xz/.*\.patch$	brim_xz.opt.patches	norqs
+^usr/brimbelle/src/	brim_xz.opt.src	norqs
+^usr/brimbelle/dist/	brim_xz.opt.dist	norqs

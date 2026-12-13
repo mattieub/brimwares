@@ -1,0 +1,22 @@
+*** xz-5.8.5/src/xz/file_io.c.orig	Sun Dec 13 02:13:41 2026
+--- xz-5.8.5/src/xz/file_io.c	Sun Dec 13 02:13:41 2026
+***************
+*** 496,503 ****
+  		return true;
+  	}
+  
+! #if !defined(TUKLIB_DOSLIKE) && !defined(_AIX) && !defined(__QNX__)
+! 	// On AIX, this would fail with EBADF.
+          // On QNX, this would fail with EINVAL.
+  	if (fsync(pair->dir_fd)) {
+  		message_error(_("%s: Synchronizing the directory of "
+--- 496,504 ----
+  		return true;
+  	}
+  
+! #if !defined(TUKLIB_DOSLIKE) && !defined(_AIX) && !defined(__QNX__) \
+! 		&& !defined(__sgi)
+! 	// On AIX and IRIX, this would fail with EBADF.
+          // On QNX, this would fail with EINVAL.
+  	if (fsync(pair->dir_fd)) {
+  		message_error(_("%s: Synchronizing the directory of "
