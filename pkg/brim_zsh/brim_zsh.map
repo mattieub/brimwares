@@ -1,0 +1,9 @@
+# brim_zsh: file -> subsystem (first match wins)
+# the shell (every module built in) and its function library
+^usr/brimbelle/bin/	brim_zsh.sw.eoe
+^usr/brimbelle/share/zsh/	brim_zsh.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_zsh.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_zsh.opt.relnotes	norqs
+^usr/brimbelle/src/brim_zsh/.*\.patch$	brim_zsh.opt.patches	norqs
+^usr/brimbelle/src/	brim_zsh.opt.src	norqs
+^usr/brimbelle/dist/	brim_zsh.opt.dist	norqs

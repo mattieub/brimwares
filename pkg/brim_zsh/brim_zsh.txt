@@ -1,0 +1,157 @@
+PACKAGE NAME:
+-------------
+
+brim_zsh
+
+
+SOURCE/VERSION:
+---------------
+
+zsh-5.9.2 / 1
+https://www.zsh.org/pub/zsh-5.9.2.tar.xz
+SHA-256 36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
+(the same from the SourceForge mirror; the GPG signature was not
+checked: no gpg on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/zsh, zsh-5.9.2                    (brim_zsh.sw.eoe)
+  /usr/brimbelle/share/zsh/5.9.2/functions, help, scripts
+  /usr/brimbelle/share/man/man1/zsh*.1           (brim_zsh.man.manpages)
+
+Every module is built into the binary (there is no lib/zsh): zsh/regex
+(=~), zsh/pcre (PCRE2, with setopt rematchpcre), zsh/system, zsh/stat,
+zsh/mathfunc, zsh/zpty, zsh/curses, zsh/datetime, zsh/net/socket,
+zsh/net/tcp, zsh/zftp, zsh/mapfile, zsh/terminfo... All but zsh/attr
+and zsh/cap (Linux only), zsh/db/gdbm (no gdbm) and zsh/example.
+
+zsh reads its global startup files in /usr/brimbelle/etc (zshenv,
+zprofile, zshrc, zlogin, zlogout); the package installs none.
+
+To make it a login shell: IRIX has no chsh, and the 7th field of
+/etc/passwd is changed by hand (keep a copy, and a root session open).
+Also add /usr/brimbelle/bin/zsh to /etc/shells for the programs that
+check it (ftpd...).
+
+IRIX has no UTF-8 locale: in the C locale, IRIX uses ISO 8859-1
+($langinfo[CODESET]).
+
+Some SSH clients do not send VSUSP: the pty then has "susp = ^@" and
+Ctrl-Z does nothing. In ~/.zshrc (Mattieu's notes):
+  if [[ -o interactive && -t 0 ]]; then
+    stty susp '^Z' dsusp '^Y' 2>/dev/null
+  fi
+
+Remove the ~/.zcompdump* files of another zsh before the first
+compinit.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_zsh.build.sh (brim_zsh.opt.dist) and
+/usr/brimbelle/src/brim_zsh/zsh-5.9.2-irix.patch (brim_zsh.opt.patches).
+
+Built with MIPSpro, brim_bash, brim_gmake and brim_xz, against
+brim_ncurses, brim_pcre2 and brim_libiconv: nothing of Nekoware or
+freeware is used to build it. It follows Mattieu's notes, made with gcc
+and static libraries; brim_zsh uses the shared libraries of the brim
+packages instead.
+
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+  CPPFLAGS="-I/usr/brimbelle/include/ncursesw -I/usr/brimbelle/include" \
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --enable-etcdir=/usr/brimbelle/etc \
+      --with-term-lib=ncursesw --disable-dynamic --disable-gdbm \
+      --enable-pcre --disable-cap
+  sed -e '/gdbm/b' -e '/zsh\/cap /b' -e '/zsh\/attr /b' -e '/zsh\/example /b' \
+      -e 's/link=no/link=static/' config.modules.orig > config.modules
+  gmake prep && gmake && gmake install DESTDIR=...
+
+With --disable-dynamic, configure leaves the modules that are not built
+in at link=no: the sed builds them in (Mattieu's notes).
+
+When its prefix is not /usr/local, zsh puts /usr/local/share/zsh/
+site-functions first in fpath: build.sh empties fixed_sitefndir (gmake
+fixed_sitefndir=), so that brim_zsh does not load functions from
+/usr/local. fpath starts with /usr/brimbelle/share/zsh/site-functions
+(not created by the package), then the function library.
+
+configure finds GNU libiconv (ICONV_FROM_LIBICONV) and PCRE2
+(HAVE_PCRE2_H, HAVE_PCRE2_COMPILE_8). With the IRIX iconv, the test
+A03quoting fails (Mattieu's notes).
+
+The patch (Mattieu's):
+  - Src/jobs.c: IRIX has a prctl() of its own, without PR_SET_NAME;
+    "jobs -Z" does not rename the process for the kernel.
+  - Src/Modules/datetime.c: "strftime fmt epoch nsec" reported a false
+    "no such file or directory": localtime() leaves errno at ENOENT on
+    IRIX, and errno was not reset before converting the nanoseconds.
+    This bug is not IRIX-specific.
+
+bin/zsh-5.9.2 is a symbolic link to zsh (a hard link in the original
+install, which inst would ship twice).
+
+
+TESTS:
+------
+
+gmake check: 50 test scripts pass, 10 fail, 4 are skipped; exactly the
+results of Mattieu's gcc build, but X04zlehighlight, which hangs for
+ever in zpty on IRIX and is left out. The failures, known and harmless:
+  B03print         the IRIX printf prints -0.0 as 0.0
+  D04parameter     ${(#X):-0x80} should fail in the C locale, but the
+                   IRIX C locale is ISO 8859-1, where U+0080 is valid
+  V08zpty          line endings of the IRIX ptys; the module works
+  W02jobs, W03jobparameters, X02zlevi, X03zlebindkey, Y01completion,
+  Y02compmatch, Y03arguments
+                   driven through zpty, they fail with V08; completion,
+                   vi mode and jobs were checked by hand (Mattieu)
+Skipped: D07multibyte and V07pcre (no UTF-8 locale), V11db_gdbm (no
+gdbm), P01privileged (needs root).
+The tests ran with TMPPREFIX in the build directory (they write in
+/tmp/zsh by default).
+
+By hand, with the staged zsh: Mattieu's PCRE2 checks give his results
+  zmodload zsh/pcre; pcre_compile -i "^h(el+)o\s+(\w+)$"
+  pcre_match -- "HELLO world"      -> HELLO world / ELL / world
+  setopt rematchpcre
+  [[ abc123 =~ "^[a-z]+(?=\d)" ]]  -> abc
+every module listed above loads; strftime with nanoseconds gives no
+false error; is-at-least and zmv autoload from the function library.
+$'é' gives the UTF-8 bytes in the C locale, as Mattieu's build does.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses (libncursesw.so.6 and its terminfo), brim_pcre2
+(libpcre2-8.so.1) and brim_libiconv (libiconv.so.3), all three in
+/usr/brimbelle/lib32. No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+zsh is under a BSD-like license (see LICENCE in the source); some
+functions are under the GPL.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.9.2 / 1    Mattieu (brimbelle)

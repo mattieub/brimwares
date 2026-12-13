@@ -1,0 +1,21 @@
+--- Src/jobs.c.orig	Mon Dec  7 21:51:31 2026
++++ Src/jobs.c	Mon Dec  7 21:52:07 2026
+@@ -2356,7 +2356,7 @@
+ 	memset(hackzero + len, 0, hackspace - len);
+ #endif
+ 
+-#ifdef HAVE_PRCTL
++#if defined(HAVE_PRCTL) && defined(PR_SET_NAME)
+ 	/* try to change /proc/$$/comm which will *
+ 	 * be used when checking with "ps -e"  */
+ #include <sys/prctl.h>
+--- Src/Modules/datetime.c.orig	Mon Dec  7 22:40:13 2026
++++ Src/Modules/datetime.c	Mon Dec  7 22:40:19 2026
+@@ -141,6 +141,7 @@
+ 
+ 	ts.tv_nsec = 0L;
+ 	if (argv[2]) {
++            errno = 0;
+ 	    ts.tv_nsec = (long)zstrtol(argv[2], &endptr, 10);
+ 	    if (errno != 0) {
+ 		zwarnnam(nam, "%s: %e", argv[2], errno);

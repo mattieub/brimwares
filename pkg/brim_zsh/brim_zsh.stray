@@ -1,0 +1,15 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/bin/zsh$	# DEFAULT_PATH = getconf CS_PATH of IRIX (command -p); $path when PATH is unset
+usr/brimbelle/share/zsh/5\.9\.2/functions/VCS_INFO_get_data_svn$	# comment: where an error code comes from
+usr/brimbelle/share/zsh/5\.9\.2/functions/test-repo-git-rebase-(apply|merge)$	# #! line of a function file (unused when autoloaded)
+usr/brimbelle/share/zsh/5\.9\.2/functions/compaudit$	# /usr/local/* among the directories it checks
+usr/brimbelle/share/zsh/5\.9\.2/functions/_complete_tag$	# comment, example command
+usr/brimbelle/share/zsh/5\.9\.2/functions/_open$	# completion candidates
+usr/brimbelle/share/zsh/5\.9\.2/functions/_gcc$	# completion candidates (library path)
+usr/brimbelle/share/zsh/5\.9\.2/functions/_stow$	# description of stow's default target
+usr/brimbelle/share/zsh/5\.9\.2/functions/_units$	# places where units.dat may be
+usr/brimbelle/share/zsh/5\.9\.2/functions/_path_files$	# comment, example
+usr/brimbelle/share/zsh/5\.9\.2/functions/_urls$	# comment, example zstyle
+usr/brimbelle/share/zsh/5\.9\.2/functions/_setxkbmap$	# default XDG_DATA_DIRS
+usr/brimbelle/share/zsh/5\.9\.2/functions/_urxvt$	# places where urxvt extensions may be
+usr/brimbelle/share/man/man1/zsh(contrib|expn|misc|modules|options|param)\.1$	# examples in the manual
