@@ -14,7 +14,11 @@ PATH=$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
 
 rm -rf $W
-mkdir -p $W
+mkdir -p $W/tmp
+# the compilers (MIPSpro: /tmp, gcc: /var/tmp) and the tests write their
+# temporary files in TMPDIR
+TMPDIR=$W/tmp
+export TMPDIR
 cd $W
 gzip -dc $D/dl/bash-$V.tar.gz | tar xf -
 cd bash-$V
@@ -34,12 +38,12 @@ find . -name '*.orig' -print | xargs rm -f
 #   keeps its own environment list anyway.
 # --without-bash-malloc: the IRIX malloc.
 bash_cv_getenv_redef=no \
-CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+CC=c99 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
 /bin/sh ./configure --prefix=$B --libdir=$B/lib32 --disable-nls \
 	--without-bash-malloc
 # MIPSpro 7.4.4m -O2 miscompiles subst.c: $( ) and $(( )) lose the first
 # character of their text ("echo" runs "cho"). -O1 (and -O0) are right.
-gmake subst.o CFLAGS="-n32 -mips4 -O1 -diag_error 1035,1196"
+gmake subst.o CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O1 -diag_error 1035,1196"
 gmake
 
 # the test driver (gmake check) runs run-all with /bin/sh, which cannot

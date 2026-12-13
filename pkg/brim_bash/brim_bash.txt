@@ -7,7 +7,7 @@ brim_bash
 SOURCE/VERSION:
 ---------------
 
-bash-5.3 with the official patches bash53-001 to bash53-020 (5.3.20) / 1
+bash-5.3 with the official patches bash53-001 to bash53-020 (5.3.20) / 2
 https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
 SHA-256 0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba
 https://ftp.gnu.org/gnu/bash/bash-5.3-patches/bash53-001 ... bash53-020
@@ -19,7 +19,8 @@ IRIX/COMPILER VERSION:
 ----------------------
 
 IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
-R12000, R14000 or R16000 system)
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
 
 
 INSTALLATION:
@@ -59,16 +60,23 @@ Patch in /usr/brimbelle/src/brim_bash (brim_bash.opt.patches):
       /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/usr/bin/X11
       instead of /usr/local/bin:...:. and the loadable builtins are looked
       for in /usr/brimbelle/lib32/bash.
+      lib/readline/complete.c (5.3.20-2): the IRIX printf knows no %zd
+      (it writes spaces without end): the readline command
+      export-completions (bound to no key by default) printed the number
+      of completions with it; %ld and a cast instead. The only other %zu
+      of bash given to the libc printf is a warning for an input line
+      longer than SIZE_MAX, which cannot happen in n32.
 
 Built with MIPSpro, the IRIX tools and brim_gmake: nothing of Nekoware
 or freeware is used.
 
   PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
   bash_cv_getenv_redef=no CC=c99 \
-  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196" LDFLAGS=-n32 \
   /bin/sh ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
       --disable-nls --without-bash-malloc
-  gmake subst.o CFLAGS="-n32 -mips4 -O1 -diag_error 1035,1196"
+  gmake subst.o CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O1 \
+      -diag_error 1035,1196"
   gmake && gmake install DESTDIR=...
 
 bash_cv_getenv_redef=no: the IRIX putenv() takes a const char *, which
@@ -128,3 +136,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 5.3.20 / 1   Mattieu (brimbelle)
+5.3.20 / 2   Mattieu (brimbelle)

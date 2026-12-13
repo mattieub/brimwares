@@ -1,4 +1,4 @@
-# tardist 5.3.20-1
+# tardist 5.3.20-2
 product brim_bash
     id "GNU bash 5.3.20 shell"
     image sw
