@@ -111,7 +111,9 @@ To check after installation (Mattieu's notes):
   doas id                           wrong password: Authentication failed
   doas -u nobody id                 Operation not permitted
   tail /var/adm/SYSLOG              "doas: <user> ran command ... as root"
-Mattieu's build of this source and patch passed them (with gcc 4.7.1).
+Mattieu's notes give these results for his build of the same source
+and patch (Nekoware gcc 4.7.1, -march=r12000), which needs the same
+libraries (libcrypt, libm, libc).
 
 
 
