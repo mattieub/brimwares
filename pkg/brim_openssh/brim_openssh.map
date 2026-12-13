@@ -1,0 +1,20 @@
+# brim_openssh: file -> subsystem (first match wins)
+# server: sshd and the programs it runs, its configuration
+^usr/brimbelle/sbin/sshd$	brim_openssh.sw.server
+^usr/brimbelle/libexec/sshd-(session|auth)$	brim_openssh.sw.server
+^usr/brimbelle/libexec/sftp-server$	brim_openssh.sw.server
+^usr/brimbelle/etc/ssh/sshd_config$	brim_openssh.sw.server	config(suggest) norqs
+^usr/brimbelle/etc/ssh/moduli$	brim_openssh.sw.server	config(update) norqs
+# start script, rc links, chkconfig flag (off when installed, kept on updates)
+^etc/init\.d/brim_sshd$	brim_openssh.sw.server	norqs
+^etc/rc[02]\.d/[SK][0-9][0-9]brim_sshd$	brim_openssh.sw.server	norqs
+^etc/config/brim_sshd$	brim_openssh.sw.server	config(noupdate) norqs
+# client: ssh, scp, sftp, the key tools and agent, their helpers
+^usr/brimbelle/bin/	brim_openssh.sw.client
+^usr/brimbelle/libexec/	brim_openssh.sw.client
+^usr/brimbelle/etc/ssh/ssh_config$	brim_openssh.sw.client	config(suggest) norqs
+^usr/brimbelle/share/man/	brim_openssh.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_openssh.opt.relnotes	norqs
+^usr/brimbelle/src/brim_openssh/.*\.patch$	brim_openssh.opt.patches	norqs
+^usr/brimbelle/src/	brim_openssh.opt.src	norqs
+^usr/brimbelle/dist/	brim_openssh.opt.dist	norqs

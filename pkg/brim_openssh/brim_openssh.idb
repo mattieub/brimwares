@@ -1,0 +1,45 @@
+f 0644 root sys etc/config/brim_sshd etc/config/brim_sshd brim_openssh.sw.server config(noupdate) norqs
+f 0755 root sys etc/init.d/brim_sshd etc/init.d/brim_sshd brim_openssh.sw.server norqs
+l 0755 root sys etc/rc0.d/K02brim_sshd etc/rc0.d/K02brim_sshd brim_openssh.sw.server norqs symval(../init.d/brim_sshd)
+l 0755 root sys etc/rc2.d/S98brim_sshd etc/rc2.d/S98brim_sshd brim_openssh.sw.server norqs symval(../init.d/brim_sshd)
+f 0755 root sys usr/brimbelle/bin/scp usr/brimbelle/bin/scp brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/sftp usr/brimbelle/bin/sftp brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/ssh usr/brimbelle/bin/ssh brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/ssh-add usr/brimbelle/bin/ssh-add brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/ssh-agent usr/brimbelle/bin/ssh-agent brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/ssh-keygen usr/brimbelle/bin/ssh-keygen brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/bin/ssh-keyscan usr/brimbelle/bin/ssh-keyscan brim_openssh.sw.client
+f 0644 root sys usr/brimbelle/dist/brim_openssh.build.sh usr/brimbelle/dist/brim_openssh.build.sh brim_openssh.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_openssh.idb usr/brimbelle/dist/brim_openssh.idb brim_openssh.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_openssh.map usr/brimbelle/dist/brim_openssh.map brim_openssh.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_openssh.spec usr/brimbelle/dist/brim_openssh.spec brim_openssh.opt.dist norqs
+f 0644 root sys usr/brimbelle/etc/ssh/moduli usr/brimbelle/etc/ssh/moduli brim_openssh.sw.server config(update) norqs
+f 0644 root sys usr/brimbelle/etc/ssh/ssh_config usr/brimbelle/etc/ssh/ssh_config brim_openssh.sw.client config(suggest) norqs
+f 0644 root sys usr/brimbelle/etc/ssh/sshd_config usr/brimbelle/etc/ssh/sshd_config brim_openssh.sw.server config(suggest) norqs
+f 0755 root sys usr/brimbelle/libexec/sftp-server usr/brimbelle/libexec/sftp-server brim_openssh.sw.server
+f 0755 root sys usr/brimbelle/libexec/ssh-keysign usr/brimbelle/libexec/ssh-keysign brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/libexec/ssh-pkcs11-helper usr/brimbelle/libexec/ssh-pkcs11-helper brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/libexec/ssh-sk-helper usr/brimbelle/libexec/ssh-sk-helper brim_openssh.sw.client
+f 0755 root sys usr/brimbelle/libexec/sshd-auth usr/brimbelle/libexec/sshd-auth brim_openssh.sw.server
+f 0755 root sys usr/brimbelle/libexec/sshd-session usr/brimbelle/libexec/sshd-session brim_openssh.sw.server
+f 0644 root sys usr/brimbelle/relnotes/brim_openssh.txt usr/brimbelle/relnotes/brim_openssh.txt brim_openssh.opt.relnotes norqs
+f 0755 root sys usr/brimbelle/sbin/sshd usr/brimbelle/sbin/sshd brim_openssh.sw.server
+f 0644 root sys usr/brimbelle/share/man/man1/scp.1 usr/brimbelle/share/man/man1/scp.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sftp.1 usr/brimbelle/share/man/man1/sftp.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ssh-add.1 usr/brimbelle/share/man/man1/ssh-add.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ssh-agent.1 usr/brimbelle/share/man/man1/ssh-agent.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ssh-keygen.1 usr/brimbelle/share/man/man1/ssh-keygen.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ssh-keyscan.1 usr/brimbelle/share/man/man1/ssh-keyscan.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ssh.1 usr/brimbelle/share/man/man1/ssh.1 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/moduli.5 usr/brimbelle/share/man/man5/moduli.5 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/ssh_config.5 usr/brimbelle/share/man/man5/ssh_config.5 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/sshd_config.5 usr/brimbelle/share/man/man5/sshd_config.5 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/sftp-server.8 usr/brimbelle/share/man/man8/sftp-server.8 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/ssh-keysign.8 usr/brimbelle/share/man/man8/ssh-keysign.8 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/ssh-pkcs11-helper.8 usr/brimbelle/share/man/man8/ssh-pkcs11-helper.8 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/ssh-sk-helper.8 usr/brimbelle/share/man/man8/ssh-sk-helper.8 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/sshd.8 usr/brimbelle/share/man/man8/sshd.8 brim_openssh.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/brim_sshd.init usr/brimbelle/src/brim_openssh/brim_sshd.init brim_openssh.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2-auth-passwd.patch usr/brimbelle/src/brim_openssh/openssh-10.6p2-auth-passwd.patch brim_openssh.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2-printf-zu.patch usr/brimbelle/src/brim_openssh/openssh-10.6p2-printf-zu.patch brim_openssh.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2.tar.gz usr/brimbelle/src/brim_openssh/openssh-10.6p2.tar.gz brim_openssh.opt.src norqs

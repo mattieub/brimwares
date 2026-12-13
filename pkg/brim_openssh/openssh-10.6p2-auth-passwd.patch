@@ -1,0 +1,6 @@
+--- openssh-10.6p2/auth-passwd.c.orig
++++ openssh-10.6p2/auth-passwd.c
+@@ -58,2 +58,3 @@
+ #include "auth-options.h"
++#include <stdlib.h>
+

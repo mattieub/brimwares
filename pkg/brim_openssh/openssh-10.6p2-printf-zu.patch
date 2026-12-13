@@ -1,0 +1,238 @@
+openssh-10.6p2-printf-zu.patch (brimbelle)
+
+The IRIX libc printf family knows no z, t or j length modifier: with
+%zu, snprintf fills its whole buffer with spaces and printf/fprintf
+write without end (ssh-keygen -r host -g printed its own memory).
+OpenSSH formats its messages with its own vsnprintf (BROKEN_SNPRINTF),
+but calls the libc printf/fprintf directly in a few places: %lu and a
+cast to u_long instead (size_t is 32 bits in n32, 64 in n64, as long).
+Code compiled only for debugging (TEST in hmac.c, DEBUG_SK,
+SSHBUF_DEBUG) is left as is.
+
+Apply with: patch -p1 < openssh-10.6p2-printf-zu.patch
+
+diff -c -r a/dns.c b/dns.c
+*** a/dns.c	Thu Nov  5 00:57:26 2026
+--- b/dns.c	Sun Dec 13 05:05:41 2026
+***************
+*** 312,320 ****
+  		if (dns_read_key(&rdata_pubkey_algorithm, &rdata_digest_type,
+  		    &rdata_digest, &rdata_digest_len, key)) {
+  			if (generic) {
+! 				fprintf(f, "%s IN TYPE%d \\# %zu %02x %02x ",
+  				    hostname, DNS_RDATATYPE_SSHFP,
+! 				    2 + rdata_digest_len,
+  				    rdata_pubkey_algorithm, rdata_digest_type);
+  			} else {
+  				fprintf(f, "%s IN SSHFP %d %d ", hostname,
+--- 312,320 ----
+  		if (dns_read_key(&rdata_pubkey_algorithm, &rdata_digest_type,
+  		    &rdata_digest, &rdata_digest_len, key)) {
+  			if (generic) {
+! 				fprintf(f, "%s IN TYPE%d \\# %lu %02x %02x ",
+  				    hostname, DNS_RDATATYPE_SSHFP,
+! 				    (u_long)(2 + rdata_digest_len),
+  				    rdata_pubkey_algorithm, rdata_digest_type);
+  			} else {
+  				fprintf(f, "%s IN SSHFP %d %d ", hostname,
+diff -c -r a/regress/unittests/kex/test_kex.c b/regress/unittests/kex/test_kex.c
+*** a/regress/unittests/kex/test_kex.c	Thu Nov  5 00:57:26 2026
+--- b/regress/unittests/kex/test_kex.c	Sun Dec 13 05:05:41 2026
+***************
+*** 43,49 ****
+  			return 0;
+  		buf = ssh_output_ptr(from, &len);
+  		if (do_debug)
+! 			printf("%zu", len);
+  		if (len == 0)
+  			return 0;
+  		if ((r = ssh_output_consume(from, len)) != 0 ||
+--- 43,49 ----
+  			return 0;
+  		buf = ssh_output_ptr(from, &len);
+  		if (do_debug)
+! 			printf("%lu", (u_long)len);
+  		if (len == 0)
+  			return 0;
+  		if ((r = ssh_output_consume(from, len)) != 0 ||
+diff -c -r a/regress/unittests/test_helper/fuzz.c b/regress/unittests/test_helper/fuzz.c
+*** a/regress/unittests/test_helper/fuzz.c	Thu Nov  5 00:57:26 2026
+--- b/regress/unittests/test_helper/fuzz.c	Sun Dec 13 05:05:41 2026
+***************
+*** 157,163 ****
+  	size_t i, j;
+  
+  	for (i = 0; i < len; i += 16) {
+! 		fprintf(stderr, "%.4zd: ", i);
+  		for (j = i; j < i + 16; j++) {
+  			if (j < len)
+  				fprintf(stderr, "%02x ", p[j]);
+--- 157,163 ----
+  	size_t i, j;
+  
+  	for (i = 0; i < len; i += 16) {
+! 		fprintf(stderr, "%.4ld: ", (long)i);
+  		for (j = i; j < i + 16; j++) {
+  			if (j < len)
+  				fprintf(stderr, "%02x ", p[j]);
+***************
+*** 187,195 ****
+  		abort();
+  	}
+  	fputs(buf, stderr);
+! 	fprintf(stderr, "fuzz original %p len = %zu\n", fuzz->seed, fuzz->slen);
+  	dump(fuzz->seed, fuzz->slen);
+! 	fprintf(stderr, "fuzz context %p len = %zu\n", fuzz, fuzz_len(fuzz));
+  	dump(fuzz_ptr(fuzz), fuzz_len(fuzz));
+  }
+  
+--- 187,197 ----
+  		abort();
+  	}
+  	fputs(buf, stderr);
+! 	fprintf(stderr, "fuzz original %p len = %lu\n", fuzz->seed,
+! 	    (u_long)fuzz->slen);
+  	dump(fuzz->seed, fuzz->slen);
+! 	fprintf(stderr, "fuzz context %p len = %lu\n", fuzz,
+! 	    (u_long)fuzz_len(fuzz));
+  	dump(fuzz_ptr(fuzz), fuzz_len(fuzz));
+  }
+  
+diff -c -r a/regress/unittests/test_helper/test_helper.c b/regress/unittests/test_helper/test_helper.c
+*** a/regress/unittests/test_helper/test_helper.c	Thu Nov  5 00:57:26 2026
+--- b/regress/unittests/test_helper/test_helper.c	Sun Dec 13 05:05:41 2026
+***************
+*** 416,423 ****
+  	r = strcmp(aa1, aa2);
+  	TEST_CHECK_INT(r, pred);
+  	test_header(file, line, a1, a2, "STRING", pred);
+! 	fprintf(stderr, "%12s = %s (len %zu)\n", a1, aa1, strlen(aa1));
+! 	fprintf(stderr, "%12s = %s (len %zu)\n", a2, aa2, strlen(aa2));
+  	test_die();
+  }
+  
+--- 416,423 ----
+  	r = strcmp(aa1, aa2);
+  	TEST_CHECK_INT(r, pred);
+  	test_header(file, line, a1, a2, "STRING", pred);
+! 	fprintf(stderr, "%12s = %s (len %lu)\n", a1, aa1, (u_long)strlen(aa1));
+! 	fprintf(stderr, "%12s = %s (len %lu)\n", a2, aa2, (u_long)strlen(aa2));
+  	test_die();
+  }
+  
+***************
+*** 440,447 ****
+  	test_header(file, line, a1, a2, "STRING", pred);
+  	aa1_tohex = tohex(aa1, MINIMUM(l, 256));
+  	aa2_tohex = tohex(aa2, MINIMUM(l, 256));
+! 	fprintf(stderr, "%12s = %s (len %zu)\n", a1, aa1_tohex, l);
+! 	fprintf(stderr, "%12s = %s (len %zu)\n", a2, aa2_tohex, l);
+  	free(aa1_tohex);
+  	free(aa2_tohex);
+  	test_die();
+--- 440,447 ----
+  	test_header(file, line, a1, a2, "STRING", pred);
+  	aa1_tohex = tohex(aa1, MINIMUM(l, 256));
+  	aa2_tohex = tohex(aa2, MINIMUM(l, 256));
+! 	fprintf(stderr, "%12s = %s (len %lu)\n", a1, aa1_tohex, (u_long)l);
+! 	fprintf(stderr, "%12s = %s (len %lu)\n", a2, aa2_tohex, (u_long)l);
+  	free(aa1_tohex);
+  	free(aa2_tohex);
+  	test_die();
+***************
+*** 479,486 ****
+  	TEST_CHECK_INT(r, pred);
+  	test_header(file, line, a1, NULL, "MEM_ZERO", pred);
+  	aa1_tohex = tohex(aa1, MINIMUM(l, 20));
+! 	fprintf(stderr, "%20s = %s%s (len %zu)\n", a1,
+! 	    aa1_tohex, l > 20 ? "..." : "", l);
+  	free(aa1_tohex);
+  	snprintf(tmp, sizeof(tmp), "(%s)[%zu]", a1, where);
+  	fprintf(stderr, "%20s = 0x%02x (expected 0x%02x)\n", tmp,
+--- 479,486 ----
+  	TEST_CHECK_INT(r, pred);
+  	test_header(file, line, a1, NULL, "MEM_ZERO", pred);
+  	aa1_tohex = tohex(aa1, MINIMUM(l, 20));
+! 	fprintf(stderr, "%20s = %s%s (len %lu)\n", a1,
+! 	    aa1_tohex, l > 20 ? "..." : "", (u_long)l);
+  	free(aa1_tohex);
+  	snprintf(tmp, sizeof(tmp), "(%s)[%zu]", a1, where);
+  	fprintf(stderr, "%20s = 0x%02x (expected 0x%02x)\n", tmp,
+***************
+*** 505,512 ****
+  {
+  	TEST_CHECK(aa1, aa2, pred);
+  	test_header(file, line, a1, a2, "SIZE_T", pred);
+! 	fprintf(stderr, "%12s = %zu\n", a1, aa1);
+! 	fprintf(stderr, "%12s = %zu\n", a2, aa2);
+  	test_die();
+  }
+  
+--- 505,512 ----
+  {
+  	TEST_CHECK(aa1, aa2, pred);
+  	test_header(file, line, a1, a2, "SIZE_T", pred);
+! 	fprintf(stderr, "%12s = %lu\n", a1, (u_long)aa1);
+! 	fprintf(stderr, "%12s = %lu\n", a2, (u_long)aa2);
+  	test_die();
+  }
+  
+diff -c -r a/ssh-keygen.c b/ssh-keygen.c
+*** a/ssh-keygen.c	Thu Nov  5 00:57:26 2026
+--- b/ssh-keygen.c	Sun Dec 13 05:05:41 2026
+***************
+*** 2119,2126 ****
+  			printf("\n");
+  		} else if (sshbuf_len(option) > 0) {
+  			hex = sshbuf_dtob16(option);
+! 			printf(" UNKNOWN OPTION: %s (len %zu)\n",
+! 			    hex, sshbuf_len(option));
+  			sshbuf_reset(option);
+  			free(hex);
+  		} else
+--- 2119,2126 ----
+  			printf("\n");
+  		} else if (sshbuf_len(option) > 0) {
+  			hex = sshbuf_dtob16(option);
+! 			printf(" UNKNOWN OPTION: %s (len %lu)\n",
+! 			    hex, (u_long)sshbuf_len(option));
+  			sshbuf_reset(option);
+  			free(hex);
+  		} else
+diff -c -r a/sshbuf-misc.c b/sshbuf-misc.c
+*** a/sshbuf-misc.c	Thu Nov  5 00:57:26 2026
+--- b/sshbuf-misc.c	Sun Dec 13 05:05:41 2026
+***************
+*** 41,47 ****
+  	const u_char *p = (const u_char *)s;
+  
+  	for (i = 0; i < len; i += 16) {
+! 		fprintf(f, "%.4zu: ", i);
+  		for (j = i; j < i + 16; j++) {
+  			if (j < len)
+  				fprintf(f, "%02x ", p[j]);
+--- 41,47 ----
+  	const u_char *p = (const u_char *)s;
+  
+  	for (i = 0; i < len; i += 16) {
+! 		fprintf(f, "%.4lu: ", (u_long)i);
+  		for (j = i; j < i + 16; j++) {
+  			if (j < len)
+  				fprintf(f, "%02x ", p[j]);
+***************
+*** 64,70 ****
+  void
+  sshbuf_dump(const struct sshbuf *buf, FILE *f)
+  {
+! 	fprintf(f, "buffer len = %zu\n", sshbuf_len(buf));
+  	sshbuf_dump_data(sshbuf_ptr(buf), sshbuf_len(buf), f);
+  }
+  
+--- 64,70 ----
+  void
+  sshbuf_dump(const struct sshbuf *buf, FILE *f)
+  {
+! 	fprintf(f, "buffer len = %lu\n", (u_long)sshbuf_len(buf));
+  	sshbuf_dump_data(sshbuf_ptr(buf), sshbuf_len(buf), f);
+  }
+  

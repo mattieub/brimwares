@@ -1,0 +1,68 @@
+#!/bin/sh
+#
+# Start or stop the OpenSSH server of brimbelle (brim_openssh).
+#
+# Started at boot when the chkconfig flag brim_sshd is on. It is off when
+# installed: only one sshd can listen on port 22, so turn the other one off
+# first (chkconfig openssh off, chkconfig neko_sshd off...).
+# Options for sshd, on one line: /etc/config/brim_sshd.options
+# (for instance: -p 2222). Configuration: /usr/brimbelle/etc/ssh.
+#
+# Based on Mattieu's /etc/init.d/openssh.
+
+IS_ON=/etc/chkconfig
+B=/usr/brimbelle
+SSHD=$B/sbin/sshd
+KEYGEN=$B/bin/ssh-keygen
+CONFIG=/etc/config
+# a PID file of its own: /var/run/sshd.pid may be the one of another sshd
+PIDFILE=/var/run/brim_sshd.pid
+
+if $IS_ON brim_sshd; then
+    for f in openssh neko_sshd sshd; do
+        if test -f $CONFIG/$f && $IS_ON $f; then
+            echo "brim_sshd: warning: $f is on too (port 22 conflict)" 1>&2
+        fi
+    done
+fi
+
+start_sshd() {
+    # host keys of every default type that is missing (first start)
+    $KEYGEN -A || return 1
+    $SSHD -t || { echo "brim_sshd: configuration check failed, not starting" 1>&2; return 1; }
+    if [ -r $CONFIG/brim_sshd.options ]; then
+        $SSHD -o PidFile=$PIDFILE `cat $CONFIG/brim_sshd.options`
+    else
+        $SSHD -o PidFile=$PIDFILE
+    fi
+}
+
+# only the master process (PID file): the sessions in progress go on
+stop_sshd() {
+    if [ -r $PIDFILE ]; then
+        kill -TERM `cat $PIDFILE`
+    fi
+}
+
+case "$1" in
+    start)
+        if $IS_ON brim_sshd && test -x $SSHD; then
+            start_sshd
+        fi
+        ;;
+    stop)
+        if $IS_ON brim_sshd; then
+            stop_sshd
+        fi
+        ;;
+    restart)
+        if $IS_ON brim_sshd && test -x $SSHD; then
+            stop_sshd
+            sleep 1
+            start_sshd
+        fi
+        ;;
+    *)
+        echo "usage: $0 {start|stop|restart}"
+        ;;
+esac

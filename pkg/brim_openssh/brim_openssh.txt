@@ -1,0 +1,280 @@
+PACKAGE NAME:
+-------------
+
+brim_openssh
+
+
+SOURCE/VERSION:
+---------------
+
+openssh-10.6p2 / 1
+https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz
+SHA-256 9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+(the same from cdn.openbsd.org and ftp.lip6.fr; the .asc signature is
+good with the OpenSSH release key, RELEASE_KEY.asc, Damien Miller,
+7168 B983 815A 5EEF 59A4 ADFD 2A3F 414E 7360 60BA, checked with sqv on
+another system: IRIX has no OpenPGP tool. 10.6p2 is the latest release.)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / brim_gcc 4.7.4, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  brim_openssh.sw.client:
+    /usr/brimbelle/bin/ssh, scp, sftp, ssh-add, ssh-agent, ssh-keygen,
+        ssh-keyscan
+    /usr/brimbelle/libexec/ssh-keysign (not setuid), ssh-pkcs11-helper,
+        ssh-sk-helper (PKCS#11 and FIDO keys are not supported: these
+        two refuse)
+    /usr/brimbelle/etc/ssh/ssh_config
+  brim_openssh.sw.server:
+    /usr/brimbelle/sbin/sshd
+    /usr/brimbelle/libexec/sshd-session, sshd-auth, sftp-server
+    /usr/brimbelle/etc/ssh/sshd_config, moduli
+    /etc/init.d/brim_sshd (start script), /etc/rc2.d/S98brim_sshd,
+        /etc/rc0.d/K02brim_sshd
+    /etc/config/brim_sshd (chkconfig flag, off when installed)
+  brim_openssh.man.manpages: the man pages (man1, man5, man8)
+
+Both subsystems are installed by default. ssh_config and sshd_config
+are config(suggest): an edited copy is kept, and the new one installed
+as .N beside it; moduli is config(update). The chkconfig flag is
+config(noupdate): an update keeps its value.
+
+
+The configuration is in /usr/brimbelle/etc/ssh. The package installs
+no host key, and its start script does nothing while the chkconfig flag
+brim_sshd is off, as installed: set sshd up first (as root).
+
+1. Privilege separation: a user "sshd" (locked, shell /bin/false, home
+   /var/empty) and /var/empty owned by root, mode 700 or 755. The ones
+   of an earlier sshd (Nekoware or another) do.
+
+2. Host keys, in /usr/brimbelle/etc/ssh (mode 600, root): copy those of
+   the sshd in use, so that the clients keep their fingerprints, for
+   instance:
+     cp -p /usr/local/etc/ssh/ssh_host_*_key* /usr/brimbelle/etc/ssh/
+   before the first start, or make new ones:
+     /usr/brimbelle/bin/ssh-keygen -A
+   (the start script does it for the missing ones), and give in sshd_config only the HostKey lines of the keys to offer
+   (ML-DSA and Ed25519; RSA and ECDSA for old clients only), then
+     /usr/brimbelle/sbin/sshd -t
+
+3. PATH of the sessions: on IRIX sshd reads /etc/default/login, whose
+   PATH and SUPATH replace the built-in ones (see BUILD). The IRIX ones
+   end with ":", which puts the current directory in the PATH: remove
+   it (login on the console gains too), and add /usr/brimbelle/bin.
+
+4. Start, now and at boot:
+     chkconfig brim_sshd on
+     /etc/init.d/brim_sshd start
+   The script (after Mattieu's /etc/init.d/openssh) makes the missing
+   host keys (ssh-keygen -A), checks the configuration (sshd -t), gives
+   sshd the options of /etc/config/brim_sshd.options (one line, for
+   instance -p 2222) and keeps its PID in /var/run/brim_sshd.pid, not
+   in /var/run/sshd.pid, which may be another sshd's. stop and restart
+   stop only the master process: the sessions in progress go on
+   (/etc/init.d/neko_sshd stop runs "killall sshd", which cuts them).
+   It warns when the flag openssh, neko_sshd or sshd is on too: only
+   one sshd can listen on port 22.
+
+Switching from another sshd without losing the access, as root in a
+session of the old one:
+  echo -p 2222 > /etc/config/brim_sshd.options
+  chkconfig brim_sshd on
+  /etc/init.d/brim_sshd start
+open a session on port 2222 and keep it; in it:
+  chkconfig openssh off          (the flag and script of the old sshd)
+  /etc/init.d/openssh stop
+  rm /etc/config/brim_sshd.options
+  /etc/init.d/brim_sshd restart
+check a NEW connection on port 22, then close the session on 2222.
+
+ssh-keysign is installed without its setuid bit (mode 755): it only
+serves host-based authentication (EnableSSHKeysign, off by default).
+
+Compared with old sshd versions: PermitRootLogin prohibit-password (no
+root login by password), UseDNS no, no DSA keys, no DH group1, arcfour,
+CBC or MD5. Key exchange by default with ML-KEM (mlkem768x25519-sha256),
+then sntrup761x25519, curve25519 and ECDH; the finite field DH methods
+(diffie-hellman-group14/16/18, group-exchange) must be enabled with
+KexAlgorithms, on both sides, for clients without the others.
+
+On IRIX sshd puts each session in a new array session and job, and
+sets its project (WITH_IRIX_ARRAY, JOBS, PROJECT) and its audit records.
+There is no sandbox for the pre-authentication process (SANDBOX_NULL):
+privilege separation remains (user sshd, chroot to /var/empty).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_openssh.build.sh (brim_openssh.opt.dist)
+and the two patches in /usr/brimbelle/src/brim_openssh
+(brim_openssh.opt.patches); the start script is there too, as
+brim_sshd.init (brim_openssh.opt.src).
+
+Built with brim_gcc, brim_bash, brim_gmake and the IRIX tools, against
+the shared brim_libressl and brim_zlib: nothing of Nekoware or freeware
+is used to build it. gcc rather than MIPSpro, as for the other security
+tools (configure adds -ftrapv).
+
+  CC="gcc -mabi=n32 -mips4" CFLAGS="-O2 -std=gnu99 -mtune=r12000" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --sysconfdir=/usr/brimbelle/etc/ssh --with-privsep-path=/var/empty \
+      --with-xauth=/usr/bin/X11/xauth --without-pie --disable-pkcs11 \
+      --disable-security-key \
+      --with-default-path=/usr/sbin:/usr/bsd:/sbin:/usr/bin:/usr/bin/X11:/usr/brimbelle/bin \
+      --with-superuser-path=/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc:/usr/bin/X11:/usr/brimbelle/bin
+  gmake
+
+configure runs under bash. It finds the IRIX snprintf broken
+(BROKEN_SNPRINTF): OpenSSH formats its messages with its own
+vsnprintf. libcrypto.so of brim_libressl brings libpthread with it, so
+the -lpthread after -lcrypto of a static LibreSSL build is not needed.
+
+Patches:
+  - openssh-10.6p2-auth-passwd.patch (Mattieu's): auth-passwd.c calls
+    free() without <stdlib.h>.
+  - openssh-10.6p2-printf-zu.patch: the IRIX printf knows no %zu (it
+    writes spaces without end, and snprintf fills its buffer with
+    them). OpenSSH calls the libc printf/fprintf directly in a few
+    places: ssh-keygen -r host -g printed its own memory, and the
+    sshbuf_dump test stopped the unit tests. %lu and a cast instead, in
+    dns.c, ssh-keygen.c, sshbuf-misc.c and three test files. Debugging
+    code (TEST in hmac.c, DEBUG_SK, SSHBUF_DEBUG) is left as is.
+
+
+TESTS:
+------
+
+The OpenSSH regression suite, run by build.sh (CHECK=1) in the build
+tree: gmake file-tests, gmake unit, then each of the 97 LTESTS of
+regress/Makefile alone (gmake t-exec LTESTS=name) under a watchdog,
+with TEST_SHELL=/usr/brimbelle/bin/bash (the IRIX /bin/sh is not POSIX
+enough) and TMPDIR in the build directory:
+
+  file-tests: passed.
+  unit: passed, run alone after the loop (83 minutes here: a first run
+        was cut by a 30 minute watchdog, since raised to 4 hours):
+        test_sshbuf 121, test_sshkey 87, test_sshsig 5, test_authopt
+        146, test_bitmap 2, test_conversion 1, test_kex 332,
+        test_hostkeys 18, test_match 7, test_misc 108, test_servconf 6,
+        test_crypto 18 tests. test_utf8 does not run: configure finds
+        no UTF-8 locale (IRIX has none). Without
+        openssh-10.6p2-printf-zu.patch, test_sshbuf stopped in
+        sshbuf_dump and the other programs did not run.
+  t-exec: 96 of the 97 LTESTS passed; key-options failed (see below).
+  Parts of tests skipped:
+    key-options (pty): no openpty() (IRIX has _getpty(), which sshd
+        uses) and no SUDO;
+    keys-command, principals-command, sftp-chroot, password, kbdint:
+        need SUDO (root files, password file);
+    hostbased, sshfp-connect: need a host set up for them
+        (TEST_SSH_HOSTBASED_AUTH, TEST_SSH_SSHFP_DOMAIN);
+    agent-pkcs11-cert, agent-pkcs11-restrict, ssh-pkcs11: no PKCS#11
+        library (SoftHSM);
+    agent-ptrace: no gdb;
+    agent-getpeereid: IRIX cannot give the peer of a Unix socket (see
+        ERRORS/MISCELLANEOUS).
+  ssh-tty is skipped whatever the system: its "case" pattern *\t*
+  matches any "t" in $PATH or $HOME (here /etc), not a tab. Run by hand
+  with a PATH without "t", it drives tmux, and two of its checks failed
+  (^C did not stop a sleep within 10 seconds, so the ~? help that
+  followed did not show either): to look at with tmux on a real
+  terminal; ordinary sessions with a pseudo-terminal work (see below).
+
+Interoperability with OpenSSH 10.0p2 on x86-64 Linux (little-endian),
+connecting to a test sshd of this build started by an ordinary user on
+another port (public key authentication):
+  - key exchange: mlkem768x25519-sha256, sntrup761x25519-sha512,
+    curve25519-sha256, ecdh-sha2-nistp256, -nistp384, -nistp521, and,
+    once enabled with KexAlgorithms, diffie-hellman-group14-sha256,
+    -group16-sha512, -group18-sha512 and -group-exchange-sha256: all
+    right;
+  - host keys ssh-ed25519, ecdsa-sha2-nistp256, rsa-sha2-256 and
+    rsa-sha2-512: right, with the fingerprints shown by ssh-keygen -l on
+    IRIX (OpenSSH 10.0 has no ML-DSA);
+  - ciphers chacha20-poly1305, aes128-ctr, aes256-ctr, aes128-gcm and
+    aes256-gcm; MACs hmac-sha2-256, hmac-sha2-256-etm, hmac-sha2-512-etm,
+    umac-64-etm, umac-128-etm and hmac-sha1-etm: all right;
+  - 8 MB sent through ssh with four cipher and MAC pairs: the SHA-256
+    computed on IRIX is the one of the data (18 to 27 s each, the
+    machine busy with other builds);
+  - sftp in batch mode, scp in SFTP mode and in SCP mode (-O): the file
+    received is identical;
+  - a session with a pseudo-terminal (/dev/ttyq2) and its exit status.
+These ran with the build before openssh-10.6p2-printf-zu.patch, which
+changes none of the code they use.
+
+build.sh also checks that ssh-keygen -r host -g (a printf with %zu
+before the patch) prints the right SSHFP record.
+
+The failure:
+key-options, "expiry-time valid": with a 32-bit time_t the test uses
+expiry-time="20380101", and the IRIX strptime() refuses any year after
+2037 (mktime() would still take the first 19 days of 2038). Expiry
+times and certificate validity dates up to 2037-12-31 work; time_t
+itself ends on 2038-01-19 on IRIX n32.
+
+agent-restrict left 15 /tmp/sshauth.* files (ExposeAuthInfo): the
+regression tests run sshd as a ProxyCommand, which ssh ends with SIGHUP
+as soon as the session is over, sometimes before this slow machine's
+sshd has removed the file. A real sshd is not a child of the client.
+build.sh lists the files the tests leave in /tmp and /var/tmp.
+
+The start script was tried as an ordinary user, with stand-in
+chkconfig, sshd and ssh-keygen programs: nothing done while the flag
+is off; with it on, ssh-keygen -A, sshd -t then sshd with its PID
+file and the options file, the warning when openssh is on too, and
+stop ending the process of the PID file. It has not yet started the
+real sshd as root.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libressl.sw.lib (libcrypto.so.58) and brim_zlib.sw.lib, for both
+brim_openssh.sw.client and brim_openssh.sw.server. Nothing of Nekoware
+or freeware.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+IRIX gives no way to know the user at the other end of a Unix socket
+(no getpeereid(), getpeerucred() nor SO_PEERCRED): ssh-agent and the
+ControlMaster socket of ssh cannot check who connects to them, and rely
+on the permissions of the socket and of its directory, as on other
+such systems. The agent socket is in ~/.ssh/agent by default (a 0600
+socket in a 0700 directory); ssh-agent -T puts it in /tmp, and
+ControlPath should name a private directory too.
+
+Dates: OpenSSH refuses any date after 2037 written as text
+(expiry-time in authorized_keys, ssh-keygen -V): the IRIX strptime()
+knows no year past 2037 (time_t is 32 bits in n32). Relative dates
+(ssh-keygen -V +800w) and certificates valid past 2038 work; such end
+dates show as 2038-01-19T04:14:07, the end of time_t.
+
+ExposeAuthInfo (off by default) writes its file as /tmp/sshauth.*,
+whatever TMPDIR says; sshd removes it at the end of the session.
+
+OpenSSH is under a BSD-style license (see LICENCE in the source); some
+files are under other free licenses listed there.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+10.6p2 / 1   Mattieu (brimbelle)
