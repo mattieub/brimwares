@@ -1,0 +1,41 @@
+IRIX libc: the printf family and the C99 length modifiers
+==========================================================
+
+The IRIX 6.5.30 libc knows no z, t or j length modifier (%zu, %zd, %td,
+%jd, %ju...). It does not ignore them:
+
+  - snprintf and vsnprintf fill the whole buffer with spaces and return
+    its size minus one, so asprintf replacements built on them return a
+    string of spaces;
+  - printf, fprintf and vfprintf write spaces (and bits of memory)
+    without end: a test wrote 537 MB in a minute.
+
+hh, h, ll and L are right. See printf-z.c (it only uses snprintf).
+
+Test such code with a file size limit and the output in a file: ulimit -f
+does not limit a pipe.
+
+  (ulimit -f 20; ./prog > out 2>&1)
+
+What to do in a port: a cast and %lu/%ld (size_t and ptrdiff_t are as
+wide as long in n32 and n64), %lld for intmax_t; or the package's own
+printf when it has one and it can be chosen (OpenSSH BROKEN_SNPRINTF,
+PCRE2 --disable-percent-zt). Look for format macros too (libevent
+EV_SIZE_FMT chooses %zu when __STDC_VERSION__ >= 199901, which c99
+defines).
+
+Scripts (perl 5.004, the IRIX perl):
+
+  zu.pl FILE...   calls of printf, fprintf, snprintf, asprintf, err, warn...
+                  whose literal format has a z, t or j modifier, even over
+                  several lines
+  zf.pl FILE...   for each literal format with z, t or j, the name of the
+                  call it is passed to, counted: shows which functions to
+                  look at (log functions of the package, macros...)
+
+  find DIR -name '*.c' -print | xargs perl tools/libc/zf.pl | sort -rn
+
+Found so far (2026-12-13): OpenSSH 10.6p2 (patched in brim_openssh),
+LibreSSL 4.4.1 ocspcheck (to patch), readline in bash 5.3
+(_rl_export_completions, to patch); tmux, libevent, pkgconf and the
+utf8proc tests (patched).
