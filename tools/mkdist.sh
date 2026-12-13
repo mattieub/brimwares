@@ -33,7 +33,9 @@ A=$D/build/mkdist.ok.$$
 : > $T
 : > $A
 if [ -f $K/$P.stray ]; then sed 's/[ 	]*#.*//; /^[ 	]*$/d' $K/$P.stray > $A; fi
-for f in `find $S/usr -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/'`; do
+R=$S/usr
+[ -d $S/etc ] && R="$S/usr $S/etc"
+for f in `find $R -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/'`; do
 	if [ -s $A ] && echo $f | sed "s|^$S/||" | egrep -f $A > /dev/null; then continue; fi
 	strings -a $f | egrep -v '^ld32::' | egrep -l '/usr/nekoware|/usr/local' > /dev/null && echo $f >> $T
 done

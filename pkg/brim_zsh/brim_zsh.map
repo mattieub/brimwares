@@ -1,5 +1,9 @@
 # brim_zsh: file -> subsystem (first match wins)
 # the shell (every module built in) and its function library
+# a login shell: listed in /etc/shells (ftpd and others check it) while
+# installed; only when /etc/shells exists (without it, the system takes a
+# built-in list, which a file with zsh alone would replace)
+^usr/brimbelle/bin/zsh$	brim_zsh.sw.eoe	exitop("if test -f $rbase/etc/shells; then grep '^/usr/brimbelle/bin/zsh$' $rbase/etc/shells > /dev/null || echo /usr/brimbelle/bin/zsh >> $rbase/etc/shells; fi")	removeop("if test -f $rbase/etc/shells; then grep -v '^/usr/brimbelle/bin/zsh$' $rbase/etc/shells > $rbase/etc/shells.brim_zsh && test -s $rbase/etc/shells.brim_zsh && cat $rbase/etc/shells.brim_zsh > $rbase/etc/shells; rm -f $rbase/etc/shells.brim_zsh; fi")
 ^usr/brimbelle/bin/	brim_zsh.sw.eoe
 ^usr/brimbelle/share/zsh/	brim_zsh.sw.eoe	norqs
 ^usr/brimbelle/share/man/	brim_zsh.man.manpages	norqs

@@ -1,18 +1,23 @@
 #!/bin/sh
 # mkidb.sh STAGEDIR MAPFILE: print the idb of every file and symlink under
-# STAGEDIR/usr, sorted as gendist wants (on the 5th and 6th fields).
+# STAGEDIR/usr (and STAGEDIR/etc: init scripts, chkconfig flags), sorted as
+# gendist wants (on the 5th and 6th fields).
 # MAPFILE lines: "egrep-regex subsystem [attributes...]", first match wins;
 # '#' starts a comment. A file that matches no line is an error.
 # Owner root, group sys; mode 0755 if executable in the stage, else 0644,
 # unless the map line has the attribute mode(NNNN) (setuid programs).
+# Other attributes are copied as they are, words joined by one space:
+# config(noupdate), exitop("..."), removeop("...")... (no '#' in them).
 S=$1; M=$2
 [ -d "$S/usr" ] && [ -f "$M" ] || { echo "usage: mkidb.sh STAGEDIR MAPFILE" >&2; exit 1; }
 cd "$S" || exit 1
+T=usr
+[ -d etc ] && T="usr etc"
 {
-	find usr -type f -print | while read p; do
+	find $T -type f -print | while read p; do
 		if [ -x "$p" ]; then echo "f 0755 $p -"; else echo "f 0644 $p -"; fi
 	done
-	find usr -type l -print | while read p; do
+	find $T -type l -print | while read p; do
 		echo "l 0755 $p `ls -l $p | awk '{ print $NF }'`"
 	done
 } | awk -v map="$M" '

@@ -7,7 +7,7 @@ brim_zsh
 SOURCE/VERSION:
 ---------------
 
-zsh-5.9.2 / 1
+zsh-5.9.2 / 2
 https://www.zsh.org/pub/zsh-5.9.2.tar.xz
 SHA-256 36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
 (the same from the SourceForge mirror; the GPG signature was not
@@ -38,10 +38,14 @@ and zsh/cap (Linux only), zsh/db/gdbm (no gdbm) and zsh/example.
 zsh reads its global startup files in /usr/brimbelle/etc (zshenv,
 zprofile, zshrc, zlogin, zlogout); the package installs none.
 
-To make it a login shell: IRIX has no chsh, and the 7th field of
-/etc/passwd is changed by hand (keep a copy, and a root session open).
-Also add /usr/brimbelle/bin/zsh to /etc/shells for the programs that
-check it (ftpd...).
+zsh is a login shell: installing brim_zsh.sw.eoe adds
+/usr/brimbelle/bin/zsh to /etc/shells (ftpd and others check it), and
+removing it takes the line away (exitop and removeop of the zsh
+binary). Nothing is done when /etc/shells does not exist: the system
+then takes a built-in list, which a file with zsh alone would replace.
+IRIX has no chsh; as root:
+  passmgmt -m -s /usr/brimbelle/bin/zsh NAME
+(keep a root session open while trying the new shell).
 
 IRIX has no UTF-8 locale: in the C locale, IRIX uses ISO 8859-1
 ($langinfo[CODESET]).
@@ -155,3 +159,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 5.9.2 / 1    Mattieu (brimbelle)
+5.9.2 / 2    Mattieu (brimbelle)

@@ -1,4 +1,4 @@
-f 0755 root sys usr/brimbelle/bin/zsh usr/brimbelle/bin/zsh brim_zsh.sw.eoe
+f 0755 root sys usr/brimbelle/bin/zsh usr/brimbelle/bin/zsh brim_zsh.sw.eoe exitop("if test -f $rbase/etc/shells; then grep '^/usr/brimbelle/bin/zsh$' $rbase/etc/shells > /dev/null || echo /usr/brimbelle/bin/zsh >> $rbase/etc/shells; fi") removeop("if test -f $rbase/etc/shells; then grep -v '^/usr/brimbelle/bin/zsh$' $rbase/etc/shells > $rbase/etc/shells.brim_zsh && test -s $rbase/etc/shells.brim_zsh && cat $rbase/etc/shells.brim_zsh > $rbase/etc/shells; rm -f $rbase/etc/shells.brim_zsh; fi")
 l 0755 root sys usr/brimbelle/bin/zsh-5.9.2 usr/brimbelle/bin/zsh-5.9.2 brim_zsh.sw.eoe symval(zsh)
 f 0644 root sys usr/brimbelle/dist/brim_zsh.build.sh usr/brimbelle/dist/brim_zsh.build.sh brim_zsh.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_zsh.idb usr/brimbelle/dist/brim_zsh.idb brim_zsh.opt.dist norqs

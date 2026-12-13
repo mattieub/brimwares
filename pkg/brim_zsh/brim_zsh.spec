@@ -1,4 +1,4 @@
-# tardist 5.9.2-1
+# tardist 5.9.2-2
 product brim_zsh
     id "zsh 5.9.2 Z Shell"
     image sw
