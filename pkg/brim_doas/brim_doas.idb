@@ -1,0 +1,10 @@
+f 4755 root sys usr/brimbelle/bin/doas usr/brimbelle/bin/doas brim_doas.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_doas.build.sh usr/brimbelle/dist/brim_doas.build.sh brim_doas.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_doas.idb usr/brimbelle/dist/brim_doas.idb brim_doas.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_doas.map usr/brimbelle/dist/brim_doas.map brim_doas.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_doas.spec usr/brimbelle/dist/brim_doas.spec brim_doas.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_doas.txt usr/brimbelle/relnotes/brim_doas.txt brim_doas.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/doas.1 usr/brimbelle/share/man/man1/doas.1 brim_doas.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/doas.conf.5 usr/brimbelle/share/man/man5/doas.conf.5 brim_doas.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_doas/opendoas-6.8.2-irix.patch usr/brimbelle/src/brim_doas/opendoas-6.8.2-irix.patch brim_doas.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_doas/opendoas-6.8.2.tar.gz usr/brimbelle/src/brim_doas/opendoas-6.8.2.tar.gz brim_doas.opt.src norqs

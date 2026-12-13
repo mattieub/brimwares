@@ -1,0 +1,8 @@
+# brim_doas: file -> subsystem (first match wins)
+# doas must be setuid root to work: mode(4755)
+^usr/brimbelle/bin/doas$	brim_doas.sw.eoe	mode(4755)
+^usr/brimbelle/share/man/	brim_doas.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_doas.opt.relnotes	norqs
+^usr/brimbelle/src/brim_doas/.*\.patch$	brim_doas.opt.patches	norqs
+^usr/brimbelle/src/	brim_doas.opt.src	norqs
+^usr/brimbelle/dist/	brim_doas.opt.dist	norqs
