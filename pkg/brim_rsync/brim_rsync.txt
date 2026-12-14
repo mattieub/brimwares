@@ -1,0 +1,185 @@
+PACKAGE NAME:
+-------------
+
+brim_rsync
+
+
+SOURCE/VERSION:
+---------------
+
+rsync-3.5.2 / 1
+https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz
+SHA-256 a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
+(the same as the archive of the GitHub release. The signature
+rsync-3.5.2.tar.gz.asc is good with the key of Zen Dodd, C0E1 0545 0570
+4F75 7D92 5AB2 6A64 E8AA 2EFB CF5D (signing subkey 8EDF 88F4 731A 1E8B
+45D6 7FBE 6909 546B 2C52 EC2D), which rsync.samba.org/download.html
+names for the releases from 3.5.1 on; checked with sqv on another
+system: IRIX has no OpenPGP tool.)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m (c99), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/rsync                           (brim_rsync.sw.eoe)
+  /usr/brimbelle/share/man/man1/rsync.1, man5/rsyncd.conf.5
+                                               (brim_rsync.man.manpages)
+
+rsync 3.5.2, protocol 33; it also speaks the older protocols (tested
+here: 29, 30 and 31). Checksums: md5 and md4 (no xxhash). Compression:
+zlibx and zlib, with the zlib in rsync (no zstd nor lz4). IRIX ACLs
+(-A); no extended attributes (-X). IPv6. File names can be converted
+with --iconv, by the iconv of the IRIX libc (IRIX has no UTF-8 locale:
+give the charsets, as --iconv=ISO8859-1,UTF-8).
+
+Through ssh: from another system, rsync starts /usr/brimbelle/bin/rsync
+on iris if the PATH of the sshd sessions has /usr/brimbelle/bin (as
+brim_openssh sets it); else give --rsync-path=/usr/brimbelle/bin/rsync.
+rsync runs ssh (the first in the PATH, brim_openssh) unless -e or
+RSYNC_RSH name another remote shell.
+
+The daemon (rsync --daemon, rsync://) reads /etc/rsyncd.conf; brim_rsync
+installs none, nor an inetd entry.
+
+Not installed:
+- rsync-ssl (rsync:// over TLS): it always gives openssl s_client
+  -verify_quiet and -verify_hostname, which the s_client of brim_libressl
+  (LibreSSL 4.4.1) does not know; without -verify_hostname it would not
+  check the name of the server. Use rsync over ssh.
+- rrsync (restricted rsync for ssh keys): a Python 3 script.
+
+IRIX 6.5 has neither O_NOFOLLOW nor the *at() calls (openat, unlinkat:
+no AT_FDCWD). rsync 3.5 then builds its fallback ("really old system,
+all we can do is live with the risks", syscall.c): files are opened by
+their whole path, after the checks that rsync makes on any system (a
+path with a ".." component is refused; to read a file,
+do_open_nofollow() refuses a symbolic link seen by lstat and checks
+with fstat that it opened the same file). What it loses is the
+protection against races: a local user who can change the destination
+tree while rsync writes in it can swap a directory for a symbolic link
+between a check and an open, and make rsync write outside the tree.
+Do not run rsync as root into a tree that other users can write; a
+daemon module that others can write should keep "use chroot = yes"
+(the default).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_rsync.build.sh and brim_rsync.check.sh
+(brim_rsync.opt.dist), and /usr/brimbelle/src/brim_rsync/
+rsync-3.5.2-irix.patch (brim_rsync.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 \
+      -woff 3970" \
+  LDFLAGS="-n32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --mandir=/usr/brimbelle/share/man --disable-md2man \
+      --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 \
+      --disable-idn
+  gmake && gmake install DESTDIR=...
+
+The man pages are the ones of the archive (md2man needs Python 3).
+OpenSSL is not used: rsync has its own MD4 and MD5. zlib and popt are
+the copies in rsync (the zlib of rsync is needed for the old "zlib"
+compression; IRIX has no popt).
+
+The patch: rsync 3.5 still names O_NOFOLLOW in six calls, AT_REMOVEDIR
+in one, and calls openat() in one place reached only with a directory
+fd that the fallback never holds: they did not compile. rsync.h defines
+O_NOFOLLOW_OR_0 (O_NOFOLLOW, else 0) for the six calls and AT_REMOVEDIR
+(0) without AT_FDCWD; the openat() call is built only with AT_FDCWD.
+O_NOFOLLOW itself stays undefined, so that the code under
+#ifdef O_NOFOLLOW keeps its fallbacks (do_open_nofollow() checks with
+lstat and fstat).
+
+MIPSpro warnings, harmless: 64-bit values put in 32-bit ones (cc-3968:
+byteorder.h writes a 64-bit number as two 32-bit halves, the 64-bit
+atime goes into the 32-bit time_t of IRIX), missing return statements
+after exit_cleanup() and NOISY_DEATH(), which do not return (rsync
+declares them noreturn for gcc only) (cc-3604), a goto past
+declarations it does not use (cc-1548, delete.c), innetgr() taking a
+char * on IRIX (cc-1164), unused variables (cc-1552, cc-1174), a
+function pointer assigned from a void * in popt (cc-1515).
+
+
+
+TESTS:
+------
+
+The test suite of rsync (runtests.py) needs Python 3, which IRIX does
+not have. brim_rsync.check.sh (brim_rsync.opt.dist) runs 72 checks
+instead: all of them passed, twice, with the built rsync on both sides,
+then with an rsync built at -O0 on the other side (the server started
+through a remote shell, and the daemon). The trees are compared by
+brim_perl, not by rsync: type, mode, size, mtime, MD5 of the content,
+link target, hard links.
+
+  - local copies, push and pull over a remote shell, -aH, of a tree
+    with files of 0 B to 8 MiB, names with spaces, a Latin-1 byte, a
+    leading "-" and shell characters, symbolic links (relative,
+    absolute, dangling), hard links, a FIFO, a path 40 directories
+    deep, a sparse file, read-only modes and old times; a second run
+    changes nothing
+  - the delta algorithm (--no-whole-file, the matched data checked in
+    --stats), compression (zlib and zlibx, levels 1 and 9), --checksum
+    with md4 and md5
+  - --delete with --backup-dir, --exclude, a --filter merge file,
+    --files-from, --link-dest (unchanged files are hard links),
+    --inplace, --append-verify, --sparse, a file over 2 GiB (64-bit
+    offsets)
+  - protocols 29, 30 and 31, --write-batch and --read-batch,
+    --iconv=ISO8859-1,UTF-8 both ways, an unreadable file (exit status
+    23, the other files copied)
+  - the daemon on 127.0.0.1: listing, push and pull, authentication,
+    a wrong password refused; without chroot, the symbolic links are
+    munged in the module and restored when they are read
+  - wildtest: the matching of the rsync patterns (wildtest.txt), no
+    error
+
+Not tested: ssh to another system (the remote shell of the tests runs
+rsync on the same system, as ssh would on the other one); ACLs, off on
+iris (sysconf ACL is 0), where -A keeps the mode bits without error; a
+daemon run by root (chroot, user changes).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None: rsync only needs the IRIX libc (libc.so.1). ssh (brim_openssh)
+for the transfers through ssh. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+rsync --version says "32-bit timestamps": time_t is 32 bits in n32
+programs, and a time after 2038-01-19 03:14:07 UTC cannot be set on
+IRIX. "no symtimes": IRIX has no lutimes(), the times of symbolic links
+are not kept (their targets and the files are).
+
+rsync is under the GPL version 3 or later (see COPYING in the source);
+zlib and popt, in the source, have their own licenses.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.5.2 / 1    Mattieu (brimbelle)

@@ -1,0 +1,153 @@
+rsync-3.5.2-irix.patch (brimbelle)
+
+IRIX 6.5 has neither O_NOFOLLOW nor the *at() calls (openat, unlinkat...:
+no AT_FDCWD). rsync 3.5 keeps a fallback for such systems: its hardened
+*at() code is not built, secure_relative_open() is then a plain open()
+("live with the risks"), do_open_nofollow() checks with lstat() and
+fstat(), and the held directory fds are always -1. But six calls still
+name O_NOFOLLOW (rsync.c, sender.c, util1.c), one AT_REMOVEDIR
+(delete.c) and one openat() (rsync.c, only reached with a held
+directory fd): they do not compile. rsync.h defines O_NOFOLLOW_OR_0
+(O_NOFOLLOW, or 0 without it) for those six, and AT_REMOVEDIR (0)
+without AT_FDCWD; the openat() call is built only with AT_FDCWD.
+O_NOFOLLOW itself stays undefined, so that the #ifdef O_NOFOLLOW code
+keeps its fallbacks.
+
+*** a/rsync.h
+--- b/rsync.h
+***************
+*** 457,462 ****
+--- 457,478 ----
+  # define NOFOLLOW_HIT_SYMLINK(e) ((e) == ELOOP || (e) == EMLINK)
+  #endif
+  
++ /* brimbelle: IRIX 6.5 has neither O_NOFOLLOW nor the *at() calls. A few
++  * calls pass O_NOFOLLOW to opens that are plain open()s on such a system
++  * (secure_relative_open(): "live with the risks"): they get
++  * O_NOFOLLOW_OR_0. O_NOFOLLOW itself stays undefined, so that
++  * do_open_nofollow() and the other #ifdef O_NOFOLLOW code keep their
++  * fallbacks. AT_REMOVEDIR only goes with a held directory fd, which the
++  * *at() calls need: without them there is none. */
++ #ifdef O_NOFOLLOW
++ # define O_NOFOLLOW_OR_0 O_NOFOLLOW
++ #else
++ # define O_NOFOLLOW_OR_0 0
++ #endif
++ #if !defined AT_FDCWD && !defined AT_REMOVEDIR
++ # define AT_REMOVEDIR 0
++ #endif
++ 
+  #ifdef HAVE_UTIME_H
+  #include <utime.h>
+  #endif
+*** a/rsync.c
+--- b/rsync.c
+***************
+*** 560,565 ****
+--- 560,566 ----
+  	 * leaf.  A symlink/socket/device leaf or no held dfd leaves held_fd == -1,
+  	 * and the ACL code then uses setxattrat(AT_SYMLINK_NOFOLLOW) or falls back.
+  	 * Under --fake-super the ACL store stays an l-variant xattr and ignores it. */
++ # ifdef AT_FDCWD /* brimbelle: without the *at() calls, dfd is always -1 */
+  	if (dfd >= 0
+  	 && (S_ISREG(sxp->st.st_mode) || S_ISDIR(sxp->st.st_mode) || S_ISFIFO(sxp->st.st_mode))
+  	 && (preserve_xattrs || am_root < 0
+***************
+*** 568,573 ****
+--- 569,575 ----
+  # endif
+  	    ))
+  		held_fd = openat(dfd, leaf, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
++ # endif
+  
+  	/* If the held-fd pin above missed (no cached dir fd -- a path deeper than the
+  	 * dirfd cache, or a raced leaf) but we are a confined receiver on a
+***************
+*** 592,598 ****
+  			odir = O_DIRECTORY;
+  # endif
+  		held_fd = secure_relative_open(NULL, fname,
+! 			O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC | odir, 0);
+  		if (held_fd < 0 && strchr(fname, '/'))
+  			xattr_refuse = 1;
+  	}
+--- 594,600 ----
+  			odir = O_DIRECTORY;
+  # endif
+  		held_fd = secure_relative_open(NULL, fname,
+! 			O_RDONLY | O_NOFOLLOW_OR_0 | O_NONBLOCK | O_NOCTTY | O_CLOEXEC | odir, 0);
+  		if (held_fd < 0 && strchr(fname, '/'))
+  			xattr_refuse = 1;
+  	}
+*** a/sender.c
+--- b/sender.c
+***************
+*** 255,261 ****
+  #else
+  	/* No *at() support: secure_relative_open is a plain open() here (no walk,
+  	 * so nothing to amortise); use it directly to keep the anchor semantics. */
+! 	return secure_relative_open(anchor, relpath, flags | O_NOFOLLOW, 0);
+  #endif
+  }
+  
+--- 255,261 ----
+  #else
+  	/* No *at() support: secure_relative_open is a plain open() here (no walk,
+  	 * so nothing to amortise); use it directly to keep the anchor semantics. */
+! 	return secure_relative_open(anchor, relpath, flags | O_NOFOLLOW_OR_0, 0);
+  #endif
+  }
+  
+***************
+*** 336,342 ****
+  	errno = ELOOP;
+  	return -1;
+  #else
+! 	return secure_relative_open(anchor, relpath, O_RDONLY | O_NOFOLLOW, 0);
+  #endif
+  }
+  
+--- 336,342 ----
+  	errno = ELOOP;
+  	return -1;
+  #else
+! 	return secure_relative_open(anchor, relpath, O_RDONLY | O_NOFOLLOW_OR_0, 0);
+  #endif
+  }
+  
+***************
+*** 700,706 ****
+  			if (files_from) {
+  				fd = do_open_checklinks(fname);
+  			} else {
+! 				fd = open_sender_source_path(fname, O_RDONLY | O_NOFOLLOW, &matched);
+  				if (!matched) {
+  					if (fname[0] == '/') {
+  						/* --relative keeps the full absolute path as fname;
+--- 700,706 ----
+  			if (files_from) {
+  				fd = do_open_checklinks(fname);
+  			} else {
+! 				fd = open_sender_source_path(fname, O_RDONLY | O_NOFOLLOW_OR_0, &matched);
+  				if (!matched) {
+  					if (fname[0] == '/') {
+  						/* --relative keeps the full absolute path as fname;
+*** a/util1.c
+--- b/util1.c
+***************
+*** 409,415 ****
+  	 * is why confining the source here does not re-open the copy_xattrs dest
+  	 * race the way wrapping the whole copy_altdest_file would. */
+  	if (secure_relpath_active() && source && *source && source[0] != '/')
+! 		ifd = secure_relative_open(NULL, source, O_RDONLY | O_NOFOLLOW, 0);
+  #if defined AT_FDCWD && defined O_NOFOLLOW && defined O_DIRECTORY
+  	else if (secure_relpath_active() && source && source[0] == '/'
+  	      && !symlink_optout_allowed()) {
+--- 409,415 ----
+  	 * is why confining the source here does not re-open the copy_xattrs dest
+  	 * race the way wrapping the whole copy_altdest_file would. */
+  	if (secure_relpath_active() && source && *source && source[0] != '/')
+! 		ifd = secure_relative_open(NULL, source, O_RDONLY | O_NOFOLLOW_OR_0, 0);
+  #if defined AT_FDCWD && defined O_NOFOLLOW && defined O_DIRECTORY
+  	else if (secure_relpath_active() && source && source[0] == '/'
+  	      && !symlink_optout_allowed()) {

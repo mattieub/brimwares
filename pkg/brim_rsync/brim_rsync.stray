@@ -1,0 +1,2 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/share/man/man1/rsync\.1$	# --rsync-path=/usr/local/bin/rsync, an example in the manual

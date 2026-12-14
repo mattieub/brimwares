@@ -1,0 +1,12 @@
+f 0755 root sys usr/brimbelle/bin/rsync usr/brimbelle/bin/rsync brim_rsync.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_rsync.build.sh usr/brimbelle/dist/brim_rsync.build.sh brim_rsync.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_rsync.check.sh usr/brimbelle/dist/brim_rsync.check.sh brim_rsync.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_rsync.idb usr/brimbelle/dist/brim_rsync.idb brim_rsync.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_rsync.map usr/brimbelle/dist/brim_rsync.map brim_rsync.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_rsync.spec usr/brimbelle/dist/brim_rsync.spec brim_rsync.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_rsync.txt usr/brimbelle/relnotes/brim_rsync.txt brim_rsync.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/rsync.1 usr/brimbelle/share/man/man1/rsync.1 brim_rsync.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/rsyncd.conf.5 usr/brimbelle/share/man/man5/rsyncd.conf.5 brim_rsync.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_rsync/rsync-3.5.2-irix.patch usr/brimbelle/src/brim_rsync/rsync-3.5.2-irix.patch brim_rsync.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_rsync/rsync-3.5.2.tar.gz usr/brimbelle/src/brim_rsync/rsync-3.5.2.tar.gz brim_rsync.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_rsync/rsync-3.5.2.tar.gz.asc usr/brimbelle/src/brim_rsync/rsync-3.5.2.tar.gz.asc brim_rsync.opt.src norqs
