@@ -1,0 +1,129 @@
+perl-5.44.0-irix-setlocale.patch (brimbelle)
+
+The IRIX 6.5 setlocale() differs twice from what perl expects of LC_ALL:
+
+- it accepts a locale that IRIX lacks but whose language it has (fr_FR,
+  en_GB, fr_FR.ISO8859-1, cs_CZ.ISO8859-2...) by giving every category
+  the language alone (fr, en, cs), while it goes on naming the locale as
+  it was asked; each category refuses that name, which perl then gives
+  them one by one. perl died at start-up with a panic ("Can't change
+  locale for LC_CTYPE (0) from 'fr' to 'fr_FR'") as soon as LANG was
+  such a name, and POSIX::setlocale(LC_ALL, "en_GB.ISO8859-1") died the
+  same way (t/uni/overload.t);
+- it only takes a positional LC_ALL (one locale per category) with a
+  leading separator, "/C/en_AU/C/C/C/C", as it returns it; perl builds
+  "C/en_AU/C/C/C/C" and could not restore a mixed locale
+  (t/run/locale.t).
+
+locale.c gets a base setlocale() layer for IRIX, as it has one for
+Windows: after LC_ALL is set, when every category has the same other
+name, LC_ALL is set again to that name (through C: otherwise IRIX
+keeps reporting the old name); a positional LC_ALL that is refused is
+tried again with a slash in front.
+
+Apply with: patch -p1 < perl-5.44.0-irix-setlocale.patch
+
+diff -c a/locale.c b/locale.c
+*** a/locale.c
+--- b/locale.c
+***************
+*** 1532,1537 ****
+--- 1532,1629 ----
+   * return may be overwritten by the next call to this function */
+  #ifdef WIN32
+  #  define base_posix_setlocale_(cat, locale) win32_setlocale(cat, locale)
++ #elif defined(__sgi) && defined(LC_ALL)
++ #  define base_posix_setlocale_(cat, locale) S_irix_setlocale(cat, locale)
++ 
++ /* brimbelle: the IRIX 6.5 setlocale() differs twice from what perl expects
++  * of LC_ALL.
++  *
++  * It accepts a locale that IRIX lacks but whose language it has (fr_FR,
++  * en_GB, fr_FR.ISO8859-1...) by giving every category the language
++  * alone (fr, en), while it goes on naming the locale as it was asked.
++  * Each category refuses that name, which perl then gives them one by
++  * one: perl died with a panic ("Can't change locale for LC_CTYPE")
++  * as soon as LANG was such a name.  When every category has the same
++  * other name, LC_ALL is set again to that name (through C), which is
++  * returned.
++  *
++  * It only takes a positional LC_ALL (one locale per category) with a
++  * leading separator, "/C/en_AU/C/C/C/C", as it returns it; perl builds
++  * "C/en_AU/C/C/C/C".  A slash is put in front of such a string that
++  * is refused.
++  *
++  * The strings that setlocale() returns are copied before setlocale() is
++  * called again (it may reuse its buffer). */
++ static char *
++ S_irix_strdup(const char * s)
++ {
++     const size_t len = strlen(s);
++     char * const copy = (char *) malloc(len + 1);
++ 
++     if (copy != NULL)
++         memcpy(copy, s, len + 1);
++     return copy;
++ }
++ 
++ static const char *
++ S_irix_setlocale(const int cat, const char * locale)
++ {
++     static const int irix_categories[] = {
++         LC_CTYPE, LC_NUMERIC, LC_TIME, LC_COLLATE, LC_MONETARY, LC_MESSAGES
++     };
++     const char * retval = setlocale(cat, locale);
++     const char * now;
++     char * name;
++     unsigned int i;
++ 
++     if (cat != LC_ALL || locale == NULL)
++         return retval;
++ 
++     if (retval == NULL) {
++         size_t len;
++ 
++         if (locale[0] == '/' || strchr(locale, '/') == NULL)
++             return NULL;
++         len = strlen(locale);
++         name = (char *) malloc(len + 2);
++         if (name == NULL)
++             return NULL;
++         name[0] = '/';
++         memcpy(name + 1, locale, len + 1);
++         retval = setlocale(LC_ALL, name);
++         free(name);
++         return retval;
++     }
++ 
++     if (retval[0] == '/')       /* the categories differ */
++         return retval;
++     name = S_irix_strdup(retval);
++     if (name == NULL)
++         return setlocale(LC_ALL, NULL);
++     now = setlocale(LC_CTYPE, NULL);
++     if (now == NULL || strcmp(now, name) == 0) {
++         free(name);
++         return setlocale(LC_ALL, NULL);
++     }
++     free(name);
++     name = S_irix_strdup(now);
++     if (name == NULL)
++         return setlocale(LC_ALL, NULL);
++     for (i = 1; i < sizeof(irix_categories) / sizeof(irix_categories[0]); i++) {
++         now = setlocale(irix_categories[i], NULL);
++         if (now == NULL || strcmp(now, name) != 0) {
++             free(name);
++             return setlocale(LC_ALL, NULL);
++         }
++     }
++     /* IRIX keeps the name LC_ALL was given as long as no category
++      * changes: setting LC_ALL to "fr" right away would still report
++      * "fr_FR".  Going through C makes it take the new name. */
++     (void) setlocale(LC_ALL, "C");
++     now = setlocale(LC_ALL, name);
++     free(name);
++     return now != NULL ? now : setlocale(LC_ALL, NULL);
++ }
+  #else
+  #  define base_posix_setlocale_(cat, locale)                                \
+                                      ((const char *) setlocale(cat, locale))

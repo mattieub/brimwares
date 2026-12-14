@@ -1,0 +1,207 @@
+PACKAGE NAME:
+-------------
+
+brim_perl
+
+
+SOURCE/VERSION:
+---------------
+
+perl-5.44.0 / 1
+https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz
+SHA-256 3b855066b92491cb40e86affb1ca57d1a388aa43e51b91c7806a32c2f65f96c3
+(the same from www.cpan.org and cpan.metacpan.org; 5.44.0 is the latest
+stable release)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/perl and the perl tools (perldoc, cpan, prove,
+      pod2man, h2xs, xsubpp, shasum, ptar, json_pp...)  (brim_perl.sw.eoe)
+  /usr/brimbelle/lib/perl5/5.44.0              the modules
+  /usr/brimbelle/lib/perl5/5.44.0/irix-n32-64int
+                                               the architecture-dependent
+                                               modules
+  /usr/brimbelle/lib/perl5/5.44.0/irix-n32-64int/CORE
+                                               headers and libperl.a, to
+                                               build XS modules
+                                                       (brim_perl.sw.hdr)
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0    for modules installed later
+                                               (cpan, perl Makefile.PL)
+  /usr/brimbelle/share/man/man1, man3          (brim_perl.man.manpages)
+
+IRIX keeps its own perl 5.004 in /usr/bin/perl, which the IRIX scripts
+use: brim_perl does not replace it. Put /usr/brimbelle/bin before
+/usr/bin in PATH, or start scripts with #!/usr/brimbelle/bin/perl.
+
+Integers are 64 bits (use64bitint: the R12000 has 64-bit registers in
+n32 too); floating point numbers are doubles. No threads (usethreads is
+off), as most builds of perl. perl is linked with libpthread all the
+same: on IRIX a module linked with a library that uses threads (such as
+libcrypto.so of brim_libressl) can only be loaded by a program linked
+with it.
+
+To build XS modules from CPAN, the C compiler must be the one perl was
+built with (cc -n32, MIPSpro): perl -V:cc.
+
+Locales: IRIX has no UTF-8 locale. perl works with UTF-8 text all the
+same; a LANG such as en_US.UTF-8 or fr_FR.UTF-8 (sent by many SSH
+clients) gives the usual "perl: warning: Setting locale failed" and
+perl goes on in the C locale (PERL_BADLANG=0 silences the warning). A
+LANG that IRIX only has for its language (fr_FR, en_GB,
+fr_FR.ISO8859-1...) gives that language (fr, en), as for the IRIX
+programs (see the setlocale patch below). The C locale is ISO 8859-1.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_perl.build.sh (brim_perl.opt.dist) and the
+four patches in /usr/brimbelle/src/brim_perl (brim_perl.opt.patches):
+perl-5.44.0-mipspro-cbool.patch, perl-5.44.0-irix-uintmax.patch,
+perl-5.44.0-irix-unsetenv.patch and perl-5.44.0-irix-setlocale.patch.
+
+Built with MIPSpro, the IRIX tools and brim_gmake: nothing of Nekoware
+or freeware is used to build it.
+
+  sh Configure -des -Dprefix=/usr/brimbelle -Dcc='cc -n32' \
+      -Accflags='-mips4 -TARG:proc=r12000' -Doptimize=-O2 -Duse64bitint \
+      -Darchname=irix-n32 -Dlibswanted='pthread ndbm gdbm dbm db m c' \
+      -Dman1dir=/usr/brimbelle/share/man/man1 \
+      -Dman3dir=/usr/brimbelle/share/man/man3 \
+      -Dlocincpth=/usr/brimbelle/include -Dloclibpth=/usr/brimbelle/lib32 \
+      -Dglibpth='/usr/lib32 /lib32' -Uinstallusrbinperl \
+      -Dmyhostname=localhost -Dmydomain=.localdomain \
+      -Dcf_email=root@localhost -Dperladmin=root@localhost -Dcf_by=brimbelle
+  gmake
+
+hints/irix_6.sh only applies when cc contains "cc -n32"; it adds -c99
+(perl needs C99 since 5.36). archname: perl would name it after uname -m
+(IP30-irix-64int), but the package is for every MIPS IV system.
+libswanted: the default list has cl, the IRIX compression library of
+dmedia, which perl does not use. Config.pm keeps no name of the build
+system. glibpth: the default one adds /usr/local/lib and the o32 and
+64-bit directories (/lib, /usr/lib, /lib64...) to libpth, where
+MakeMaker looks for the libraries of a module; libpth is
+/usr/brimbelle/lib32 /usr/lib32 /lib32.
+
+perl-5.44.0-mipspro-cbool.patch: MIPSpro 7.4.4m compiles !(bool)x as
+(bool)x, dropping the !, at every optimization level and without a
+diagnostic (brimbelle tools/mipspro/notbool.c). perl 5.44 defines
+cBOOL(x) as ((bool)(x)), and many macros end in it: !SvTRUE(sv) and the
+like would be inverted (checked: with that definition MIPSpro gives
+!cBOOL(5) == 1). With MIPSpro, cBOOL gets back its old definition,
+((x) ? (bool)1 : (bool)0).
+perl has no other macro that expands to a bool cast, no ! on a (bool)
+cast in its code and no array designator (the other MIPSpro bug).
+build.sh checks !5 and !0 with the built perl.
+
+perl-5.44.0-irix-uintmax.patch: C99 says UINTMAX_C() gives a constant
+usable in #if, but the IRIX <stdint.h> and <inttypes.h> define it as a
+cast. op_reg_common.h checks a constant in a #if with nBIT_MASK(),
+which uses UINTMAX_C, and MIPSpro stops there ("A function call is not
+allowed in a constant expression"). With MIPSpro the same check is made
+with unsigned long long constants. It is the only #if of perl, modules
+included, that uses UINTMAX_C or the like.
+
+perl-5.44.0-irix-unsetenv.patch: IRIX 6.5 has neither setenv() nor
+unsetenv(). Without unsetenv(), perl turned delete $ENV{X} (and the end
+of a local $ENV{X} for a variable that was not set) into putenv("X="):
+the programs started afterwards found X set, to the empty string
+(File::Glob took an empty HOME for ~, CPAN::Meta an empty
+PERL_YAML_BACKEND). On IRIX, the entries of X are taken out of environ
+instead.
+
+perl-5.44.0-irix-setlocale.patch: the IRIX setlocale() accepts for
+LC_ALL a locale that IRIX lacks but whose language it has (fr_FR,
+en_GB, fr_FR.ISO8859-1, cs_CZ.ISO8859-2...): every category gets the
+language alone (fr, en, cs), but LC_ALL goes on giving the name asked,
+which each category refuses. perl then gave that name to the
+categories one by one, and died at start-up with a panic ("Can't
+change locale for LC_CTYPE (0) from 'fr' to 'fr_FR'") as soon as LANG
+was such a name. And IRIX only takes a mixed LC_ALL (one locale per
+category) with a leading slash, "/cs/en_AU/cs/cs/cs/cs", which perl
+built without it: perl could not restore a mixed locale. locale.c gets
+a setlocale() layer for IRIX, as it has one for Windows: after LC_ALL
+is set, when every category has the same other name, LC_ALL is set
+again to that name (through C: otherwise IRIX keeps the old name); a
+mixed LC_ALL that is refused is tried again with a slash in front.
+
+The IRIX snprintf is pre-C99 (Configure does not use it) and the IRIX
+printf knows no %zu: perl formats with its own code, and its C code
+gives no %zu, %td or %jd to the libc printf.
+
+
+TESTS:
+------
+
+gmake test, one script at a time: 2675 scripts and 1288917 tests in
+3 h 18 min on a 400 MHz R12000 (4 h 34 min for the whole build). 263
+scripts are skipped, as not for this build or this system: perl is
+built without threads (threads, threads-shared, Thread-Queue and the
+*_thr tests), no dtrace, no UTF-8 locale (uni/greek, uni/latin2...),
+network tests not asked for (Net-Ping, libnet), porting checks that
+need the git tree of perl, author tests and tests that need a module
+that is not in the core.
+
+4 scripts fail, all because of the IRIX libc or the IRIX make:
+
+  - op/sprintf2, test 1703: sprintf("%.54g", 0.3) gives
+    0.29999999999999999. The IRIX printf gives at most 17
+    significant digits.
+
+  - ext/POSIX/t/fenv, tests 7, 13 and 16: FLT_ROUNDS is a constant
+    in the IRIX float.h and does not follow the rounding mode.
+    fesetround() and fegetround() work (the 13 other tests pass).
+
+  - ext/POSIX/t/time, tests 27 and 32 to 49: the IRIX strftime knows
+    neither %z (numeric time zone) nor %s (seconds since the Epoch)
+    and leaves them as they are; the tests around the changes to and
+    from summer time (Paris, Redmond) compare %z.
+
+  - cpan/ExtUtils-MakeMaker/t/03-xsstatic, 6 of its 36 tests: linking
+    an XS module statically into a new perl (Makefile.aperl) needs a
+    rule that the IRIX make does not understand ("don't know how to
+    make ./perlmain.o"). Run again with MAKE=gmake, all 36 tests
+    pass. $Config{make} stays make: XS modules built as shared
+    objects, the usual case, build with the IRIX make
+    (02-xsdynamic passes); for LINKTYPE=static or "make perl", use
+    gmake (brim_gmake).
+
+With LANG=fr_FR, perl starts (LC_ALL fr), printf with "use locale"
+writes 3,50 and strftime writes the French day and month names.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX only (libc, libm, libpthread, and libdb for DB_File). No Nekoware
+nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Not built: GDBM_File (no gdbm). DB_File uses the Berkeley DB version 1
+of the IRIX libdb.
+
+Perl is under the GNU GPL version 1 or later, or the Artistic License
+(see Copying and Artistic in the source); the modules of the
+distribution are under the same terms unless they say otherwise.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.44.0 / 1   Mattieu (brimbelle)

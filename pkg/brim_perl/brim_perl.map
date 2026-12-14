@@ -1,0 +1,10 @@
+# brim_perl: file -> subsystem (first match wins)
+# the headers and libperl.a, to build XS modules
+^usr/brimbelle/lib/perl5/5\.44\.0/irix-n32-64int/CORE/	brim_perl.sw.hdr
+^usr/brimbelle/bin/	brim_perl.sw.eoe
+^usr/brimbelle/lib/perl5/	brim_perl.sw.eoe
+^usr/brimbelle/share/man/	brim_perl.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_perl.opt.relnotes	norqs
+^usr/brimbelle/src/brim_perl/.*\.patch$	brim_perl.opt.patches	norqs
+^usr/brimbelle/src/	brim_perl.opt.src	norqs
+^usr/brimbelle/dist/	brim_perl.opt.dist	norqs

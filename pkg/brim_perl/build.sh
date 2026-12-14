@@ -25,6 +25,10 @@ cd perl-$V
 # the files of the archive are read-only: patch replaces them
 patch -p1 -s < $K/perl-$V-mipspro-cbool.patch
 patch -p1 -s < $K/perl-$V-irix-uintmax.patch
+# IRIX: delete $ENV{X} left X="" (no unsetenv); the LC_ALL of the IRIX
+# setlocale() made perl panic at start-up with LANG=fr_FR, en_GB...
+patch -p1 -s < $K/perl-$V-irix-unsetenv.patch
+patch -p1 -s < $K/perl-$V-irix-setlocale.patch
 find . -name '*.orig' -print | xargs rm -f
 
 # hints/irix_6.sh only applies when cc contains "cc -n32"; it adds -c99.
@@ -34,6 +38,9 @@ find . -name '*.orig' -print | xargs rm -f
 # libpthread stays: on IRIX a module linked with a library that uses
 # threads (libcrypto.so...) can only be loaded by a program linked with
 # it. Config.pm keeps no name of the build system.
+# glibpth: the default one adds /usr/local/lib and the o32 and 64-bit
+# directories (/lib, /usr/lib, /lib64...) to libpth, where MakeMaker looks
+# for the libraries of a module: libpth is only n32 directories.
 sh Configure -des \
 	-Dprefix=$B \
 	-Dcc='cc -n32' \
@@ -46,10 +53,14 @@ sh Configure -des \
 	-Dman3dir=$B/share/man/man3 \
 	-Dlocincpth=$B/include \
 	-Dloclibpth=$B/lib32 \
+	-Dglibpth='/usr/lib32 /lib32' \
 	-Uinstallusrbinperl \
 	-Dmyhostname=localhost -Dmydomain=.localdomain \
 	-Dcf_email=root@localhost -Dperladmin=root@localhost -Dcf_by=brimbelle
-egrep "^(archname|cc|ccflags|optimize|libs|ivtype)=" config.sh
+egrep "^(archname|cc|ccflags|optimize|libs|ivtype|libpth)=" config.sh
+if egrep "^libpth=.*/(usr/local|usr/nekoware|lib64|lib[ '])" config.sh; then
+	echo "build.sh: libpth is not only n32 directories"; exit 1
+fi
 gmake > $W/make.log 2>&1 || { tail -30 $W/make.log; exit 1; }
 ./perl -Ilib -V | sed -n 1,12p
 # the MIPSpro bug that the patch avoids: pp_not computes !SvTRUE(sv)
@@ -77,8 +88,12 @@ cd $S$B
 # perl and perl5.44.0 are hard links: inst would ship the file twice
 rm bin/perl$V
 ln -s perl bin/perl$V
-strip bin/perl
-find lib/perl5 -name '*.so' -print | xargs strip
+/usr/bin/strip bin/perl
+# the modules are installed read-only
+find lib/perl5 -name '*.so' -print | xargs chmod u+w
+# the IRIX strip only strips shared objects with -f
+find lib/perl5 -name '*.so' -print | xargs /usr/bin/strip -f
 mkdir -p src/brim_perl
 cp $D/dl/perl-$V.tar.gz $K/perl-$V-mipspro-cbool.patch \
-    $K/perl-$V-irix-uintmax.patch src/brim_perl/
+    $K/perl-$V-irix-uintmax.patch $K/perl-$V-irix-unsetenv.patch \
+    $K/perl-$V-irix-setlocale.patch src/brim_perl/

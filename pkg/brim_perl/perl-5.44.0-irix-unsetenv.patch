@@ -1,0 +1,47 @@
+perl-5.44.0-irix-unsetenv.patch (brimbelle)
+
+IRIX 6.5 has neither setenv() nor unsetenv(). Without unsetenv(),
+Perl_my_setenv() turns "delete $ENV{X}" (and the end of "local $ENV{X}"
+for a variable that was not set) into putenv("X="): the programs that
+perl starts afterwards find X set, to the empty string. For instance
+File::Glob took an empty HOME for ~, CPAN::Meta an empty
+PERL_YAML_BACKEND (t/op/each.t, ext/File-Glob/t/basic.t,
+cpan/ExtUtils-MakeMaker/t/min_perl_version.t and several_authors.t
+failed). On IRIX, the entries of X are taken out of environ instead.
+The strings are not freed: some were given to putenv().
+
+Apply with: patch -p1 < perl-5.44.0-irix-unsetenv.patch
+
+diff -c a/util.c b/util.c
+*** a/util.c
+--- b/util.c
+***************
+*** 2390,2396 ****
+--- 2390,2416 ----
+  
+          const Size_t nlen = strlen(nam);
+          if (!val) {
++ #    if defined(__sgi) && !defined(WIN32)
++             /* brimbelle: IRIX 6.5 has no unsetenv(); rather than set the
++              * variable to "" (programs started later would find it set),
++              * take its entries out of environ.  The strings themselves
++              * are left alone: some were given to putenv(). */
++             char **e;
++             ENV_LOCK;
++             for (e = environ; e != NULL && *e != NULL; ) {
++                 if (strnEQ(*e, nam, nlen) && (*e)[nlen] == '=') {
++                     char **f;
++                     for (f = e; *f != NULL; f++)
++                         f[0] = f[1];
++                 }
++                 else
++                     e++;
++             }
++             ENV_UNLOCK;
++             return;
++ #    else
+             val = "";
++ #    endif
+          }
+          Size_t vlen = strlen(val);
+          char *new_env = S_env_alloc(NULL, nlen, vlen, 2, 1);

@@ -1,0 +1,11 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/share/man/man[13]/	# examples in the documentation (#! lines, install paths)
+usr/brimbelle/lib/perl5/5\.44\.0/pod/	# the same, in the pod source of the manuals
+usr/brimbelle/bin/cpan$	# original #! line, kept as a comment under the new one; doc of the git path
+usr/brimbelle/bin/enc2xs$	# example command lines in its doc
+usr/brimbelle/lib/perl5/5\.44\.0/(AutoLoader|CPAN|Net/SMTP|ExtUtils/(Packlist|Installed|MakeMaker)|I18N/LangTags/List|TAP/Parser/SourceHandler/Perl)\.pm$	# examples in comments and pod
+usr/brimbelle/lib/perl5/5\.44\.0/App/Cpan\.pm$	# default git command of cpan -g (GIT_COMMAND overrides it)
+usr/brimbelle/lib/perl5/5\.44\.0/HTTP/Tiny\.pm$	# one of the CA files looked for (the FreeBSD one)
+usr/brimbelle/lib/perl5/5\.44\.0/irix-n32-64int/CORE/config\.h$	# example in a comment
+usr/brimbelle/lib/perl5/5\.44\.0/irix-n32-64int/CORE/perl_inc_macro\.h$	# default PRIVLIB_EXP, unused (config.h defines it)
+usr/brimbelle/lib/perl5/5\.44\.0/irix-n32-64int/Config\.pod$	# examples in the description of the Config variables

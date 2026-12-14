@@ -1,0 +1,42 @@
+perl-5.44.0-irix-uintmax.patch (brimbelle)
+
+C99 says UINTMAX_C() expands to a constant usable in #if; on IRIX,
+<stdint.h> and <inttypes.h> define it as a cast, ((uintmax_t)(x)) and
+((uint64_t) x##ull), which #if cannot evaluate. op_reg_common.h checks
+RXf_PMf_COMPILETIME in a #if with nBIT_MASK(), which uses UINTMAX_C:
+MIPSpro stops with "A function call is not allowed in a constant
+expression". With MIPSpro, the same check is made with unsigned long
+long constants. This is the only #if of perl that uses UINTMAX_C,
+INTMAX_C or the [U]INTn_C macros.
+
+Apply with: patch -p1 < perl-5.44.0-irix-uintmax.patch
+
+diff -c -r a/op_reg_common.h b/op_reg_common.h
+*** a/op_reg_common.h	Sun Dec 13 07:47:58 2026
+--- b/op_reg_common.h	Sun Dec 13 07:47:58 2026
+***************
+*** 135,141 ****
+   *  directly in the #define because doing so confuses regcomp.pl.
+   *  (2**n - 1) is n 1 bits, so the below gets the contiguous bits between the
+   *  beginning and ending shifts */
+! #if RXf_PMf_COMPILETIME != ((nBIT_MASK(RXf_PMf_SHIFT_COMPILETIME_)) \
+                          & (~(nBIT_MASK( RXf_PMf_STD_PMMOD_SHIFT))))
+  #   error RXf_PMf_COMPILETIME is invalid
+  #endif
+--- 135,150 ----
+   *  directly in the #define because doing so confuses regcomp.pl.
+   *  (2**n - 1) is n 1 bits, so the below gets the contiguous bits between the
+   *  beginning and ending shifts */
+! #if defined(__sgi) && !defined(__GNUC__)
+! /* IRIX: the UINTMAX_C of <stdint.h> and <inttypes.h> is a cast, which
+!  * #if cannot evaluate (MIPSpro: "A function call is not allowed in a
+!  * constant expression"): the same check with unsigned long long
+!  * constants (brimbelle) */
+! #  if RXf_PMf_COMPILETIME != (((1ULL << RXf_PMf_SHIFT_COMPILETIME_) - 1) \
+!                         & ~((1ULL << RXf_PMf_STD_PMMOD_SHIFT) - 1))
+! #    error RXf_PMf_COMPILETIME is invalid
+! #  endif
+! #elif RXf_PMf_COMPILETIME != ((nBIT_MASK(RXf_PMf_SHIFT_COMPILETIME_)) \
+                          & (~(nBIT_MASK( RXf_PMf_STD_PMMOD_SHIFT))))
+  #   error RXf_PMf_COMPILETIME is invalid
+  #endif

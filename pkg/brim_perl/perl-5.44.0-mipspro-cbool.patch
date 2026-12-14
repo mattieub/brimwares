@@ -1,0 +1,40 @@
+perl-5.44.0-mipspro-cbool.patch (brimbelle)
+
+MIPSpro 7.4.4m compiles !(bool)x as (bool)x: the ! is dropped, at every
+optimization level and without a diagnostic (brimbelle
+tools/mipspro/notbool.c). perl 5.44 defines cBOOL(x) as ((bool) (x)),
+and many macros end in it (SvTRUE...): every !cBOOL() and !SvTRUE()
+would be wrong. With MIPSpro, cBOOL gets back its old definition,
+((x) ? (bool)1 : (bool)0). perl has no other macro that expands to a
+bool cast, no "!" on a (bool) cast in its code, and no array
+designator (the other MIPSpro bug).
+
+Apply with: patch -p1 < perl-5.44.0-mipspro-cbool.patch
+
+diff -c -r a/handy.h b/handy.h
+*** a/handy.h	Sun Dec 13 05:40:53 2026
+--- b/handy.h	Sun Dec 13 05:40:53 2026
+***************
+*** 150,156 ****
+  
+  =cut
+  */
+! #define cBOOL(cbool) ((bool) (cbool))
+  
+  /* Try to figure out __func__ or __FUNCTION__ equivalent, if any.
+   * XXX Should really be a Configure probe, with HAS__FUNCTION__
+--- 150,163 ----
+  
+  =cut
+  */
+! #if defined(__sgi) && !defined(__GNUC__)
+! /* MIPSpro 7.4.4m drops a "!" applied directly to a (bool) cast, at every
+!  * optimization level (brimbelle tools/mipspro/notbool.c): !cBOOL(x),
+!  * !SvTRUE(sv)... would be true instead of false. The old definition. */
+! #  define cBOOL(cbool) ((cbool) ? (bool)1 : (bool)0)
+! #else
+! #  define cBOOL(cbool) ((bool) (cbool))
+! #endif
+  
+  /* Try to figure out __func__ or __FUNCTION__ equivalent, if any.
+   * XXX Should really be a Configure probe, with HAS__FUNCTION__
