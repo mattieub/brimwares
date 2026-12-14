@@ -1,0 +1,40 @@
+f 0644 root sys usr/brimbelle/bin/autoexpect usr/brimbelle/bin/autoexpect brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/autopasswd usr/brimbelle/bin/autopasswd brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/cryptdir usr/brimbelle/bin/cryptdir brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/decryptdir usr/brimbelle/bin/decryptdir brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/dislocate usr/brimbelle/bin/dislocate brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/expect usr/brimbelle/bin/expect brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/ftp-rfc usr/brimbelle/bin/ftp-rfc brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/kibitz usr/brimbelle/bin/kibitz brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/lpunlock usr/brimbelle/bin/lpunlock brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/mkpasswd usr/brimbelle/bin/mkpasswd brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/passmass usr/brimbelle/bin/passmass brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/rftp usr/brimbelle/bin/rftp brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/rlogin-cwd usr/brimbelle/bin/rlogin-cwd brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/timed-read usr/brimbelle/bin/timed-read brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/timed-run usr/brimbelle/bin/timed-run brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/unbuffer usr/brimbelle/bin/unbuffer brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/bin/weather usr/brimbelle/bin/weather brim_expect.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_expect.build.sh usr/brimbelle/dist/brim_expect.build.sh brim_expect.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expect.idb usr/brimbelle/dist/brim_expect.idb brim_expect.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expect.map usr/brimbelle/dist/brim_expect.map brim_expect.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expect.spec usr/brimbelle/dist/brim_expect.spec brim_expect.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/expect.h usr/brimbelle/include/expect.h brim_expect.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/expect_comm.h usr/brimbelle/include/expect_comm.h brim_expect.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/expect_tcl.h usr/brimbelle/include/expect_tcl.h brim_expect.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tcldbg.h usr/brimbelle/include/tcldbg.h brim_expect.sw.hdr norqs
+f 0755 root sys usr/brimbelle/lib32/expect5.45.4/libexpect5.45.4.so usr/brimbelle/lib32/expect5.45.4/libexpect5.45.4.so brim_expect.sw.eoe stripdso
+f 0644 root sys usr/brimbelle/lib32/expect5.45.4/pkgIndex.tcl usr/brimbelle/lib32/expect5.45.4/pkgIndex.tcl brim_expect.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_expect.txt usr/brimbelle/relnotes/brim_expect.txt brim_expect.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/autoexpect.1 usr/brimbelle/share/man/man1/autoexpect.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/cryptdir.1 usr/brimbelle/share/man/man1/cryptdir.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/decryptdir.1 usr/brimbelle/share/man/man1/decryptdir.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/dislocate.1 usr/brimbelle/share/man/man1/dislocate.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/expect.1 usr/brimbelle/share/man/man1/expect.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/kibitz.1 usr/brimbelle/share/man/man1/kibitz.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/mkpasswd.1 usr/brimbelle/share/man/man1/mkpasswd.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/passmass.1 usr/brimbelle/share/man/man1/passmass.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/unbuffer.1 usr/brimbelle/share/man/man1/unbuffer.1 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/libexpect.3 usr/brimbelle/share/man/man3/libexpect.3 brim_expect.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_expect/expect-5.45.4-c99.patch usr/brimbelle/src/brim_expect/expect-5.45.4-c99.patch brim_expect.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_expect/expect5.45.4.tar.gz usr/brimbelle/src/brim_expect/expect5.45.4.tar.gz brim_expect.opt.src norqs

@@ -1,0 +1,129 @@
+PACKAGE NAME:
+-------------
+
+brim_expect
+
+
+SOURCE/VERSION:
+---------------
+
+expect5.45.4 / 1
+https://downloads.sourceforge.net/project/expect/Expect/5.45.4/expect5.45.4.tar.gz
+SHA-256 49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34
+(the latest release, 2018; the same downloaded from iris and from
+another system; no signature)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/expect and the example scripts (autoexpect,
+      unbuffer, kibitz, mkpasswd, passmass, timed-run...)
+  /usr/brimbelle/lib32/expect5.45.4  the Expect package of Tcl
+      (libexpect5.45.4.so, pkgIndex.tcl)      (brim_expect.sw.eoe)
+  /usr/brimbelle/include/expect*.h, tcldbg.h  (brim_expect.sw.hdr)
+  /usr/brimbelle/share/man/man1, man3         (brim_expect.man.manpages)
+
+expect uses brim_tcl (Tcl 8.6.18). tclsh finds the Expect package by
+itself (package require Expect): /usr/brimbelle/lib32 is in its
+tcl_pkgPath. The example scripts start with "exec tclsh": they need
+/usr/brimbelle/bin in PATH. Not installed: the examples that need Tk
+(multixterm, tknewsbiff, tkpasswd, xkibitz, xpstat). autoexpect writes
+#!/usr/brimbelle/bin/expect when it finds no expect in PATH.
+
+Pseudo-terminals: expect takes the SVR4 way of IRIX (/dev/ptmx,
+grantpt, the slave in /dev/pts) and pushes the ptem and ldterm STREAMS
+modules on the slave, which IRIX has (ttcompat, which it lacks, only
+gives a line in the internal log). The slave gets "stty sane", that is
+the IRIX defaults: intr is DEL, not ^C. Checked: the echo and the
+output come back once each, ^D ends the input, a NUL and 8-bit
+characters go through.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_expect.build.sh (brim_expect.opt.dist) and
+/usr/brimbelle/src/brim_expect/expect-5.45.4-c99.patch
+(brim_expect.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake against the installed
+brim_tcl: nothing of Nekoware or freeware is used to build it.
+
+  patch -p1 < expect-5.45.4-c99.patch
+  CC=c99 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -woff 3970" \
+  LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --mandir=/usr/brimbelle/share/man \
+      --with-tcl=/usr/brimbelle/lib32
+  gmake CFLAGS="<the CFLAGS of the Makefile> -diag_error 1035,1196"
+  gmake install DESTDIR=...
+
+expect-5.45.4-c99.patch: MIPSpro found 45 calls to functions without a
+declaration, which brimbelle makes errors: <fcntl.h> (the only header
+that declares open() on IRIX) was not included when <sys/fcntl.h>
+exists, exp_clib.c lacked <unistd.h> and <sys/wait.h>, and some files
+lacked the expect headers that declare their functions. With them,
+pty_termios.c showed a real error: the log messages on the I_PUSH of
+the STREAMS modules gave the slave file descriptor, an int, to a
+function that takes strings; they give the slave name now.
+
+configure itself runs without -diag_error 1196: its test programs are
+old C that calls exit(), fork() or kill() without their headers; with
+it, configure found neither termios nor memcpy, and stopped.
+
+expect uses Tcl through its stubs: libexpect has no dependency on
+libtcl, so any tclsh 8.6 can load it.
+
+MIPSpro warnings: none is a bug. expect declares its Tcl channel type
+with the Tcl 8.0 layout, which Tcl 8.6 still recognizes (cc-1140); a
+union wait, the type Tcl itself uses on IRIX, is given to waitpid()
+(cc-1164: the same size and layout as the int); four functions of
+exp_win.c end without a return value that no caller reads (cc-3604);
+the others are unused variables.
+
+
+TESTS:
+------
+
+gmake test (tests/all.tcl, with the built expect and the installed
+tclsh): 29 tests, 28 passed, 1 failed.
+
+send-1.2 (send null): the test spawns od -c, sends "a\0b" and a
+return, then one ^D, and waits for the end of od. The IRIX od needs a
+second ^D at the end of a line it has read (cat, wc or sed end on the
+first): od waits, has written nothing, and the test finds no "a \0 b".
+Sent again with a second ^D, od writes "a  \0   b  \n": the NUL goes
+through the pty.
+
+A first check in build.sh drives sh through a pty (spawn, send,
+expect, wait): "IRIX 0 0".
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_tcl (libtcl8.6.so, tclsh for the example scripts). No Nekoware
+nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Expect is in the public domain (written at NIST by Don Libes; see
+license.terms in the source).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.45.4 / 1   Mattieu (brimbelle)

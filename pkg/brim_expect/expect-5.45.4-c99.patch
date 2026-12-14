@@ -1,0 +1,197 @@
+expect 5.45.4 for IRIX (brimbelle): declarations that C99 requires
+
+MIPSpro 7.4.4m (c99) finds 45 calls to functions without a declaration
+in expect 5.45.4, which brimbelle makes errors (-diag_error 1196):
+
+- <sys/fcntl.h> is included instead of <fcntl.h> when configure finds
+  it (exp_clib.c, exp_pty.c, pty_termios.c): on IRIX, only <fcntl.h>
+  declares open(). <fcntl.h> is now included in every case.
+- exp_clib.c (the C library) calls fork(), pipe(), read(), setsid(),
+  execvp(), waitpid()... without <unistd.h> and <sys/wait.h>, and
+  exp_init_tty() (exp_tty_comm.c) without its declaration (it is only
+  in exp_command.h, of the Tcl side).
+- exp_trap.c and exp_chan.c call exp_dsleep() and
+  exp_background_channelhandler() without exp_event.h; pty_termios.c
+  calls expErrnoMsg() and expDiagLogPtrStrStr() without exp_int.h;
+  exp_main_sub.c calls exp_tty_cooked_echo(), which exp_tty.h now
+  declares, as it declares exp_tty_raw_noecho().
+
+With exp_int.h, pty_termios.c shows a real error: the messages on the
+I_PUSH of the STREAMS modules gave the slave file descriptor (an int,
+"%d") to expDiagLogPtrStrStr(), which only takes strings. They now
+give the slave name ("%s", slave_name).
+
+Apply with: patch -p1 < expect-5.45.4-c99.patch
+
+diff -c a/exp_chan.c b/exp_chan.c
+*** a/exp_chan.c
+--- b/exp_chan.c
+***************
+*** 35,40 ****
+--- 35,41 ----
+  #include "exp_prog.h"
+  #include "exp_command.h"
+  #include "exp_log.h"
++ #include "exp_event.h"
+  #include "tcldbg.h" /* Dbg_StdinMode */
+  
+  extern int		expSetBlockModeProc _ANSI_ARGS_((int fd, int mode));
+diff -c a/exp_clib.c b/exp_clib.c
+*** a/exp_clib.c
+--- b/exp_clib.c
+***************
+*** 39,47 ****
+  
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+! #else
+! #  include <fcntl.h>
+  #endif
+  
+  #ifdef HAVE_STRREDIR_H
+  #include <sys/strredir.h>
+--- 39,50 ----
+  
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+! #endif
+! #include <fcntl.h>
+! #ifdef HAVE_UNISTD_H
+! #  include <unistd.h>
+  #endif
++ #include <sys/wait.h>
+  
+  #ifdef HAVE_STRREDIR_H
+  #include <sys/strredir.h>
+***************
+*** 1487,1492 ****
+--- 1490,1497 ----
+  
+  #include "expect.h"
+  #include "exp_int.h"
++ 
++ void exp_init_tty(void);	/* exp_tty_comm.c */
+  
+  /* exp_glob.c - expect functions for doing glob
+   *
+diff -c a/exp_pty.c b/exp_pty.c
+*** a/exp_pty.c
+--- b/exp_pty.c
+***************
+*** 14,22 ****
+  #endif
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+- #else
+- #  include <fcntl.h>
+  #endif
+  #include <sys/types.h>
+  #include <sys/stat.h>
+  
+--- 14,21 ----
+  #endif
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+  #endif
++ #include <fcntl.h>
+  #include <sys/types.h>
+  #include <sys/stat.h>
+  
+diff -c a/exp_trap.c b/exp_trap.c
+*** a/exp_trap.c
+--- b/exp_trap.c
+***************
+*** 31,36 ****
+--- 31,37 ----
+  #include "exp_prog.h"
+  #include "exp_command.h"
+  #include "exp_log.h"
++ #include "exp_event.h"
+  
+  #ifdef TCL_DEBUGGER
+  #include "tcldbg.h"
+diff -c a/exp_tty.h b/exp_tty.h
+*** a/exp_tty.h
+--- b/exp_tty.h
+***************
+*** 19,24 ****
+--- 19,25 ----
+  void exp_tty_echo(int set);
+  void exp_tty_break(Tcl_Interp *interp, int fd);
+  int exp_tty_raw_noecho(Tcl_Interp *interp, exp_tty *tty_old, int *was_raw, int *was_echo);
++ int exp_tty_cooked_echo(Tcl_Interp *interp, exp_tty *tty_old, int *was_raw, int *was_echo);
+  int exp_israw(void);
+  int exp_isecho(void);
+  
+diff -c a/pty_termios.c b/pty_termios.c
+*** a/pty_termios.c
+--- b/pty_termios.c
+***************
+*** 85,93 ****
+  
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+- #else
+- #  include <fcntl.h>
+  #endif
+  
+  #if defined(_SEQUENT_)
+  #  include <sys/strpty.h>
+--- 85,92 ----
+  
+  #ifdef HAVE_SYS_FCNTL_H
+  #  include <sys/fcntl.h>
+  #endif
++ #include <fcntl.h>
+  
+  #if defined(_SEQUENT_)
+  #  include <sys/strpty.h>
+***************
+*** 102,107 ****
+--- 101,107 ----
+  #include "exp_tty_in.h"
+  #include "exp_rename.h"
+  #include "exp_pty.h"
++ #include "exp_int.h"
+  
+  void expDiagLog();
+  void expDiagLogPtr();
+***************
+*** 648,665 ****
+  #if defined(HAVE_PTMX_BSD)
+  	if (ioctl (slave, I_LOOK, buf) != 0)
+  		if (ioctl (slave, I_PUSH, "ldterm")) {
+! 			expDiagLogPtrStrStr("ioctl(%d,I_PUSH,\"ldterm\") = %s\n",slave,expErrnoMsg(errno));
+  	}
+  #else
+  #if defined(HAVE_PTMX)
+  	if (ioctl(slave, I_PUSH, "ptem")) {
+! 		expDiagLogPtrStrStr("ioctl(%d,I_PUSH,\"ptem\") = %s\n",slave,expErrnoMsg(errno));
+  	}
+  	if (ioctl(slave, I_PUSH, "ldterm")) {
+! 		expDiagLogPtrStrStr("ioctl(%d,I_PUSH,\"ldterm\") = %s\n",slave,expErrnoMsg(errno));
+  	}
+  	if (ioctl(slave, I_PUSH, "ttcompat")) {
+! 		expDiagLogPtrStrStr("ioctl(%d,I_PUSH,\"ttcompat\") = %s\n",slave,expErrnoMsg(errno));
+  	}
+  #endif
+  #endif
+--- 648,665 ----
+  #if defined(HAVE_PTMX_BSD)
+  	if (ioctl (slave, I_LOOK, buf) != 0)
+  		if (ioctl (slave, I_PUSH, "ldterm")) {
+! 			expDiagLogPtrStrStr("ioctl(%s,I_PUSH,\"ldterm\") = %s\n",slave_name,expErrnoMsg(errno));
+  	}
+  #else
+  #if defined(HAVE_PTMX)
+  	if (ioctl(slave, I_PUSH, "ptem")) {
+! 		expDiagLogPtrStrStr("ioctl(%s,I_PUSH,\"ptem\") = %s\n",slave_name,expErrnoMsg(errno));
+  	}
+  	if (ioctl(slave, I_PUSH, "ldterm")) {
+! 		expDiagLogPtrStrStr("ioctl(%s,I_PUSH,\"ldterm\") = %s\n",slave_name,expErrnoMsg(errno));
+  	}
+  	if (ioctl(slave, I_PUSH, "ttcompat")) {
+! 		expDiagLogPtrStrStr("ioctl(%s,I_PUSH,\"ttcompat\") = %s\n",slave_name,expErrnoMsg(errno));
+  	}
+  #endif
+  #endif

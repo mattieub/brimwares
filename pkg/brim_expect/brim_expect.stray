@@ -1,0 +1,2 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/share/man/man1/expect\.1$	# example #! lines and an example of env(HOME)

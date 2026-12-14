@@ -1,0 +1,13 @@
+# brim_expect: file -> subsystem (first match wins)
+# expect, the example scripts, and the Expect package of Tcl (libexpect,
+# pkgIndex.tcl), which expect and "package require Expect" load
+^usr/brimbelle/lib32/expect5\.45\.4/libexpect5\.45\.4\.so$	brim_expect.sw.eoe	stripdso
+^usr/brimbelle/lib32/expect5\.45\.4/	brim_expect.sw.eoe	norqs
+^usr/brimbelle/bin/	brim_expect.sw.eoe
+# the C library interface (expect.h, libexpect(3))
+^usr/brimbelle/include/	brim_expect.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_expect.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_expect.opt.relnotes	norqs
+^usr/brimbelle/src/brim_expect/.*\.patch$	brim_expect.opt.patches	norqs
+^usr/brimbelle/src/	brim_expect.opt.src	norqs
+^usr/brimbelle/dist/	brim_expect.opt.dist	norqs
