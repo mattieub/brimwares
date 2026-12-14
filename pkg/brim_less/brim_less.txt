@@ -7,7 +7,7 @@ brim_less
 SOURCE/VERSION:
 ---------------
 
-less-710 / 1
+less-710 / 2
 https://www.greenwoodsoftware.com/less/less-710.tar.gz
 SHA-256 d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a
 (the same downloaded on iris and on another system; 710 is the version
@@ -54,7 +54,9 @@ UTF-8 text as <C3><A9>. With a UTF-8 terminal, set LESSCHARSET=utf-8
 
 less-osc8-open, which opens OSC 8 hyperlinks (see the manual), is a
 POSIX shell script: it runs with brim_bash (the IRIX /bin/sh is a
-Bourne shell).
+Bourne shell). In 710-1 it was installed without its execute
+permission (0644), and less could not run it; 710-2 installs it
+0755.
 
 
 BUILD:

@@ -1,4 +1,4 @@
-# tardist 710-1
+# tardist 710-2
 product brim_less
     id "less 710 pager"
     image sw

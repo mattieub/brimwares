@@ -70,9 +70,14 @@ fi
 # the IRIX /bin/sh is a Bourne shell
 sed '1s|^#!/bin/sh$|#!/usr/brimbelle/bin/bash|' less-osc8-open.sh > less-osc8-open.sh.new
 mv less-osc8-open.sh.new less-osc8-open.sh
+# less runs it through the shell; install.sh -c, without -m, keeps the
+# mode of the file (the archive has it r-xr-xr-x, sed made it 0644)
+chmod 755 less-osc8-open.sh
 head -1 less-osc8-open.sh
 
 rm -rf $S
 gmake install DESTDIR=$S > $W/install.log 2>&1 || { tail -30 $W/install.log; exit 1; }
+test -x $S$B/libexec/less-osc8-open ||
+	{ echo "build.sh: less-osc8-open is not executable" >&2; exit 1; }
 mkdir -p $S$B/src/brim_less
 cp $D/dl/less-$V.tar.gz $K/less-$V-irix.patch $S$B/src/brim_less/

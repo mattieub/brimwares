@@ -3,7 +3,7 @@ f 0644 root sys usr/brimbelle/dist/brim_less.build.sh usr/brimbelle/dist/brim_le
 f 0644 root sys usr/brimbelle/dist/brim_less.idb usr/brimbelle/dist/brim_less.idb brim_less.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_less.map usr/brimbelle/dist/brim_less.map brim_less.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_less.spec usr/brimbelle/dist/brim_less.spec brim_less.opt.dist norqs
-f 0644 root sys usr/brimbelle/libexec/less-osc8-open usr/brimbelle/libexec/less-osc8-open brim_less.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/less-osc8-open usr/brimbelle/libexec/less-osc8-open brim_less.sw.eoe
 f 0755 root sys usr/brimbelle/libexec/lessecho usr/brimbelle/libexec/lessecho brim_less.sw.eoe
 f 0644 root sys usr/brimbelle/relnotes/brim_less.txt usr/brimbelle/relnotes/brim_less.txt brim_less.opt.relnotes norqs
 f 0644 root sys usr/brimbelle/share/man/man1/less.1 usr/brimbelle/share/man/man1/less.1 brim_less.man.manpages norqs
