@@ -32,7 +32,13 @@ find . -name '*.orig' -print | xargs rm -f
 
 # cc-3970 (pointer converted to an integer of the same size) is harmless
 # in n32.
-CC=c99 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+# _SGI_MP_SOURCE: the library sets errno (E2BIG, EILSEQ, EINVAL) through
+# (*__oserror()). In a program linked with libpthread, that is the errno
+# of the thread, which the program reads when it is built with
+# _SGI_MP_SOURCE (gcc -pthread of brimbelle, git); the global errno would
+# leave it stale (git saw no E2BIG and failed every conversion that
+# grows the text). Without libpthread, __oserror() returns &errno.
+CC=c99 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE -diag_error 1035,1196 -woff 3970" \
 LDFLAGS=-n32 bash ./configure --prefix=$B --libdir=$B/lib32 \
 	--disable-dependency-tracking --disable-nls --enable-shared --enable-static
 gmake
@@ -53,6 +59,14 @@ cd $S$B
 rm -f lib32/*.la
 rm -rf share/doc
 strip bin/iconv
+# the libraries set errno through (*__oserror()) only (_SGI_MP_SOURCE)
+for l in lib32/libiconv.so.3 lib32/libcharset.so.2; do
+	s=`elfdump -Dt $l | egrep " (errno|__oserror)$" | sed 's/.* //' | sort -u | tr "\n" " "`
+	case "$s" in
+	""|"__oserror ") ;;
+	*) echo "build.sh: $l uses the global errno ($s)" >&2; exit 1 ;;
+	esac
+done
 # GNU tools: the plain name and a g name
 ln -s iconv bin/giconv
 mkdir -p src/brim_libiconv

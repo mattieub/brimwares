@@ -1,21 +1,25 @@
 #!/bin/sh
-# errnocheck.sh DIR: print the ELF files under DIR that use both errno
-# models, where libpthread is or may be loaded with them.
-# On IRIX a program that has libpthread (needed by itself or by one of its
-# libraries) keeps two errno: the global one, which a file compiled
-# without _SGI_MP_SOURCE uses (symbol errno), and the errno of the thread,
-# (*__oserror()), which <pthread.h> selects (it defines _SGI_MP_SOURCE).
-# A failed call sets both, but "errno = X" in a file sets only its own,
-# and strtoll()/strtoull()/strtoumax() give back the errno of the thread
-# to the global one after a success (seen in brim_git 2.56.1):
-# an object that imports both symbols mixes them. Fix: -D_SGI_MP_SOURCE.
-# A program is printed if libpthread is among the libraries it needs, at
-# any depth; a library is always printed, with "libpthread" if it needs it
-# and "libpthread if the program has it" if not (a Tcl extension does not
-# name libtcl, which needs libpthread). Without libpthread, __oserror()
-# returns &errno: one errno, nothing to fear. Libraries are looked for in
-# DIR/usr/brimbelle/lib32, /usr/brimbelle/lib32 and /usr/lib32. Prints
-# nothing when all is well; exit status 0 always.
+# errnocheck.sh DIR: print the ELF files under DIR that use the global
+# errno where IRIX may keep a second one.
+# A program linked with libpthread (by itself or through one of its
+# libraries) has two errno on IRIX: the global one (symbol errno), used
+# by the files compiled without _SGI_MP_SOURCE, and the errno of the
+# thread, (*__oserror()), selected by <pthread.h> (which defines
+# _SGI_MP_SOURCE) and by -D_SGI_MP_SOURCE. A failed call sets both, but an
+# "errno = X" of a program or library sets only its own, and strtoll(),
+# strtoull() and strtoumax() give back the errno of the thread to the
+# global one after a success. Seen in brimbelle: git with half of its
+# files in each (brim_git 2.56.1), then git built with _SGI_MP_SOURCE
+# against a libiconv that set E2BIG in the global errno.
+# Without libpthread, __oserror() returns &errno: one errno.
+# The rule of brimbelle: build with -D_SGI_MP_SOURCE
+#   - every shared library (any program may load it with libpthread);
+#   - every program that has libpthread.
+# Printed: a library that imports errno; a program with libpthread that
+# imports errno, or that needs a library of DIR or /usr/brimbelle/lib32
+# which does. Libraries are looked for in DIR/usr/brimbelle/lib32,
+# /usr/brimbelle/lib32 and /usr/lib32. Prints nothing when all is well;
+# exit status 0 always.
 S=$1
 [ -d "$S" ] || { echo "usage: errnocheck.sh DIR" >&2; exit 2; }
 
@@ -25,32 +29,44 @@ needs() {
 		for (i = 1; i <= NF; i++) if ($i ~ /\.so/) { print $i; break } }'
 }
 
-# threaded FILE SEEN: true if FILE or a library it needs, at any depth,
-# needs libpthread.so; SEEN lists the libraries already looked at
-threaded() {
+# global FILE: true if FILE imports the global errno
+global() {
+	elfdump -Dt "$1" 2>/dev/null | egrep " errno$" > /dev/null
+}
+
+# closure FILE: sets TH (yes if libpthread is needed at any depth) and GL
+# (the libraries of brimbelle in the closure that import errno)
+closure() {
+	TH=no; GL=; SEEN=
+	walk "$1"
+}
+walk() {
 	for l in `needs "$1"`; do
-		case "$l" in libpthread.so*) return 0 ;; esac
-		case " $2 " in *" $l "*) continue ;; esac
+		case "$l" in libpthread.so*) TH=yes; continue ;; esac
+		case " $SEEN " in *" $l "*) continue ;; esac
+		SEEN="$SEEN $l"
 		for d in "$S/usr/brimbelle/lib32" /usr/brimbelle/lib32 /usr/lib32; do
-			if [ -f "$d/$l" ]; then
-				threaded "$d/$l" "$2 $l" && return 0
-				break
-			fi
+			[ -f "$d/$l" ] || continue
+			case "$d" in /usr/lib32) ;; *) global "$d/$l" && GL="$GL $l" ;; esac
+			walk "$d/$l"
+			break
 		done
 	done
-	return 1
 }
 
 for f in `find "$S" -type f -print`; do
-	case `file "$f"` in *ELF*) ;; *) continue ;; esac
-	s=`elfdump -Dt "$f" 2>/dev/null | egrep " (errno|__oserror)$" | sed 's/.* //' | sort -u`
-	case "$s" in *errno*__oserror*|*__oserror*errno*) ;; *) continue ;; esac
-	case `file "$f"` in
+	t=`file "$f"`
+	case "$t" in *ELF*) ;; *) continue ;; esac
+	case "$t" in
 	*"dynamic lib"*)
-		if threaded "$f" ""; then echo "$f (libpthread)"
-		else echo "$f (libpthread if the program has it)"; fi ;;
-	*)
-		threaded "$f" "" && echo "$f (libpthread)" ;;
+		global "$f" && echo "$f (library: global errno)" ;;
+	*executable*)
+		closure "$f"
+		[ $TH = yes ] || continue
+		m=
+		global "$f" && m="global errno"
+		[ -n "$GL" ] && m="${m:+$m; }libraries with the global errno:$GL"
+		[ -n "$m" ] && echo "$f (libpthread: $m)" ;;
 	esac
 done
 exit 0

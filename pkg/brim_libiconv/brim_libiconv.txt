@@ -7,7 +7,7 @@ brim_libiconv
 SOURCE/VERSION:
 ---------------
 
-libiconv-1.19.1 / 1
+libiconv-1.19.1 / 2
 https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.19.1.tar.gz
 SHA-256 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab
 (the same from mirrors.kernel.org; the GPG signature was not checked: no
@@ -63,10 +63,24 @@ freeware is used to build it. Mattieu's notes (for zsh) built it with
 gcc, static only.
 
   CC=c99 \
-  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196 -woff 3970" \
   LDFLAGS=-n32 bash ./configure --prefix=/usr/brimbelle \
-      --libdir=/usr/brimbelle/lib32 --disable-nls --enable-shared --enable-static
+      --libdir=/usr/brimbelle/lib32 --disable-nls \
+      --enable-shared --enable-static
   gmake && gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE (new in 1.19.1-2): the library sets errno (E2BIG,
+EILSEQ, EINVAL) through (*__oserror()). In a program linked with
+libpthread, IRIX keeps the global errno and the errno of each thread
+apart; a program built with _SGI_MP_SOURCE (gcc -pthread of brimbelle,
+brim_git) reads the errno of the thread, which 1.19.1-1 left as it was:
+git saw no E2BIG when its output buffer was too small, and failed every
+conversion that makes the text longer (a commit message in ISO-8859-1
+with accents shown in UTF-8, a checkout in UTF-16). Without libpthread,
+__oserror() returns the address of the global errno: nothing changes for
+other programs. build.sh checks that libiconv.so and libcharset.so do
+not use the global errno.
 
 The patch changes two gnulib files:
   - srclib/getprogname.c: gnulib no longer knows IRIX ("#error ... not
@@ -95,6 +109,11 @@ The installed iconv, against the staged library: UTF-8 "été €" to
 ISO-8859-15 gives the right bytes (E9 74 E9 20 A4); its messages carry
 its name from /proc/pinfo.
 
+In a program linked with libpthread and built with _SGI_MP_SOURCE, an
+iconv() call that runs out of room returns -1 with E2BIG in the errno of
+the thread (0 with 1.19.1-1); in a program without libpthread, E2BIG
+as before. brim_git passes its encoding tests with this library.
+
 
 KNOWN DEPENDENCIES:
 -------------------
@@ -116,3 +135,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 1.19.1 / 1   Mattieu (brimbelle)
+1.19.1 / 2   Mattieu (brimbelle)

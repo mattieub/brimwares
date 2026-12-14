@@ -1,4 +1,4 @@
-# tardist 1.19.1-1
+# tardist 1.19.1-2
 product brim_libiconv
     id "GNU libiconv 1.19.1 Character Set Conversion"
     image sw

@@ -58,12 +58,12 @@ if [ -s $T ]; then
 fi
 rm -f $T
 
-# objects that mix the global errno and the errno of the thread while
-# libpthread is loaded (tools/errnocheck.sh; brim_git 2.56.1): a warning
-# only, the fix is to build with -D_SGI_MP_SOURCE
+# objects that use the global errno where libpthread may give a second
+# one (tools/errnocheck.sh; brim_git 2.56.1, brim_libiconv 1.19.1): a
+# warning only, the fix is to build with -D_SGI_MP_SOURCE
 sh $D/tools/errnocheck.sh $S > $T
 if [ -s $T ]; then
-	echo "mkdist: warning: global errno and errno of the thread mixed (-D_SGI_MP_SOURCE):" >&2
+	echo "mkdist: warning: global errno with libpthread (build with -D_SGI_MP_SOURCE):" >&2
 	sed "s|^$S/|  |" $T >&2
 fi
 rm -f $T
