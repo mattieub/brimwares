@@ -1,0 +1,18 @@
+# brim_tcl: file -> subsystem (first match wins)
+# run time: libtcl and its script library (init.tcl, encodings, time
+# zones, msgcat, tcltest...): libtcl cannot start without init.tcl
+^usr/brimbelle/lib32/libtcl8\.6\.so$	brim_tcl.sw.lib	stripdso
+^usr/brimbelle/lib/tcl8\.6/tclAppInit\.c$	brim_tcl.sw.hdr	norqs
+^usr/brimbelle/lib/tcl8\.6/	brim_tcl.sw.lib	norqs
+^usr/brimbelle/lib/tcl8/	brim_tcl.sw.lib	norqs
+# development: headers (the private ones too), stub library, tclConfig.sh
+^usr/brimbelle/lib32/libtclstub8\.6\.a$	brim_tcl.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_tcl.sw.hdr	norqs
+^usr/brimbelle/lib32/tcl(oo)?Config\.sh$	brim_tcl.sw.hdr	norqs
+^usr/brimbelle/include/	brim_tcl.sw.hdr	norqs
+# tclsh
+^usr/brimbelle/bin/	brim_tcl.sw.eoe
+^usr/brimbelle/share/man/	brim_tcl.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_tcl.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_tcl.opt.src	norqs
+^usr/brimbelle/dist/	brim_tcl.opt.dist	norqs

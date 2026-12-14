@@ -1,0 +1,147 @@
+PACKAGE NAME:
+-------------
+
+brim_tcl
+
+
+SOURCE/VERSION:
+---------------
+
+tcl8.6.18 / 1
+https://downloads.sourceforge.net/project/tcl/Tcl/8.6.18/tcl8.6.18-src.tar.gz
+SHA-256 14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e
+(the same downloaded from iris and from another system; Tcl publishes
+no signature)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libtcl8.6.so            (brim_tcl.sw.lib)
+  /usr/brimbelle/lib/tcl8.6, lib/tcl8          the script library:
+      init.tcl, encodings, time zones, msgcat, tcltest, http...
+                                               (brim_tcl.sw.lib)
+  /usr/brimbelle/bin/tclsh8.6, tclsh           (brim_tcl.sw.eoe)
+  /usr/brimbelle/include/tcl*.h, lib32/libtclstub8.6.a,
+  lib32/tclConfig.sh, lib32/tclooConfig.sh, lib32/pkgconfig/tcl.pc,
+  lib/tcl8.6/tclAppInit.c                      (brim_tcl.sw.hdr)
+  /usr/brimbelle/share/man/man1, man3, mann    (brim_tcl.man.manpages)
+
+Tcl alone: the packages bundled in the source (itcl, sqlite3, tdbc,
+thread) are not built. brim_tcl is first there for expect and DejaGnu,
+which run test suites (GCC's among them).
+
+Tcl is built with threads (the default of Tcl 8.6); libtcl uses
+libpthread. As for perl: on IRIX, a library that uses threads can only
+be loaded by a program linked with libpthread.
+
+The private headers (tclInt.h, tclPort.h, tclUnixPort.h...) are
+installed with the public ones in /usr/brimbelle/include: expect and
+other extensions need them. tclConfig.sh names the installed files
+(TCL_BUILD_LIB_SPEC and the like name the build tree in a plain
+install; they are rewritten, as Debian does).
+
+IRIX has no zoneinfo: Tcl uses the time zones of its own tzdata, and
+understands the POSIX TZ of IRIX (TZ=CET-1CEST-2,M3.5.0/2,M10.5.0/3
+gives CET, as date does). The system encoding follows LANG
+(iso8859-15 for fr_FR.ISO8859-15, utf-8 for en_US.UTF-8, iso8859-1
+without LANG).
+
+Programs linked with libtcl need -rpath /usr/brimbelle/lib32 (MIPSpro)
+or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or LD_LIBRARYN32_PATH;
+tclConfig.sh gives it in TCL_LD_SEARCH_FLAGS and TCL_CC_SEARCH_FLAGS.
+
+The man page Thread.3 (Tcl_CreateThread, Tcl_MutexLock...) is
+installed as Tcl_CreateThread.3: Thread.3 is the page of the Thread
+module of perl (brim_perl). The pages have their other names as
+symbolic links.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_tcl.build.sh (brim_tcl.opt.dist).
+No source patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it. unix/tcl.m4 knows IRIX64-6.* (ld -n32
+-shared, -rpath).
+
+  cd unix
+  CC=c99 CPPFLAGS=-I/usr/brimbelle/include \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 \
+      -woff 3970 -I/usr/brimbelle/include" \
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --enable-man-symlinks
+  gmake
+  gmake install install-private-headers DESTDIR=...
+
+libtcl uses the zlib of brim_zlib (configure would otherwise take the
+zlib 1.2.3 that IRIX has in ifl_dev, /usr/include/zlib.h). The Tcl
+Makefile gives CFLAGS, not CPPFLAGS, to the compiler: -I is in both.
+unix/dltest (the extensions that the tests load) adds gcc warning
+options to CFLAGS (-Wall -Wextra -Wc++-compat -Wconversion -Werror),
+which c99 refuses: build.sh removes them from its Makefile.
+
+Tcl has no array of structures initialized by designated index and no !
+on a (bool) cast (the two MIPSpro 7.4.4m bugs, brimbelle
+tools/mipspro). MIPSpro warnings: 50, none of them a bug: casts between
+ClientData and function pointers (cc-1164, the same size in n32), enum
+and int mixed (cc-1185), expressions without effect in macros
+(cc-1171), 64-bit to 32-bit conversions (cc-3968, on values that fit),
+and a jump over the initialization of l1 in TclExecuteByteCode
+(cc-1548: every use of l1 follows its assignment).
+
+
+TESTS:
+------
+
+gmake test, in 33 min on a 400 MHz R12000 with the build: 152 test
+files, 47159 tests, 43787 passed, 3370 skipped, 2 failed. The skipped
+tests need a test server (serverNeeded, 1996), another system
+(Windows, macOS, DDE), the Thread package, which brim_tcl does not
+build, a memory-debugging build of Tcl, or are marked as not portable
+or as known bugs.
+
+The 2 failures:
+
+  - binary-40.3: binary scan \xff\xff\xff\xff f gives NaN(7ffffffffffff)
+    where the test expects -NaN. On MIPS (the NaN encoding before IEEE
+    754-2008), a float NaN whose first mantissa bit is set is a
+    signaling NaN; turning it into a double, the processor gives its
+    default NaN, which is positive. A quiet float NaN keeps its sign
+    (\xff\xbf\xff\xff gives -NaN(7ffffe0000000)), and so does a double.
+
+  - http-4.15: the test expects the name not_a_host.tcl.tk not to
+    resolve, but tcl.tk has a wildcard DNS record: the request is
+    answered.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib (libz.so.1). No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Tcl is under a BSD-style license (license.terms in the source).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+8.6.18 / 1   Mattieu (brimbelle)

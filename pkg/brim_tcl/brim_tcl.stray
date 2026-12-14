@@ -1,0 +1,5 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/lib32/tclConfig\.sh$	# example in a comment
+usr/brimbelle/lib/tcl8\.6/clock\.tcl$	# one of the zoneinfo directories looked for (IRIX has none: Tcl uses its tzdata)
+usr/brimbelle/share/man/man1/tclsh\.1$	# example #! line
+usr/brimbelle/share/man/mann/clock\.n$	# the zoneinfo directories looked for
