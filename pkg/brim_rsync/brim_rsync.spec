@@ -1,4 +1,4 @@
-# tardist 3.5.2-1
+# tardist 3.5.2-2
 product brim_rsync
     id "rsync 3.5.2 file synchronization"
     image sw

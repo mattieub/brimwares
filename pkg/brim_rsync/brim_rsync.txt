@@ -7,7 +7,7 @@ brim_rsync
 SOURCE/VERSION:
 ---------------
 
-rsync-3.5.2 / 1
+rsync-3.5.2 / 2
 https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz
 SHA-256 a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 (the same as the archive of the GitHub release. The signature
@@ -40,14 +40,29 @@ zlibx and zlib, with the zlib in rsync (no zstd nor lz4). IRIX ACLs
 with --iconv, by the iconv of the IRIX libc (IRIX has no UTF-8 locale:
 give the charsets, as --iconv=ISO8859-1,UTF-8).
 
-Through ssh: from another system, rsync starts /usr/brimbelle/bin/rsync
-on iris if the PATH of the sshd sessions has /usr/brimbelle/bin (as
-brim_openssh sets it); else give --rsync-path=/usr/brimbelle/bin/rsync.
+IRIX has an rsync of its own, /usr/sbin/rsync (eoe.sw.base), which
+updates RCS working files and has nothing to do with this one. The PATH
+of IRIX and of brim_openssh (/etc/default/login) has /usr/sbin before
+/usr/brimbelle/bin, so "rsync" alone runs the IRIX one:
+  - on iris, run /usr/brimbelle/bin/rsync (or make an alias in your
+    shell);
+  - from another system, rsync runs "rsync --server" on iris through
+    ssh: give --rsync-path=/usr/brimbelle/bin/rsync, else the IRIX
+    rsync answers "Illegal option -- -";
+  - man rsync shows the manual of the IRIX one: use
+    man -M /usr/brimbelle/share/man rsync, or put
+    /usr/brimbelle/share/man first in MANPATH.
+brim_rsync leaves the PATH as it is: /usr/brimbelle/bin before /usr/sbin
+would also hide the IRIX perl, sed, tar and other commands. 3.5.2-1 said
+that rsync through ssh found /usr/brimbelle/bin/rsync on iris: it does
+not; 3.5.2-2 only corrects these release notes.
+
 rsync runs ssh (the first in the PATH, brim_openssh) unless -e or
 RSYNC_RSH name another remote shell.
 
 The daemon (rsync --daemon, rsync://) reads /etc/rsyncd.conf; brim_rsync
-installs none, nor an inetd entry.
+installs none, nor an inetd entry (which must name
+/usr/brimbelle/bin/rsync, as any script that starts the daemon).
 
 Not installed:
 - rsync-ssl (rsync:// over TLS): it always gives openssl s_client
@@ -183,3 +198,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 3.5.2 / 1    Mattieu (brimbelle)
+3.5.2 / 2    Mattieu (brimbelle)
