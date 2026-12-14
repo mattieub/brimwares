@@ -1,0 +1,13 @@
+f 0755 root sys usr/brimbelle/bin/less usr/brimbelle/bin/less brim_less.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_less.build.sh usr/brimbelle/dist/brim_less.build.sh brim_less.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_less.idb usr/brimbelle/dist/brim_less.idb brim_less.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_less.map usr/brimbelle/dist/brim_less.map brim_less.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_less.spec usr/brimbelle/dist/brim_less.spec brim_less.opt.dist norqs
+f 0644 root sys usr/brimbelle/libexec/less-osc8-open usr/brimbelle/libexec/less-osc8-open brim_less.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/lessecho usr/brimbelle/libexec/lessecho brim_less.sw.eoe
+f 0644 root sys usr/brimbelle/relnotes/brim_less.txt usr/brimbelle/relnotes/brim_less.txt brim_less.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/less.1 usr/brimbelle/share/man/man1/less.1 brim_less.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/lessecho.1 usr/brimbelle/share/man/man1/lessecho.1 brim_less.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/lesskey.5 usr/brimbelle/share/man/man5/lesskey.5 brim_less.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_less/less-710-irix.patch usr/brimbelle/src/brim_less/less-710-irix.patch brim_less.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_less/less-710.tar.gz usr/brimbelle/src/brim_less/less-710.tar.gz brim_less.opt.src norqs

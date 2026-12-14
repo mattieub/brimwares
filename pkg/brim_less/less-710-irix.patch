@@ -1,0 +1,36 @@
+less-710-irix.patch (brimbelle)
+
+lesstest/parse.c (the test suite only, nothing that is installed): the
+lesstest program calls strndup(), which IRIX 6.5 lacks; it gets a
+static version under __sgi.
+
+Apply with: patch -p1 < less-710-irix.patch
+
+*** a/lesstest/parse.c	Sun Dec 13 15:33:43 2026
+--- b/lesstest/parse.c	Sun Dec 13 15:33:43 2026
+***************
+*** 10,15 ****
+--- 10,32 ----
+  #include <stdio.h>
+  #include "lesstest.h"
+  
++ #ifdef __sgi
++ /* brimbelle: IRIX 6.5 has no strndup() */
++ #include <stdlib.h>
++ #include <string.h>
++ static char* lt_strndup(const char* s, size_t n) {
++ 	size_t len = 0;
++ 	char* r;
++ 	while (len < n && s[len] != '\0') ++len;
++ 	r = malloc(len + 1);
++ 	if (r == NULL) return NULL;
++ 	memcpy(r, s, len);
++ 	r[len] = '\0';
++ 	return r;
++ }
++ #define strndup lt_strndup
++ #endif
++ 
+  extern int verbose;
+  
+  // Return the interior string of a quoted string.

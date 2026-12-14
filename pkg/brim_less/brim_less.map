@@ -1,0 +1,10 @@
+# brim_less: file -> subsystem (first match wins)
+# less, and in libexec lessecho (file name expansion for :e) and
+# less-osc8-open (OSC 8 links)
+^usr/brimbelle/bin/	brim_less.sw.eoe
+^usr/brimbelle/libexec/	brim_less.sw.eoe
+^usr/brimbelle/share/man/	brim_less.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_less.opt.relnotes	norqs
+^usr/brimbelle/src/brim_less/.*\.patch$	brim_less.opt.patches	norqs
+^usr/brimbelle/src/	brim_less.opt.src	norqs
+^usr/brimbelle/dist/	brim_less.opt.dist	norqs

@@ -1,0 +1,134 @@
+PACKAGE NAME:
+-------------
+
+brim_less
+
+
+SOURCE/VERSION:
+---------------
+
+less-710 / 1
+https://www.greenwoodsoftware.com/less/less-710.tar.gz
+SHA-256 d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a
+(the same downloaded on iris and on another system; 710 is the version
+the site recommends, 714 a beta. The signature less-710.sig is good with
+the key of Mark Nudelman, AE27 252B D684 6E7D 6EAE 1DD6 F153 A7C8 3323
+5259, from the same site, checked with sqv on another system: IRIX has
+no OpenPGP tool. The key is DSA-1024 and the signature SHA-1, both weak
+today: sqv only accepts them with a policy allowing them.)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m (c99), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/less                             (brim_less.sw.eoe)
+  /usr/brimbelle/libexec/lessecho (file names for :e), less-osc8-open
+  /usr/brimbelle/share/man/man1/less.1, lessecho.1, man5/lesskey.5
+                                                (brim_less.man.manpages)
+
+IRIX has no less: brim_less is the pager of brim_git (git runs it with
+LESS=FRX). The IRIX more, pg and man are not changed: PAGER or
+MANPAGER chooses less for other programs.
+
+Searches use PCRE2 (brim_pcre2): Perl syntax, as git grep -P. The
+terminal is described by the terminfo of brim_ncurses (iris-ansi,
+xterm...).
+
+less reads its key bindings and variables from lesskey source files
+itself (there is no lesskey program to run): $HOME/.config/lesskey or
+$HOME/.lesskey, and for the whole system /usr/brimbelle/etc/syslesskey
+(the manual says /usr/local/etc; the package installs none). LESSOPEN
+and LESSCLOSE are not set.
+
+IRIX has no UTF-8 locale: in the C locale less shows the bytes of
+UTF-8 text as <C3><A9>. With a UTF-8 terminal, set LESSCHARSET=utf-8
+(in ~/.zshrc or ~/.profile, or in the #env section of a lesskey file).
+
+less-osc8-open, which opens OSC 8 hyperlinks (see the manual), is a
+POSIX shell script: it runs with brim_bash (the IRIX /bin/sh is a
+Bourne shell).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_less.build.sh (brim_less.opt.dist) and
+/usr/brimbelle/src/brim_less/less-710-irix.patch (brim_less.opt.patches,
+for the test suite only).
+
+Built with MIPSpro, brim_bash and brim_gmake, against brim_ncurses and
+brim_pcre2: nothing of Nekoware or freeware is used to build it.
+
+  CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 \
+      -woff 3970" \
+  CPPFLAGS="-I/usr/brimbelle/include/ncursesw -I/usr/brimbelle/include" \
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --mandir=/usr/brimbelle/share/man --with-regex=pcre2 --with-editor=vi
+  gmake && gmake install DESTDIR=...
+
+configure takes the first terminal library that links: tinfow, tinfo,
+xcurses (none on IRIX), then ncursesw, the one of brim_ncurses. less
+links libncursesw.so.6 and libpcre2-8.so.1, from /usr/brimbelle/lib32.
+
+MIPSpro warnings, harmless: enumerated types mixed with integers
+(cc-1185), a comparison of a char (unsigned on IRIX) with the negative
+READ_AGAIN (cc-1516: dead code, getcc() turns every negative value
+into 0 before returning, on any system), a goto past declarations it
+does not use (cc-1548), 64-bit positions reduced to a hash index
+(cc-3968).
+
+The patch: lesstest/parse.c (the test program, not installed) calls
+strndup(), which IRIX 6.5 lacks; it gets a static version.
+
+
+TESTS:
+------
+
+lesstest, the test suite of less (runtest, a perl script, run with
+brim_perl: the IRIX perl 5.004 is too old): the 19 recorded sessions of
+lesstest/lt are replayed with less_t (less built with -DLESSTEST) in
+the terminal emulator of lesstest, and every screen is compared with
+the recorded one. RAN 19 tests with 0 errors.
+
+gmake check would give the CFLAGS of less to lesstest without the
+ncursesw headers: build.sh builds less_t and lesstest itself, then runs
+runtest -e -l ../less_t lt as gmake check does. At the end, runtest
+removes its directory while it is still in it, which the IRIX rm
+refuses ("Cannot remove the current working directory"): an empty
+.runtest_dir stays in the build tree.
+
+less was also tried by hand on a terminal while it was ported.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses (libncursesw.so.6 and its terminfo) and brim_pcre2
+(libpcre2-8.so.1), in /usr/brimbelle/lib32; brim_bash for
+less-osc8-open. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+less is under the GPL version 3 or the Less License, as the user
+chooses (see COPYING, LICENSE and README in the source).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+710 / 1      Mattieu (brimbelle)

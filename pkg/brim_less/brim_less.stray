@@ -1,0 +1,2 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/share/man/man1/less\.1$	# the default place of syslesskey in the manual; brim_less reads /usr/brimbelle/etc/syslesskey
