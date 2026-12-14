@@ -1,0 +1,4 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/(bin/(git|scalar|git-shell)|libexec/git-core/git-(daemon|http-backend|imap-send|sh-i18n--envsubst|http-fetch|remote-http))$	# _PATH_DEFPATH of git-compat-util.h: the PATH taken when PATH is unset (IRIX paths.h has none)
+usr/brimbelle/libexec/git-core/git-instaweb$	# places where a web server may be
+usr/brimbelle/share/man/man1/git-config\.1$	# example diff.external

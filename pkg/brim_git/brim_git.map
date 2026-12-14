@@ -1,0 +1,17 @@
+# brim_git: file -> subsystem (first match wins)
+# the commands written in Perl and git's Perl modules: a subsystem of their
+# own, the only part of git that needs brim_perl
+^usr/brimbelle/bin/git-cvsserver$	brim_git.sw.perl
+^usr/brimbelle/libexec/git-core/git-(archimport|cvsexportcommit|cvsimport|cvsserver|send-email|svn)$	brim_git.sw.perl
+^usr/brimbelle/share/perl5/	brim_git.sw.perl	norqs
+# git, its commands (C programs, shell scripts, links to git), the
+# repository templates and the bash completion
+^usr/brimbelle/bin/	brim_git.sw.eoe
+^usr/brimbelle/libexec/git-core/	brim_git.sw.eoe
+^usr/brimbelle/share/git-core/	brim_git.sw.eoe	norqs
+^usr/brimbelle/share/bash-completion/	brim_git.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_git.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_git.opt.relnotes	norqs
+^usr/brimbelle/src/brim_git/.*\.patch$	brim_git.opt.patches	norqs
+^usr/brimbelle/src/	brim_git.opt.src	norqs
+^usr/brimbelle/dist/	brim_git.opt.dist	norqs

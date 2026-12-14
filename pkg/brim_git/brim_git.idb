@@ -1,0 +1,458 @@
+f 0755 root sys usr/brimbelle/bin/git usr/brimbelle/bin/git brim_git.sw.eoe
+f 0755 root sys usr/brimbelle/bin/git-cvsserver usr/brimbelle/bin/git-cvsserver brim_git.sw.perl
+l 0755 root sys usr/brimbelle/bin/git-receive-pack usr/brimbelle/bin/git-receive-pack brim_git.sw.eoe symval(git)
+f 0755 root sys usr/brimbelle/bin/git-shell usr/brimbelle/bin/git-shell brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/bin/git-upload-archive usr/brimbelle/bin/git-upload-archive brim_git.sw.eoe symval(git)
+l 0755 root sys usr/brimbelle/bin/git-upload-pack usr/brimbelle/bin/git-upload-pack brim_git.sw.eoe symval(git)
+f 0755 root sys usr/brimbelle/bin/scalar usr/brimbelle/bin/scalar brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_git.build.sh usr/brimbelle/dist/brim_git.build.sh brim_git.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_git.idb usr/brimbelle/dist/brim_git.idb brim_git.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_git.map usr/brimbelle/dist/brim_git.map brim_git.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_git.spec usr/brimbelle/dist/brim_git.spec brim_git.opt.dist norqs
+l 0755 root sys usr/brimbelle/libexec/git-core/git usr/brimbelle/libexec/git-core/git brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-add usr/brimbelle/libexec/git-core/git-add brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-am usr/brimbelle/libexec/git-core/git-am brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-annotate usr/brimbelle/libexec/git-core/git-annotate brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-apply usr/brimbelle/libexec/git-core/git-apply brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-archimport usr/brimbelle/libexec/git-core/git-archimport brim_git.sw.perl
+l 0755 root sys usr/brimbelle/libexec/git-core/git-archive usr/brimbelle/libexec/git-core/git-archive brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-backfill usr/brimbelle/libexec/git-core/git-backfill brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-bisect usr/brimbelle/libexec/git-core/git-bisect brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-blame usr/brimbelle/libexec/git-core/git-blame brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-branch usr/brimbelle/libexec/git-core/git-branch brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-bugreport usr/brimbelle/libexec/git-core/git-bugreport brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-bundle usr/brimbelle/libexec/git-core/git-bundle brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-cat-file usr/brimbelle/libexec/git-core/git-cat-file brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-check-attr usr/brimbelle/libexec/git-core/git-check-attr brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-check-ignore usr/brimbelle/libexec/git-core/git-check-ignore brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-check-mailmap usr/brimbelle/libexec/git-core/git-check-mailmap brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-check-ref-format usr/brimbelle/libexec/git-core/git-check-ref-format brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-checkout usr/brimbelle/libexec/git-core/git-checkout brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-checkout--worker usr/brimbelle/libexec/git-core/git-checkout--worker brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-checkout-index usr/brimbelle/libexec/git-core/git-checkout-index brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-cherry usr/brimbelle/libexec/git-core/git-cherry brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-cherry-pick usr/brimbelle/libexec/git-core/git-cherry-pick brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-clean usr/brimbelle/libexec/git-core/git-clean brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-clone usr/brimbelle/libexec/git-core/git-clone brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-column usr/brimbelle/libexec/git-core/git-column brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-commit usr/brimbelle/libexec/git-core/git-commit brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-commit-graph usr/brimbelle/libexec/git-core/git-commit-graph brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-commit-tree usr/brimbelle/libexec/git-core/git-commit-tree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-config usr/brimbelle/libexec/git-core/git-config brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-count-objects usr/brimbelle/libexec/git-core/git-count-objects brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-credential usr/brimbelle/libexec/git-core/git-credential brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-credential-cache usr/brimbelle/libexec/git-core/git-credential-cache brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-credential-cache--daemon usr/brimbelle/libexec/git-core/git-credential-cache--daemon brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-credential-store usr/brimbelle/libexec/git-core/git-credential-store brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-cvsexportcommit usr/brimbelle/libexec/git-core/git-cvsexportcommit brim_git.sw.perl
+f 0755 root sys usr/brimbelle/libexec/git-core/git-cvsimport usr/brimbelle/libexec/git-core/git-cvsimport brim_git.sw.perl
+l 0755 root sys usr/brimbelle/libexec/git-core/git-cvsserver usr/brimbelle/libexec/git-core/git-cvsserver brim_git.sw.perl symval(../../bin/git-cvsserver)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-daemon usr/brimbelle/libexec/git-core/git-daemon brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-describe usr/brimbelle/libexec/git-core/git-describe brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diagnose usr/brimbelle/libexec/git-core/git-diagnose brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diff usr/brimbelle/libexec/git-core/git-diff brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diff-files usr/brimbelle/libexec/git-core/git-diff-files brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diff-index usr/brimbelle/libexec/git-core/git-diff-index brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diff-pairs usr/brimbelle/libexec/git-core/git-diff-pairs brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-diff-tree usr/brimbelle/libexec/git-core/git-diff-tree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-difftool usr/brimbelle/libexec/git-core/git-difftool brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-difftool--helper usr/brimbelle/libexec/git-core/git-difftool--helper brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fast-export usr/brimbelle/libexec/git-core/git-fast-export brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fast-import usr/brimbelle/libexec/git-core/git-fast-import brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fetch usr/brimbelle/libexec/git-core/git-fetch brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fetch-pack usr/brimbelle/libexec/git-core/git-fetch-pack brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-filter-branch usr/brimbelle/libexec/git-core/git-filter-branch brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fmt-merge-msg usr/brimbelle/libexec/git-core/git-fmt-merge-msg brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-for-each-ref usr/brimbelle/libexec/git-core/git-for-each-ref brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-for-each-repo usr/brimbelle/libexec/git-core/git-for-each-repo brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-format-patch usr/brimbelle/libexec/git-core/git-format-patch brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-format-rev usr/brimbelle/libexec/git-core/git-format-rev brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fsck usr/brimbelle/libexec/git-core/git-fsck brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fsck-objects usr/brimbelle/libexec/git-core/git-fsck-objects brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-fsmonitor--daemon usr/brimbelle/libexec/git-core/git-fsmonitor--daemon brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-gc usr/brimbelle/libexec/git-core/git-gc brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-get-tar-commit-id usr/brimbelle/libexec/git-core/git-get-tar-commit-id brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-grep usr/brimbelle/libexec/git-core/git-grep brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-hash-object usr/brimbelle/libexec/git-core/git-hash-object brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-help usr/brimbelle/libexec/git-core/git-help brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-history usr/brimbelle/libexec/git-core/git-history brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-hook usr/brimbelle/libexec/git-core/git-hook brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-http-backend usr/brimbelle/libexec/git-core/git-http-backend brim_git.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/git-core/git-http-fetch usr/brimbelle/libexec/git-core/git-http-fetch brim_git.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/git-core/git-imap-send usr/brimbelle/libexec/git-core/git-imap-send brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-index-pack usr/brimbelle/libexec/git-core/git-index-pack brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-init usr/brimbelle/libexec/git-core/git-init brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-init-db usr/brimbelle/libexec/git-core/git-init-db brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-instaweb usr/brimbelle/libexec/git-core/git-instaweb brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-interpret-trailers usr/brimbelle/libexec/git-core/git-interpret-trailers brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-last-modified usr/brimbelle/libexec/git-core/git-last-modified brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-log usr/brimbelle/libexec/git-core/git-log brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-ls-files usr/brimbelle/libexec/git-core/git-ls-files brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-ls-remote usr/brimbelle/libexec/git-core/git-ls-remote brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-ls-tree usr/brimbelle/libexec/git-core/git-ls-tree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-mailinfo usr/brimbelle/libexec/git-core/git-mailinfo brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-mailsplit usr/brimbelle/libexec/git-core/git-mailsplit brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-maintenance usr/brimbelle/libexec/git-core/git-maintenance brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge usr/brimbelle/libexec/git-core/git-merge brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-base usr/brimbelle/libexec/git-core/git-merge-base brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-file usr/brimbelle/libexec/git-core/git-merge-file brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-index usr/brimbelle/libexec/git-core/git-merge-index brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-merge-octopus usr/brimbelle/libexec/git-core/git-merge-octopus brim_git.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/git-core/git-merge-one-file usr/brimbelle/libexec/git-core/git-merge-one-file brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-ours usr/brimbelle/libexec/git-core/git-merge-ours brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-recursive usr/brimbelle/libexec/git-core/git-merge-recursive brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-merge-resolve usr/brimbelle/libexec/git-core/git-merge-resolve brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-subtree usr/brimbelle/libexec/git-core/git-merge-subtree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-merge-tree usr/brimbelle/libexec/git-core/git-merge-tree brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-mergetool usr/brimbelle/libexec/git-core/git-mergetool brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/git-mergetool--lib usr/brimbelle/libexec/git-core/git-mergetool--lib brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-mktag usr/brimbelle/libexec/git-core/git-mktag brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-mktree usr/brimbelle/libexec/git-core/git-mktree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-multi-pack-index usr/brimbelle/libexec/git-core/git-multi-pack-index brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-mv usr/brimbelle/libexec/git-core/git-mv brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-name-rev usr/brimbelle/libexec/git-core/git-name-rev brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-notes usr/brimbelle/libexec/git-core/git-notes brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-p4 usr/brimbelle/libexec/git-core/git-p4 brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-pack-objects usr/brimbelle/libexec/git-core/git-pack-objects brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-pack-redundant usr/brimbelle/libexec/git-core/git-pack-redundant brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-pack-refs usr/brimbelle/libexec/git-core/git-pack-refs brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-patch-id usr/brimbelle/libexec/git-core/git-patch-id brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-prune usr/brimbelle/libexec/git-core/git-prune brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-prune-packed usr/brimbelle/libexec/git-core/git-prune-packed brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-pull usr/brimbelle/libexec/git-core/git-pull brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-push usr/brimbelle/libexec/git-core/git-push brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-quiltimport usr/brimbelle/libexec/git-core/git-quiltimport brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-range-diff usr/brimbelle/libexec/git-core/git-range-diff brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-read-tree usr/brimbelle/libexec/git-core/git-read-tree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-rebase usr/brimbelle/libexec/git-core/git-rebase brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-receive-pack usr/brimbelle/libexec/git-core/git-receive-pack brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-reflog usr/brimbelle/libexec/git-core/git-reflog brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-refs usr/brimbelle/libexec/git-core/git-refs brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote usr/brimbelle/libexec/git-core/git-remote brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote-ext usr/brimbelle/libexec/git-core/git-remote-ext brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote-fd usr/brimbelle/libexec/git-core/git-remote-fd brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote-ftp usr/brimbelle/libexec/git-core/git-remote-ftp brim_git.sw.eoe symval(git-remote-http)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote-ftps usr/brimbelle/libexec/git-core/git-remote-ftps brim_git.sw.eoe symval(git-remote-http)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-remote-http usr/brimbelle/libexec/git-core/git-remote-http brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-remote-https usr/brimbelle/libexec/git-core/git-remote-https brim_git.sw.eoe symval(git-remote-http)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-repack usr/brimbelle/libexec/git-core/git-repack brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-replace usr/brimbelle/libexec/git-core/git-replace brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-replay usr/brimbelle/libexec/git-core/git-replay brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-repo usr/brimbelle/libexec/git-core/git-repo brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-request-pull usr/brimbelle/libexec/git-core/git-request-pull brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-rerere usr/brimbelle/libexec/git-core/git-rerere brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-reset usr/brimbelle/libexec/git-core/git-reset brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-restore usr/brimbelle/libexec/git-core/git-restore brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-rev-list usr/brimbelle/libexec/git-core/git-rev-list brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-rev-parse usr/brimbelle/libexec/git-core/git-rev-parse brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-revert usr/brimbelle/libexec/git-core/git-revert brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-rm usr/brimbelle/libexec/git-core/git-rm brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-send-email usr/brimbelle/libexec/git-core/git-send-email brim_git.sw.perl
+l 0755 root sys usr/brimbelle/libexec/git-core/git-send-pack usr/brimbelle/libexec/git-core/git-send-pack brim_git.sw.eoe symval(../../bin/git)
+f 0644 root sys usr/brimbelle/libexec/git-core/git-sh-i18n usr/brimbelle/libexec/git-core/git-sh-i18n brim_git.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/git-core/git-sh-i18n--envsubst usr/brimbelle/libexec/git-core/git-sh-i18n--envsubst brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/git-sh-setup usr/brimbelle/libexec/git-core/git-sh-setup brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-shell usr/brimbelle/libexec/git-core/git-shell brim_git.sw.eoe symval(../../bin/git-shell)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-shortlog usr/brimbelle/libexec/git-core/git-shortlog brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-show usr/brimbelle/libexec/git-core/git-show brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-show-branch usr/brimbelle/libexec/git-core/git-show-branch brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-show-index usr/brimbelle/libexec/git-core/git-show-index brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-show-ref usr/brimbelle/libexec/git-core/git-show-ref brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-sparse-checkout usr/brimbelle/libexec/git-core/git-sparse-checkout brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-stage usr/brimbelle/libexec/git-core/git-stage brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-stash usr/brimbelle/libexec/git-core/git-stash brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-status usr/brimbelle/libexec/git-core/git-status brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-stripspace usr/brimbelle/libexec/git-core/git-stripspace brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-submodule usr/brimbelle/libexec/git-core/git-submodule brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-submodule--helper usr/brimbelle/libexec/git-core/git-submodule--helper brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-svn usr/brimbelle/libexec/git-core/git-svn brim_git.sw.perl
+l 0755 root sys usr/brimbelle/libexec/git-core/git-switch usr/brimbelle/libexec/git-core/git-switch brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-symbolic-ref usr/brimbelle/libexec/git-core/git-symbolic-ref brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-tag usr/brimbelle/libexec/git-core/git-tag brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-unpack-file usr/brimbelle/libexec/git-core/git-unpack-file brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-unpack-objects usr/brimbelle/libexec/git-core/git-unpack-objects brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-update-index usr/brimbelle/libexec/git-core/git-update-index brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-update-ref usr/brimbelle/libexec/git-core/git-update-ref brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-update-server-info usr/brimbelle/libexec/git-core/git-update-server-info brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-upload-archive usr/brimbelle/libexec/git-core/git-upload-archive brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-upload-pack usr/brimbelle/libexec/git-core/git-upload-pack brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-url-parse usr/brimbelle/libexec/git-core/git-url-parse brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-var usr/brimbelle/libexec/git-core/git-var brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-verify-commit usr/brimbelle/libexec/git-core/git-verify-commit brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-verify-pack usr/brimbelle/libexec/git-core/git-verify-pack brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-verify-tag usr/brimbelle/libexec/git-core/git-verify-tag brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-version usr/brimbelle/libexec/git-core/git-version brim_git.sw.eoe symval(../../bin/git)
+f 0755 root sys usr/brimbelle/libexec/git-core/git-web--browse usr/brimbelle/libexec/git-core/git-web--browse brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/git-whatchanged usr/brimbelle/libexec/git-core/git-whatchanged brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-worktree usr/brimbelle/libexec/git-core/git-worktree brim_git.sw.eoe symval(../../bin/git)
+l 0755 root sys usr/brimbelle/libexec/git-core/git-write-tree usr/brimbelle/libexec/git-core/git-write-tree brim_git.sw.eoe symval(../../bin/git)
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/araxis usr/brimbelle/libexec/git-core/mergetools/araxis brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/bc usr/brimbelle/libexec/git-core/mergetools/bc brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/codecompare usr/brimbelle/libexec/git-core/mergetools/codecompare brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/deltawalker usr/brimbelle/libexec/git-core/mergetools/deltawalker brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/diffmerge usr/brimbelle/libexec/git-core/mergetools/diffmerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/diffuse usr/brimbelle/libexec/git-core/mergetools/diffuse brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/ecmerge usr/brimbelle/libexec/git-core/mergetools/ecmerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/emerge usr/brimbelle/libexec/git-core/mergetools/emerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/examdiff usr/brimbelle/libexec/git-core/mergetools/examdiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/guiffy usr/brimbelle/libexec/git-core/mergetools/guiffy brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/gvimdiff usr/brimbelle/libexec/git-core/mergetools/gvimdiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/kdiff3 usr/brimbelle/libexec/git-core/mergetools/kdiff3 brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/kompare usr/brimbelle/libexec/git-core/mergetools/kompare brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/meld usr/brimbelle/libexec/git-core/mergetools/meld brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/nvimdiff usr/brimbelle/libexec/git-core/mergetools/nvimdiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/opendiff usr/brimbelle/libexec/git-core/mergetools/opendiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/p4merge usr/brimbelle/libexec/git-core/mergetools/p4merge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/smerge usr/brimbelle/libexec/git-core/mergetools/smerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/tkdiff usr/brimbelle/libexec/git-core/mergetools/tkdiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/tortoisemerge usr/brimbelle/libexec/git-core/mergetools/tortoisemerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/vimdiff usr/brimbelle/libexec/git-core/mergetools/vimdiff brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/vscode usr/brimbelle/libexec/git-core/mergetools/vscode brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/winmerge usr/brimbelle/libexec/git-core/mergetools/winmerge brim_git.sw.eoe
+f 0644 root sys usr/brimbelle/libexec/git-core/mergetools/xxdiff usr/brimbelle/libexec/git-core/mergetools/xxdiff brim_git.sw.eoe
+l 0755 root sys usr/brimbelle/libexec/git-core/scalar usr/brimbelle/libexec/git-core/scalar brim_git.sw.eoe symval(../../bin/scalar)
+f 0644 root sys usr/brimbelle/relnotes/brim_git.txt usr/brimbelle/relnotes/brim_git.txt brim_git.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/bash-completion/completions/git usr/brimbelle/share/bash-completion/completions/git brim_git.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/git-core/templates/description usr/brimbelle/share/git-core/templates/description brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/applypatch-msg.sample usr/brimbelle/share/git-core/templates/hooks/applypatch-msg.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/commit-msg.sample usr/brimbelle/share/git-core/templates/hooks/commit-msg.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/fsmonitor-watchman.sample usr/brimbelle/share/git-core/templates/hooks/fsmonitor-watchman.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/post-update.sample usr/brimbelle/share/git-core/templates/hooks/post-update.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-applypatch.sample usr/brimbelle/share/git-core/templates/hooks/pre-applypatch.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-commit.sample usr/brimbelle/share/git-core/templates/hooks/pre-commit.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-merge-commit.sample usr/brimbelle/share/git-core/templates/hooks/pre-merge-commit.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-push.sample usr/brimbelle/share/git-core/templates/hooks/pre-push.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-rebase.sample usr/brimbelle/share/git-core/templates/hooks/pre-rebase.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/pre-receive.sample usr/brimbelle/share/git-core/templates/hooks/pre-receive.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/prepare-commit-msg.sample usr/brimbelle/share/git-core/templates/hooks/prepare-commit-msg.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/push-to-checkout.sample usr/brimbelle/share/git-core/templates/hooks/push-to-checkout.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/sendemail-validate.sample usr/brimbelle/share/git-core/templates/hooks/sendemail-validate.sample brim_git.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/git-core/templates/hooks/update.sample usr/brimbelle/share/git-core/templates/hooks/update.sample brim_git.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/git-core/templates/info/exclude usr/brimbelle/share/git-core/templates/info/exclude brim_git.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-add.1 usr/brimbelle/share/man/man1/git-add.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-am.1 usr/brimbelle/share/man/man1/git-am.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-annotate.1 usr/brimbelle/share/man/man1/git-annotate.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-apply.1 usr/brimbelle/share/man/man1/git-apply.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-archimport.1 usr/brimbelle/share/man/man1/git-archimport.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-archive.1 usr/brimbelle/share/man/man1/git-archive.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-backfill.1 usr/brimbelle/share/man/man1/git-backfill.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-bisect.1 usr/brimbelle/share/man/man1/git-bisect.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-blame.1 usr/brimbelle/share/man/man1/git-blame.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-branch.1 usr/brimbelle/share/man/man1/git-branch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-bugreport.1 usr/brimbelle/share/man/man1/git-bugreport.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-bundle.1 usr/brimbelle/share/man/man1/git-bundle.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cat-file.1 usr/brimbelle/share/man/man1/git-cat-file.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-check-attr.1 usr/brimbelle/share/man/man1/git-check-attr.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-check-ignore.1 usr/brimbelle/share/man/man1/git-check-ignore.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-check-mailmap.1 usr/brimbelle/share/man/man1/git-check-mailmap.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-check-ref-format.1 usr/brimbelle/share/man/man1/git-check-ref-format.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-checkout-index.1 usr/brimbelle/share/man/man1/git-checkout-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-checkout.1 usr/brimbelle/share/man/man1/git-checkout.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cherry-pick.1 usr/brimbelle/share/man/man1/git-cherry-pick.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cherry.1 usr/brimbelle/share/man/man1/git-cherry.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-citool.1 usr/brimbelle/share/man/man1/git-citool.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-clean.1 usr/brimbelle/share/man/man1/git-clean.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-clone.1 usr/brimbelle/share/man/man1/git-clone.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-column.1 usr/brimbelle/share/man/man1/git-column.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-commit-graph.1 usr/brimbelle/share/man/man1/git-commit-graph.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-commit-tree.1 usr/brimbelle/share/man/man1/git-commit-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-commit.1 usr/brimbelle/share/man/man1/git-commit.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-config.1 usr/brimbelle/share/man/man1/git-config.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-count-objects.1 usr/brimbelle/share/man/man1/git-count-objects.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-credential-cache--daemon.1 usr/brimbelle/share/man/man1/git-credential-cache--daemon.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-credential-cache.1 usr/brimbelle/share/man/man1/git-credential-cache.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-credential-store.1 usr/brimbelle/share/man/man1/git-credential-store.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-credential.1 usr/brimbelle/share/man/man1/git-credential.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cvsexportcommit.1 usr/brimbelle/share/man/man1/git-cvsexportcommit.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cvsimport.1 usr/brimbelle/share/man/man1/git-cvsimport.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-cvsserver.1 usr/brimbelle/share/man/man1/git-cvsserver.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-daemon.1 usr/brimbelle/share/man/man1/git-daemon.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-describe.1 usr/brimbelle/share/man/man1/git-describe.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diagnose.1 usr/brimbelle/share/man/man1/git-diagnose.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diff-files.1 usr/brimbelle/share/man/man1/git-diff-files.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diff-index.1 usr/brimbelle/share/man/man1/git-diff-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diff-pairs.1 usr/brimbelle/share/man/man1/git-diff-pairs.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diff-tree.1 usr/brimbelle/share/man/man1/git-diff-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-diff.1 usr/brimbelle/share/man/man1/git-diff.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-difftool.1 usr/brimbelle/share/man/man1/git-difftool.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fast-export.1 usr/brimbelle/share/man/man1/git-fast-export.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fast-import.1 usr/brimbelle/share/man/man1/git-fast-import.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fetch-pack.1 usr/brimbelle/share/man/man1/git-fetch-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fetch.1 usr/brimbelle/share/man/man1/git-fetch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-filter-branch.1 usr/brimbelle/share/man/man1/git-filter-branch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fmt-merge-msg.1 usr/brimbelle/share/man/man1/git-fmt-merge-msg.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-for-each-ref.1 usr/brimbelle/share/man/man1/git-for-each-ref.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-for-each-repo.1 usr/brimbelle/share/man/man1/git-for-each-repo.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-format-patch.1 usr/brimbelle/share/man/man1/git-format-patch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-format-rev.1 usr/brimbelle/share/man/man1/git-format-rev.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fsck-objects.1 usr/brimbelle/share/man/man1/git-fsck-objects.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fsck.1 usr/brimbelle/share/man/man1/git-fsck.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-fsmonitor--daemon.1 usr/brimbelle/share/man/man1/git-fsmonitor--daemon.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-gc.1 usr/brimbelle/share/man/man1/git-gc.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-get-tar-commit-id.1 usr/brimbelle/share/man/man1/git-get-tar-commit-id.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-grep.1 usr/brimbelle/share/man/man1/git-grep.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-gui.1 usr/brimbelle/share/man/man1/git-gui.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-hash-object.1 usr/brimbelle/share/man/man1/git-hash-object.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-help.1 usr/brimbelle/share/man/man1/git-help.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-history.1 usr/brimbelle/share/man/man1/git-history.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-hook.1 usr/brimbelle/share/man/man1/git-hook.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-http-backend.1 usr/brimbelle/share/man/man1/git-http-backend.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-http-fetch.1 usr/brimbelle/share/man/man1/git-http-fetch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-http-push.1 usr/brimbelle/share/man/man1/git-http-push.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-imap-send.1 usr/brimbelle/share/man/man1/git-imap-send.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-index-pack.1 usr/brimbelle/share/man/man1/git-index-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-init-db.1 usr/brimbelle/share/man/man1/git-init-db.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-init.1 usr/brimbelle/share/man/man1/git-init.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-instaweb.1 usr/brimbelle/share/man/man1/git-instaweb.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-interpret-trailers.1 usr/brimbelle/share/man/man1/git-interpret-trailers.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-last-modified.1 usr/brimbelle/share/man/man1/git-last-modified.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-log.1 usr/brimbelle/share/man/man1/git-log.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-ls-files.1 usr/brimbelle/share/man/man1/git-ls-files.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-ls-remote.1 usr/brimbelle/share/man/man1/git-ls-remote.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-ls-tree.1 usr/brimbelle/share/man/man1/git-ls-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mailinfo.1 usr/brimbelle/share/man/man1/git-mailinfo.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mailsplit.1 usr/brimbelle/share/man/man1/git-mailsplit.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-maintenance.1 usr/brimbelle/share/man/man1/git-maintenance.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge-base.1 usr/brimbelle/share/man/man1/git-merge-base.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge-file.1 usr/brimbelle/share/man/man1/git-merge-file.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge-index.1 usr/brimbelle/share/man/man1/git-merge-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge-one-file.1 usr/brimbelle/share/man/man1/git-merge-one-file.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge-tree.1 usr/brimbelle/share/man/man1/git-merge-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-merge.1 usr/brimbelle/share/man/man1/git-merge.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mergetool--lib.1 usr/brimbelle/share/man/man1/git-mergetool--lib.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mergetool.1 usr/brimbelle/share/man/man1/git-mergetool.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mktag.1 usr/brimbelle/share/man/man1/git-mktag.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mktree.1 usr/brimbelle/share/man/man1/git-mktree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-multi-pack-index.1 usr/brimbelle/share/man/man1/git-multi-pack-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-mv.1 usr/brimbelle/share/man/man1/git-mv.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-name-rev.1 usr/brimbelle/share/man/man1/git-name-rev.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-notes.1 usr/brimbelle/share/man/man1/git-notes.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-p4.1 usr/brimbelle/share/man/man1/git-p4.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-pack-objects.1 usr/brimbelle/share/man/man1/git-pack-objects.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-pack-redundant.1 usr/brimbelle/share/man/man1/git-pack-redundant.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-pack-refs.1 usr/brimbelle/share/man/man1/git-pack-refs.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-patch-id.1 usr/brimbelle/share/man/man1/git-patch-id.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-prune-packed.1 usr/brimbelle/share/man/man1/git-prune-packed.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-prune.1 usr/brimbelle/share/man/man1/git-prune.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-pull.1 usr/brimbelle/share/man/man1/git-pull.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-push.1 usr/brimbelle/share/man/man1/git-push.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-quiltimport.1 usr/brimbelle/share/man/man1/git-quiltimport.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-range-diff.1 usr/brimbelle/share/man/man1/git-range-diff.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-read-tree.1 usr/brimbelle/share/man/man1/git-read-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-rebase.1 usr/brimbelle/share/man/man1/git-rebase.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-receive-pack.1 usr/brimbelle/share/man/man1/git-receive-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-reflog.1 usr/brimbelle/share/man/man1/git-reflog.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-refs.1 usr/brimbelle/share/man/man1/git-refs.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-remote-ext.1 usr/brimbelle/share/man/man1/git-remote-ext.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-remote-fd.1 usr/brimbelle/share/man/man1/git-remote-fd.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-remote.1 usr/brimbelle/share/man/man1/git-remote.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-repack.1 usr/brimbelle/share/man/man1/git-repack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-replace.1 usr/brimbelle/share/man/man1/git-replace.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-replay.1 usr/brimbelle/share/man/man1/git-replay.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-repo.1 usr/brimbelle/share/man/man1/git-repo.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-request-pull.1 usr/brimbelle/share/man/man1/git-request-pull.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-rerere.1 usr/brimbelle/share/man/man1/git-rerere.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-reset.1 usr/brimbelle/share/man/man1/git-reset.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-restore.1 usr/brimbelle/share/man/man1/git-restore.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-rev-list.1 usr/brimbelle/share/man/man1/git-rev-list.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-rev-parse.1 usr/brimbelle/share/man/man1/git-rev-parse.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-revert.1 usr/brimbelle/share/man/man1/git-revert.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-rm.1 usr/brimbelle/share/man/man1/git-rm.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-send-email.1 usr/brimbelle/share/man/man1/git-send-email.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-send-pack.1 usr/brimbelle/share/man/man1/git-send-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-sh-i18n--envsubst.1 usr/brimbelle/share/man/man1/git-sh-i18n--envsubst.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-sh-i18n.1 usr/brimbelle/share/man/man1/git-sh-i18n.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-sh-setup.1 usr/brimbelle/share/man/man1/git-sh-setup.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-shell.1 usr/brimbelle/share/man/man1/git-shell.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-shortlog.1 usr/brimbelle/share/man/man1/git-shortlog.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-show-branch.1 usr/brimbelle/share/man/man1/git-show-branch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-show-index.1 usr/brimbelle/share/man/man1/git-show-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-show-ref.1 usr/brimbelle/share/man/man1/git-show-ref.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-show.1 usr/brimbelle/share/man/man1/git-show.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-sparse-checkout.1 usr/brimbelle/share/man/man1/git-sparse-checkout.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-stage.1 usr/brimbelle/share/man/man1/git-stage.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-stash.1 usr/brimbelle/share/man/man1/git-stash.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-status.1 usr/brimbelle/share/man/man1/git-status.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-stripspace.1 usr/brimbelle/share/man/man1/git-stripspace.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-submodule.1 usr/brimbelle/share/man/man1/git-submodule.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-svn.1 usr/brimbelle/share/man/man1/git-svn.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-switch.1 usr/brimbelle/share/man/man1/git-switch.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-symbolic-ref.1 usr/brimbelle/share/man/man1/git-symbolic-ref.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-tag.1 usr/brimbelle/share/man/man1/git-tag.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-unpack-file.1 usr/brimbelle/share/man/man1/git-unpack-file.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-unpack-objects.1 usr/brimbelle/share/man/man1/git-unpack-objects.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-update-index.1 usr/brimbelle/share/man/man1/git-update-index.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-update-ref.1 usr/brimbelle/share/man/man1/git-update-ref.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-update-server-info.1 usr/brimbelle/share/man/man1/git-update-server-info.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-upload-archive.1 usr/brimbelle/share/man/man1/git-upload-archive.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-upload-pack.1 usr/brimbelle/share/man/man1/git-upload-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-url-parse.1 usr/brimbelle/share/man/man1/git-url-parse.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-var.1 usr/brimbelle/share/man/man1/git-var.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-verify-commit.1 usr/brimbelle/share/man/man1/git-verify-commit.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-verify-pack.1 usr/brimbelle/share/man/man1/git-verify-pack.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-verify-tag.1 usr/brimbelle/share/man/man1/git-verify-tag.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-version.1 usr/brimbelle/share/man/man1/git-version.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-web--browse.1 usr/brimbelle/share/man/man1/git-web--browse.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-whatchanged.1 usr/brimbelle/share/man/man1/git-whatchanged.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-worktree.1 usr/brimbelle/share/man/man1/git-worktree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git-write-tree.1 usr/brimbelle/share/man/man1/git-write-tree.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/git.1 usr/brimbelle/share/man/man1/git.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gitk.1 usr/brimbelle/share/man/man1/gitk.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/scalar.1 usr/brimbelle/share/man/man1/scalar.1 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitattributes.5 usr/brimbelle/share/man/man5/gitattributes.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-bundle.5 usr/brimbelle/share/man/man5/gitformat-bundle.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-chunk.5 usr/brimbelle/share/man/man5/gitformat-chunk.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-commit-graph.5 usr/brimbelle/share/man/man5/gitformat-commit-graph.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-index.5 usr/brimbelle/share/man/man5/gitformat-index.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-loose.5 usr/brimbelle/share/man/man5/gitformat-loose.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-pack.5 usr/brimbelle/share/man/man5/gitformat-pack.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitformat-signature.5 usr/brimbelle/share/man/man5/gitformat-signature.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/githooks.5 usr/brimbelle/share/man/man5/githooks.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitignore.5 usr/brimbelle/share/man/man5/gitignore.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitmailmap.5 usr/brimbelle/share/man/man5/gitmailmap.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitmodules.5 usr/brimbelle/share/man/man5/gitmodules.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitprotocol-capabilities.5 usr/brimbelle/share/man/man5/gitprotocol-capabilities.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitprotocol-common.5 usr/brimbelle/share/man/man5/gitprotocol-common.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitprotocol-http.5 usr/brimbelle/share/man/man5/gitprotocol-http.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitprotocol-pack.5 usr/brimbelle/share/man/man5/gitprotocol-pack.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitprotocol-v2.5 usr/brimbelle/share/man/man5/gitprotocol-v2.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/gitrepository-layout.5 usr/brimbelle/share/man/man5/gitrepository-layout.5 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitcli.7 usr/brimbelle/share/man/man7/gitcli.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitcore-tutorial.7 usr/brimbelle/share/man/man7/gitcore-tutorial.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitcredentials.7 usr/brimbelle/share/man/man7/gitcredentials.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitcvs-migration.7 usr/brimbelle/share/man/man7/gitcvs-migration.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitdatamodel.7 usr/brimbelle/share/man/man7/gitdatamodel.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitdiffcore.7 usr/brimbelle/share/man/man7/gitdiffcore.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/giteveryday.7 usr/brimbelle/share/man/man7/giteveryday.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitfaq.7 usr/brimbelle/share/man/man7/gitfaq.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitglossary.7 usr/brimbelle/share/man/man7/gitglossary.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitnamespaces.7 usr/brimbelle/share/man/man7/gitnamespaces.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitpacking.7 usr/brimbelle/share/man/man7/gitpacking.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitremote-helpers.7 usr/brimbelle/share/man/man7/gitremote-helpers.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitrevisions.7 usr/brimbelle/share/man/man7/gitrevisions.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitsubmodules.7 usr/brimbelle/share/man/man7/gitsubmodules.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gittutorial-2.7 usr/brimbelle/share/man/man7/gittutorial-2.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gittutorial.7 usr/brimbelle/share/man/man7/gittutorial.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gitworkflows.7 usr/brimbelle/share/man/man7/gitworkflows.7 brim_git.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/perl5/FromCPAN/Error.pm usr/brimbelle/share/perl5/FromCPAN/Error.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/FromCPAN/Mail/Address.pm usr/brimbelle/share/perl5/FromCPAN/Mail/Address.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git.pm usr/brimbelle/share/perl5/Git.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/I18N.pm usr/brimbelle/share/perl5/Git/I18N.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/IndexInfo.pm usr/brimbelle/share/perl5/Git/IndexInfo.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/LoadCPAN.pm usr/brimbelle/share/perl5/Git/LoadCPAN.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/LoadCPAN/Error.pm usr/brimbelle/share/perl5/Git/LoadCPAN/Error.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/LoadCPAN/Mail/Address.pm usr/brimbelle/share/perl5/Git/LoadCPAN/Mail/Address.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/Packet.pm usr/brimbelle/share/perl5/Git/Packet.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN.pm usr/brimbelle/share/perl5/Git/SVN.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Editor.pm usr/brimbelle/share/perl5/Git/SVN/Editor.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Fetcher.pm usr/brimbelle/share/perl5/Git/SVN/Fetcher.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/GlobSpec.pm usr/brimbelle/share/perl5/Git/SVN/GlobSpec.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Log.pm usr/brimbelle/share/perl5/Git/SVN/Log.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Memoize/YAML.pm usr/brimbelle/share/perl5/Git/SVN/Memoize/YAML.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Migration.pm usr/brimbelle/share/perl5/Git/SVN/Migration.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Prompt.pm usr/brimbelle/share/perl5/Git/SVN/Prompt.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Ra.pm usr/brimbelle/share/perl5/Git/SVN/Ra.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/share/perl5/Git/SVN/Utils.pm usr/brimbelle/share/perl5/Git/SVN/Utils.pm brim_git.sw.perl norqs
+f 0644 root sys usr/brimbelle/src/brim_git/git-2.56.1-irix.patch usr/brimbelle/src/brim_git/git-2.56.1-irix.patch brim_git.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_git/git-2.56.1.tar.gz usr/brimbelle/src/brim_git/git-2.56.1.tar.gz brim_git.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_git/git-manpages-2.56.1.tar.gz usr/brimbelle/src/brim_git/git-manpages-2.56.1.tar.gz brim_git.opt.src norqs

@@ -1,0 +1,130 @@
+git-2.56.1-irix.patch (brimbelle)
+
+run-command.c defines static functions atfork_prepare() and
+atfork_parent(); the IRIX <unistd.h> declares an atfork_parent() of its
+own (with atfork_child, atfork_pre..., under _SGIAPI), and the build
+stops: "conflicting types for atfork_parent". Both are renamed
+git_atfork_prepare() and git_atfork_parent().
+
+t/unit-tests/clar/clar/sandbox.h: the clar test framework calls
+mkdtemp(), which IRIX 6.5 lacks (git itself has NO_MKDTEMP and its own
+version), and the unit-tests program does not link. IRIX takes the
+mktemp() + mkdir() branch already used for Solaris and HP-UX.
+
+tools/generate-script.sh (build): a /bin/sh script that picks the
+shell libraries (git-sh-setup, git-sh-i18n, git-mergetool--lib) with
+case "$(basename ...)"; the IRIX /bin/sh has no $( ), takes the text
+as it is, and makes them executable too in the build tree, where
+git --list-cmds then lists them as commands (t1517). Backquotes instead.
+(make install gives them mode 644 in any case.)
+
+Apply with: patch -p1 < git-2.56.1-irix.patch
+
+*** a/run-command.c	Sun Dec 13 13:59:54 2026
+--- b/run-command.c	Sun Dec 13 13:59:54 2026
+***************
+*** 510,516 ****
+  			BUG("%s: %s", msg, strerror(e)); \
+  	} while(0)
+  
+! static void atfork_prepare(struct atfork_state *as)
+  {
+  	sigset_t all;
+  
+--- 510,516 ----
+  			BUG("%s: %s", msg, strerror(e)); \
+  	} while(0)
+  
+! static void git_atfork_prepare(struct atfork_state *as)
+  {
+  	sigset_t all;
+  
+***************
+*** 533,539 ****
+  #endif
+  }
+  
+! static void atfork_parent(struct atfork_state *as)
+  {
+  #ifdef NO_PTHREADS
+  	if (sigprocmask(SIG_SETMASK, &as->old, NULL))
+--- 533,539 ----
+  #endif
+  }
+  
+! static void git_atfork_parent(struct atfork_state *as)
+  {
+  #ifdef NO_PTHREADS
+  	if (sigprocmask(SIG_SETMASK, &as->old, NULL))
+***************
+*** 773,779 ****
+  	}
+  
+  	childenv = prep_childenv(cmd->env.v);
+! 	atfork_prepare(&as);
+  
+  	/*
+  	 * NOTE: In order to prevent deadlocking when using threads special
+--- 773,779 ----
+  	}
+  
+  	childenv = prep_childenv(cmd->env.v);
+! 	git_atfork_prepare(&as);
+  
+  	/*
+  	 * NOTE: In order to prevent deadlocking when using threads special
+***************
+*** 875,881 ****
+  			child_die(CHILD_ERR_SILENT);
+  		child_die(CHILD_ERR_ERRNO);
+  	}
+! 	atfork_parent(&as);
+  	if (cmd->pid < 0)
+  		error_errno("cannot fork() for %s", cmd->args.v[0]);
+  	else if (cmd->clean_on_exit)
+--- 875,881 ----
+  			child_die(CHILD_ERR_SILENT);
+  		child_die(CHILD_ERR_ERRNO);
+  	}
+! 	git_atfork_parent(&as);
+  	if (cmd->pid < 0)
+  		error_errno("cannot fork() for %s", cmd->args.v[0]);
+  	else if (cmd->clean_on_exit)
+*** a/t/unit-tests/clar/clar/sandbox.h	Sun Dec 13 13:59:54 2026
+--- b/t/unit-tests/clar/clar/sandbox.h	Sun Dec 13 13:59:54 2026
+***************
+*** 164,170 ****
+  
+  	if (mkdir(_clar_tempdir, 0700) != 0)
+  		return -1;
+! #elif defined(__sun) || defined(__TANDEM) || defined(__hpux)
+  	if (mktemp(_clar_tempdir) == NULL)
+  		return -1;
+  
+--- 164,170 ----
+  
+  	if (mkdir(_clar_tempdir, 0700) != 0)
+  		return -1;
+! #elif defined(__sun) || defined(__TANDEM) || defined(__hpux) || defined(__sgi)
+  	if (mktemp(_clar_tempdir) == NULL)
+  		return -1;
+  
+*** a/tools/generate-script.sh
+--- b/tools/generate-script.sh
+***************
+*** 25,31 ****
+      -e "s|@PAGER_ENV@|$PAGER_ENV|g" \
+      "$INPUT" >"$OUTPUT"
+  
+! case "$(basename "$INPUT")" in
+  git-mergetool--lib.sh|git-sh-i18n.sh|git-sh-setup.sh)
+  	;;
+  *)
+--- 25,31 ----
+      -e "s|@PAGER_ENV@|$PAGER_ENV|g" \
+      "$INPUT" >"$OUTPUT"
+  
+! case "`basename "$INPUT"`" in
+  git-mergetool--lib.sh|git-sh-i18n.sh|git-sh-setup.sh)
+  	;;
+  *)

@@ -1,0 +1,279 @@
+PACKAGE NAME:
+-------------
+
+brim_git
+
+
+SOURCE/VERSION:
+---------------
+
+git-2.56.1 / 1
+https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.gz
+SHA-256 fd0c0495427dc9ac445fdced8e36bb5eb6f233a14da5db3c6dfd8dcfa7f85761
+https://www.kernel.org/pub/software/scm/git/git-manpages-2.56.1.tar.gz
+SHA-256 5cdf9bf4c83f4679f52d83f9bf19aa71918927acc3e3a9c02fe5ee271b2d62e4
+(both as in sha256sums.asc of kernel.org; the signature git-2.56.1.tar.sign
+is good with the key of Junio C Hamano, 96E0 7AF2 5771 9559 80DA D100
+20D0 4E5A 7136 60A7, checked with sqv on another system: IRIX has no
+OpenPGP tool. The key binds its user id with SHA-1 (2011): sqv accepts
+it only with a policy that allows SHA-1 there.)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / brim_gcc 4.7.4, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000)
+
+git is built by gcc rather than MIPSpro: it initializes 169 arrays of
+structures by designated index ([IDX] = { ... }), the construct that
+MIPSpro 7.4.4m compiles wrongly without a word when the indexes leave a
+gap (brimbelle tools/mipspro), and git's own IRIX settings already
+report a MIPSpro crash. A wrong advice or option table in git could go
+unnoticed for long; gcc does not have this bug.
+
+
+INSTALLATION:
+-------------
+
+  brim_git.sw.eoe:
+    /usr/brimbelle/bin/git, scalar, git-shell, git-receive-pack,
+        git-upload-pack, git-upload-archive
+    /usr/brimbelle/libexec/git-core/ (git --exec-path): the commands
+        built in git are symbolic links to bin/git; git-remote-http(s),
+        git-http-fetch, git-http-backend, git-daemon, git-imap-send...;
+        the shell scripts (#! /usr/brimbelle/bin/bash)
+    /usr/brimbelle/share/git-core/templates (git init)
+    /usr/brimbelle/share/bash-completion/completions/git
+  brim_git.sw.perl (needs brim_perl):
+    /usr/brimbelle/bin/git-cvsserver
+    /usr/brimbelle/libexec/git-core/git-send-email, git-svn, git-cvsimport,
+        git-cvsexportcommit, git-archimport
+    /usr/brimbelle/share/perl5/Git.pm, Git/...
+  brim_git.man.manpages:
+    /usr/brimbelle/share/man/man1, man5, man7 (from git-manpages-2.56.1)
+
+The system-wide configuration is /usr/brimbelle/etc/gitconfig (git
+config --system); the package installs none. git help shows the man
+pages: /usr/brimbelle/share/man must be in MANPATH.
+
+git runs its shell scripts, hooks and "!" aliases with brim_bash
+(SHELL_PATH): the IRIX /bin/sh is a Bourne shell without $( ). HTTPS
+goes through brim_curl and LibreSSL, with the CA list of brim_libressl
+(/usr/brimbelle/etc/ssl/cert.pem).
+
+The Perl commands need modules that perl does not include: git svn needs
+the Subversion Perl bindings, git cvsimport needs cvsps, git cvsserver
+DBI and DBD::SQLite, git archimport tla, git cvsexportcommit cvs. git
+send-email works with the modules of perl, through an SMTP server
+without TLS nor authentication, or through sendmail; TLS needs
+IO::Socket::SSL and Net::SSLeay, authentication Authen::SASL.
+
+Not included:
+  - git gui and gitk (Tcl/Tk); git p4 (Python) only says that it is not
+    built; gitweb (it needs CGI.pm, no longer part of perl, and a web
+    server): git instaweb has nothing to serve
+  - translations (gettext): git speaks English
+  - the parts in Rust: optional up to git 2.x; git 3.0 will require
+    Rust, which does not exist for IRIX.
+
+On a terminal, git pages its output (log, diff, show...) through less,
+run with LESS=FRX (colours kept, no paging for a single screen): IRIX
+has no less, and brim_less is a prerequisite of brim_git.sw.eoe.
+Without less in PATH, these commands stop with "fatal: unable to
+execute pager 'less'". Another pager: core.pager, GIT_PAGER or PAGER.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_git.build.sh (brim_git.opt.dist) and
+/usr/brimbelle/src/brim_git/git-2.56.1-irix.patch (brim_git.opt.patches).
+
+Built with brim_gcc, brim_bash and brim_gmake, against brim_curl,
+brim_zlib, brim_pcre2 and brim_libiconv: nothing of Nekoware or freeware
+is used to build it. config.mak:
+
+  CC = gcc -mabi=n32 -mips4
+  CFLAGS = -O2 -mtune=r12000 -std=gnu99 -D_SGI_MP_SOURCE
+  LDFLAGS = -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32
+  prefix = /usr/brimbelle
+  lib = lib32
+  HOST_CPU = mips
+  SHELL_PATH = TEST_SHELL_PATH = /usr/brimbelle/bin/bash
+  PERL_PATH = /usr/brimbelle/bin/perl
+  NO_RUST NO_GETTEXT NO_TCLTK NO_PYTHON NO_GITWEB NO_EXPAT NO_OPENSSL
+  CURL_CONFIG = /usr/brimbelle/bin/curl-config
+  ZLIB_PATH = LIBPCRE2DIR = ICONVDIR = /usr/brimbelle
+  USE_LIBPCRE2 NEEDS_LIBICONV INSTALL_SYMLINKS NO_INSTALL_HARDLINKS
+  FREAD_READS_DIRECTORIES
+  NO_MMAP =
+  gmake SHELL=/usr/brimbelle/bin/bash all
+  gmake SHELL=/usr/brimbelle/bin/bash install DESTDIR=...
+
+git's IRIX64 settings (config.mak.uname) add NO_SETENV, NO_UNSETENV,
+NO_STRCASESTR, NO_MEMMEM, NO_MKDTEMP, NO_REGEX (git's own regex: the
+IRIX one has no REG_STARTEND), SNPRINTF_RETURNS_BOGUS and NEEDS_LIBGEN.
+Their NO_MMAP is undone: it avoids a crash of git built by MIPSpro
+without pthreads, and brim_git is built by gcc with pthreads.
+
+NO_OPENSSL: SHA-1 (with collision detection) and SHA-256 are git's own
+code; libcurl brings LibreSSL for HTTPS and imap-send. NO_EXPAT: no
+git http-push (push over WebDAV); fetch and push over smart HTTP(S)
+need no expat.
+
+-D_SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()), in
+every file of git. The IRIX <pthread.h> defines _SGI_MP_SOURCE, and
+git-compat-util.h defines no _XOPEN_SOURCE on IRIX: without it, the
+files that include <pthread.h> use the errno of the thread and the
+others the global errno, two different variables in a program linked
+with libpthread. A failed call sets both, but an "errno = X" of git
+sets only one, and strtoull() gives back the errno of the thread to
+the global one after a success: a first build failed 10 tests from
+this (git fsck of a reftable repository, core.fsyncMethod=batch, the
+clone of a repository whose objects directory is a symbolic link...).
+The libraries that set errno for git must use the errno of the thread
+too: libcurl and zlib do, libiconv does from 1.19.1-2 on.
+
+FREAD_READS_DIRECTORIES: the IRIX fopen() opens a directory for
+reading, and the first read fails with EISDIR; git checks it itself.
+
+SHELL=bash on the gmake command line: the sub-makes (templates) run
+their recipes with /bin/sh otherwise. The Makefile wants a BSD install
+(-d, several files to a directory), which IRIX lacks: build.sh uses the
+install-sh of the OpenSSH source.
+
+The patch:
+  - run-command.c: git defines static functions atfork_prepare() and
+    atfork_parent(); the IRIX <unistd.h> declares an atfork_parent() of
+    its own, and the build stops. Both are renamed.
+  - t/unit-tests/clar/clar/sandbox.h (tests only): the clar test
+    framework calls mkdtemp(), which IRIX 6.5 lacks; IRIX takes the
+    mktemp() + mkdir() branch of Solaris and HP-UX.
+  - tools/generate-script.sh (build only): a /bin/sh script that uses
+    $( ), which the IRIX /bin/sh does not know: the shell libraries
+    (git-sh-setup, git-sh-i18n, git-mergetool--lib) were left
+    executable in the build tree, where the tests took them for
+    commands. Backquotes instead; make install gave them mode 644
+    anyway.
+
+The man pages are those of the git-manpages tarball (making them needs
+asciidoc and xmlto), less gitweb.1 and gitweb.conf.5. The links of
+bin/ and libexec/git-core/ are symbolic (INSTALL_SYMLINKS): inst would
+ship each hard link as a full copy.
+
+gcc warns that async_exit() returns although declared noreturn: the
+IRIX <pthread.h> does not declare pthread_exit() noreturn; harmless.
+
+
+TESTS:
+------
+
+The test suite of git (CHECK=1 in brim_git.build.sh: the 1059 scripts
+of t/, one by one with brim_bash, then the unit tests) ran on iris, in
+6 h 18 min, against the built tree:
+
+  33028 tests: 31610 passed, 154 failed, 369 known breakages (marked
+  as such by git), 895 skipped (a prerequisite is missing)
+  158 scripts skipped whole: 69 git svn (no svn), 37 git p4 (no
+  Python), 17 HTTP (no web server), 9 cvs, 7 encodings (below), ...
+  unit tests (clar): 261, all passed
+
+None of the 154 failures is a fault of git: 150 come from the IRIX
+commands that the test scripts use, 4 from limits of IRIX (below, and
+in ERRORS/MISCELLANEOUS).
+
+  - the IRIX /bin/sh, without $( ), runs helper scripts that the tests
+    write for /bin/sh (fake editors, the remote helper testgit): t2407,
+    t3403, t3404, t3416, t3436, t5526, t5545 (3), t5801 (29)
+  - tr -d "[]" of IRIX deletes "]" only, and the expected output for
+    IPv6 URLs ([::1]) is wrong: t5500 (51), t5601 (15)
+  - wc -c of IRIX pads the number with spaces, which dd refuses:
+    t5318 (24)
+  - more IRIX commands: awk (t1300, 2), grep without -A (t4014, t9001
+    217), xargs without -P (t1800), ln -s, which drops the "/" that
+    ends a target (t1006), rm, which will not remove the current
+    directory (t2501), find without -exec ... + (t7063), ls -S, which
+    does not sort by size (t5319)
+  - t1017 (13): the script gives a path with a space (its trash
+    directory) unquoted to a redirection, in its git daemon tests
+
+  - t0006 26: TZ=UTC (without an offset) is GMT on IRIX: %Z gives
+    "GMT"
+  - t6120 85: git name-rev in a history of 8000 commits, with the stack
+    limited to 128 KiB (ulimit -s 128): IRIX kills git, "process or
+    stack limit exceeded" on the console; git describe passes the same
+    test
+  - t9001 204, 205: git send-email runs --sendmail-cmd with /bin/sh
+
+The encodings: the ICONV prerequisite of the tests runs "iconv -f utf8
+-t utf8", and neither the IRIX iconv nor GNU libiconv knows the name
+"utf8" (git itself falls back to UTF-8): 7 scripts were skipped whole,
+and the ICONV tests of 11 more. The 18 scripts were run again with an
+iconv in PATH that only renames utf8 to UTF-8 (commits and patches in
+ISO-8859-1, ISO-8859-7, EUC-JP, ISO-2022-JP..., log, shortlog, blame,
+am, mailinfo, fast-import, fast-export, working-tree-encoding in
+UTF-16 and UTF-32): 885 passed, 0 failed, 3 known breakages. With
+brim_libiconv 1.19.1-1, 102 of them failed: see KNOWN DEPENDENCIES.
+
+Not tested by the suite: HTTP and HTTPS (the tests need an Apache
+server; HTTPS was checked by hand: git ls-remote and a clone of
+git-manpages.git from git.kernel.org, then git fsck), signed commits
+and tags (gpg), git p4, git svn, the cvs commands, gitweb (their tools
+are missing), 64-bit timestamps, case-insensitive file systems, the
+fsmonitor daemon.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_bash (SHELL_PATH), brim_less (the pager), brim_curl (libcurl.so.5,
+with brim_libressl and its CA list), brim_zlib (libz.so.1), brim_pcre2
+(libpcre2-8.so.1) and brim_libiconv (libiconv.so.3), all in
+/usr/brimbelle; brim_perl for brim_git.sw.perl. No Nekoware nor
+freeware package is needed to install or run it.
+
+brim_libiconv 1.19.1-2 or later is required (inst checks it): 1.19.1-1
+sets E2BIG in the global errno, which git, built with _SGI_MP_SOURCE,
+does not read (see BUILD). git then fails every conversion that makes
+the text longer: "error: failed to encode ... from UTF-8 to UTF-16" on
+checkout, and commit messages in ISO-8859-1 with accents shown as they
+are instead of in UTF-8.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+git asks for an editor with GIT_EDITOR, core.editor, VISUAL or EDITOR,
+then vi (/usr/bin/vi on IRIX).
+
+Dates after 2038-01-19 03:14:07 UTC: time_t is 32 bits in n32 programs.
+git takes a date given to it (GIT_AUTHOR_DATE, GIT_COMMITTER_DATE,
+--date) through time_t, and a later date gives a commit with a wrong,
+huge timestamp, which git fsck reports (badDateOverflow); git
+hash-object refuses such a commit. The same holds for any 32-bit
+time_t. Commits dated before 2038 are not concerned.
+
+TZ=UTC, without an offset, is not a time zone IRIX knows: it takes
+GMT, and dates formatted with %Z (--date=format-local:%Z) say "GMT".
+TZ=UTC0 says "UTC".
+
+git send-email runs the command of --sendmail-cmd
+(sendemail.sendmailCmd) through perl with /bin/sh, the IRIX Bourne
+shell: no $( ) there; write `...` or call a bash script.
+
+git name-rev needs more stack than git describe in a long history: it
+fails with a stack of 128 KiB (ulimit -s 128) in 8000 commits. The
+default limit of IRIX is 64 MiB (ulimit -s gives 65536).
+
+git is under the GPL version 2 (see COPYING in the source); some parts
+are under the LGPL 2.1 or other licenses.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.56.1 / 1   Mattieu (brimbelle)
