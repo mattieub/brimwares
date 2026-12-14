@@ -1,20 +1,20 @@
-f 0644 root sys usr/brimbelle/bin/autoexpect usr/brimbelle/bin/autoexpect brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/autopasswd usr/brimbelle/bin/autopasswd brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/cryptdir usr/brimbelle/bin/cryptdir brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/decryptdir usr/brimbelle/bin/decryptdir brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/dislocate usr/brimbelle/bin/dislocate brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/autoexpect usr/brimbelle/bin/autoexpect brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/autopasswd usr/brimbelle/bin/autopasswd brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/cryptdir usr/brimbelle/bin/cryptdir brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/decryptdir usr/brimbelle/bin/decryptdir brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/dislocate usr/brimbelle/bin/dislocate brim_expect.sw.eoe
 f 0755 root sys usr/brimbelle/bin/expect usr/brimbelle/bin/expect brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/ftp-rfc usr/brimbelle/bin/ftp-rfc brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/kibitz usr/brimbelle/bin/kibitz brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/lpunlock usr/brimbelle/bin/lpunlock brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/mkpasswd usr/brimbelle/bin/mkpasswd brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/passmass usr/brimbelle/bin/passmass brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/rftp usr/brimbelle/bin/rftp brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/rlogin-cwd usr/brimbelle/bin/rlogin-cwd brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/timed-read usr/brimbelle/bin/timed-read brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/timed-run usr/brimbelle/bin/timed-run brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/unbuffer usr/brimbelle/bin/unbuffer brim_expect.sw.eoe
-f 0644 root sys usr/brimbelle/bin/weather usr/brimbelle/bin/weather brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/ftp-rfc usr/brimbelle/bin/ftp-rfc brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/kibitz usr/brimbelle/bin/kibitz brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/lpunlock usr/brimbelle/bin/lpunlock brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/mkpasswd usr/brimbelle/bin/mkpasswd brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/passmass usr/brimbelle/bin/passmass brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/rftp usr/brimbelle/bin/rftp brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/rlogin-cwd usr/brimbelle/bin/rlogin-cwd brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/timed-read usr/brimbelle/bin/timed-read brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/timed-run usr/brimbelle/bin/timed-run brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/unbuffer usr/brimbelle/bin/unbuffer brim_expect.sw.eoe
+f 0755 root sys usr/brimbelle/bin/weather usr/brimbelle/bin/weather brim_expect.sw.eoe
 f 0644 root sys usr/brimbelle/dist/brim_expect.build.sh usr/brimbelle/dist/brim_expect.build.sh brim_expect.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_expect.idb usr/brimbelle/dist/brim_expect.idb brim_expect.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_expect.map usr/brimbelle/dist/brim_expect.map brim_expect.opt.dist norqs

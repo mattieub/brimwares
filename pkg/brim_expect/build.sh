@@ -79,5 +79,17 @@ done
 sed "s|^set expectpath /usr/local/bin|set expectpath $B/bin|" bin/autoexpect > $W/autoexpect
 cat $W/autoexpect > bin/autoexpect
 grep "^set expectpath $B/bin" bin/autoexpect > /dev/null
+# the scripts start tclsh through sh: the one of brim_tcl, which finds
+# Expect, not another tclsh that PATH would give first. fixline1 writes
+# them with >, and the install-sh of expect, without -m, keeps that
+# 0644 mode: they are made executable here.
+for f in bin/*; do
+	test $f = bin/expect && continue
+	sed "s|^exec tclsh \"\$0\"|exec $B/bin/tclsh \"\$0\"|" $f > $W/script
+	cat $W/script > $f
+	grep "^exec $B/bin/tclsh " $f > /dev/null ||
+		{ echo "build.sh: $f does not start $B/bin/tclsh" >&2; exit 1; }
+	chmod 755 $f
+done
 mkdir -p src/brim_expect
 cp $D/dl/expect$V.tar.gz $K/expect-$V-c99.patch src/brim_expect/

@@ -1,4 +1,4 @@
-# tardist 5.45.4-1
+# tardist 5.45.4-2
 product brim_expect
     id "Expect 5.45.4 automation of interactive programs"
     image sw

@@ -7,7 +7,7 @@ brim_expect
 SOURCE/VERSION:
 ---------------
 
-expect5.45.4 / 1
+expect5.45.4 / 2
 https://downloads.sourceforge.net/project/expect/Expect/5.45.4/expect5.45.4.tar.gz
 SHA-256 49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34
 (the latest release, 2018; the same downloaded from iris and from
@@ -34,10 +34,13 @@ INSTALLATION:
 
 expect uses brim_tcl (Tcl 8.6.18). tclsh finds the Expect package by
 itself (package require Expect): /usr/brimbelle/lib32 is in its
-tcl_pkgPath. The example scripts start with "exec tclsh": they need
-/usr/brimbelle/bin in PATH. Not installed: the examples that need Tk
-(multixterm, tknewsbiff, tkpasswd, xkibitz, xpstat). autoexpect writes
-#!/usr/brimbelle/bin/expect when it finds no expect in PATH.
+tcl_pkgPath. The example scripts start /usr/brimbelle/bin/tclsh ("exec
+tclsh" in the source: another tclsh found first in PATH might not
+find Expect). In 5.45.4-1 they were installed without their execute
+permission (0644); 5.45.4-2 installs them 0755. Not installed: the
+examples that need Tk (multixterm, tknewsbiff, tkpasswd, xkibitz,
+xpstat). autoexpect writes #!/usr/brimbelle/bin/expect when it finds no
+expect in PATH.
 
 Pseudo-terminals: expect takes the SVR4 way of IRIX (/dev/ptmx,
 grantpt, the slave in /dev/pts) and pushes the ptem and ldterm STREAMS
