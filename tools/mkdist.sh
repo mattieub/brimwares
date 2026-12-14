@@ -47,6 +47,17 @@ if [ -s $T ]; then
 fi
 rm -f $T
 
+# the files of a bin, sbin or libexec directory must be executable: an old
+# install-sh -c without -m keeps the 0644 of a script written with > or
+# rewritten with sed (brim_less 710-1, brim_expect 5.45.4-1)
+find $S -type f ! -perm -0111 -print | egrep '/(bin|sbin|libexec)/[^/]*$' > $T || true
+if [ -s $T ]; then
+	echo "mkdist: programs without the execute permission:" >&2
+	sed 's/^/  /' $T >&2
+	[ -n "$MKDIST_FORCE" ] || { rm -f $T; echo "mkdist: stop (MKDIST_FORCE=1 to go on)" >&2; exit 1; }
+fi
+rm -f $T
+
 mkdir -p $S/usr/brimbelle/relnotes $S/usr/brimbelle/dist
 cp $K/$P.txt $S/usr/brimbelle/relnotes/$P.txt
 sed "s/^\\([ 	]*version[ 	][ 	]*\\)[0-9][0-9]*[ 	]*\$/\\1$IV/" $K/$P.spec \
