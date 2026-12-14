@@ -1,0 +1,122 @@
+PACKAGE NAME:
+-------------
+
+brim_dejagnu
+
+
+SOURCE/VERSION:
+---------------
+
+dejagnu-1.6.3 / 1
+https://ftp.gnu.org/gnu/dejagnu/dejagnu-1.6.3.tar.gz
+SHA-256 87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3
+(the same downloaded on iris and on another system; the GPG signature
+was not checked: no gpg on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30. DejaGnu is Expect, Tcl, Bourne shell and awk: the package
+has no compiled code. MIPSpro 7.4.4m (c99 and CC, n32, MIPS IV) only
+built unit, the C++ test program of its test suite.
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/runtest, dejagnu               (brim_dejagnu.sw.eoe)
+  /usr/brimbelle/share/dejagnu  the framework (runtest.exp, lib, config,
+      baseboards, commands, testglue.c)
+  /usr/brimbelle/include/dejagnu.h                  (brim_dejagnu.sw.hdr)
+  /usr/brimbelle/share/man/man1/runtest.1, dejagnu.1, dejagnu-help.1,
+      dejagnu-report-card.1                  (brim_dejagnu.man.manpages)
+
+DejaGnu runs the test suites of gcc, binutils, gdb and many other GNU
+programs (gmake check): brimbelle builds it for the test suite of gcc.
+
+IRIX has its own Tcl 7.4 and Expect (sgitcl: /usr/bin/tclsh and
+/usr/bin/expect), too old for DejaGnu ("invalid command name
+namespace"). runtest takes the expect that is next to it,
+/usr/brimbelle/bin/expect (brim_expect), and the dejagnu launcher the
+expect, tclsh and bash of /usr/brimbelle/bin, whatever the order of
+PATH; EXPECT and TCLSH choose others.
+
+dejagnu report-card (a summary of .sum files) runs with the IRIX nawk;
+dejagnu help shows the manual pages with man.
+
+dejagnu.h lets test programs in C or C++ report PASS, FAIL... in the
+DejaGnu format. It compiles without warning with MIPSpro c99
+(-diag_error 1035,1196), and with CC -LANG:std in C++.
+
+The info manual is not installed (no GNU info reader on IRIX): it is in
+the source (doc/dejagnu.texi and doc/dejagnu.info,
+brim_dejagnu.opt.src).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_dejagnu.build.sh (brim_dejagnu.opt.dist).
+No patch.
+
+Built with brim_bash and brim_gmake, the IRIX nawk, and MIPSpro for the
+test program: nothing of Nekoware or freeware is used to build it.
+/usr/brimbelle/bin comes first in PATH (for the Expect and Tcl of
+brimbelle).
+
+  CC=c99 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2" \
+  CXX=CC CXXFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -LANG:std" \
+  LDFLAGS=-n32 \
+  bash ./configure --prefix=/usr/brimbelle \
+      --mandir=/usr/brimbelle/share/man --infodir=/usr/brimbelle/share/info
+  gmake SHELL=/usr/brimbelle/bin/bash
+  gmake SHELL=/usr/brimbelle/bin/bash install DESTDIR=...
+
+unit is built with -g added by the Makefile (AM_CXXFLAGS), which CC
+takes as -O0: it is a test program, not installed.
+
+
+TESTS:
+------
+
+gmake check, the test suite of DejaGnu run by itself with brim_expect
+and brim_tcl: 604 tests, 603 pass, 1 fails.
+  launcher      54 passed
+  libdejagnu     5 passed (unit, the C++ part of dejagnu.h)
+  report-card  245 passed (with the IRIX nawk)
+  runtest      299 passed, 1 failed
+
+The failure, "bogus SHELL as simulated C shell" (runtest.main/
+pr48155.exp), comes from the IRIX /bin/sh: the test sets SHELL to a
+script named pr48155-csh.sh and runs runtest, a /bin/sh script. The
+IRIX sh becomes a restricted shell when the base name of SHELL matches
+*r*sh (sh(1), "SHELL"), which pr48155-csh.sh does: redirections to
+/dev/null are refused and runtest stops before the error the test
+expects. With an ordinary SHELL, as everywhere else, runtest is not
+restricted ("bogus CONFIG_SHELL as simulated C shell" passes).
+
+runtest --version, run by build.sh: DejaGnu 1.6.3, Expect 5.45.4, Tcl
+8.6.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_expect (/usr/brimbelle/bin/expect) and brim_tcl. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+DejaGnu is (C) the Free Software Foundation, GNU GPL version 3 or
+later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.6.3 / 1    Mattieu (brimbelle)

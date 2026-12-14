@@ -1,0 +1,10 @@
+# brim_dejagnu: file -> subsystem (first match wins)
+# runtest, the dejagnu launcher and their Tcl, awk and shell files
+^usr/brimbelle/bin/	brim_dejagnu.sw.eoe
+^usr/brimbelle/share/dejagnu/	brim_dejagnu.sw.eoe	norqs
+# dejagnu.h, for test programs in C and C++
+^usr/brimbelle/include/	brim_dejagnu.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_dejagnu.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_dejagnu.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_dejagnu.opt.src	norqs
+^usr/brimbelle/dist/	brim_dejagnu.opt.dist	norqs

@@ -1,0 +1,3 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/bin/(dejagnu|runtest)$	# last places looked for share/dejagnu, after /usr/brimbelle/share/dejagnu
+usr/brimbelle/share/man/man1/dejagnu\.1$	# example of the commands directory
