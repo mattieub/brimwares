@@ -1,4 +1,4 @@
-# tardist 8.24.0-1
+# tardist 8.24.0-2
 product brim_curl
     id "curl 8.24.0 URL transfer tool and library"
     image sw
@@ -9,7 +9,7 @@ product brim_curl
             id "libcurl shared library"
             replaces self
             prereq (
-                brim_libressl.sw.lib 1 maxint
+                brim_libressl.sw.lib 2026121611 maxint
                 brim_zlib.sw.lib 1 maxint
             )
             exp brim_curl.sw.lib

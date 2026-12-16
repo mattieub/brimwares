@@ -1,6 +1,6 @@
 f 0755 root sys usr/brimbelle/bin/curl usr/brimbelle/bin/curl brim_curl.sw.eoe
 f 0755 root sys usr/brimbelle/bin/curl-config usr/brimbelle/bin/curl-config brim_curl.sw.hdr
-f 0755 root sys usr/brimbelle/dist/brim_curl.build.sh usr/brimbelle/dist/brim_curl.build.sh brim_curl.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_curl.build.sh usr/brimbelle/dist/brim_curl.build.sh brim_curl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_curl.idb usr/brimbelle/dist/brim_curl.idb brim_curl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_curl.map usr/brimbelle/dist/brim_curl.map brim_curl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_curl.spec usr/brimbelle/dist/brim_curl.spec brim_curl.opt.dist norqs

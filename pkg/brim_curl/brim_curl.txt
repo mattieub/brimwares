@@ -7,7 +7,7 @@ brim_curl
 SOURCE/VERSION:
 ---------------
 
-curl-8.24.0 / 1
+curl-8.24.0 / 2
 https://curl.se/download/curl-8.24.0.tar.gz
 SHA-256 879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4
 
@@ -16,7 +16,8 @@ IRIX/COMPILER VERSION:
 ----------------------
 
 IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
-R12000, R14000 or R16000 system)
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
 
 
 INSTALLATION:
@@ -73,10 +74,12 @@ Patches in /usr/brimbelle/src/brim_curl (brim_curl.opt.patches):
       test suite only: IRIX has no setenv() (putenv() instead), and its
       find has no "-exec ... {} +".
 
-  PATH=/usr/brimbelle/bin:/usr/nekoware/bin:$PATH  (GNU sed for libtool,
-      bash, gmake; brim openssl for the test certificates)
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+      (GNU sed for libtool, bash, gmake, perl for the tests, openssl
+      for the test certificates: all of brimbelle)
   PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
-  CC=cc CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196" \
+  CC=cc CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
   CPPFLAGS=-I/usr/brimbelle/include \
   LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32" \
   LIBS=-lpthread ./configure --prefix=/usr/brimbelle \
@@ -94,22 +97,48 @@ fools configure tests); -diag_error 1196 does the same for implicit
 declarations. libtool cannot relink bin/curl for a DESTDIR install: the
 build script links it again with the run path /usr/brimbelle/lib32.
 
+8.24.0-2 is built with nothing of Nekoware (8.24.0-1 took bash, gmake
+and perl 5.8.9 from it), with -TARG:proc=r12000 (the scheduling no
+longer depends on the /etc/compiler.defaults of the build system) and
+-D_SGI_MP_SOURCE: curl is linked with libpthread (threaded resolver),
+so every file must use the errno of the thread, (*__oserror()), and
+not the global errno, a different variable once libpthread is loaded.
+The objects of 8.24.0-1 already did; the flag makes it explicit. But
+the libcrypto and libssl of brim_libressl 4.4.1-1 mixed both, which
+brim_libressl 4.4.1-2 fixes. The build script checks with
+tools/errnocheck.sh that no object of the package uses the global
+errno, nor needs a library that does: it requires brim_libressl
+4.4.1-2.
+
 
 TESTS:
 ------
 
-gmake test-nonflaky (perl 5.8.9 with a Digest::SHA stand-in):
-1765 of 1766 tests OK.
+gmake test-nonflaky (perl of brim_perl): 1765 of 1766 tests OK, as in
+8.24.0-1. 401 were skipped: 147 need a debug build of curl, 77 need
+stunnel (the TLS servers of the tests; brimbelle has no stunnel), the
+others features left out (SFTP, SCP, IDN, GSS-API, PSL, HTTP/2...).
+
+TLS checked by hand with the libcurl of 8.24.0-2: HTTPS to public
+servers (certificate verified, gzip); against a local openssl s_server
+with a self-signed certificate for localhost, refused without its CA
+(error 60), accepted with --cacert, refused for 127.0.0.1, a name the
+certificate does not carry (error 60).
 
 FAIL 1056: it redirects to http://[::1%259999]/ and expects the system to
      ignore the invalid IPv6 scope 9999 on the loopback address, as Linux
      does. IRIX refuses the connection.
 
+tools/errnocheck.sh: libcurl and curl import (*__oserror()) only, and
+need no library that imports the global errno (brim_libressl 4.4.1-2,
+brim_zlib).
+
 
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_libressl.sw.lib, brim_zlib.sw.lib (and IRIX libc and libpthread).
+brim_libressl.sw.lib 4.4.1-2 or later (the errno of the thread),
+brim_zlib.sw.lib (and IRIX libc and libpthread).
 No Nekoware nor freeware package is needed to install or run it.
 
 
@@ -129,3 +158,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 8.24.0 / 1   Mattieu (brimbelle)
+8.24.0 / 2   Mattieu (brimbelle)
