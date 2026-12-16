@@ -1,0 +1,15 @@
+# brim_sdl12compat: file -> subsystem (first match wins)
+# run time: the library and its soname link
+^usr/brimbelle/lib32/libSDL-1\.2\.so\.[0-9]+\.[0-9]+$	brim_sdl12compat.sw.lib	stripdso
+^usr/brimbelle/lib32/libSDL-1\.2\.so\.[0-9]+$	brim_sdl12compat.sw.lib
+# development: link names, SDLmain, headers and build helpers
+^usr/brimbelle/lib32/libSDL(-1\.2)?\.so$	brim_sdl12compat.sw.hdr
+^usr/brimbelle/lib32/libSDLmain\.a$	brim_sdl12compat.sw.hdr
+^usr/brimbelle/bin/sdl-config$	brim_sdl12compat.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_sdl12compat.sw.hdr	norqs
+^usr/brimbelle/include/	brim_sdl12compat.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_sdl12compat.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_sdl12compat.opt.relnotes	norqs
+^usr/brimbelle/src/brim_sdl12compat/.*\.patch$	brim_sdl12compat.opt.patches	norqs
+^usr/brimbelle/src/	brim_sdl12compat.opt.src	norqs
+^usr/brimbelle/dist/	brim_sdl12compat.opt.dist	norqs

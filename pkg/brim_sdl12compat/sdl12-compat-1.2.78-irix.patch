@@ -1,0 +1,133 @@
+diff -ru a/include/SDL/SDL_config.h b/include/SDL/SDL_config.h
+--- a/include/SDL/SDL_config.h
++++ b/include/SDL/SDL_config.h
+@@ -73,7 +73,7 @@
+ #define HAVE_MATH_H 1
+ #endif
+ 
+-#if defined(__linux__) || defined(__sun)
++#if defined(__linux__) || defined(__sun) || defined(__sgi)
+ #define HAVE_ALLOCA_H 1
+ #endif
+ 
+@@ -90,8 +90,10 @@
+ #ifndef _WIN32
+ #define HAVE_GETENV 1
+ #define HAVE_PUTENV 1
++#ifndef __sgi  /* IRIX has no unsetenv() */
+ #define HAVE_UNSETENV 1
+ #endif
++#endif
+ 
+ /* for now, let's try and say everything that we care about that isn't Windows
+ has these C runtime functions available. We're trying to avoid a configure
+@@ -123,7 +125,9 @@
+ #define HAVE_STRCASECMP 1
+ #define HAVE_STRNCASECMP 1
+ #define HAVE_SSCANF 1
+-#ifndef __WATCOMC__ /* apparently Watcom C's snprintf is not to be trusted... */
++/* IRIX: snprintf() and vsnprintf() are not C99 (wrong return value when
++   the output is truncated, no %zu...): use SDL's. */
++#if !defined(__WATCOMC__) && !defined(__sgi) /* apparently Watcom C's snprintf is not to be trusted... */
+ #define HAVE_SNPRINTF 1
+ #define HAVE_VSNPRINTF 1
+ #endif
+@@ -164,7 +168,12 @@
+ #endif
+ 
+ #if defined(__unix__) || defined(__APPLE__)
++/* IRIX: SDL2 uses its built-in iconv (the IRIX one lacks UTF-32, WCHAR_T,
++   ISO-8859-1...): SDL_iconv_open() must be SDL's too, not iconv_open(),
++   or SDL_iconv() gets a handle it does not know. */
++#ifndef __sgi
+ #define HAVE_ICONV 1
++#endif
+ #define HAVE_SIGACTION 1
+ #define HAVE_SA_SIGACTION 1
+ #define HAVE_SETJMP 1
+@@ -177,7 +186,10 @@
+ /* Don't define most of the SDL backends, under the assumption checking for these against the headers won't work anyhow.
+    The exception is the X11 backend; you need its define to know if you can use its syswm interface. */
+ 
+-#   if defined(__unix__) && !defined(__APPLE__) && defined(__has_include)
++/* IRIX always has X11; MIPSpro and gcc 4.7 have no __has_include. */
++#   if defined(__sgi)
++#       define SDL_VIDEO_DRIVER_X11 1
++#   elif defined(__unix__) && !defined(__APPLE__) && defined(__has_include)
+ #       if __has_include(<X11/Xlib.h>)
+ #           define SDL_VIDEO_DRIVER_X11 1
+ #       endif
+diff -ru a/include/SDL/SDL_endian.h b/include/SDL/SDL_endian.h
+--- a/include/SDL/SDL_endian.h
++++ b/include/SDL/SDL_endian.h
+@@ -69,6 +69,7 @@
+ #if defined(__hppa__) || \
+     defined(__m68k__) || defined(mc68000) || defined(_M_M68K) || \
+     (defined(__MIPS__) && defined(__MIPSEB__)) || \
++    (defined(__sgi) && defined(_MIPSEB)) || /* IRIX MIPSpro */ \
+     defined(__ppc__) || defined(__POWERPC__) || defined(__powerpc__) || defined(__PPC__) || \
+     defined(__sparc__) || defined(__sparc)
+ #define SDL_BYTEORDER   SDL_BIG_ENDIAN
+diff -ru a/src/SDL12_compat.c b/src/SDL12_compat.c
+--- a/src/SDL12_compat.c
++++ b/src/SDL12_compat.c
+@@ -1201,6 +1201,17 @@
+     SetEnvironmentVariableA(name, value);
+     #elif defined (__WATCOMC__)
+     setenv(name, value, 1); /* OW19 has no unsetenv(). NULL newvalue passed to setenv() behaves as unsetenv(). */
++    #elif defined(__sgi)
++    /* IRIX has neither setenv() nor unsetenv(): putenv() a "name=value"
++       string, which becomes part of the environment and must stay; a NULL
++       value sets the variable empty. */
++    char *str = (char *) malloc(SDL12COMPAT_strlen(name) + (value ? SDL12COMPAT_strlen(value) : 0) + 2);
++    if (str) {
++        char *p = SDL12COMPAT_stpcpy(str, name);
++        p = SDL12COMPAT_stpcpy(p, "=");
++        SDL12COMPAT_stpcpy(p, value ? value : "");
++        putenv(str);
++    }
+     #else  /* we might need other platforms, or a simple `return;` for platforms without an environment table. */
+     if (value) {
+         setenv(name, value, 1);
+@@ -1341,7 +1352,14 @@
+     }
+ #elif defined(__unix__)
+     #include <dlfcn.h>
++    #if defined(__sgi) && defined(SDL12COMPAT_SDL2_PATH)
++    /* IRIX: the SDL2 library is libSDL2-2.0.so.1 (libtool numbering), in a
++       directory rld does not search by default: load it by its full path,
++       given at build time. */
++    #define SDL20_LIBNAME SDL12COMPAT_SDL2_PATH
++    #else
+     #define SDL20_LIBNAME "libSDL2-2.0.so.0"
++    #endif
+     #define SDL20_REQUIRED_VER SDL_VERSIONNUM(2,0,7)
+     static void *Loaded_SDL20 = NULL;
+     #define LoadSDL20Library() ((Loaded_SDL20 = dlopen(SDL20_LIBNAME, RTLD_LOCAL|RTLD_NOW)) != NULL)
+@@ -1843,6 +1861,26 @@
+ {
+     if (!SDL12Compat_GetHintBoolean("SDL12COMPAT_NO_UNLOAD", SDL_FALSE)) {
+         UnloadSDL20();
++    }
++}
++
++#elif defined(__sgi)
++/* IRIX MIPSpro has no constructor attribute: the library is linked with
++   -init SDL12COMPAT_IRIX_dllinit -fini SDL12COMPAT_IRIX_dllquit, which rld
++   calls when it loads the library and after the program exits. */
++void SDL12COMPAT_IRIX_dllinit(void);
++void SDL12COMPAT_IRIX_dllinit(void)
++{
++    if (!LoadSDL20()) {
++        error_dialog(loaderror);
++        abort();
++    }
++}
++void SDL12COMPAT_IRIX_dllquit(void);
++void SDL12COMPAT_IRIX_dllquit(void)
++{
++    if (!SDL12Compat_GetHintBoolean("SDL12COMPAT_NO_UNLOAD", SDL_FALSE)) {
++        UnloadSDL20();
+     }
+ }
+ 

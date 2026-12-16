@@ -1,0 +1,178 @@
+PACKAGE NAME:
+-------------
+
+brim_sdl12compat
+
+
+SOURCE/VERSION:
+---------------
+
+sdl12-compat-1.2.78 / 1
+https://github.com/libsdl-org/sdl12-compat/archive/refs/tags/release-1.2.78.tar.gz
+SHA-256 40ec5f0bab13a217ffae7aab0c450f1f798761e91fb185051b5211925c9da11a
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+sdl12-compat is the SDL 1.2 API over SDL2, from the SDL project: it
+replaces SDL 1.2, which is no longer developed (1.2.15, 2012). Programs
+written for SDL 1.2 build and run against it unchanged; everything they
+do goes through SDL2 (brim_sdl2), and so through its IRIX drivers.
+
+Everything goes in /usr/brimbelle:
+
+  lib32/libSDL-1.2.so.1 shared library (brim_sdl12compat.sw.lib)
+  include/SDL, lib32/libSDL.so, lib32/libSDL-1.2.so,
+  lib32/libSDLmain.a, bin/sdl-config, lib32/pkgconfig/sdl.pc,
+  lib32/pkgconfig/sdl12_compat.pc, share/aclocal/sdl.m4
+                        development (brim_sdl12compat.sw.hdr)
+
+The library is libSDL-1.2.so.1, the IRIX (libtool) numbering of SDL 1.2,
+as libSDL2-2.0.so.1 in brim_sdl2. It is the same ABI as libSDL-1.2.so.0
+on other systems. sdl.pc is a link to sdl12_compat.pc: sdl.m4 and the
+programs ask pkg-config for "sdl".
+
+To build against it:
+
+  cc -n32 `/usr/brimbelle/bin/sdl-config --cflags` ... \
+     `/usr/brimbelle/bin/sdl-config --libs` -rpath /usr/brimbelle/lib32
+
+sdl-config --cflags gives -I/usr/brimbelle/include/SDL -D_REENTRANT
+-D_SGI_MP_SOURCE. It does not give -D_GNU_SOURCE=1, as it does on Linux:
+on IRIX that only makes programs take the system for a glibc one.
+
+libSDL-1.2.so.1 loads /usr/brimbelle/lib32/libSDL2-2.0.so.1 when it is
+loaded itself, before main(): if SDL2 cannot be loaded, the program
+stops with a message. The SDL2 environment variables (SDL_VIDEODRIVER,
+SDL_AUDIODRIVER, SDL_AUDIO_IRIX_KEEP_RATE...) apply, and sdl12-compat
+has its own, described in README.md of the source archive
+(brim_sdl12compat.opt.src), such as:
+
+  SDL12COMPAT_DEBUG_LOGGING=1   what sdl12-compat does, on stderr
+  SDL12COMPAT_SCALE_METHOD      nearest or linear scaling of the picture
+  SDL12COMPAT_FAKE_CDROM_PATH   a directory of trackXX.mp3 files that
+                                stands for an audio CD: there is no CD
+                                audio otherwise
+
+What works is what brim_sdl2 offers: x11 video (with OpenGL through
+GLX), irix audio, threads, timers, events. SDL_GetWMInfo gives the X11
+window and display (SDL_VIDEO_DRIVER_X11 is defined on IRIX). No
+joystick and no CD-ROM drive.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_sdl12compat.build.sh and
+brim_sdl12compat.check.sh (brim_sdl12compat.opt.dist). The patch is in
+/usr/brimbelle/src/brim_sdl12compat (brim_sdl12compat.opt.patches):
+
+  sdl12-compat-1.2.78-irix.patch
+      - include/SDL/SDL_endian.h: MIPSpro defines _MIPSEB, not
+        __MIPSEB__, so the headers took IRIX for little-endian
+        (SDL_BYTEORDER, AUDIO_S16SYS, SDL_Swap*LE/BE) in every program
+        built with MIPSpro. The same fix as in brim_sdl2. gcc was right
+        (__BYTE_ORDER__).
+      - include/SDL/SDL_config.h, for IRIX: <alloca.h> for
+        SDL_stack_alloc; no unsetenv(); SDL_vsnprintf is SDL's (the
+        IRIX vsnprintf is not C99); SDL_iconv_open is SDL's, as SDL2
+        uses its built-in iconv (with the IRIX iconv_open, SDL_iconv
+        got a handle it did not know); SDL_VIDEO_DRIVER_X11 is defined
+        (upstream needs __has_include, which neither MIPSpro nor
+        gcc 4.7 has), for the X11 part of SDL_SysWMinfo.
+      - src/SDL12_compat.c: setenv() and unsetenv(), which IRIX lacks,
+        replaced by putenv(); SDL2 loaded by the full path given at
+        build time (SDL12COMPAT_SDL2_PATH); the library init and fini
+        functions, which load and unload SDL2, as plain functions given
+        to ld (-init, -fini): MIPSpro has no constructor attribute.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CC="c99 -n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_SOURCE \
+      -diag_error 1035,1196"
+  $CC -D_REENTRANT -D_SGI_MP_SOURCE -DNDEBUG -DSDL_DISABLE_IMMINTRIN_H \
+      -OPT:Olimit=0 \
+      -DSDL12COMPAT_SDL2_PATH=\"/usr/brimbelle/lib32/libSDL2-2.0.so.1\" \
+      -I/usr/brimbelle/include/SDL2 -c src/SDL12_compat.c
+  $CC -shared -soname libSDL-1.2.so.1 -o libSDL-1.2.so.1.78 \
+      SDL12_compat.o \
+      -Wl,-init,SDL12COMPAT_IRIX_dllinit,-fini,SDL12COMPAT_IRIX_dllquit \
+      -Wl,-hiddens_file,hidden.list -lpthread -lc
+
+The upstream build (CMake, or src/Makefile.linux) compiles the one file
+src/SDL12_compat.c against the SDL2 headers: the build script does the
+same by hand, with no CMake, and makes sdl-config and sdl12_compat.pc
+from their templates. hidden.list holds the functions of dr_mp3 (the
+MP3 decoder of the CD-ROM emulation) and the two rld functions: they
+are not exported, as upstream hides them with gcc. The library exports
+the 233 SDL_* functions of SDL 1.2, X11_KeyToUnicode and
+SDL12COMPAT_GetWindow, as upstream. -lpthread loads libpthread with the
+program, as with the programs linked with libSDL2, instead of when SDL2
+is loaded (ld32 warns that it resolves no symbol; it stays in the
+library list). -D_SGI_MP_SOURCE: errno is the errno of the thread,
+(*__oserror()), in the library and, through sdl-config and sdl.pc, in
+the programs; the build script checks it with tools/errnocheck.sh.
+
+Checked before the build: the code has neither of the two MIPSpro
+7.4.4m miscompilations found while porting curl and LibreSSL (! applied
+to a (bool) cast; C99 designated initializers after a gap in an array
+of structures).
+
+
+TESTS:
+------
+
+brim_sdl12compat.check.sh builds the SDL 1.2 test programs of
+sdl12-compat against the library and the installed brim_sdl2 with the
+flags of sdl-config, and runs those that need no screen, with the dummy
+video and audio drivers. All pass:
+
+  testver       compiled and linked version 1.2.78
+  testplatform  type sizes; big endian detected; byte swaps right
+  testerror     error strings per thread
+  testthread    threads (SDL_KillThread is not supported by SDL2: it
+                only warns, as upstream)
+  testsem       10 threads on a semaphore, then SDL_SemWaitTimeout
+  testtimer     timers (resolution 10 ms)
+  testfile      SDL_RWops, 5 tests
+  testcdrom     no drive (the message on SDL12COMPAT_FAKE_CDROM_PATH)
+  testvidinfo   dummy video driver, 1024x768x32
+  testkeys      key names
+  testiconv     each line of the UTF-8 test file of Markus Kuhn, from
+                UCS-4 to UTF-8, UTF-16 and UTF-32 (both byte orders)
+                and UCS-4, and back, with no difference
+
+The x11 video driver is not tested yet on a screen with sdl12-compat;
+it is the one of brim_sdl2, tried with ioquake3.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_sdl2 2.32.8-2 (brim_sdl2.sw.lib, loaded at run time), and IRIX
+libc and libpthread. No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+sdl12-compat is (C) Sam Lantinga, zlib license; it includes dr_mp3
+(public domain or MIT-0). See LICENSE.txt in the source archive of
+brim_sdl12compat.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.2.78 / 1   Mattieu (brimbelle)
