@@ -56,9 +56,27 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
    each time under a watchdog. Make the tests cover every mode of the
    code (here the encoder presets 0 to 9), not only the failing tests.
 
-check.sh builds and runs the three tests with c99. In the designated-init
+4. A structure argument split between registers and stack, at -O2
+
+   A structure passed by value from a pointer, f (x, s, *p), in a static
+   function, is wrong at -O2 and -O3 when the argument is split between
+   the argument registers and the stack (n32: 8 registers of 8 bytes; a
+   pointer and a 32-byte structure take 5 of them, and a second 32-byte
+   structure gets 3 registers and 8 bytes of stack): its part on the
+   stack is garbage. Right at -O1 and -O0, right when the function is
+   not static or when the structure fits in the registers. No -INLINE
+   nor -OPT option tried avoids it. The 64 ABI is wrong too.
+   Broke bison 3.8.2: the static handle_* functions of parse-gram.c pass
+   "*loc" to duplicate_directive (char const *, location, location), and
+   the end column of the location was an address. brim_bison compiles
+   parse-gram.c at -O1.
+     split-struct-arg.c
+
+check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
 notbool prints the expected values next to the results.
+split-struct-arg prints "second" wrong (garbage after 15.) and "direct"
+right.
 
 Also in this directory:
      cyclecounter.c           size and resolution of the IRIX free-running
