@@ -1,0 +1,7 @@
+# brim_m4: file -> subsystem (first match wins)
+^usr/brimbelle/bin/g?m4$	brim_m4.sw.eoe
+^usr/brimbelle/share/man/	brim_m4.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_m4.opt.relnotes	norqs
+^usr/brimbelle/src/brim_m4/.*\.patch$	brim_m4.opt.patches	norqs
+^usr/brimbelle/src/	brim_m4.opt.src	norqs
+^usr/brimbelle/dist/	brim_m4.opt.dist	norqs

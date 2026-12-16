@@ -1,0 +1,10 @@
+l 0755 root sys usr/brimbelle/bin/gm4 usr/brimbelle/bin/gm4 brim_m4.sw.eoe symval(m4)
+f 0755 root sys usr/brimbelle/bin/m4 usr/brimbelle/bin/m4 brim_m4.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_m4.build.sh usr/brimbelle/dist/brim_m4.build.sh brim_m4.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_m4.idb usr/brimbelle/dist/brim_m4.idb brim_m4.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_m4.map usr/brimbelle/dist/brim_m4.map brim_m4.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_m4.spec usr/brimbelle/dist/brim_m4.spec brim_m4.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_m4.txt usr/brimbelle/relnotes/brim_m4.txt brim_m4.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/m4.1 usr/brimbelle/share/man/man1/m4.1 brim_m4.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_m4/m4-1.4.21-irix.patch usr/brimbelle/src/brim_m4/m4-1.4.21-irix.patch brim_m4.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_m4/m4-1.4.21.tar.gz usr/brimbelle/src/brim_m4/m4-1.4.21.tar.gz brim_m4.opt.src norqs

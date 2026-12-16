@@ -1,0 +1,148 @@
+diff --git a/lib/float.c b/lib/float.c
+index 2e95957..162c8c8 100644
+--- a/lib/float.c
++++ b/lib/float.c
+@@ -41,7 +41,7 @@ const union gl_long_double_union gl_LDBL_TRUE_MIN =
+    or like setpayloadsigf() with an arbitrary payload.  */
+ gl_FLT_SNAN_t gl_FLT_SNAN =
+ # if FLT_MANT_DIG == 24
+-#  if defined __hppa || (defined __mips__ && !MIPS_NAN2008_FLOAT) || defined __sh__
++#  if defined __hppa || (defined __mips && !MIPS_NAN2008_FLOAT) || defined __sh__
+   /* sign bit: 0, 8 exponent bits: all 1, next bit: 1, payload: 0b10...0 */
+   { { 0x7FE00000U } }
+ #  else
+@@ -57,7 +57,7 @@ gl_FLT_SNAN_t gl_FLT_SNAN =
+    or like setpayloadsig() with an arbitrary payload.  */
+ gl_DBL_SNAN_t gl_DBL_SNAN =
+ # if DBL_MANT_DIG == 53
+-#  if defined __hppa || (defined __mips__ && !MIPS_NAN2008_FLOAT) || defined __sh__
++#  if defined __hppa || (defined __mips && !MIPS_NAN2008_FLOAT) || defined __sh__
+   /* sign bit: 0, 11 exponent bits: all 1, next bit: 1, payload: 0b10...0 */
+   { { 0x7FFC000000000000ULL } }
+ #  else
+@@ -78,7 +78,7 @@ gl_DBL_SNAN_t gl_DBL_SNAN =
+    or like setpayloadsigl() with an arbitrary payload.  */
+ gl_LDBL_SNAN_t gl_LDBL_SNAN =
+ # if LDBL_MANT_DIG == 53 /* on arm, hppa, mips, sh, but also MSVC */
+-#  if defined __hppa || (defined __mips__ && !MIPS_NAN2008_FLOAT) || defined __sh__
++#  if defined __hppa || (defined __mips && !MIPS_NAN2008_FLOAT) || defined __sh__
+   /* sign bit: 0, 11 exponent bits: all 1, next bit: 1, payload: 0b10...0 */
+   { { 0x7FFC000000000000ULL } }
+ #  else
+@@ -100,8 +100,13 @@ gl_LDBL_SNAN_t gl_LDBL_SNAN =
+      sign bit: 0, 11 exponent bits: all 1, next bit: 0, payload: 0b10...0,
+      least-significant double: 0.0 */
+   { { 0x7FF4000000000000ULL, 0ULL } }
++# elif LDBL_MANT_DIG == 107 /* on IRIX (MIPSpro) */
++  /* a pair of doubles, as on powerpc: most-significant double: the MIPS
++     signalling NaN (sign bit: 0, 11 exponent bits: all 1, next bit: 1,
++     payload: 0b10...0), least-significant double: 0.0 */
++  { { 0x7FFC000000000000ULL, 0ULL } }
+ # elif LDBL_MANT_DIG == 113 /* on alpha, arm64, loongarch64, mips64, riscv64, s390x, sparc64 */
+-#  if (defined __mips__ && !MIPS_NAN2008_FLOAT)
++#  if (defined __mips && !MIPS_NAN2008_FLOAT)
+   /* sign bit: 0, 15 exponent bits: all 1, next bit: 1, payload: 0b10...0 */
+   { TWO (0x7FFFC00000000000ULL, 0ULL) }
+ #  else
+diff --git a/lib/getprogname.c b/lib/getprogname.c
+index 8eec96c..25c4cce 100644
+--- a/lib/getprogname.c
++++ b/lib/getprogname.c
+@@ -47,6 +47,15 @@
+ # include <string.h>
+ #endif
+ 
++#ifdef __sgi
++# include <stdio.h>
++# include <string.h>
++# include <fcntl.h>
++# include <unistd.h>
++# include <sys/ioctl.h>
++# include <sys/procfs.h>
++#endif
++
+ #include "basename-lgpl.h"
+ 
+ #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+@@ -251,6 +260,34 @@ getprogname (void)
+       close (fd);
+     }
+   return "?";
++# elif defined __sgi                                        /* IRIX */
++  /* the IRIX code that gnulib had before it dropped IRIX support */
++  char filename[50];
++  int fd;
++
++  sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++  fd = open (filename, O_RDONLY);
++  if (0 <= fd)
++    {
++      prpsinfo_t buf;
++      int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++      close (fd);
++      if (ioctl_ok)
++        {
++          char *name = buf.pr_fname;
++          size_t namesize = sizeof buf.pr_fname;
++          /* It may not be NUL-terminated.  */
++          char *namenul = memchr (name, '\0', namesize);
++          size_t namelen = namenul ? namenul - name : namesize;
++          char *namecopy = malloc (namelen + 1);
++          if (namecopy)
++            {
++              namecopy[namelen] = '\0';
++              return memcpy (namecopy, name, namelen);
++            }
++        }
++    }
++  return "?";
+ # else
+ #  error "getprogname module not ported to this OS"
+ # endif
+diff --git a/lib/stdckdint.in.h b/lib/stdckdint.in.h
+index 1989f7b..65434bb 100644
+--- a/lib/stdckdint.in.h
++++ b/lib/stdckdint.in.h
+@@ -49,9 +49,17 @@
+    arguments should not have side effects.  The C++26 standard is
+    expected to add this header and its macros.  */
+ 
++#  if defined __sgi && !defined __GNUC__
++/* MIPSpro 7.4 drops a "!" applied to a (bool) cast: "! ckd_add (...)"
++   would be the same as "ckd_add (...)".  Compare with 0 instead.  */
++#   define ckd_add(r, a, b) (_GL_INT_ADD_WRAPV (a, b, r) != 0)
++#   define ckd_sub(r, a, b) (_GL_INT_SUBTRACT_WRAPV (a, b, r) != 0)
++#   define ckd_mul(r, a, b) (_GL_INT_MULTIPLY_WRAPV (a, b, r) != 0)
++#  else
+ #  define ckd_add(r, a, b) ((bool) _GL_INT_ADD_WRAPV (a, b, r))
+ #  define ckd_sub(r, a, b) ((bool) _GL_INT_SUBTRACT_WRAPV (a, b, r))
+ #  define ckd_mul(r, a, b) ((bool) _GL_INT_MULTIPLY_WRAPV (a, b, r))
++#  endif
+ 
+ # endif /* defined __cplusplus ? @HAVE_WORKING_CXX_STDCKDINT_H@ : @HAVE_WORKING_C_STDCKDINT_H@ */
+ #endif /* _@GUARD_PREFIX@_STDCKDINT_H */
+diff --git a/lib/wchar.in.h b/lib/wchar.in.h
+index a60a4df..c0393df 100644
+--- a/lib/wchar.in.h
++++ b/lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines

@@ -1,0 +1,122 @@
+PACKAGE NAME:
+-------------
+
+brim_m4
+
+
+SOURCE/VERSION:
+---------------
+
+m4-1.4.21 / 1
+https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.gz
+SHA-256 38ae59f7a30bf9c108193cc5c25fbb06014f21e230c7ede2eff614f7b7c37ed8
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/m4, gm4 (link)      (brim_m4.sw.eoe)
+  /usr/brimbelle/share/man/man1/m4.1     (brim_m4.man.manpages)
+
+GNU m4 is the macro processor that bison and flex run at every use
+(brim_bison and brim_flex call /usr/brimbelle/bin/m4), and that autoconf
+needs. The IRIX m4 (/usr/bin/m4) is not GNU m4 and is too old for them;
+it stays as it is. gm4 is a link for the programs that look for GNU m4
+under that name first.
+
+Messages in English (no NLS); no changeword builtin (not enabled by
+default upstream).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_m4.build.sh (brim_m4.opt.dist). Patch in
+/usr/brimbelle/src/brim_m4 (brim_m4.opt.patches):
+
+  m4-1.4.21-irix.patch (all in gnulib, lib/)
+      wchar.in.h: the IRIX <wchar.h> includes <wctype.h> before it
+      defines mbstate_t; gnulib's <wctype.h> then includes gnulib's
+      <wchar.h>, which used mbstate_t too early. In that nested case it
+      now only includes the system header (as in brim_sed).
+      getprogname.c: gnulib no longer supports IRIX; its former IRIX
+      code is put back (PIOCPSINFO on /proc/pinfo/PID), as in brim_sed.
+      stdckdint.in.h: ckd_add, ckd_sub and ckd_mul are written
+      ((bool) ...), and MIPSpro drops a "!" applied to a (bool) cast,
+      at every optimization level: "! ckd_add (...)" in malloca gave
+      the opposite result. With MIPSpro they compare with 0 instead,
+      as in brim_tar (brimbelle tools/mipspro, bug 2).
+      float.c: the signalling NaNs of float, double and long double
+      had no initializer for the IRIX long double (a pair of doubles,
+      LDBL_MANT_DIG 107), which MIPSpro refused, and took the NaN bit
+      of other processors, as MIPSpro does not define __mips__ (MIPS
+      is now recognized by __mips, which gcc defines too).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC=c99 \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" LDFLAGS=-n32 \
+  bash ./configure --prefix=/usr/brimbelle --disable-nls \
+      --disable-dependency-tracking --disable-threads
+  gmake LIBPMULTITHREAD= SUBDIRS=". examples lib src doc checks po"
+  gmake LIBPMULTITHREAD= install SUBDIRS="..." DESTDIR=...
+
+m4 is single-threaded: --disable-threads. gnulib still puts -lpthread
+in LDADD (LIBPMULTITHREAD), though no object of m4 calls pthread: the
+build script empties it, and checks that m4 is not linked with
+libpthread.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+object (the build script checks it with tools/errnocheck.sh).
+The tests directory (the tests of the gnulib replacement functions) does
+not build on IRIX (header order: timespec_t, pselect): it is left out
+with SUBDIRS. checks holds the tests of m4 itself.
+ld32 warns that the inline functions of gnulib (c-ctype.h...) are
+defined more than once: MIPSpro emits an external definition of a C99
+inline function in every file that uses it. The definitions are the
+same, and ld keeps the first.
+Checked before the build: the "!" on a (bool) cast is only in
+stdckdint.in.h (patched); no C99 designated initializers in arrays of
+aggregates (brimbelle tools/mipspro, bug 1).
+
+
+TESTS:
+------
+
+gmake check (checks: the examples of the manual, and the tests of m4):
+all successful, 8 skipped: the 7 changeword tests (the builtin is not
+built) and stackovf.test: m4 detects no stack overflow on IRIX. The
+nesting limit (-L, 1024 by default) still stops a runaway recursion
+with a message; with -L 0 (no limit), a recursion deep enough to
+overflow the stack ends with a crash (core) instead of a message.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only. No Nekoware nor freeware package is needed to install
+or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU m4 is (C) the Free Software Foundation, GNU GPL version 3.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.4.21 / 1   Mattieu (brimbelle)
