@@ -1,0 +1,9 @@
+# brim_bison: file -> subsystem (first match wins)
+^usr/brimbelle/bin/bison$	brim_bison.sw.eoe
+^usr/brimbelle/share/bison/	brim_bison.sw.eoe	norqs
+^usr/brimbelle/share/aclocal/	brim_bison.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_bison.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_bison.opt.relnotes	norqs
+^usr/brimbelle/src/brim_bison/.*\.patch$	brim_bison.opt.patches	norqs
+^usr/brimbelle/src/	brim_bison.opt.src	norqs
+^usr/brimbelle/dist/	brim_bison.opt.dist	norqs

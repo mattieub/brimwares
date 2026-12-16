@@ -1,0 +1,149 @@
+PACKAGE NAME:
+-------------
+
+brim_bison
+
+
+SOURCE/VERSION:
+---------------
+
+bison-3.8.2 / 1
+https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz
+SHA-256 06c9e13bdf7eb24d4ceb6b59205a4f67c2c7e7213119644430fe82fbd14a0abb
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/bison                   (brim_bison.sw.eoe)
+  /usr/brimbelle/share/bison/                (brim_bison.sw.eoe)
+      skeletons (C, C++, D, Java), m4sugar, XSLT stylesheets and CSS
+      of the reports, README
+  /usr/brimbelle/share/aclocal/bison-i18n.m4 (brim_bison.sw.eoe)
+  /usr/brimbelle/share/man/man1/bison.1      (brim_bison.man.manpages)
+
+GNU bison, the parser generator. It runs GNU m4 (brim_m4) at every use:
+the path /usr/brimbelle/bin/m4 is built in (the M4 environment variable
+overrides it). The IRIX bison (/usr/bin/bison 1.25) stays as it is.
+
+No yacc script nor liby.a (--disable-yacc): they would hide the IRIX
+yacc and liby.a for the users who put /usr/brimbelle/bin first. Use
+"bison -y" for a POSIX yacc.
+
+Messages in English (no NLS). bison --html runs xsltproc: the IRIX one
+(/usr/sbin/xsltproc) works.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_bison.build.sh (brim_bison.opt.dist).
+Patch in /usr/brimbelle/src/brim_bison (brim_bison.opt.patches):
+
+  bison-3.8.2-irix.patch
+      etc/bench.pl.in: a line of 9818 characters, longer than the
+      records of the IRIX awk, which config.status uses to make
+      etc/bench.pl (configure failed). The same string is now built by
+      Perl code. etc/bench.pl is a benchmark script of the developers;
+      it is neither run nor installed.
+      data/skeletons/yacc.c: a parser built with YYSTACK_USE_ALLOCA
+      called alloca without a declaration, and IRIX has no alloca in
+      libc: it is a builtin of the compiler, which only <alloca.h>
+      gives. The parsers now include <alloca.h> on IRIX (__sgi).
+
+The patch holds that long line, which the IRIX patch command cannot
+read either: the build script applies it with git apply (brim_git).
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  CXX="/usr/brimbelle/gcc-4.7/bin/g++ -mabi=n32" CXXFLAGS=-O2 \
+  M4=/usr/brimbelle/bin/m4 \
+  bash ./configure --prefix=/usr/brimbelle --disable-nls \
+      --disable-dependency-tracking --disable-yacc --disable-threads
+  gmake
+  (src/parse-gram.c compiled again at -O1, bison linked again)
+  gmake install DESTDIR=...
+
+src/parse-gram.c is compiled at -O1: MIPSpro -O2 passes a structure
+argument split between the argument registers and the stack wrongly
+when it comes from a pointer in a static function (brimbelle
+tools/mipspro, bug 4). The static handle_* functions of parse-gram.c
+pass their location so, and the warning for a duplicate %file-prefix,
+%name-prefix or %yacc whose value was on the next line showed an
+address as end column. Found by the test suite; the build script checks
+that location every time. Of the other functions with such an argument,
+none is called so from a static function, and their tests pass.
+bison is single-threaded: --disable-threads, not linked with
+libpthread. -D_SGI_MP_SOURCE makes errno (*__oserror()), as in every
+brimbelle object (the build script checks it with tools/errnocheck.sh).
+GNU libiconv (brim_libiconv) is found in /usr/brimbelle and used, with
+an RPATH to /usr/brimbelle/lib32.
+CXX is only for the test suite (C++ parsers): MIPSpro CC is too old for
+the C++ skeletons, and bison itself is in C. -n32 is in CC rather than
+in LDFLAGS, which g++ gets too and refuses.
+ld32 warns that the inline functions of gnulib are defined more than
+once: MIPSpro emits an external definition of a C99 inline function in
+every file that uses it. The definitions are the same, and ld keeps the
+first.
+Checked before the build: no "!" on a (bool) cast, nor C99 designated
+initializers in arrays of aggregates (brimbelle tools/mipspro, bugs 1
+and 2).
+
+
+TESTS:
+------
+
+gmake check: 630 tests run, 629 passed, 146 skipped, and
+the 6 tests of the examples passed. The one failure, test 202
+(Reports), is in the HTML report that the IRIX xsltproc (libxslt
+1.0.28) makes from the XML of bison: it writes the quotes of the text
+as &quot;, where the expected output has plain quotes. A browser shows
+the same page.
+Skipped: the tests of the Java and D skeletons (no such compilers), of
+glr2.cc and of the other parsers that need C++11 (configure does not
+take g++ 4.7 for a C++11 compiler), the synclines tests (they read the
+error messages of the C compiler, and do not know the MIPSpro format),
+and the diagnostics tests (they need an en_US.UTF-8 locale, which IRIX
+does not have).
+
+The test suite writes __attribute__((__unused__)) in a location printer
+of its own (tests/local.at), which MIPSpro rejects: the build script
+defines __attribute__(x) as empty for the tests only. The parsers that
+bison writes need no such thing (YY_ATTRIBUTE_UNUSED is empty but for
+gcc).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_m4 (GNU m4, run by bison) and brim_libiconv (libiconv.so.3).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU bison is (C) the Free Software Foundation, GNU GPL version 3, with
+an exception for the parsers it writes (they may be distributed under
+any terms).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.8.2 / 1    Mattieu (brimbelle)
