@@ -7,7 +7,7 @@ brim_zlib
 SOURCE/VERSION:
 ---------------
 
-zlib-1.4 / 1
+zlib-1.4 / 2
 https://zlib.net/zlib-1.4.tar.gz
 SHA-256 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
 
@@ -16,7 +16,8 @@ IRIX/COMPILER VERSION:
 ----------------------
 
 IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
-R12000, R14000 or R16000 system)
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
 
 
 INSTALLATION:
@@ -44,19 +45,32 @@ BUILD:
 
 See /usr/brimbelle/dist/brim_zlib.build.sh (brim_zlib.opt.dist):
 
-  CC=cc CFLAGS="-n32 -mips4 -O2 -DHAVE_VSNPRINTF" \
+  CC=cc \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -DHAVE_VSNPRINTF" \
   LDSHARED="cc -n32 -mips4 -shared -soname libz.so.1" \
   ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
   gmake && gmake test && gmake install DESTDIR=...
 
 gmake test passes (static, shared and 64-bit offsets).
 
+1.4-2 is built with gmake of brim_gmake (1.4-1 took the one of
+Nekoware), with -TARG:proc=r12000 (the scheduling no longer depends on
+the /etc/compiler.defaults of the build system) and -D_SGI_MP_SOURCE:
+the library sets errno through (*__oserror()), the errno of the thread
+in a program linked with libpthread and the global errno otherwise, as
+the libraries of brimbelle do (build.sh checks it); 1.4-1 already
+used (*__oserror()).
+
+cc warns once (cc-3970, crc32.c: a pointer converted to an integer of
+the same size): harmless in n32.
+
 
 KNOWN DEPENDENCIES:
 -------------------
 
 none (IRIX libc only). No Nekoware nor freeware package is needed to
-install or run it; gmake was only needed to build it.
+install or run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -78,3 +92,4 @@ PACKAGED BY:
 VER       PORTER
 -------------------------------------
 1.4 / 1   Mattieu (brimbelle)
+1.4 / 2   Mattieu (brimbelle)

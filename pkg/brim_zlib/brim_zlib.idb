@@ -1,4 +1,4 @@
-f 0755 root sys usr/brimbelle/dist/brim_zlib.build.sh usr/brimbelle/dist/brim_zlib.build.sh brim_zlib.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zlib.build.sh usr/brimbelle/dist/brim_zlib.build.sh brim_zlib.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_zlib.idb usr/brimbelle/dist/brim_zlib.idb brim_zlib.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_zlib.map usr/brimbelle/dist/brim_zlib.map brim_zlib.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_zlib.spec usr/brimbelle/dist/brim_zlib.spec brim_zlib.opt.dist norqs
