@@ -1,0 +1,39 @@
+gcc-4.7.4-gmp-inttypes.patch (brimbelle)
+
+GMP 5.1.3, built in the GCC tree: configure finds uint_least32_t with
+<inttypes.h> and <stdint.h> included together, but gmp-impl.h includes
+<stdint.h> only when there is no <inttypes.h>. Without the __c99 of
+MIPSpro, the IRIX <inttypes.h> declares no int_least types (only its
+<stdint.h> does, made usable by the fixincludes of GCC), and stage 1
+stops: "unknown type name uint_least32_t". GMP 6 includes both headers;
+the same is done here.
+
+Apply in gcc-4.7.4 (with GMP unpacked as gmp/) with:
+patch -p0 < gcc-4.7.4-gmp-inttypes.patch
+
+*** gmp/gmp-impl.h.orig	Mon Dec 14 23:39:18 2026
+--- gmp/gmp-impl.h	Mon Dec 14 23:39:18 2026
+***************
+*** 142,151 ****
+  
+  #if HAVE_INTTYPES_H      /* for uint_least32_t */
+  # include <inttypes.h>
+! #else
+! # if HAVE_STDINT_H
+! #  include <stdint.h>
+! # endif
+  #endif
+  
+  #ifdef __cplusplus
+--- 142,152 ----
+  
+  #if HAVE_INTTYPES_H      /* for uint_least32_t */
+  # include <inttypes.h>
+! #endif
+! /* On some platforms inttypes.h exists but is incomplete
+!    and we still need stdint.h. */
+! #if HAVE_STDINT_H
+! # include <stdint.h>
+  #endif
+  
+  #ifdef __cplusplus

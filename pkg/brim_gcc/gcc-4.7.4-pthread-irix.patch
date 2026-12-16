@@ -1,0 +1,33 @@
+gcc-4.7.4-pthread-irix.patch (brimbelle)
+
+gcc -pthread on IRIX defines _REENTRANT only, which the IRIX headers
+ignore for errno. A program linked with libpthread then keeps two errno:
+the global one, in the files that do not include <pthread.h>, and the
+errno of the thread, (*__oserror()), in those that do (<pthread.h>
+defines _SGI_MP_SOURCE). A failed call sets both, but "errno = X" sets
+only one, and strtoll(), strtoull() and strtoumax() give back the errno
+of the thread to the global one after a success (seen in brim_git
+2.56.1). -pthread now also defines _SGI_MP_SOURCE: every file of the
+program uses the errno of the thread.
+
+Apply in gcc-4.7.4 with: patch -p0 < gcc-4.7.4-pthread-irix.patch
+
+*** gcc/config/mips/iris6.h.orig	Mon Dec 14 16:52:15 2026
+--- gcc/config/mips/iris6.h	Mon Dec 14 16:52:15 2026
+***************
+*** 229,235 ****
+  #define SUBTARGET_CC1_SPEC "%{static: -mno-abicalls}"
+  
+  #undef SUBTARGET_CPP_SPEC
+! #define SUBTARGET_CPP_SPEC "%{pthread:-D_REENTRANT}"
+  
+  #undef INIT_SECTION_ASM_OP
+  #define INIT_SECTION_ASM_OP "\t.section\t.gcc_init,\"ax\",@progbits"
+--- 229,235 ----
+  #define SUBTARGET_CC1_SPEC "%{static: -mno-abicalls}"
+  
+  #undef SUBTARGET_CPP_SPEC
+! #define SUBTARGET_CPP_SPEC "%{pthread:-D_REENTRANT -D_SGI_MP_SOURCE}"
+  
+  #undef INIT_SECTION_ASM_OP
+  #define INIT_SECTION_ASM_OP "\t.section\t.gcc_init,\"ax\",@progbits"

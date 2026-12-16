@@ -1,0 +1,53 @@
+*** libstdc++-v3/config/locale/generic/ctype_members.cc.orig	Mon Dec 14 07:38:04 2026
+--- libstdc++-v3/config/locale/generic/ctype_members.cc	Mon Dec 14 07:38:04 2026
+***************
+*** 133,138 ****
+--- 133,147 ----
+    ctype<wchar_t>::
+    do_is(mask __m, char_type __c) const
+    { 
++ #ifdef __sgi
++     // IRIX: a class of ctype_base is a union of several bits (space is
++     // _S | _BL, alpha is _U | _L | _A...) and wctype_t is the same mask
++     // (wctype("space") == _ISspace): iswctype() gives the bits of __m
++     // the character has, as ctype<char>::is() does with its table.  The
++     // loop below, one bit at a time, finds no class for _S or _BL alone:
++     // is(space, L' ') was false, and wistream did not skip white space.
++     return iswctype(__c, __m) != 0;
++ #else
+      bool __ret = false;
+      // Generically, 15 (instead of 10) since we don't know the numerical
+      // encoding of the various categories in /usr/include/ctype.h.
+***************
+*** 145,156 ****
+--- 154,173 ----
+  	  break;
+  	}
+      return __ret;    
++ #endif
+    }
+    
+    const wchar_t* 
+    ctype<wchar_t>::
+    do_is(const wchar_t* __lo, const wchar_t* __hi, mask* __vec) const
+    {
++ #ifdef __sgi
++     // IRIX: the bits of all the classes the character has (see above)
++     const mask __all = space | print | cntrl | upper | lower | alpha
++       | digit | punct | xdigit | alnum | graph;
++     for (;__lo < __hi; ++__vec, ++__lo)
++       *__vec = static_cast<mask>(iswctype(*__lo, __all));
++ #else
+      for (;__lo < __hi; ++__vec, ++__lo)
+        {
+  	// Generically, 15 (instead of 10) since we don't know the numerical
+***************
+*** 162,167 ****
+--- 179,185 ----
+  	    __m |= _M_bit[__bitcur];
+  	*__vec = __m;
+        }
++ #endif
+      return __hi;
+    }
+    

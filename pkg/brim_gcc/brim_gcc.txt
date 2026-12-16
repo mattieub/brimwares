@@ -7,7 +7,7 @@ brim_gcc
 SOURCE/VERSION:
 ---------------
 
-gcc-4.7.4 / 2, with binutils-2.23.1
+gcc-4.7.4 / 3, with binutils-2.23.1
 https://ftp.gnu.org/gnu/gcc/gcc-4.7.4/gcc-4.7.4.tar.bz2
 SHA-256 92e61c6dc3a0a449e62d72a38185fda550168a86702dea07125ebd3ec3996282
 https://ftp.gnu.org/gnu/binutils/binutils-2.23.1.tar.bz2
@@ -28,8 +28,9 @@ obsolete in 4.7 and removed in 4.8).
 IRIX/COMPILER VERSION:
 ----------------------
 
-IRIX 6.5.30 / built with gcc 4.7.1 (see BUILD), n32, MIPS IV (any
-R5000, R8000, R10000, R12000, R14000 or R16000 system)
+IRIX 6.5.30 / bootstrapped in three stages by brim_gcc 4.7.4-2 (see
+BUILD), n32, MIPS IV (any R5000, R8000, R10000, R12000, R14000 or R16000
+system)
 
 
 INSTALLATION:
@@ -64,6 +65,11 @@ ABIs: n32 by default (-mips4); -mabi=64 builds 64-bit programs, with
 its own libstdc++ and libgomp in lib64. The old o32 ABI is not
 supported.
 
+Tuning (new in 4.7.4-3): the code is scheduled for the R10000 and
+R12000 (-mtune=r12000) unless -mtune is given; -march alone does not
+change it. For an O2 with an R5000: -march=r5000 -mtune=r5000. The
+instruction set is MIPS IV (-mips4) in any case.
+
 Languages: C (default -std=gnu89; use -std=gnu99 or -std=c99 for C99:
 some IRIX headers, such as complex.h, need it) and C++ (default
 -std=gnu++98; -std=c++11 is partial in GCC 4.7). No Fortran, Ada, Go,
@@ -77,7 +83,13 @@ Do not throw C++ exceptions or pass standard library objects
 across shared libraries that each contain their own libstdc++.
 
 Threads: POSIX threads (-pthread). OpenMP 3.1 with -fopenmp; libgomp
-counts the CPUs with sysconf(_SC_NPROC_ONLN) (see the patch).
+counts the CPUs with sysconf(_SC_NPROC_ONLN) (see the patch). -pthread
+defines _REENTRANT and, new in 4.7.4-3, _SGI_MP_SOURCE: every file of
+the program uses the errno of the thread (see BUILD). Build a program
+that is linked with libpthread with -pthread, also its files that do
+not use threads. For the same reason, the libraries of brimbelle that
+set errno themselves are built with -D_SGI_MP_SOURCE as they are
+rebuilt (brim_libiconv from 1.19.1-2 on).
 
 Fixed headers: GCC keeps corrected copies of some IRIX headers in
 lib/gcc/mips-sgi-irix6.5/4.7.4/include-fixed. After an IRIX update that
@@ -85,42 +97,77 @@ changes /usr/include, rebuild them as root with
 
   /usr/brimbelle/gcc-4.7/libexec/gcc/mips-sgi-irix6.5/4.7.4/install-tools/mkheaders
 
-Like every GCC, it also looks for headers in /usr/local/include.
+Include directories: those of GCC, /usr/brimbelle/gcc-4.7/include and
+/usr/include. Neither /usr/local/include nor /usr/brimbelle/include
+(new in 4.7.4-3: --with-local-prefix): the zlib.h and iconv.h of
+brimbelle would hide those of IRIX without their libraries. A program
+gives its -I, -L and -rpath, as with MIPSpro.
 
 
 BUILD:
 ------
 
 See /usr/brimbelle/dist/brim_gcc.build.sh (brim_gcc.opt.dist).
-Patch in /usr/brimbelle/src/brim_gcc (brim_gcc.opt.patches):
+Patches in /usr/brimbelle/src/brim_gcc (brim_gcc.opt.patches):
 
   gcc-4.7.4-libgomp-irix.patch
       libgomp asks sysconf(_SC_NPROCESSORS_ONLN) for the number of CPUs;
       IRIX names it _SC_NPROC_ONLN, so OpenMP programs always ran one
       thread on multiprocessor systems.
+  gcc-4.7.4-wctype-irix.patch (new in 4.7.4-3)
+      std::ctype<wchar_t>::is() of the generic locale model tested the
+      classes one bit at a time, while an IRIX class is several bits
+      (space is _S|_BL, alpha _U|_L|_A...): is(space, L' ') was false,
+      and wide streams did not skip white space. On IRIX it calls
+      iswctype() with the whole mask, as ctype<char> uses its table.
+  gcc-4.7.4-pthread-irix.patch (new in 4.7.4-3)
+      -pthread defines _SGI_MP_SOURCE too. In a program linked with
+      libpthread, IRIX keeps a global errno and an errno for each
+      thread; <pthread.h> defines _SGI_MP_SOURCE, which selects the
+      errno of the thread, so the files that did not include it used
+      the global one: an "errno = X" in one was not seen by the other,
+      and strtoll()/strtoull() give back the errno of the thread to the
+      global one (seen in brim_git 2.56.1).
+  gcc-4.7.4-mpfr-src.patch, gcc-4.7.4-gmp-inttypes.patch (new in 4.7.4-3)
+      GMP, MPFR and MPC are built in the GCC tree: the configure of GCC
+      4.7 does not know the src/ directory of MPFR 3.1 (GCC 4.8 does),
+      and GMP 5.1.3 includes <stdint.h> only when there is no
+      <inttypes.h>, whose IRIX version has no int_least types outside
+      the c99 mode of MIPSpro (as GMP 6 does, it includes both).
+  binutils-2.23.1-readelf-irix.patch (new in 4.7.4-3)
+      readelf -p printed its offsets with "%6tx", which the IRIX printf
+      does not know: an endless stream of spaces. "%6lx" instead.
 
-Built with the Nekoware gcc 4.7.1 in one stage (--disable-bootstrap),
-with the Nekoware bash, gmake, bzip2 and GNU as 2.23.1 at build time
-only. Nothing of Nekoware is needed to install or run it: the built
-programs and libraries name no Nekoware path. A later release will be
-built by brim_gcc itself, with a full three-stage bootstrap.
+Bootstrapped in three stages by brim_gcc 4.7.4-2: stage 1 is built by
+it, stage 2 by stage 1, stage 3 by stage 2, with GMP, MPFR and MPC in
+the tree. The objects of stages 2 and 3 are identical (2017 compared
+again by build.sh after the comparison of gmake, the checksums of cc1
+and cc1plus excepted, as GCC does). binutils are then built by the new
+GCC. No Nekoware at build time: the tools are those of IRIX and of
+brimbelle (bash, gmake, sed, gtar, bzip2; dejagnu, expect and tcl for
+the tests). 4.7.4-1 and 4.7.4-2 were built in one stage by the Nekoware
+gcc 4.7.1.
 
-GMP 5.1.3 (ABI=n32), MPFR 3.1.6 and MPC 1.0.3, static, in a private
-directory. binutils:
+binutils:
 
   configure --prefix=/usr/brimbelle/gcc-4.7 --disable-nls --disable-ld \
       --disable-gold --disable-werror --without-docdir
 
 gcc:
 
-  configure --prefix=/usr/brimbelle/gcc-4.7 --with-gmp=... \
-      --with-mpfr=... --with-mpc=... --with-gnu-as --without-gnu-ld \
-      --with-ld=/usr/bin/ld --disable-bootstrap --disable-libssp \
-      --disable-nls --disable-lto --disable-shared --enable-static \
+  configure --prefix=/usr/brimbelle/gcc-4.7 \
+      --with-local-prefix=/usr/brimbelle/gcc-4.7 --with-gnu-as \
+      --without-gnu-ld --with-ld=/usr/bin/ld --enable-bootstrap \
+      --with-build-config=no --disable-libssp --disable-nls \
+      --disable-lto --disable-shared --enable-static \
       --enable-threads=posix --enable-libgomp --enable-obsolete \
       --enable-checking=release --enable-languages=c,c++ \
-      --with-arch=mips4 --with-abi=n32
-  gmake && gmake install DESTDIR=...
+      --with-arch=mips4 --with-tune=r12000 --with-abi=n32
+  gmake STAGE1_CFLAGS="-g -O2" && gmake install DESTDIR=...
+
+--with-build-config=no: the default, bootstrap-debug, compares the
+objects after strip, and the IRIX strip leaves relocatable objects as
+they are; stages 2 and 3 are both built with -g -O2 and compared whole.
 
 The programs are stripped with the IRIX strip -s (the plain strip keeps
 the DWARF sections). Not installed: info pages, libbfd and libopcodes,
@@ -130,25 +177,41 @@ libiberty, and the gdb pretty-printers of libstdc++.
 TESTS:
 ------
 
-GMP 5.1.3: all 165 tests passed. MPFR 3.1.6: 159 passed, 0 failed.
-MPC 1.0.3: 64 passed, 0 failed.
+GMP 5.1.3: all 165 tests passed. MPFR 3.1.6: 159 passed, 0 failed (1
+skipped). MPC 1.0.3: 64 passed, 0 failed. They ran on the libraries of
+stage 3, in the GCC tree.
 
-GCC, n32 and 64: C99 programs (designated initializers, bool, complex),
-C++11 programs (containers, shared_ptr, exceptions, std::thread,
-iostreams) and an OpenMP reduction build and give the right results.
-Neither of the two MIPSpro 7.4.4m miscompilations of brimbelle's
-tools/mipspro occurs with GCC.
+binutils 2.23.1 (gmake check, built by the new GCC): binutils 75
+passed, 1 failed; gas 2261 passed, 48 failed. The failures are outputs
+of generic MIPS ELF that IRIX does not follow: no R_MIPS_JALR hint
+after jalr (gas does not emit it for IRIX: 39), no .pdr nor .mdebug
+section (readelf -s, elf section2 list, MIPS ELF reloc 26, MIPS16
+reloc and reloc 2), other flags in o32 (call-nonpic-1), microMIPS and
+MIPS16 encodings (2 jal-svr4pic micromips, mips16-hilo-match, Relax
+microMIPS branches). None is about the n32 or 64 MIPS IV code that GCC
+emits. Before the readelf patch, readelf -p stopped both test runs.
 
-GCC test suites (DejaGnu 1.6.3, Tcl 8.6.16, expect 5.45.4, built for
-the purpose; gmake -k check-gcc check-target-libstdc++-v3
-check-target-libgomp in the build tree, December 12 and 13 2026, about
-26 hours on the R12000 at 400 MHz):
+GCC, n32 and 64, with the staged compiler: C99 programs (designated
+initializers with gaps, bool, complex), C++11 programs (threads,
+containers, shared_ptr, exceptions, wide string streams that skip
+white space) and an OpenMP reduction build and give the right results.
+gcc -pthread compiles errno to (*__oserror()), gcc alone to errno.
+
+GCC test suites (DejaGnu 1.6.3, Tcl 8.6.16, expect 5.45.4 of
+brimbelle; build.sh testsuite: gmake -k check-gcc
+check-target-libstdc++-v3 check-target-libgomp in the build tree, n32,
+December 15 and 16 2026, 18 h 42 min on the R12000 at 400 MHz):
 
                  pass   fail  xfail  unsupported
-  gcc           63614     19    112         1094
+  gcc           63613     20    112         1094
   g++           46132      7    287          845
-  libstdc++      7747     28     44          631
+  libstdc++      7767      8     44          631
   libgomp        1251      0      0            3
+
+Against 4.7.4-2: the same, but 20 of the 21 wchar_t tests of libstdc++
+pass (the wctype patch), gcc.c-torture/execute/20011109-1.c passes (a
+time-out under load in 4.7.4-2), and the two octeon-pipe tests fail
+(--with-tune, below).
 
 The failures:
   - gcc.dg/torture/type-generic-1.c and g++.dg/torture/type-generic-1.C
@@ -161,22 +224,14 @@ The failures:
     compile time on this target.
   - gcc.target/mips/mips16-attributes.c and -4.c (4, internal compiler
     error): MIPS16 code, which IRIX and its ABIs do not support.
-  - gcc.c-torture/execute/20011109-1.c -O3 -g (1): timed out (300 s)
-    while the machine was loaded; it runs in a few milliseconds when run
-    again.
+  - gcc.target/mips/octeon-pipe-1.c and octeon2-pipe-1.c (2): the tests
+    give -march=octeon without -mtune, and this GCC keeps its default
+    -mtune=r12000, so the Octeon pipeline is not used; with
+    -mtune=octeon (octeon2) they pass.
   - g++.dg/cpp0x/lambda/lambda-nullptr.C (1, execution): a lambda that
     returns nullptr, converted to a pointer to member function by a
     template, gives a non-null value (-O0 and -O2). The same conversion
     in a plain function is right; not reduced further.
-  - libstdc++, the 21 wchar_t tests: std::ctype<wchar_t> (the generic
-    locale model) is wrong for the classes that are several bits in the IRIX
-    ctype masks (space is _S|_BL, alpha _U|_L|_A, print...): is(space, c)
-    is always false, so wide streams do not skip white space
-    (wistringstream >> wstring reads "one\ntwo" as one word): the ones
-    looked at (ctype/is, ws, string extractors) fail for this.
-    std::ctype<char> uses the IRIX table and is right. To be fixed at the
-    next build of brim_gcc (do_is: count a class when all its bits are in
-    the mask).
   - libstdc++ 30_threads/future/cons/move_assign.cc and
     shared_future/cons/assign.cc, move_assign.cc: std::call_once, so
     std::promise and std::future too, need libpthread on IRIX (the IRIX
@@ -187,11 +242,11 @@ The failures:
     a table returns the classic table instead.
   - libstdc++ 18_support/numeric_limits/epsilon.cc (long double: 1 +
     epsilon == 1 with the IRIX double-double format),
-    27_io/basic_istream/extractors_arithmetic/char/12.cc (reading a
-    number too large is not seen as a failure) and
-    26_numerics/headers/cmath/c99_classification_macros_c.cc (the IRIX
-    <math.h> defines isgreater... as macros, which the test does not
-    expect): the platform.
+    27_io/basic_istream/extractors_arithmetic/char/12.cc and
+    wchar_t/12.cc (reading a number too large is not seen as a failure)
+    and 26_numerics/headers/cmath/c99_classification_macros_c.cc (the
+    IRIX <math.h> defines isgreater... as macros, which the test does
+    not expect): the platform.
 
 
 KNOWN DEPENDENCIES:
@@ -199,8 +254,9 @@ KNOWN DEPENDENCIES:
 
 IRIX development environment: headers (irix_dev.sw.headers), start-up
 files (dev.sw.lib; dev.sw64.lib for -mabi=64), libm (compiler_eoe.sw.lib)
-and the linker (compiler_dev.sw.ld). No Nekoware nor freeware package
-is needed to install or run it.
+and the linker (compiler_dev.sw.ld). GNU as and the other binutils use
+the zlib of IRIX (/usr/lib32/libz.so, ifl_eoe.sw.c++). No Nekoware nor
+freeware package is needed to install or run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -219,13 +275,13 @@ std::promise, std::future or std::async, even without threads: the IRIX
 libc has no pthread_once of its own, and without libpthread they throw
 std::system_error.
 
-Wide character streams do not skip white space (std::ctype<wchar_t> is
-wrong for space and the other classes that are several bits in the
-IRIX ctype masks: see TESTS); narrow streams are right.
-
 IRIX starts programs with denormals flushed to zero (the FS bit of the
 FPU), with any compiler; clear it with set_fpc_csr() (<sys/fpu.h>) when
 a program needs IEEE denormals.
+
+The IRIX printf knows neither the z nor the t length modifier of C99
+(%zu, %td): a program built with GCC that uses them prints nonsense
+(readelf did, see BUILD).
 
 GCC and binutils are (C) the Free Software Foundation, GNU GPL version
 3; libgcc, libstdc++ and libgomp have the GCC Runtime Library Exception
@@ -240,3 +296,4 @@ VER          PORTER
 -------------------------------------
 4.7.4 / 1    Mattieu (brimbelle)
 4.7.4 / 2    Mattieu (brimbelle)
+4.7.4 / 3    Mattieu (brimbelle)

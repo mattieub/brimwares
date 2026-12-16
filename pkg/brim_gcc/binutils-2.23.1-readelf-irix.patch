@@ -1,0 +1,29 @@
+binutils-2.23.1-readelf-irix.patch (brimbelle)
+
+readelf -p (string dump of a section) prints its offsets with "%6tx",
+the C99 length modifier of ptrdiff_t, which the IRIX printf does not
+know: it prints a stream of spaces without end instead (the test suite
+ran out of memory reading it). The offset is printed with "%6lx" and a
+cast to unsigned long, as later binutils do.
+
+Apply in binutils-2.23.1 with: patch -p0 < binutils-2.23.1-readelf-irix.patch
+
+*** binutils/readelf.c.orig	Tue Dec 15 14:58:09 2026
+--- binutils/readelf.c	Tue Dec 15 14:58:09 2026
+***************
+*** 10469,10475 ****
+  #ifndef __MSVCRT__
+  	  /* PR 11128: Use two separate invocations in order to work
+               around bugs in the Solaris 8 implementation of printf.  */
+! 	  printf ("  [%6tx]  ", data - start);
+  	  printf ("%s\n", data);
+  #else
+  	  printf ("  [%6Ix]  %s\n", (size_t) (data - start), data);
+--- 10469,10475 ----
+  #ifndef __MSVCRT__
+  	  /* PR 11128: Use two separate invocations in order to work
+               around bugs in the Solaris 8 implementation of printf.  */
+! 	  printf ("  [%6lx]  ", (unsigned long) (data - start));
+  	  printf ("%s\n", data);
+  #else
+  	  printf ("  [%6Ix]  %s\n", (size_t) (data - start), data);
