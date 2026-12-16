@@ -1,0 +1,21 @@
+f 0755 root sys usr/brimbelle/bin/xmlwf usr/brimbelle/bin/xmlwf brim_expat.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_expat.build.sh usr/brimbelle/dist/brim_expat.build.sh brim_expat.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expat.idb usr/brimbelle/dist/brim_expat.idb brim_expat.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expat.map usr/brimbelle/dist/brim_expat.map brim_expat.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_expat.spec usr/brimbelle/dist/brim_expat.spec brim_expat.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/expat.h usr/brimbelle/include/expat.h brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/expat_config.h usr/brimbelle/include/expat_config.h brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/expat_external.h usr/brimbelle/include/expat_external.h brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/cmake/expat-2.11.0/expat-config-version.cmake usr/brimbelle/lib32/cmake/expat-2.11.0/expat-config-version.cmake brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/cmake/expat-2.11.0/expat-config.cmake usr/brimbelle/lib32/cmake/expat-2.11.0/expat-config.cmake brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/cmake/expat-2.11.0/expat-noconfig.cmake usr/brimbelle/lib32/cmake/expat-2.11.0/expat-noconfig.cmake brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/cmake/expat-2.11.0/expat.cmake usr/brimbelle/lib32/cmake/expat-2.11.0/expat.cmake brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libexpat.a usr/brimbelle/lib32/libexpat.a brim_expat.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libexpat.so usr/brimbelle/lib32/libexpat.so brim_expat.sw.hdr symval(libexpat.so.2.0)
+l 0755 root sys usr/brimbelle/lib32/libexpat.so.2 usr/brimbelle/lib32/libexpat.so.2 brim_expat.sw.lib stripdso symval(libexpat.so.2.0)
+f 0755 root sys usr/brimbelle/lib32/libexpat.so.2.0 usr/brimbelle/lib32/libexpat.so.2.0 brim_expat.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/expat.pc usr/brimbelle/lib32/pkgconfig/expat.pc brim_expat.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_expat.txt usr/brimbelle/relnotes/brim_expat.txt brim_expat.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/xmlwf.1 usr/brimbelle/share/man/man1/xmlwf.1 brim_expat.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_expat/expat-2.11.0-irix.patch usr/brimbelle/src/brim_expat/expat-2.11.0-irix.patch brim_expat.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_expat/expat-2.11.0.tar.gz usr/brimbelle/src/brim_expat/expat-2.11.0.tar.gz brim_expat.opt.src norqs

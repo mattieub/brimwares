@@ -1,0 +1,148 @@
+PACKAGE NAME:
+-------------
+
+brim_expat
+
+
+SOURCE/VERSION:
+---------------
+
+expat-2.11.0 / 1
+https://github.com/libexpat/libexpat/releases/download/R_2_11_0/
+    expat-2.11.0.tar.gz
+SHA-256 b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libexpat.so.2.0, libexpat.so.2
+                                         (brim_expat.sw.lib)
+  /usr/brimbelle/bin/xmlwf               (brim_expat.sw.eoe)
+  /usr/brimbelle/include/expat.h, expat_external.h, expat_config.h,
+  lib32/libexpat.a, lib32/libexpat.so, lib32/pkgconfig/expat.pc,
+  lib32/cmake/expat-2.11.0/              (brim_expat.sw.hdr)
+  /usr/brimbelle/share/man/man1/xmlwf.1  (brim_expat.man.manpages)
+
+Expat, the stream-oriented XML parser library in C, with DTD, general
+entities and namespaces (XML_DTD, XML_GE, XML_NS), and xmlwf, the
+well-formedness checker. NetSurf (libdom) uses it. IRIX has no libexpat
+of its own.
+
+The soname is libexpat.so.2: libtool numbers the IRIX libraries one
+higher than the Linux ones (libexpat.so.1 there).
+
+The salt of the hash tables (against hash flooding) comes from
+/dev/urandom: IRIX has neither arc4random, getrandom nor getentropy,
+and configure does not choose /dev/urandom by itself
+(--with-dev-urandom); without it, the salt would be the time and the
+PID only. Run any expat program with EXPAT_ENTROPY_DEBUG=1 to see it.
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; expat.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_expat.build.sh (brim_expat.opt.dist).
+Patch in /usr/brimbelle/src/brim_expat (brim_expat.opt.patches):
+
+  expat-2.11.0-irix.patch
+      lib/random_dev_urandom.c: IRIX has no O_CLOEXEC; /dev/urandom is
+      opened without it, and FD_CLOEXEC set with fcntl right after (the
+      descriptor lives for one read).
+      xmlwf/xmlwf.c: IRIX has no O_NOFOLLOW either, with which xmlwf -d
+      refuses to write an output file through a symbolic link; xmlwf
+      now refuses it with lstat before open (Expat drops the check on
+      Windows instead). _POSIX_C_SOURCE, which xmlwf.c defines for
+      O_NOFOLLOW, is left out on IRIX, where it hides lstat.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  CXX="/usr/brimbelle/gcc-4.7/bin/g++ -mabi=n32" CXXFLAGS=-O2 \
+  ax_cv_cxx_compile_cxx11__std_cpp11=yes \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --without-docbook --without-examples --with-dev-urandom
+  gmake
+  gmake install DESTDIR=...
+  (xmlwf linked again against the staged library)
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+configure wants a C++11 compiler when the tests are built, though they
+are all in C and no C++ is compiled: g++ 4.7 fails the C++11 test of
+autoconf-archive on one point only (constexpr auto in a variadic
+template, fixed in gcc 4.8), and its answer is given to configure in
+the cache variable. MIPSpro CC knows no C++11.
+libtool installs a wrapper script as xmlwf on IRIX (it cannot relink
+against a library in DESTDIR): the build script links xmlwf again,
+with /usr/brimbelle/lib32 as its only RPATH, and checks it on a
+well-formed and a broken document.
+--without-docbook: the xmlwf.1 of the tarball is installed.
+Expat breaks the strict aliasing rules, and configure gives gcc
+-fno-strict-aliasing; MIPSpro assumes no strict aliasing by default
+(-OPT:alias=any).
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, and no automatic char array
+initialized by a string that begins with NUL in libexpat nor xmlwf
+(brimbelle tools/mipspro, bugs 1, 2 and 5).
+
+
+TESTS:
+------
+
+gmake check (runtests: 5556 checks, each test run with several chunk
+sizes and with reparse deferral on and off), twice:
+- all built by MIPSpro: 204 checks failed, those of 17 tests (16 on
+  UTF-16 big-endian documents, and the SipHash test vector), 12 times
+  each. Their input is an automatic char array initialized by a string
+  that begins with NUL ("\0<\0d\0o\0c..."), which MIPSpro fills with
+  zeros (brimbelle tools/mipspro, bug 5): the tests parsed empty
+  documents.
+- the test programs built by gcc (brim_gcc), linked with the library
+  of the tests (lib/libtestpat: the sources of libexpat built by
+  MIPSpro, with XML_TESTING): all 5556 checks passed.
+The installed xmlwf, checked by the build script, accepts a well-formed
+document, reports the broken one ("mismatched tag"), and takes its
+hash salt from /dev/urandom.
+The W3C XML test suite (tests/xmltest.sh) is not in the tarball, and
+was not run.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only (and libm for xmlwf). No Nekoware nor freeware package
+is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Expat is (C) Thai Open Source Software Center Ltd and Clark Cooper, and
+the Expat maintainers, MIT license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.11.0 / 1   Mattieu (brimbelle)

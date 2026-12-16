@@ -1,0 +1,16 @@
+# brim_expat: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libexpat\.so\.[0-9.]+$	brim_expat.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config, CMake
+^usr/brimbelle/lib32/libexpat\.so$	brim_expat.sw.hdr
+^usr/brimbelle/lib32/libexpat\.a$	brim_expat.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_expat.sw.hdr	norqs
+^usr/brimbelle/lib32/cmake/	brim_expat.sw.hdr	norqs
+^usr/brimbelle/include/	brim_expat.sw.hdr	norqs
+# xmlwf
+^usr/brimbelle/bin/xmlwf$	brim_expat.sw.eoe
+^usr/brimbelle/share/man/	brim_expat.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_expat.opt.relnotes	norqs
+^usr/brimbelle/src/brim_expat/.*\.patch$	brim_expat.opt.patches	norqs
+^usr/brimbelle/src/	brim_expat.opt.src	norqs
+^usr/brimbelle/dist/	brim_expat.opt.dist	norqs
