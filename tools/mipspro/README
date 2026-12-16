@@ -1,8 +1,8 @@
 MIPSpro 7.4.4m miscompilations found while porting for brimbelle
 ================================================================
 
-Bugs 1 and 2 give wrong code at every optimization level (-O0 included) and
-without any diagnostic. Check new C99 code for them before building it
+Bugs 1, 2 and 5 give wrong code at every optimization level (-O0 included)
+and without any diagnostic. Check new C99 code for them before building it
 with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
 
 1. C99 designated initializers in an array of aggregates
@@ -72,11 +72,29 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
    parse-gram.c at -O1.
      split-struct-arg.c
 
+5. An automatic char array initialized by a string that begins with NUL
+
+   char a[] = "\0abc" (or "\x00\x01...", unsigned char too, and a char
+   array member of an automatic structure, { "\0xy", 1 }) gets only
+   zeros, at every optimization level, without diagnostic; its size is
+   right. Static arrays, string literals used directly (f ("\0abc")),
+   and strings whose first character is not NUL are right.
+   Broke the tests of expat 2.11.0, whose UTF-16 big-endian documents
+   ("\0<\0d\0o\0c...") and SipHash input are such arrays: 204 failures,
+   all gone with the test programs built by gcc (libexpat has no such
+   initializer). Make such an array static (if it is never written), or
+   build that file with gcc.
+     nul-string-init.c
+     findnulstr.pl FILE...    finds the candidates (an initializer that
+                              begins with "\0 or "\x00, outside a static
+                              declaration; check each hit: a literal
+                              passed to a function is right)
+
 check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
 notbool prints the expected values next to the results.
 split-struct-arg prints "second" wrong (garbage after 15.) and "direct"
-right.
+right. nul-string-init prints the expected bytes next to the results.
 
 Also in this directory:
      cyclecounter.c           size and resolution of the IRIX free-running
