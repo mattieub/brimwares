@@ -69,6 +69,12 @@ cp $F/iconlib/*.fti $C/install/iconlib/
 (cd $C/install && /usr/sbin/fftr -o ../check.otr brim_ioquake3.ftr) > $C/fftr.log 2>&1
 if [ -s $C/fftr.log ]; then cat $C/fftr.log >&2; exit 1; fi
 rm -rf $C
+# the client in the Games page of the Icon Catalog: a relative link, as
+# the other products have, named ioquake3 (the name brim_ioquake3.ftr
+# matches)
+G=$S/usr/lib/desktop/iconcatalog/pages/C/Games
+mkdir -p $G
+ln -s ../../../../../../brimbelle/bin/ioquake3 $G/ioquake3
 mkdir -p $S$B/dist
 cp $K/mkfti.pl $S$B/dist/brim_ioquake3.mkfti.pl
 # the client has libpthread (through SDL): no global errno in it nor in

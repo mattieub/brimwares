@@ -7,7 +7,7 @@ brim_ioquake3
 SOURCE/VERSION:
 ---------------
 
-ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 2
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 3
 https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
 SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
 (GitHub makes this archive on demand: its SHA-256 may change, its content
@@ -32,6 +32,8 @@ INSTALLATION:
   /usr/lib/filetype/install/brim_ioquake3.ftr,
   /usr/lib/filetype/install/iconlib/brim_ioquake3.fti, brim_ioq3ded.fti
                                   desktop icons (brim_ioquake3.sw.desktop)
+  /usr/lib/desktop/iconcatalog/pages/C/Games/ioquake3
+                                  Icon Catalog entry (brim_ioquake3.sw.eoe)
 
 GAME DATA IS NOT INCLUDED. ioquake3 needs the Quake III Arena data files:
 
@@ -84,6 +86,8 @@ binaries). At the end of the installation, inst rebuilds the file types
 of the desktop (make -u in /usr/lib/filetype). After removing
 brim_ioquake3.sw.desktop, run the same command as root to drop the two
 types from the compiled rules.
+ioquake3 is also in the Games page of the Icon Catalog (new in
+1.36_irix-3).
 
 
 BUILD:
@@ -160,6 +164,7 @@ with tools/errnocheck.sh. ioq3ded has no libpthread: one errno only.
 gmake from it).
 
 1.36_irix-2 adds the desktop icons (see INSTALLATION).
+1.36_irix-3 puts ioquake3 in the Games page of the Icon Catalog.
 
 
 TESTS:
@@ -182,7 +187,8 @@ By hand:
   29.2 s, 43.1 fps; the screenshot taken by screenshotJPEG is right.
 - Desktop icons: fftr compiles brim_ioquake3.ftr with both badges
   without warning; a rendering of the badges over the executable icon
-  was checked. They were not yet seen on the desktop itself.
+  was checked; with 1.36_irix-2 installed, both badges show in a
+  directory view of /usr/brimbelle/bin on the Octane desktop.
 - 1.36_irix-1, ioquake3 without a display: SDL2 from brim_sdl2,
   libcurl.so.5 loaded (also with a config that still says
   libcurl.so.4), SDL video fails as expected.
@@ -220,3 +226,4 @@ VER                PORTER
 -------------------------------------
 1.36_irix / 1      Mattieu (brimbelle)
 1.36_irix / 2      Mattieu (brimbelle)
+1.36_irix / 3      Mattieu (brimbelle)

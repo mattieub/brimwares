@@ -11,6 +11,7 @@ f 0755 root sys usr/brimbelle/share/ioquake3/baseq3/qagame.so usr/brimbelle/shar
 f 0755 root sys usr/brimbelle/share/ioquake3/baseq3/ui.so usr/brimbelle/share/ioquake3/baseq3/ui.so brim_ioquake3.sw.game
 f 0644 root sys usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch brim_ioquake3.opt.patches norqs
 f 0644 root sys usr/brimbelle/src/brim_ioquake3/ioq3-52088b9.tar.gz usr/brimbelle/src/brim_ioquake3/ioq3-52088b9.tar.gz brim_ioquake3.opt.src norqs
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/Games/ioquake3 usr/lib/desktop/iconcatalog/pages/C/Games/ioquake3 brim_ioquake3.sw.eoe symval(../../../../../../brimbelle/bin/ioquake3)
 f 0644 root sys usr/lib/filetype/install/brim_ioquake3.ftr usr/lib/filetype/install/brim_ioquake3.ftr brim_ioquake3.sw.desktop exitop("if test -f $rbase/usr/lib/filetype/Makefile; then chroot $rbase /bin/sh -c 'cd /usr/lib/filetype && make -u > /dev/null 2>&1'; fi")
 f 0644 root sys usr/lib/filetype/install/iconlib/brim_ioq3ded.fti usr/lib/filetype/install/iconlib/brim_ioq3ded.fti brim_ioquake3.sw.desktop
 f 0644 root sys usr/lib/filetype/install/iconlib/brim_ioquake3.fti usr/lib/filetype/install/iconlib/brim_ioquake3.fti brim_ioquake3.sw.desktop
