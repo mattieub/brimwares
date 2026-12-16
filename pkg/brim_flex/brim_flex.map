@@ -1,0 +1,10 @@
+# brim_flex: file -> subsystem (first match wins)
+^usr/brimbelle/bin/flex(\+\+)?$	brim_flex.sw.eoe
+^usr/brimbelle/lib32/libfl\.a$	brim_flex.sw.eoe	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_flex.sw.eoe	norqs
+^usr/brimbelle/include/	brim_flex.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_flex.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_flex.opt.relnotes	norqs
+^usr/brimbelle/src/brim_flex/.*\.patch$	brim_flex.opt.patches	norqs
+^usr/brimbelle/src/	brim_flex.opt.src	norqs
+^usr/brimbelle/dist/	brim_flex.opt.dist	norqs

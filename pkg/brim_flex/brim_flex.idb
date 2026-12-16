@@ -1,0 +1,13 @@
+f 0755 root sys usr/brimbelle/bin/flex usr/brimbelle/bin/flex brim_flex.sw.eoe
+l 0755 root sys usr/brimbelle/bin/flex++ usr/brimbelle/bin/flex++ brim_flex.sw.eoe symval(flex)
+f 0644 root sys usr/brimbelle/dist/brim_flex.build.sh usr/brimbelle/dist/brim_flex.build.sh brim_flex.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flex.idb usr/brimbelle/dist/brim_flex.idb brim_flex.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flex.map usr/brimbelle/dist/brim_flex.map brim_flex.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flex.spec usr/brimbelle/dist/brim_flex.spec brim_flex.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/FlexLexer.h usr/brimbelle/include/FlexLexer.h brim_flex.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib32/libfl.a usr/brimbelle/lib32/libfl.a brim_flex.sw.eoe nostrip norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libfl.pc usr/brimbelle/lib32/pkgconfig/libfl.pc brim_flex.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_flex.txt usr/brimbelle/relnotes/brim_flex.txt brim_flex.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/flex.1 usr/brimbelle/share/man/man1/flex.1 brim_flex.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_flex/flex-2.7.22-irix.patch usr/brimbelle/src/brim_flex/flex-2.7.22-irix.patch brim_flex.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_flex/flex-2.7.22.tar.gz usr/brimbelle/src/brim_flex/flex-2.7.22.tar.gz brim_flex.opt.src norqs

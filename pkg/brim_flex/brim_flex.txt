@@ -1,0 +1,138 @@
+PACKAGE NAME:
+-------------
+
+brim_flex
+
+
+SOURCE/VERSION:
+---------------
+
+flex-2.7.22 / 1
+https://github.com/westes/flex/releases/download/v2.7.22/
+    flex-2.7.22.tar.gz
+SHA-256 b19f05199695ae7459f0fbf64b9b0af157c76131d45e1dba00aaf9cf08392fcb
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/flex, flex++            (brim_flex.sw.eoe)
+  /usr/brimbelle/include/FlexLexer.h         (brim_flex.sw.eoe)
+  /usr/brimbelle/lib32/libfl.a               (brim_flex.sw.eoe)
+  /usr/brimbelle/lib32/pkgconfig/libfl.pc    (brim_flex.sw.eoe)
+  /usr/brimbelle/share/man/man1/flex.1       (brim_flex.man.manpages)
+
+flex, the fast lexical analyser generator: C scanners (the classic
+skeleton, and the C99 one of %option emit="c99"), C++ scanners
+(flex++), and libfl.a (main() and yywrap(), for the scanners that do
+not give theirs). It runs GNU m4 (brim_m4) at every use: the path
+/usr/brimbelle/bin/m4 is built in (the M4 environment variable
+overrides it). The IRIX flex (/usr/bin/flex 2.5.4) stays as it is.
+
+IRIX has the FlexLexer.h of flex 2.5.4 in /usr/include: compile the
+C++ scanners of this flex with -I/usr/brimbelle/include, or the old
+class is used.
+
+libfl is static only, as everywhere: it has two small functions.
+Messages in English (no NLS).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_flex.build.sh (brim_flex.opt.dist).
+Patch in /usr/brimbelle/src/brim_flex (brim_flex.opt.patches):
+
+  flex-2.7.22-irix.patch
+      src/scanflags.c: an error message printed a size with %zu, which
+      the IRIX printf does not know; now %lu and a cast.
+      src/c99-flex.skl: the C99 skeleton called yywrap() in yyinput()
+      some forty lines before its declaration, and MIPSpro stopped on
+      the implicit declaration (an error with -diag_error 1196, a
+      warning without; gcc warns too). The scanners now declare it
+      before yyinput() as well, as the C++ skeleton does. The comment
+      "/* ENDS special functions", which had no end, is closed: MIPSpro
+      warned that a "/*" was inside a comment in every C99 scanner.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CC_FOR_BUILD="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  CXX="/usr/brimbelle/gcc-4.7/bin/g++ -mabi=n32" CXXFLAGS=-O2 \
+  M4=/usr/brimbelle/bin/m4 YACC="/usr/brimbelle/bin/bison -y" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-nls \
+      --disable-dependency-tracking --disable-shared --enable-static
+  gmake
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+object (the build script checks it with tools/errnocheck.sh).
+CXX is only for the test suite (C++ scanners); flex itself is in C.
+Two tests build their scanner with gcc options that MIPSpro refuses
+(-Werror=unused-variable, -Werror=overflow): the build script gives
+them the same checks as MIPSpro diagnostics made errors (-diag_error
+1174, and 1061,1069). The test cxx_yyinput_eof gives nullptr to a
+stream, which g++ 4.7 knows only with -std=c++11: the build script
+gives it 0, and all the C++ tests stay C++98, as the C++ skeleton is.
+Twelve test scripts make their work directory with mktemp -d, which
+IRIX does not have: the build script gives them a small one, for the
+tests only. The three test-yydecl scripts use $((...)), which the IRIX
+/bin/sh does not know, and wrote a file in /tmp: they run with bash
+(brim_bash), and write in TMPDIR.
+After the install, the build script runs the installed flex on three
+small scanners that count words: a classic C one linked with libfl.a,
+a C99 one (which uses yywrap and yyinput) compiled with implicit
+declarations as errors, and a C++ one compiled by g++ against the
+installed FlexLexer.h.
+Checked before the build: no "!" on a (bool) cast, no C99 designated
+initializers in arrays of aggregates, and no automatic char array
+initialized by a string that begins with NUL (brimbelle tools/mipspro,
+bugs 1, 2 and 5); reallocarray, which IRIX lacks, has its replacement
+in flex.
+
+
+TESTS:
+------
+
+gmake check: 304 tests, 302 passed, 2 skipped, none failed. The
+scanners of the tests are built by MIPSpro c99 (C, C99) and g++ 4.7
+(C++), with every back end and table option of flex.
+Skipped: fallthrough (it needs a compiler that checks fall-through in
+switch statements, gcc 7 or later) and prefix_odr (it needs g++ -flto
+-Wodr).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_m4 (GNU m4, run by flex). No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+flex is (C) The Flex Project and the Regents of the University of
+California, BSD license (no restriction on the scanners it writes).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.7.22 / 1   Mattieu (brimbelle)

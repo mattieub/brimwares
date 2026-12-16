@@ -1,0 +1,37 @@
+diff --git a/src/scanflags.c b/src/scanflags.c
+--- a/src/scanflags.c
++++ b/src/scanflags.c
+@@ -67,7 +67,8 @@
+     _sf_top_ix = 0;
+     _sf_stk = malloc(sizeof(scanflags_t) * _sf_max);
+     if (!_sf_stk)
+-        lerr_fatal(_("Unable to allocate %zu of stack"), sizeof(scanflags_t));
++        lerr_fatal(_("Unable to allocate %lu of stack"),
++                   (unsigned long) sizeof(scanflags_t));
+     _sf_stk[_sf_top_ix] = 0;
+ }
+ 
+diff --git a/src/c99-flex.skl b/src/c99-flex.skl
+--- a/src/c99-flex.skl
++++ b/src/c99-flex.skl
+@@ -1257,6 +1257,11 @@
+ 	return ret_val;
+ }
+ 
++/* yyinput() calls yywrap(): declare it first (cpp-flex.skl does) */
++m4_ifdef( [[M4_MODE_NO_YYWRAP]],, [[
++extern int yywrap ( yyscan_t yyscanner );
++]])
++
+ int yyinput (yyscan_t yyscanner)
+ {
+ 	int c;
+@@ -1363,7 +1368,7 @@
+ 	return c;
+ }
+ 
+-/* ENDS special functions
++/* ENDS special functions */
+ 
+ /* Macros after this point can all be overridden by user definitions in
+  * section 1.
