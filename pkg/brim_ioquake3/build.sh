@@ -2,7 +2,11 @@
 # build.sh: build ioquake3 (git 52088b9) for brim_ioquake3 and install it in
 # stage/brim_ioquake3. MIPSpro 7.4.4m c99, n32, MIPS IV, with Makefile.irix
 # of the IRIX patch, against the installed brim_sdl2 and brim_curl headers.
-# GNU make comes from Nekoware at build time only.
+# gmake and tar of brimbelle: nothing of Nekoware at build time nor at
+# run time.
+# The desktop icons: brim_ioquake3.ftr (types matched by name and ELF
+# header) and two badges drawn from misc/quake3.svg by mkfti.pl (perl of
+# brim_perl), checked with the IRIX fftr (desktop_base.sw.FileTypingRules).
 # CHECK=1 build.sh also inflates the pk3 files of $PK3DIR with the built
 # zlib and runs a short dedicated server game with bots (needs the game
 # data in $PK3DIR, default /docs/claude/baseq3; nothing of it is shipped).
@@ -19,7 +23,8 @@ K=$D/pkg/brim_ioquake3
 S=$D/stage/brim_ioquake3
 B=/usr/brimbelle
 PK3DIR=${PK3DIR:-/docs/claude/baseq3}
-PATH=$B/bin:/usr/nekoware/bin:$PATH; export PATH
+PATH=$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+export PATH
 
 cd $D/build
 rm -rf ioq3-$G pax_global_header
@@ -47,5 +52,31 @@ fi
 
 rm -rf $S
 gmake -f Makefile.irix PREFIX=$B DESTDIR=$S install
+# desktop icons in the vendor directory of the IRIX desktop
+F=$S/usr/lib/filetype/install
+mkdir -p $F/iconlib
+cp $K/brim_ioquake3.ftr $F/
+perl $K/mkfti.pl misc/quake3.svg client > $F/iconlib/brim_ioquake3.fti
+perl $K/mkfti.pl misc/quake3.svg server > $F/iconlib/brim_ioq3ded.fti
+# compile them as /usr/lib/filetype would: no warning allowed
+C=$D/build/ioq3-ftrcheck
+rm -rf $C
+mkdir -p $C/iconlib $C/install/iconlib
+cp /usr/lib/filetype/iconlib/generic.exec.open.fti \
+	/usr/lib/filetype/iconlib/generic.exec.closed.fti $C/iconlib/
+cp $F/brim_ioquake3.ftr $C/install/
+cp $F/iconlib/*.fti $C/install/iconlib/
+(cd $C/install && /usr/sbin/fftr -o ../check.otr brim_ioquake3.ftr) > $C/fftr.log 2>&1
+if [ -s $C/fftr.log ]; then cat $C/fftr.log >&2; exit 1; fi
+rm -rf $C
+mkdir -p $S$B/dist
+cp $K/mkfti.pl $S$B/dist/brim_ioquake3.mkfti.pl
+# the client has libpthread (through SDL): no global errno in it nor in
+# the libraries it needs (brim_sdl2 2.32.8-2 or later must be installed)
+sh $D/tools/errnocheck.sh $S > $D/build/ioq3-errno.list
+if [ -s $D/build/ioq3-errno.list ]; then
+	echo "build.sh: global errno in:" >&2; cat $D/build/ioq3-errno.list >&2; exit 1
+fi
+rm -f $D/build/ioq3-errno.list
 mkdir -p $S$B/src/brim_ioquake3
 cp $D/dl/ioq3-$V.tar.gz $K/ioq3-$V-irix.patch $S$B/src/brim_ioquake3/

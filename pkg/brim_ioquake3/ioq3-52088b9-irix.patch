@@ -15,7 +15,7 @@ new file mode 100644
 index 0000000..c911755
 --- /dev/null
 +++ b/Makefile.irix
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,293 @@
 +# Makefile.irix -- build ioquake3 on IRIX 6.5 with MIPSpro 7.4.4m
 +# Stands in for the CMake build (CMake >= 3.25 is not available on IRIX).
 +# Source lists taken from cmake/*.cmake (upstream 52088b9).
@@ -58,9 +58,13 @@ index 0000000..c911755
 +
 +# n32 ABI, R12000 (Octane) scheduling, MIPS IV code: runs on any MIPS IV CPU.
 +# -D_SGI_SOURCE: c99 hides the SGI/BSD APIs otherwise.
++# -D_SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()), in
++# every file: the client has libpthread (through SDL), where the global
++# errno is a second variable.
 +ABI      = -n32 -mips4 -r12000
 +OPT      = -O2 -OPT:Olimit=0
-+DEFS     = -D_SGI_SOURCE -DNDEBUG -DPRODUCT_VERSION=\"$(PRODUCT_VERSION)\" \
++DEFS     = -D_SGI_SOURCE -D_SGI_MP_SOURCE -DNDEBUG \
++	-DPRODUCT_VERSION=\"$(PRODUCT_VERSION)\" \
 +	-DDEFAULT_BASEDIR=\"$(DATADIR)\" -DIRIX_NATIVE_VMS
 +# Silenced MIPSpro warnings: 1174 unused variable, 1552 set but not used,
 +# 3970 conversion between pointer and integer of the same size.

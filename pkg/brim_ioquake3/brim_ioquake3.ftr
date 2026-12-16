@@ -1,0 +1,36 @@
+# brim_ioquake3: desktop icons for the ioquake3 client and the ioq3ded
+# dedicated server of /usr/brimbelle. The files are matched by name and
+# ELF header (no tag in the binaries). The badges are drawn from the
+# ioquake3 logo (misc/quake3.svg) by mkfti.pl of brim_ioquake3.
+
+TYPE BrimIoquake3Executable
+    MATCH       glob("ioquake3") && long(0) == 0x7f454c46;
+    LEGEND      Quake3Arena
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER
+    CMD ALTOPEN $LEADER
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/brim_ioquake3.fti");
+    }
+
+TYPE BrimIoq3dedExecutable
+    MATCH       glob("ioq3ded") && long(0) == 0x7f454c46;
+    LEGEND      Quake3Arena Server
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER
+    CMD ALTOPEN $LEADER
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/brim_ioq3ded.fti");
+    }

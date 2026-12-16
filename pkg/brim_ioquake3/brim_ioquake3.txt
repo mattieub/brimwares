@@ -7,7 +7,7 @@ brim_ioquake3
 SOURCE/VERSION:
 ---------------
 
-ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 1
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 2
 https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
 SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
 (GitHub makes this archive on demand: its SHA-256 may change, its content
@@ -29,6 +29,9 @@ INSTALLATION:
   /usr/brimbelle/bin/ioq3ded      dedicated server (brim_ioquake3.sw.server)
   /usr/brimbelle/share/ioquake3/baseq3/qagame.so, cgame.so, ui.so
                                   native game modules (brim_ioquake3.sw.game)
+  /usr/lib/filetype/install/brim_ioquake3.ftr,
+  /usr/lib/filetype/install/iconlib/brim_ioquake3.fti, brim_ioq3ded.fti
+                                  desktop icons (brim_ioquake3.sw.desktop)
 
 GAME DATA IS NOT INCLUDED. ioquake3 needs the Quake III Arena data files:
 
@@ -73,6 +76,15 @@ rate alone (SDL then converts).
 HTTP downloads (cl_allowDownload, sv_dlURL) use brim_curl:
 /usr/brimbelle/lib32/libcurl.so.5, loaded when needed.
 
+Desktop icons (new in 1.36_irix-2): the IRIX Interactive Desktop shows
+ioquake3 with a red badge drawn from the ioquake3 logo, and ioq3ded with
+the same badge in white, over the usual executable icon. The two types
+match the file name and the ELF header (nothing is written into the
+binaries). At the end of the installation, inst rebuilds the file types
+of the desktop (make -u in /usr/lib/filetype). After removing
+brim_ioquake3.sw.desktop, run the same command as root to drop the two
+types from the compiled rules.
+
 
 BUILD:
 ------
@@ -89,7 +101,8 @@ The patch is /usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch
       pk3check, a zlib test (MIPSpro -O3 miscompiles zlib's inffast.c).
       The game modules export vmMain and dllEntry only: IRIX rld binds
       the symbols of a module to the executable's first, and the game's
-      g_gametype overwrote the engine's.
+      g_gametype overwrote the engine's. Every file is compiled with
+      -D_SGI_MP_SOURCE (new in 1.36_irix-2, see below).
   renderergl1, renderergl2 (tr_cmds.c, tr_local.h, tr_backend.c)
       Render commands are aligned for their double members (SIGBUS on
       n32, where pointers are 4 bytes).
@@ -120,10 +133,33 @@ The patch is /usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch
   gmake -f Makefile.irix PREFIX=/usr/brimbelle all
   gmake -f Makefile.irix PREFIX=/usr/brimbelle DESTDIR=... install
 
+The desktop icons: brim_ioquake3.ftr, and two badges drawn from
+misc/quake3.svg by mkfti.pl (/usr/brimbelle/dist/brim_ioquake3.mkfti.pl,
+run by the build script with the perl of brim_perl). It flattens the
+curves, cuts the concave wings into convex polygons (the icon GL of IRIX
+fills only convex ones), renders the red gradient in two tones (red, and
+red dithered with black) and adds black outlines. The build script
+compiles the rules and both badges with the IRIX fftr, as
+/usr/lib/filetype does, and stops on any warning.
+
 Checked before the build: the code built for IRIX has neither of the two
 MIPSpro 7.4.4m miscompilations found while porting curl and LibreSSL (!
 applied to a (bool) cast; C99 designated initializers after a gap in an
 array of structures).
+
+_SGI_MP_SOURCE (new in 1.36_irix-2): the ioquake3 client is linked
+with libpthread (by SDL), so it has two errno on IRIX: the global one,
+used by the files compiled without _SGI_MP_SOURCE, and the errno of the
+thread, (*__oserror()), which <pthread.h> selects. In 1.36_irix-1 the
+client used the global errno and libSDL2 (brim_sdl2 2.32.8-1) both.
+1.36_irix-2 uses the errno of the thread everywhere, against
+brim_sdl2 2.32.8-2, which does the same; the build script checks it
+with tools/errnocheck.sh. ioq3ded has no libpthread: one errno only.
+
+1.36_irix-2 is also built with nothing of Nekoware (1.36_irix-1 took
+gmake from it).
+
+1.36_irix-2 adds the desktop icons (see INSTALLATION).
 
 
 TESTS:
@@ -137,9 +173,19 @@ build.sh with CHECK=1 (needs the game data, not shipped):
 
 By hand:
 
-- ioquake3 without a display: SDL2 from brim_sdl2, libcurl.so.5 loaded
-  (also with a config that still says libcurl.so.4), SDL video fails as
-  expected.
+- 1.36_irix-2, against brim_sdl2 2.32.8-2 and brim_curl 8.24.0-2, on
+  the Octane console (VPro V6) in a 640x480 window: OpenGL 1.2
+  (VPRO/A/32, 15-bit visual, 24-bit depth), the irix audio driver, the
+  native ui and cgame modules, libcurl.so.5 loaded after libcurl.so.4
+  failed; timedemo "four" with the default settings of a new
+  configuration (not comparable with the figures above): 1260 frames in
+  29.2 s, 43.1 fps; the screenshot taken by screenshotJPEG is right.
+- Desktop icons: fftr compiles brim_ioquake3.ftr with both badges
+  without warning; a rendering of the badges over the executable icon
+  was checked. They were not yet seen on the desktop itself.
+- 1.36_irix-1, ioquake3 without a display: SDL2 from brim_sdl2,
+  libcurl.so.5 loaded (also with a config that still says
+  libcurl.so.4), SDL video fails as expected.
 - The same IRIX changes, built against a static SDL2, were played on the
   Octane console: windowed and scaled fullscreen, native modules,
   timedemo (figures above); the irix audio driver at 22050 and 48000 Hz;
@@ -150,9 +196,12 @@ By hand:
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_sdl2.sw.lib, brim_curl.sw.lib (which needs brim_libressl and
-brim_zlib), and IRIX: libc, libm, libgen, libpthread, libGL (eoe.sw.gfx),
-libX11, libXext (x_eoe.sw.eoe), libaudio (dmedia_eoe.sw.audio).
+brim_sdl2.sw.lib 2.32.8-2 or later (the errno of the thread),
+brim_curl.sw.lib (which needs brim_libressl and brim_zlib), and IRIX:
+libc, libm, libgen, libpthread, libGL (eoe.sw.gfx), libX11, libXext
+(x_eoe.sw.eoe), libaudio (dmedia_eoe.sw.audio).
+Desktop icons: the IRIX Interactive Desktop (desktop_base.sw.FileTypingRules
+for the file types).
 No Nekoware nor freeware package is needed to install or run it.
 
 
@@ -170,3 +219,4 @@ PACKAGED BY:
 VER                PORTER
 -------------------------------------
 1.36_irix / 1      Mattieu (brimbelle)
+1.36_irix / 2      Mattieu (brimbelle)

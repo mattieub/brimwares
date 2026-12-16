@@ -2,6 +2,9 @@
 ^usr/brimbelle/bin/ioquake3$	brim_ioquake3.sw.eoe
 ^usr/brimbelle/bin/ioq3ded$	brim_ioquake3.sw.server
 ^usr/brimbelle/share/ioquake3/	brim_ioquake3.sw.game
+# desktop icons; inst rebuilds the file types of the desktop at exit
+^usr/lib/filetype/install/brim_ioquake3\.ftr$	brim_ioquake3.sw.desktop	exitop("if test -f $rbase/usr/lib/filetype/Makefile; then chroot $rbase /bin/sh -c 'cd /usr/lib/filetype && make -u > /dev/null 2>&1'; fi")
+^usr/lib/filetype/install/iconlib/brim_	brim_ioquake3.sw.desktop
 ^usr/brimbelle/relnotes/	brim_ioquake3.opt.relnotes	norqs
 ^usr/brimbelle/src/brim_ioquake3/.*\.patch$	brim_ioquake3.opt.patches	norqs
 ^usr/brimbelle/src/	brim_ioquake3.opt.src	norqs
