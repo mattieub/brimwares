@@ -7,7 +7,7 @@ brim_libressl
 SOURCE/VERSION:
 ---------------
 
-libressl-4.4.1 / 1
+libressl-4.4.1 / 2
 https://ftp.openbsd.org/pub/OpenBSD/LibreSSL/libressl-4.4.1.tar.gz
 SHA-256 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
 
@@ -15,8 +15,9 @@ SHA-256 290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
 IRIX/COMPILER VERSION:
 ----------------------
 
-IRIX 6.5.30 / gcc 4.7.1, n32, MIPS IV (any R5000, R8000, R10000, R12000,
-R14000 or R16000 system)
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc 4.7.4-3), n32, MIPS IV (any R5000,
+R8000, R10000, R12000, R14000 or R16000 system), scheduled for the
+R12000 (-mtune=r12000)
 
 gcc, not MIPSpro: MIPSpro 7.4.4m puts C99 designated initializers at the
 wrong place in arrays of structures or of arrays when there is a gap in
@@ -73,33 +74,64 @@ Patches in /usr/brimbelle/src/brim_libressl (brim_libressl.opt.patches):
 
   libressl-4.4.1-irix.patch
       arc4random and getentropy on /dev/urandom, no MAP_ANON, endian.h,
-      no %zu in the messages of the library and of openssl, fork test
+      no %zu (unknown to the IRIX printf family) in the messages of the
+      library, of openssl and of ocspcheck, nor in the tests policy
+      and tlstest; fork test
   libressl-4.4.1-mipspro-headers.patch
       no __attribute__ in the public headers when compiled by MIPSpro, so
       that MIPSpro programs can include them
 
-  PATH=/usr/nekoware/bin:$PATH   (GNU sed for libtool, bash, gmake)
-  CC=gcc CFLAGS="-mabi=n32 -mips4 -O2 -Werror=implicit-function-declaration" \
-  LIBS=-lpthread ./configure --disable-asm --enable-shared --disable-static \
-      --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
-      --with-openssldir=/usr/brimbelle/etc/ssl
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:...
+      (gcc, GNU sed for libtool, bash, gmake: all of brimbelle)
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE \
+      -Werror=implicit-function-declaration" \
+  LIBS=-lpthread ./configure --disable-asm --enable-shared \
+      --disable-static --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --with-openssldir=/usr/brimbelle/etc/ssl
   gmake && gmake check && gmake install DESTDIR=...
+
+Changes in 4.4.1-2:
+
+- Built by the gcc of brim_gcc 4.7.4-3 (4.4.1-1: the gcc 4.7.1 of
+  Nekoware) with bash, GNU sed and gmake of brimbelle: nothing of
+  Nekoware at build time.
+- -D_SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()),
+  in every file. The libraries are linked with libpthread, where the
+  global errno is a second variable; <pthread.h> selects the errno of
+  the thread only in the files that include it, so the libcrypto,
+  libssl and libtls of 4.4.1-1 used both. The build script checks with
+  tools/errnocheck.sh that no object of the package uses the global
+  errno.
+- ocspcheck printed the Content-Length of its POST requests with %zu.
+  For %zu, the IRIX vsnprintf() fills the rest of the buffer with
+  spaces, drops the rest of the format and returns the size of the
+  buffer minus one (measured), so the request of 4.4.1-1 had neither a
+  length nor an end of header. Two messages of ocspcheck and one of
+  openssl passwd had the same fault.
+- -mtune=r12000: gcc 4.7 schedules for the R8000 with -mips4 alone.
+  (brim_gcc is configured --with-tune=r12000; the option makes it
+  explicit.)
 
 
 TESTS:
 ------
 
-gmake check: 144 tests, 137 PASS, 4 XFAIL, 3 FAIL.
+gmake check: 144 tests, 139 PASS, 4 XFAIL, 1 FAIL.
+
+The complete run was made before the %zu fix of the tests policy and
+tlstest (137 PASS, 3 FAIL); both were then built again with it and run:
+both pass (11 TLS version tests, the ALPN and peer certificate tests;
+62 policy cases). The fix touches only the tests.
 
 XFAIL asn1time_small, rfc5280time_small: time_t is 32-bit on IRIX n32,
       dates after January 2038 cannot be represented (see below).
 XFAIL x509_callbacks, x509_verify: expected failures upstream.
-FAIL  policy, tlstest: the tests print size_t with %zu, which the IRIX
-      libc does not know; tlstest crashes in printf. Both pass once %zu
-      is replaced by %lu in the tests.
 FAIL  explicit_bzero: the test expects SS_ONSTACK while a signal handler
       runs on an alternate stack; IRIX does not set it. explicit_bzero()
       itself is not at fault.
+
+tools/errnocheck.sh: libcrypto, libssl and libtls import
+(*__oserror()) only, not the global errno.
 
 
 KNOWN DEPENDENCIES:
@@ -130,3 +162,4 @@ PACKAGED BY:
 VER         PORTER
 -------------------------------------
 4.4.1 / 1   Mattieu (brimbelle)
+4.4.1 / 2   Mattieu (brimbelle)

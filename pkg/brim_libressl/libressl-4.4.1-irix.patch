@@ -345,3 +345,127 @@
 +	_ARC4_ATFORK(_rs_forkhandler);
 +	return (0);
 +}
+--- a/apps/ocspcheck/http.c	Wed Dec 16 10:42:27 2026
++++ b/apps/ocspcheck/http.c	Wed Dec 16 10:42:27 2026
+@@ -344,9 +344,9 @@
+ 		    "POST %s HTTP/1.0\r\n"
+ 		    "Host: %s\r\n"
+ 		    "Content-Type: application/ocsp-request\r\n"
+-		    "Content-Length: %zu\r\n"
++		    "Content-Length: %lu\r\n"
+ 		    "\r\n",
+-		    http->path, http->host, psz);
++		    http->path, http->host, (unsigned long)psz);
+ 	}
+ 	if (c == -1) {
+ 		warn("asprintf");
+--- a/apps/ocspcheck/ocspcheck.c	Wed Dec 16 10:42:27 2026
++++ b/apps/ocspcheck/ocspcheck.c	Wed Dec 16 10:42:27 2026
+@@ -639,7 +639,7 @@
+ 	    == NULL)
+ 		exit(1);
+ 
+-	dspew("Built an %zu byte ocsp request\n", request->size);
++	dspew("Built an %lu byte ocsp request\n", (unsigned long)request->size);
+ 
+ 	if ((host = url2host(request->url, &port, &path)) == NULL)
+ 		errx(1, "Invalid OCSP url %s from %s", request->url,
+@@ -681,7 +681,7 @@
+ 		dspew("Server at %s returns:\n", host);
+ 		for (i = 0; i < hget->headsz; i++)
+ 			dspew("   [%s]=[%s]\n", hget->head[i].key, hget->head[i].val);
+-		dspew("	  [Body]=[%zu bytes]\n", hget->bodypartsz);
++		dspew("	  [Body]=[%lu bytes]\n", (unsigned long)hget->bodypartsz);
+ 		if (hget->bodypartsz <= 0)
+ 			errx(1, "No body in reply from %s", host);
+ 
+--- a/apps/openssl/passwd.c	Wed Dec 16 10:42:27 2026
++++ b/apps/openssl/passwd.c	Wed Dec 16 10:42:27 2026
+@@ -482,8 +482,8 @@
+ 	if ((strlen(passwd) > pw_maxlen)) {
+ 		if (!quiet)
+ 			BIO_printf(bio_err,
+-			    "Warning: truncating password to %zu characters\n",
+-			    pw_maxlen);
++			    "Warning: truncating password to %lu characters\n",
++			    (unsigned long)pw_maxlen);
+ 		passwd[pw_maxlen] = 0;
+ 	}
+ 	assert(strlen(passwd) <= pw_maxlen);
+--- a/tests/policy.c	Wed Dec 16 10:55:18 2026
++++ b/tests/policy.c	Wed Dec 16 10:55:19 2026
+@@ -614,7 +614,7 @@
+ 		error = 0;
+ 		error_depth = 0;
+ 
+-		fprintf(stderr, "== Test %zu (%s)\n", i, vct->id);
++		fprintf(stderr, "== Test %lu (%s)\n", (unsigned long)i, vct->id);
+ 		verify_cert(vct->root_file, vct->intermediate_file,
+ 		    vct->leaf_file, &chains, &error, &error_depth,
+ 		    mode, policy_oid, policy_oid2, vct->verify_flags);
+--- a/tests/tlstest.c	Wed Dec 16 10:55:18 2026
++++ b/tests/tlstest.c	Wed Dec 16 10:55:42 2026
+@@ -63,7 +63,7 @@
+ 	}
+ 
+ 	if (debug && n > 0)
+-		fprintf(stderr, "%s buffer: read %zi bytes\n", name, n);
++		fprintf(stderr, "%s buffer: read %lu bytes\n", name, (unsigned long)n);
+ 
+ 	return (n > 0 ? (ssize_t)n : TLS_WANT_POLLIN);
+ }
+@@ -89,7 +89,7 @@
+ 	}
+ 
+ 	if (debug && n > 0)
+-		fprintf(stderr, "%s buffer: wrote %zi bytes\n", name, n);
++		fprintf(stderr, "%s buffer: wrote %lu bytes\n", name, (unsigned long)n);
+ 
+ 	return (n > 0 ? (ssize_t)n : TLS_WANT_POLLOUT);
+ }
+@@ -522,8 +522,9 @@
+ 
+ 	for (i = 0; i < N_TLS_VERSION_TESTS; i++) {
+ 		tv = &tls_test_versions[i];
+-		printf("INFO: version test %zu - client versions '%s' "
+-		    "and server versions '%s'\n", i, tv->client, tv->server);
++		printf("INFO: version test %lu - client versions '%s' "
++		    "and server versions '%s'\n", (unsigned long)i,
++		    tv->client, tv->server);
+ 		failure |= test_tls(tv->client, tv->server, "legacy");
+ 		printf("\n");
+ 	}
+@@ -658,8 +659,9 @@
+ 
+ 	for (i = 0; i < N_TLS_ALPN_TESTS; i++) {
+ 		ta = &tls_test_alpn[i];
+-		printf("INFO: alpn test %zu - client alpn '%s' "
+-		    "and server alpn '%s'\n", i, ta->client, ta->server);
++		printf("INFO: alpn test %lu - client alpn '%s' "
++		    "and server alpn '%s'\n", (unsigned long)i,
++		    ta->client, ta->server);
+ 		failure |= test_tls_alpn(ta->client, ta->server, ta->selected);
+ 		printf("\n");
+ 	}
+@@ -713,8 +715,8 @@
+ 		return (1);
+ 	}
+ 	if ((n = count_pem_certs(bundle, bundle_len)) != 2) {
+-		printf("FAIL: %s client unverified bundle has %zu certs, "
+-		    "want 2\n", desc, n);
++		printf("FAIL: %s client unverified bundle has %lu certs, "
++		    "want 2\n", desc, (unsigned long)n);
+ 		return (1);
+ 	}
+ 
+@@ -732,8 +734,8 @@
+ 			return (1);
+ 		}
+ 		if ((n = count_pem_certs(chain, chain_len)) != 3) {
+-			printf("FAIL: %s client verified chain has %zu certs, "
+-			    "want 3\n", desc, n);
++			printf("FAIL: %s client verified chain has %lu certs, "
++			    "want 3\n", desc, (unsigned long)n);
+ 			return (1);
+ 		}
+ 		if (chain_len <= bundle_len ||

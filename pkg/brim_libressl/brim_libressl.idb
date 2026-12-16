@@ -1,6 +1,6 @@
 f 0755 root sys usr/brimbelle/bin/ocspcheck usr/brimbelle/bin/ocspcheck brim_libressl.sw.eoe
 f 0755 root sys usr/brimbelle/bin/openssl usr/brimbelle/bin/openssl brim_libressl.sw.eoe
-f 0755 root sys usr/brimbelle/dist/brim_libressl.build.sh usr/brimbelle/dist/brim_libressl.build.sh brim_libressl.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libressl.build.sh usr/brimbelle/dist/brim_libressl.build.sh brim_libressl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_libressl.idb usr/brimbelle/dist/brim_libressl.idb brim_libressl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_libressl.map usr/brimbelle/dist/brim_libressl.map brim_libressl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_libressl.spec usr/brimbelle/dist/brim_libressl.spec brim_libressl.opt.dist norqs
