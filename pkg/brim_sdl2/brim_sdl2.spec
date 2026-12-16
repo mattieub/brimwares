@@ -1,4 +1,4 @@
-# tardist 2.32.8-1
+# tardist 2.32.8-2
 product brim_sdl2
     id "SDL2 2.32.8 Simple DirectMedia Layer"
     image sw

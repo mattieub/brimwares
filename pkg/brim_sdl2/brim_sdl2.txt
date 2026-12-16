@@ -7,7 +7,7 @@ brim_sdl2
 SOURCE/VERSION:
 ---------------
 
-SDL2-2.32.8 / 1
+SDL2-2.32.8 / 2
 https://github.com/libsdl-org/SDL/releases/download/release-2.32.8/SDL2-2.32.8.tar.gz
 SHA-256 0ca83e9c9b31e18288c7ec811108e58bac1f1bb5ec6577ad386830eac51c787e
 
@@ -16,7 +16,8 @@ IRIX/COMPILER VERSION:
 ----------------------
 
 IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
-R12000, R14000 or R16000 system)
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
 
 
 INSTALLATION:
@@ -79,8 +80,10 @@ See /usr/brimbelle/dist/brim_sdl2.build.sh and brim_sdl2.check.sh
         left out. The checks for the Windows linker options
         --no-undefined, --dynamicbase, --nxcompat and --high-entropy-va
         are skipped: the IRIX ld32 ignores unknown options, so they
-        always passed and ended up in sdl2.pc. configure
-        is patched along with configure.ac: no autoconf is needed.
+        always passed and ended up in sdl2.pc. The pthread flags of
+        the irix host are -D_REENTRANT -D_SGI_MP_SOURCE (new in
+        2.32.8-2, see below). configure is patched along with
+        configure.ac: no autoconf is needed.
       - src/audio/irix: the IRIX Audio Library driver (new).
       - atomics, spinlocks and memory barriers with the MIPSpro sync(3C)
         intrinsics (__compare_and_swap, __lock_test_and_set,
@@ -95,12 +98,13 @@ See /usr/brimbelle/dist/brim_sdl2.build.sh and brim_sdl2.check.sh
         Programs built against an unpatched SDL2 with MIPSpro must be
         rebuilt.
 
-  PATH=/usr/brimbelle/bin:/usr/nekoware/bin:$PATH  (GNU sed for libtool,
-      bash, gmake)
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+      (GNU sed for libtool, bash, tar, gmake: all of brimbelle)
   CC=c99 CPP="c99 -E" \
   ac_cv_func__ltoa=no ac_cv_func__ultoa=no ac_cv_func_vsnprintf=no \
   ac_cv_func_vsscanf=no \
-  CFLAGS="-n32 -mips4 -O2 -D_SGI_SOURCE -diag_error 1035,1196" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_SOURCE \
+      -diag_error 1035,1196" \
   LDFLAGS=-n32 ../configure --prefix=/usr/brimbelle \
       --libdir=/usr/brimbelle/lib32 --enable-shared --disable-static \
       --disable-hidapi --disable-misc --disable-power \
@@ -119,6 +123,25 @@ convert other character sets.
 -diag_error 1035 turns #error into an error (MIPSpro only warns, which
 fools configure tests); -diag_error 1196 does the same for implicit
 declarations.
+
+_SGI_MP_SOURCE (new in 2.32.8-2): libSDL2 is linked with libpthread,
+so the programs that use it have two errno on IRIX: the global one,
+used by the files compiled without _SGI_MP_SOURCE, and the errno of the
+thread, (*__oserror()), which <pthread.h> selects in the files that
+include it. 2.32.8-1 used both. In 2.32.8-2 the patched configure gives
+-D_SGI_MP_SOURCE to every file of SDL, and also puts it in
+sdl2-config --cflags and in sdl2.pc: a program built with either uses
+the errno of the thread everywhere too. A program built with its own
+flags (-D_REENTRANT only) should add -D_SGI_MP_SOURCE. The build script
+checks with tools/errnocheck.sh that libSDL2 does not import the global
+errno, and that sdl2-config and sdl2.pc have the flag.
+MIPSpro warns 15 times that X11/Xlibint.h redefines _SGI_MP_SOURCE (it
+defines it empty, the command line to 1): harmless, and only the X11
+driver of SDL includes that internal Xlib header.
+
+2.32.8-2 is also built with nothing of Nekoware (2.32.8-1 took bash
+and gmake from it), and with -TARG:proc=r12000: the scheduling no
+longer depends on the /etc/compiler.defaults of the build system.
 
 Checked before the build: the SDL2 code built for IRIX has neither of
 the two MIPSpro 7.4.4m miscompilations found while porting curl and
@@ -142,6 +165,10 @@ FAIL pow_baseNOneExpInfCases, pow_base1ExpNanCase: SDL_pow() is the
 testatomic, testthread, testtimer, testver, testplatform, testqsort,
 testfilesystem, testlocale, testaudioinfo, testdisplayinfo, testbounds:
 all OK.
+
+2.32.8-2 gives the same results. tools/errnocheck.sh: libSDL2 imports
+(*__oserror()) only, and the test programs, built with -D_SGI_MP_SOURCE,
+do not import the global errno either.
 
 The x11 video driver with OpenGL (GLX) and the irix audio driver were
 tried by hand with ioquake3 on an Octane (VPro V6). The OpenGL renderer
@@ -171,3 +198,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 2.32.8 / 1   Mattieu (brimbelle)
+2.32.8 / 2   Mattieu (brimbelle)

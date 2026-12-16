@@ -12,7 +12,7 @@ L=$D/build/sdl2-check.log
 rm -rf $O; mkdir -p $O
 # c99 leaves .o files in the current directory when given several sources
 cd $O
-CC="c99 -n32 -mips4 -O2 -D_SGI_SOURCE -diag_error 1035,1196 -I$S$B/include/SDL2 -D_REENTRANT -DHAVE_OPENGL"
+CC="c99 -n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_SOURCE -diag_error 1035,1196 -I$S$B/include/SDL2 -D_REENTRANT -D_SGI_MP_SOURCE -DHAVE_OPENGL"
 LIBS="-L$S$B/lib32 -rpath $S$B/lib32 -lSDL2_test -lSDL2main -lSDL2 -lm"
 SDL_VIDEODRIVER=dummy; SDL_AUDIODRIVER=dummy; export SDL_VIDEODRIVER SDL_AUDIODRIVER
 : > $L

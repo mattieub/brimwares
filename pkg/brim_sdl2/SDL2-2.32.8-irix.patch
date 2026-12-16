@@ -670,3 +670,35 @@ index 7cc5dee..ac7ad1c 100644
  #else
  #define SDL_MONOTONIC_CLOCK CLOCK_MONOTONIC
  #endif
+--- a/configure
++++ b/configure
+@@ -27146,6 +27146,13 @@
+             pthread_cflags="-D_REENTRANT -D_THREAD_SAFE"
+             pthread_lib=""
+             ;;
++        *-*-irix*)
++            # _SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()),
++            # in every file of SDL and of the programs that use sdl2-config
++            # or sdl2.pc (<pthread.h> selects it only where it is included)
++            pthread_cflags="-D_REENTRANT -D_SGI_MP_SOURCE"
++            pthread_lib="-lpthread"
++            ;;
+         *-*-linux*|*-*-uclinux*)
+             pthread_cflags="-D_REENTRANT"
+             pthread_lib="-lpthread"
+--- a/configure.ac
++++ b/configure.ac
+@@ -3097,6 +3097,13 @@
+             pthread_cflags="-D_REENTRANT -D_THREAD_SAFE"
+             pthread_lib=""
+             ;;
++        *-*-irix*)
++            # _SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()),
++            # in every file of SDL and of the programs that use sdl2-config
++            # or sdl2.pc (<pthread.h> selects it only where it is included)
++            pthread_cflags="-D_REENTRANT -D_SGI_MP_SOURCE"
++            pthread_lib="-lpthread"
++            ;;
+         *-*-linux*|*-*-uclinux*)
+             pthread_cflags="-D_REENTRANT"
+             pthread_lib="-lpthread"
