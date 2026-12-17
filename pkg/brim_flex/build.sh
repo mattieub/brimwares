@@ -149,6 +149,6 @@ for p in c c99 cxx; do
 	fi
 done
 echo "installed flex: C, C99 and C++ scanners count 5 words"
-) || exit 1
+)	# no "|| exit 1": it would turn off set -e in the subshell
 mkdir -p src/brim_flex
 cp $D/dl/flex-$V.tar.gz $K/flex-$V-irix.patch src/brim_flex/

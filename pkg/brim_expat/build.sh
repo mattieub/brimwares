@@ -127,7 +127,7 @@ case "$r" in
 *) echo "build.sh: hash salt not from /dev/urandom: $r" >&2; exit 1 ;;
 esac
 echo "$r" | sed 1q
-) || exit 1
+)	# no "|| exit 1": it would turn off set -e in the subshell
 elfdump -L bin/xmlwf | egrep 'RPATH|NEEDED'
 mkdir -p src/brim_expat
 cp $D/dl/expat-$V.tar.gz $K/expat-$V-irix.patch src/brim_expat/

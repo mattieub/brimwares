@@ -98,6 +98,7 @@ cat > $W/rt.c <<'EOC'
 #include <stdlib.h>
 #include <string.h>
 #include <png.h>
+#include <zlib.h>
 static int rd (char const *f, png_image *im, png_bytep *buf)
 {
 	memset (im, 0, sizeof *im);
@@ -129,7 +130,7 @@ int main (int argc, char **argv)
 	return 0;
 }
 EOC
-c99 -n32 -mips4 -O2 -I$S$B/include -o $W/rt $W/rt.c \
+c99 -n32 -mips4 -O2 -diag_error 1196 -I$S$B/include -I$B/include -o $W/rt $W/rt.c \
 	-L$S$B/lib32 -lpng -L$B/lib32 -lz -rpath $B/lib32
 (
 LD_LIBRARYN32_PATH=$S$B/lib32
@@ -144,7 +145,7 @@ fi
 if bin/pngfix $W/rt.png > $W/fix.out 2>&1; then :; else
 	echo "build.sh: pngfix rt.png:" >&2; cat $W/fix.out >&2; exit 1
 fi
-) || exit 1
+)	# no "|| exit 1": it would turn off set -e in the subshell
 for f in bin/pngfix lib32/libpng16.so.*.*; do
 	echo "== $f"; elfdump -L $f | egrep 'SONAME|RPATH|NEEDED'
 	if elfdump -L $f | egrep "RPATH.*$B/lib32" > /dev/null; then :; else
