@@ -1,0 +1,14 @@
+# brim_libjpeg: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libjpeg\.so\.[0-9.]+$	brim_libjpeg.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libjpeg\.so$	brim_libjpeg.sw.hdr
+^usr/brimbelle/lib32/libjpeg\.a$	brim_libjpeg.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libjpeg.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libjpeg.sw.hdr	norqs
+# cjpeg, djpeg, jpegtran, rdjpgcom, wrjpgcom
+^usr/brimbelle/bin/	brim_libjpeg.sw.eoe
+^usr/brimbelle/share/man/	brim_libjpeg.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libjpeg.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_libjpeg.opt.src	norqs
+^usr/brimbelle/dist/	brim_libjpeg.opt.dist	norqs

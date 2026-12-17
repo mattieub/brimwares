@@ -1,0 +1,25 @@
+f 0755 root sys usr/brimbelle/bin/cjpeg usr/brimbelle/bin/cjpeg brim_libjpeg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/djpeg usr/brimbelle/bin/djpeg brim_libjpeg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/jpegtran usr/brimbelle/bin/jpegtran brim_libjpeg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/rdjpgcom usr/brimbelle/bin/rdjpgcom brim_libjpeg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/wrjpgcom usr/brimbelle/bin/wrjpgcom brim_libjpeg.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_libjpeg.build.sh usr/brimbelle/dist/brim_libjpeg.build.sh brim_libjpeg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libjpeg.idb usr/brimbelle/dist/brim_libjpeg.idb brim_libjpeg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libjpeg.map usr/brimbelle/dist/brim_libjpeg.map brim_libjpeg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libjpeg.spec usr/brimbelle/dist/brim_libjpeg.spec brim_libjpeg.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/jconfig.h usr/brimbelle/include/jconfig.h brim_libjpeg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/jerror.h usr/brimbelle/include/jerror.h brim_libjpeg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/jmorecfg.h usr/brimbelle/include/jmorecfg.h brim_libjpeg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/jpeglib.h usr/brimbelle/include/jpeglib.h brim_libjpeg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libjpeg.a usr/brimbelle/lib32/libjpeg.a brim_libjpeg.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libjpeg.so usr/brimbelle/lib32/libjpeg.so brim_libjpeg.sw.hdr symval(libjpeg.so.11.0)
+l 0755 root sys usr/brimbelle/lib32/libjpeg.so.11 usr/brimbelle/lib32/libjpeg.so.11 brim_libjpeg.sw.lib stripdso symval(libjpeg.so.11.0)
+f 0755 root sys usr/brimbelle/lib32/libjpeg.so.11.0 usr/brimbelle/lib32/libjpeg.so.11.0 brim_libjpeg.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libjpeg.pc usr/brimbelle/lib32/pkgconfig/libjpeg.pc brim_libjpeg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libjpeg.txt usr/brimbelle/relnotes/brim_libjpeg.txt brim_libjpeg.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/cjpeg.1 usr/brimbelle/share/man/man1/cjpeg.1 brim_libjpeg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/djpeg.1 usr/brimbelle/share/man/man1/djpeg.1 brim_libjpeg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/jpegtran.1 usr/brimbelle/share/man/man1/jpegtran.1 brim_libjpeg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/rdjpgcom.1 usr/brimbelle/share/man/man1/rdjpgcom.1 brim_libjpeg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/wrjpgcom.1 usr/brimbelle/share/man/man1/wrjpgcom.1 brim_libjpeg.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libjpeg/jpegsrc.v10.tar.gz usr/brimbelle/src/brim_libjpeg/jpegsrc.v10.tar.gz brim_libjpeg.opt.src norqs

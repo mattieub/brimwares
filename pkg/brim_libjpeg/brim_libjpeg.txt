@@ -1,0 +1,127 @@
+PACKAGE NAME:
+-------------
+
+brim_libjpeg
+
+
+SOURCE/VERSION:
+---------------
+
+jpeg-10 / 1 (Independent JPEG Group, release 10 of 25-Jan-2026)
+https://www.ijg.org/files/jpegsrc.v10.tar.gz
+SHA-256 8b9eaa13242690ebd03e1728ab1edf97a81a78ed6e83624d493655f31ac95ab5
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libjpeg.so.11.0, libjpeg.so.11
+                                         (brim_libjpeg.sw.lib)
+  /usr/brimbelle/bin/cjpeg, djpeg, jpegtran, rdjpgcom, wrjpgcom
+                                         (brim_libjpeg.sw.eoe)
+  /usr/brimbelle/include/jpeglib.h, jconfig.h, jmorecfg.h, jerror.h,
+  lib32/libjpeg.a, libjpeg.so, lib32/pkgconfig/libjpeg.pc
+                                         (brim_libjpeg.sw.hdr)
+  /usr/brimbelle/share/man/man1/cjpeg.1, djpeg.1, jpegtran.1,
+  rdjpgcom.1, wrjpgcom.1                 (brim_libjpeg.man.manpages)
+
+The JPEG library of the Independent JPEG Group, release 10, and its
+programs: cjpeg and djpeg (compress to JPEG and decompress from it: PPM,
+PGM, BMP, GIF, Targa), jpegtran (lossless transforms: rotation, flip,
+crop, progressive), rdjpgcom and wrjpgcom (read and write the comments
+of a JPEG file). Arithmetic coding is built in, both ways; the default
+memory manager is used (all in memory, no temporary files). NetSurf
+uses the library.
+
+IRIX has a libjpeg of its own (/usr/lib32/libjpeg.so, soname
+libjpeg.so, release 6a, with /usr/include/jpeglib.h): it stays as it
+is, and the programs linked with it keep it. A program for this one
+needs its headers, -I/usr/brimbelle/include (or pkg-config libjpeg),
+and not only -L/usr/brimbelle/lib32 -ljpeg: compiled with the headers
+of IRIX and linked with this library, it stops at once with "Wrong JPEG
+library version: library is 100, caller expects 61" (checked).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libjpeg.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libjpeg.build.sh (brim_libjpeg.opt.dist).
+No patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static
+  gmake
+  gmake install DESTDIR=...
+  (cjpeg, djpeg and jpegtran linked again against the staged library)
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+libtool installs wrapper scripts as cjpeg, djpeg and jpegtran on IRIX
+(it cannot relink against a library in DESTDIR): the build script links
+them again, with /usr/brimbelle/lib32 as their only RPATH.
+configure finds plain char unsigned (CHAR_IS_UNSIGNED), as the MIPS ABI
+has it. The compiler gives 5 warnings "An enumerated type is mixed with
+another type" (an int stored in an enum, in djpeg.c, jcmaster.c,
+jdmaster.c, rdgif.c and rdtarga.c), as the code of IJG always did.
+Checked before the build with brimbelle tools/mipspro: no C99
+designated initializers, no "!" on a (bool) cast, no automatic char
+array initialized by a string that begins with NUL, no structure
+assignment through a restrict pointer (bugs 1, 2, 5 and 6).
+
+
+TESTS:
+------
+
+gmake check: passed. djpeg decodes testorig.jpg to PPM, GIF and BMP
+(256 colors), and the progressive testprog.jpg to PPM; cjpeg encodes
+testimg.ppm, baseline, and progressive with optimized Huffman tables;
+jpegtran converts testprog.jpg; all 7 outputs are identical to the
+reference files of IJG.
+
+The build script runs the same 7 conversions again with the installed
+programs and the staged library, with the same result, and wrjpgcom
+and rdjpgcom write and read back a comment. A program compiled with
+these headers creates and destroys a decompressor; compiled with the
+IRIX headers, it gets the version error above.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None besides IRIX (libc). No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+This software is based in part on the work of the Independent JPEG
+Group. It is copyright (C) 1991-2026, Thomas G. Lane, Guido Vollbeding,
+under the IJG license (README, "LEGAL ISSUES").
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+10 / 1       Mattieu (brimbelle)
