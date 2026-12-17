@@ -1,0 +1,29 @@
+l 0755 root sys usr/brimbelle/bin/libpng-config usr/brimbelle/bin/libpng-config brim_libpng.sw.hdr norqs symval(libpng16-config)
+f 0755 root sys usr/brimbelle/bin/libpng16-config usr/brimbelle/bin/libpng16-config brim_libpng.sw.hdr norqs
+f 0755 root sys usr/brimbelle/bin/png-fix-itxt usr/brimbelle/bin/png-fix-itxt brim_libpng.sw.eoe
+f 0755 root sys usr/brimbelle/bin/pngfix usr/brimbelle/bin/pngfix brim_libpng.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_libpng.build.sh usr/brimbelle/dist/brim_libpng.build.sh brim_libpng.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libpng.idb usr/brimbelle/dist/brim_libpng.idb brim_libpng.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libpng.map usr/brimbelle/dist/brim_libpng.map brim_libpng.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libpng.spec usr/brimbelle/dist/brim_libpng.spec brim_libpng.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/libpng16/png.h usr/brimbelle/include/libpng16/png.h brim_libpng.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libpng16/pngconf.h usr/brimbelle/include/libpng16/pngconf.h brim_libpng.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libpng16/pnglibconf.h usr/brimbelle/include/libpng16/pnglibconf.h brim_libpng.sw.hdr norqs
+l 0755 root sys usr/brimbelle/include/png.h usr/brimbelle/include/png.h brim_libpng.sw.hdr norqs symval(libpng16/png.h)
+l 0755 root sys usr/brimbelle/include/pngconf.h usr/brimbelle/include/pngconf.h brim_libpng.sw.hdr norqs symval(libpng16/pngconf.h)
+l 0755 root sys usr/brimbelle/include/pnglibconf.h usr/brimbelle/include/pnglibconf.h brim_libpng.sw.hdr norqs symval(libpng16/pnglibconf.h)
+l 0755 root sys usr/brimbelle/lib32/libpng.a usr/brimbelle/lib32/libpng.a brim_libpng.sw.hdr nostrip norqs symval(libpng16.a)
+l 0755 root sys usr/brimbelle/lib32/libpng.so usr/brimbelle/lib32/libpng.so brim_libpng.sw.hdr symval(libpng16.so)
+l 0755 root sys usr/brimbelle/lib32/libpng.so.16.59 usr/brimbelle/lib32/libpng.so.16.59 brim_libpng.sw.hdr symval(libpng16.so.16.59)
+f 0644 root sys usr/brimbelle/lib32/libpng16.a usr/brimbelle/lib32/libpng16.a brim_libpng.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpng16.so usr/brimbelle/lib32/libpng16.so brim_libpng.sw.hdr symval(libpng16.so.16.59)
+l 0755 root sys usr/brimbelle/lib32/libpng16.so.16 usr/brimbelle/lib32/libpng16.so.16 brim_libpng.sw.lib stripdso symval(libpng16.so.16.59)
+f 0755 root sys usr/brimbelle/lib32/libpng16.so.16.59 usr/brimbelle/lib32/libpng16.so.16.59 brim_libpng.sw.lib stripdso
+l 0755 root sys usr/brimbelle/lib32/pkgconfig/libpng.pc usr/brimbelle/lib32/pkgconfig/libpng.pc brim_libpng.sw.hdr norqs symval(libpng16.pc)
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libpng16.pc usr/brimbelle/lib32/pkgconfig/libpng16.pc brim_libpng.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libpng.txt usr/brimbelle/relnotes/brim_libpng.txt brim_libpng.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man3/libpng.3 usr/brimbelle/share/man/man3/libpng.3 brim_libpng.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/libpngpf.3 usr/brimbelle/share/man/man3/libpngpf.3 brim_libpng.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/png.5 usr/brimbelle/share/man/man5/png.5 brim_libpng.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libpng/libpng-1.6.59-irix.patch usr/brimbelle/src/brim_libpng/libpng-1.6.59-irix.patch brim_libpng.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libpng/libpng-1.6.59.tar.gz usr/brimbelle/src/brim_libpng/libpng-1.6.59.tar.gz brim_libpng.opt.src norqs

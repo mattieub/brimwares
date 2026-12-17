@@ -1,0 +1,61 @@
+diff --git a/scripts/options.awk b/scripts/options.awk
+--- a/scripts/options.awk
++++ b/scripts/options.awk
+@@ -29,9 +29,10 @@
+ # are copied to the preprocessed file).
+ 
+ BEGIN{
+-   out=""                       # intermediate, preprocessed, file
++   # out: given on the command line; the IRIX nawk sets the variables of
++   # the command line before BEGIN: no default may overwrite them here
+    pre=-1                       # preprocess (first line)
+-   version="libpng version unknown" # version information
++   if (version == "") version="libpng version unknown" # version information
+    version_file=""              # where to find the version
+    err=0                        # in-line exit sets this
+    # The following definitions prevent the C preprocessor noticing the lines
+@@ -58,9 +59,9 @@
+    error=start "ERROR:"         # error message, terminate with 'end'
+ 
+    # Variables
+-   deb=0                        # debug - set on command line
+-   everything=""                # do not override defaults
+-   logunsupported=0             # write unsupported options too
++   if (deb == "") deb=0                        # debug - set on command line
++   # everything: do not override defaults (command line)
++   if (logunsupported == "") logunsupported=0 # write unsupported options too
+ 
+    # Precreate arrays
+    # for each option:
+diff --git a/scripts/checksym.awk b/scripts/checksym.awk
+--- a/scripts/checksym.awk
++++ b/scripts/checksym.awk
+@@ -22,8 +22,9 @@
+    lasto = 0        # last ordinal value from png.h
+    mastero = 0      # highest ordinal in master file
+    symbolo = 0      # highest ordinal in png.h
+-   missing = "error"# log an error on missing symbols
+-   of="symbols.new" # default to a fixed name
++   # (the IRIX nawk sets the variables of the command line before BEGIN)
++   if (missing == "") missing = "error" # log an error on missing symbols
++   if (of == "") of="symbols.new" # default to a fixed name
+ }
+ 
+ # Read existing definitions from the master file (the first
+diff --git a/scripts/dfn.awk b/scripts/dfn.awk
+--- a/scripts/dfn.awk
++++ b/scripts/dfn.awk
+@@ -14,10 +14,11 @@
+ # the script will exit with error code 1.
+ 
+ BEGIN{
+-   out="/dev/null"       # as a flag
++   # (the IRIX nawk sets the variables of the command line before BEGIN)
++   if (out == "") out="/dev/null" # as a flag
+    out_count=0           # count of output lines
+    err=0                 # set if an error occurred
+-   sort=0                # sort the output
++   if (sort == "") sort=0                # sort the output
+    array[""]=""
+ }
+ 

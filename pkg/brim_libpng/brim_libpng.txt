@@ -1,0 +1,149 @@
+PACKAGE NAME:
+-------------
+
+brim_libpng
+
+
+SOURCE/VERSION:
+---------------
+
+libpng-1.6.59 / 1
+https://download.sourceforge.net/libpng/libpng-1.6.59.tar.gz
+SHA-256 86a3e4b501f7f50e392c4e456ea158893e9a595b1c63eb88c7bb9f6cf8772dad
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libpng16.so.16.59, libpng16.so.16
+                                         (brim_libpng.sw.lib)
+  /usr/brimbelle/bin/pngfix, png-fix-itxt
+                                         (brim_libpng.sw.eoe)
+  /usr/brimbelle/include/png.h, pngconf.h, pnglibconf.h, libpng16/,
+  lib32/libpng16.a, libpng.a, libpng16.so, libpng.so, libpng.so.16.59,
+  lib32/pkgconfig/libpng16.pc, libpng.pc,
+  bin/libpng16-config, libpng-config     (brim_libpng.sw.hdr)
+  /usr/brimbelle/share/man/man3/libpng.3, libpngpf.3, man5/png.5
+                                         (brim_libpng.man.manpages)
+
+libpng 1.6, the reference library for PNG images, linked with zlib 1.4
+(brim_zlib), and pngfix (checks and repairs PNG files) and png-fix-itxt.
+NetSurf uses it.
+
+IRIX has a libpng of its own (/usr/lib32/libpng.so, soname libpng.so,
+libpng 1.2.8, with /usr/include/png.h): it stays as it is. Programs
+built with -I/usr/brimbelle/include -L/usr/brimbelle/lib32 -lpng (or
+pkg-config libpng) get this one; its soname, libpng16.so.16, is not the
+one of IRIX, and the programs linked with the IRIX library keep it.
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libpng16.pc and libpng-config do not add it. The
+library itself has that RPATH, for libz.so.1.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libpng.build.sh (brim_libpng.opt.dist).
+Patch in /usr/brimbelle/src/brim_libpng (brim_libpng.opt.patches):
+
+  libpng-1.6.59-irix.patch
+      scripts/options.awk, dfn.awk, checksym.awk: the IRIX awk (nawk)
+      sets the variables of its command line (awk -f options.awk
+      out=file ...) before BEGIN, not after it as POSIX awk does, and
+      the defaults that these scripts set in BEGIN overwrote them:
+      configure found awk broken, and pnglibconf.h could not be made.
+      The defaults are now set only when the variable is empty, which
+      changes nothing with a POSIX awk.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  ac_cv_c_restrict=no \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --with-zlib-prefix=/usr/brimbelle
+  gmake
+  gmake install DESTDIR=...
+  (pngfix linked again against the staged library)
+
+ac_cv_c_restrict=no makes the restrict keyword empty in the build of
+libpng (config.h), where png_structrp and png_inforp are restrict
+pointers: MIPSpro -O2 drops a structure assignment through a restrict
+pointer when it is the last store of the function and the structure
+comes from function results (brimbelle tools/mipspro, bug 6). The
+chromaticities of a cHRM chunk were never stored (png_handle_cHRM), and
+png_set_rgb_to_gray used the default coefficients instead of those of
+the image: found by the test pngvalid-transform, bisected to
+pngrutil.c, then to that assignment. The installed pngconf.h has no
+restrict for MIPSpro anyway: programs that use libpng see no change.
+-Wl,-rpath: libtool takes a bare -rpath for its own option, and left
+the library without an RPATH.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+libtool installs a wrapper script as pngfix on IRIX (it cannot relink
+against a library in DESTDIR): the build script links pngfix again,
+with /usr/brimbelle/lib32 as its only RPATH. Then it builds a program
+with the staged library, which reads pngtest.png (91x69) into RGBA,
+writes it, reads it again and compares; pngfix checks the written file.
+No MIPS MSA nor MMI code (they are for little-endian MIPS); no ld
+version script (the IRIX ld has none): the exported symbols are those
+of libpng.sym.
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, and no automatic char array
+initialized by a string that begins with NUL (brimbelle tools/mipspro,
+bugs 1, 2 and 5).
+
+
+TESTS:
+------
+
+gmake check: 36 tests, all passed: pngtest on the test images,
+pnggetset, the 14 pngvalid tests (gamma, transforms, progressive and
+interlaced reading, sizes), the 11 pngstest tests of the simplified API,
+the 7 pngunknown tests and the 2 pngimage tests. The arithmetic of the
+pngvalid tests is checked in floating point, against the accuracy that
+libpng claims.
+
+Before the restrict keyword was made empty, pngvalid-transform failed
+on one value (rgb_to_gray of a 16-bit image with its own cHRM): the
+library built by gcc passed, and so did the MIPSpro build of each file
+of libpng but pngrutil.c.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib (libz.so.1; sw.hdr wants brim_zlib.sw.hdr, for static links).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libpng is (C) the PNG Reference Library Authors, Cosmin Truta, Glenn
+Randers-Pehrson, Andreas Dilger, Guy Eric Schalnat and others, under the
+libpng license (PNG Reference Library License version 2).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.6.59 / 1   Mattieu (brimbelle)

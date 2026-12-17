@@ -1,0 +1,18 @@
+# brim_libpng: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libpng16\.so\.[0-9.]+$	brim_libpng.sw.lib	stripdso
+# development: headers, static library, link-time names, pkg-config,
+# libpng-config
+^usr/brimbelle/lib32/libpng(16)?\.so$	brim_libpng.sw.hdr
+^usr/brimbelle/lib32/libpng\.so\.[0-9.]+$	brim_libpng.sw.hdr
+^usr/brimbelle/lib32/libpng(16)?\.a$	brim_libpng.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libpng.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libpng.sw.hdr	norqs
+^usr/brimbelle/bin/libpng(16)?-config$	brim_libpng.sw.hdr	norqs
+# pngfix, png-fix-itxt
+^usr/brimbelle/bin/png(fix|-fix-itxt)$	brim_libpng.sw.eoe
+^usr/brimbelle/share/man/	brim_libpng.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libpng.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libpng/.*\.patch$	brim_libpng.opt.patches	norqs
+^usr/brimbelle/src/	brim_libpng.opt.src	norqs
+^usr/brimbelle/dist/	brim_libpng.opt.dist	norqs
