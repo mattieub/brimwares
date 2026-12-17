@@ -1,16 +1,22 @@
 #!/usr/bin/perl
-# findrestrictcopy.pl FILE...: assignments of a local structure through a
-# restrict pointer parameter (p->m = x; or *p = x;), which MIPSpro -O2 may
-# drop when it is the last store of the function and x comes from function
-# results (brimbelle tools/mipspro, bug 6). Restrict pointer types made by
+# findrestrictcopy.pl FILE... (or -f LIST): assignments of a local
+# structure through a restrict pointer parameter (p->m = x; or *p = x;),
+# which MIPSpro -O2 may drop when it is the last store of the function and
+# x comes from function results (brimbelle tools/mipspro, bug 6). Restrict pointer types made by
 # typedef (typedef T * restrict name;) count too. Check each hit: the
 # compiler is wrong only in that case, and right if x is a scalar.
 use strict; use warnings;
-my $R = qr/(?:restrict|__restrict__|__restrict|_Restrict|PNG_RESTRICT)/;
+my $R = qr/(?:restrict|__restrict__|__restrict|_Restrict|[A-Z_]+_RESTRICT)/;
 my $scalar = qr/^(?:(?:const|volatile|static|register|unsigned|signed)\s+)*
 	(?:char|short|int|long|float|double|_Bool|bool|size_t|ssize_t|
 	[a-z_0-9]*int[0-9]*_t|png_(?:byte|uint_\d+|int_\d+|fixed_point|size_t)|
 	off_t|time_t)\b/x;
+# -f LIST: the file names are in LIST, one per line (big trees)
+if (@ARGV == 2 && $ARGV[0] eq '-f') {
+	open my $l, '<', $ARGV[1] or die "$ARGV[1]: $!";
+	@ARGV = map { chomp; $_ } <$l>;
+	close $l;
+}
 my (%rtype, %stype);
 # zlib types, often from headers outside the files given
 $stype{$_} = 1 for qw(uInt uLong uLongf Byte Bytef voidp voidpf charf intf);

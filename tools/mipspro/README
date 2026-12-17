@@ -111,7 +111,11 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
                               with p a restrict parameter, restrict
                               pointer types of a typedef included, and x
                               a local of a structure type; give the headers
-                              too)
+                              too; -f LIST reads the file names from LIST)
+   The finder, run on the sources of every brimbelle package (December
+   2026), found nothing else: gnulib's gettimeofday.c (m4, sed, tar) has
+   *tv = otv only where gnulib replaces struct timeval, which it does
+   not on IRIX, and otv is filled through its address there.
 
 check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
