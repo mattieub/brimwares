@@ -90,11 +90,36 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
                               declaration; check each hit: a literal
                               passed to a function is right)
 
+6. A structure assignment through a restrict pointer, at -O2
+
+   p->m = x (or *p = x), where p is a restrict pointer and x an automatic
+   structure whose members were set from function results (or which a
+   function returned: x = f ()), is dropped at -O2 and -O3 when it is
+   the last store of the function: p->m keeps its old value. Right at
+   -O1 and -O0, without restrict, when another store through p follows,
+   when the members come from memory or constants, and when x is filled
+   through its address (f (&x)). The 64 ABI is wrong too.
+   Broke libpng 1.6.59, whose internal png_structrp and png_inforp are
+   restrict pointers when configure finds the restrict keyword
+   (config.h: #define restrict __restrict): png_handle_cHRM never stored
+   the chromaticities, and rgb_to_gray used the default coefficients
+   (pngvalid-transform). brim_libpng configures with ac_cv_c_restrict=no
+   (restrict empty). Do the same for any configure package in which the
+   finder has hits, or compile with restrict empty (or at -O1).
+     restrict-struct-copy.c
+     findrestrictcopy.pl FILE...  finds the candidates (p->m = x or *p = x
+                              with p a restrict parameter, restrict
+                              pointer types of a typedef included, and x
+                              a local of a structure type; give the headers
+                              too)
+
 check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
 notbool prints the expected values next to the results.
 split-struct-arg prints "second" wrong (garbage after 15.) and "direct"
 right. nul-string-init prints the expected bytes next to the results.
+restrict-struct-copy prints "last_copy" wrong (zeros) and the two others
+right.
 
 Also in this directory:
      cyclecounter.c           size and resolution of the IRIX free-running
