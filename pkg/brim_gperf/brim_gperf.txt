@@ -1,0 +1,111 @@
+PACKAGE NAME:
+-------------
+
+brim_gperf
+
+
+SOURCE/VERSION:
+---------------
+
+gperf-3.3 / 1
+https://ftp.gnu.org/gnu/gperf/gperf-3.3.tar.gz
+SHA-256 fd87e0aba7e43ae054837afd6cd4db03a3f2693deb3619085e6ed9d8d9604ad8
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / GCC 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mips4 -mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/gperf               (brim_gperf.sw.eoe)
+  /usr/brimbelle/share/man/man1/gperf.1  (brim_gperf.man.manpages)
+
+GNU gperf generates a perfect hash function, in C or C++, from a list of
+keywords: one lookup finds whether a string is one of them. It is a
+build tool: the libraries of NetSurf need it to build, from libhubbub
+on. IRIX has no gperf.
+
+The manual (gperf.info, gperf.html) is not installed; the man page lists
+the options, and the manual is in the source (doc/), in
+brim_gperf.opt.src.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gperf.build.sh (brim_gperf.opt.dist).
+No patch.
+
+Built with GCC 4.7.4 of brim_gcc, brim_bash and brim_gmake: nothing of
+Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  G=/usr/brimbelle/gcc-4.7/bin
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="$G/gcc -mabi=n32" CXX="$G/g++ -mabi=n32" \
+  CFLAGS="-mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE \
+      -Werror=implicit-function-declaration" \
+  CXXFLAGS="-mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE" \
+  LDFLAGS="-static-libstdc++ -static-libgcc" \
+  bash ./configure --prefix=/usr/brimbelle --disable-dependency-tracking
+  gmake
+  gmake install DESTDIR=...
+
+Not MIPSpro: gperf is written in C++, and every one of its files
+includes headers that gnulib makes (c++defs.h, assert.h), whose macros
+are variadic (#define _GL_FUNCDECL_RPL(func,rettype,parameters,...)).
+MIPSpro 7.4 has variadic macros in c99 mode only, not in CC (CC(1)):
+CC stops at once ("An identifier is expected"). The C part (gnulib) is
+built by gcc too, as configure checks these headers with the C
+compiler. configure adds -std=gnu11 for gcc; g++ compiles C++98.
+-static-libstdc++ -static-libgcc: gperf needs only libc and libm of
+IRIX, no library of brim_gcc (the build script checks it).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh).
+
+
+TESTS:
+------
+
+gmake check: passed. gperf makes lookup functions for the keywords of
+ANSI C, C++, Objective-C, Java, Ada, Modula-2, Modula-3, Pascal and
+Chill, case-insensitive SMTP keywords, charset and language names (in
+UTF-8 and UCS-2), permutation cases and 5000 keys; test programs are
+compiled from its output (by gcc and g++) and look up every keyword, and
+24 outputs are compared with the reference files of gperf.
+
+The build script also generates a lookup function for if, else, while,
+for and return with the installed gperf, compiles it with MIPSpro c99,
+and checks that the five keywords are found and goto, elsewhere and the
+empty string are not.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None besides IRIX (libc, libm). brim_gcc is needed to build it, not to
+run it. No Nekoware nor freeware package is needed to install or run
+it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+gperf is (C) the Free Software Foundation, Inc., under the GNU General
+Public License version 3 or later. The code it generates is not under
+the GPL: it has the license of its input (manual, "The Copyright of the
+Output").
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.3 / 1      Mattieu (brimbelle)

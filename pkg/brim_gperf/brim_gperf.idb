@@ -1,0 +1,8 @@
+f 0755 root sys usr/brimbelle/bin/gperf usr/brimbelle/bin/gperf brim_gperf.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_gperf.build.sh usr/brimbelle/dist/brim_gperf.build.sh brim_gperf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gperf.idb usr/brimbelle/dist/brim_gperf.idb brim_gperf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gperf.map usr/brimbelle/dist/brim_gperf.map brim_gperf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gperf.spec usr/brimbelle/dist/brim_gperf.spec brim_gperf.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_gperf.txt usr/brimbelle/relnotes/brim_gperf.txt brim_gperf.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gperf.1 usr/brimbelle/share/man/man1/gperf.1 brim_gperf.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_gperf/gperf-3.3.tar.gz usr/brimbelle/src/brim_gperf/gperf-3.3.tar.gz brim_gperf.opt.src norqs
