@@ -1,0 +1,22 @@
+f 0755 root sys usr/brimbelle/bin/netsurf-fb usr/brimbelle/bin/netsurf-fb brim_netsurf.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_netsurf.build.sh usr/brimbelle/dist/brim_netsurf.build.sh brim_netsurf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_netsurf.idb usr/brimbelle/dist/brim_netsurf.idb brim_netsurf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_netsurf.map usr/brimbelle/dist/brim_netsurf.map brim_netsurf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_netsurf.spec usr/brimbelle/dist/brim_netsurf.spec brim_netsurf.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_netsurf.txt usr/brimbelle/relnotes/brim_netsurf.txt brim_netsurf.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/netsurf-fb.1 usr/brimbelle/share/man/man1/netsurf-fb.1 brim_netsurf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/netsurf/Messages usr/brimbelle/share/netsurf/Messages brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/adblock.css usr/brimbelle/share/netsurf/adblock.css brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/credits.html usr/brimbelle/share/netsurf/credits.html brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/default.css usr/brimbelle/share/netsurf/default.css brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/internal.css usr/brimbelle/share/netsurf/internal.css brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/licence.html usr/brimbelle/share/netsurf/licence.html brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/netsurf.png usr/brimbelle/share/netsurf/netsurf.png brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/quirks.css usr/brimbelle/share/netsurf/quirks.css brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/netsurf/welcome.html usr/brimbelle/share/netsurf/welcome.html brim_netsurf.sw.eoe norqs
+f 0644 root sys usr/brimbelle/src/brim_netsurf/mkfti.py usr/brimbelle/src/brim_netsurf/mkfti.py brim_netsurf.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_netsurf/netsurf-all-3.11-irix.patch usr/brimbelle/src/brim_netsurf/netsurf-all-3.11-irix.patch brim_netsurf.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_netsurf/netsurf-all-3.11.tar.gz usr/brimbelle/src/brim_netsurf/netsurf-all-3.11.tar.gz brim_netsurf.opt.src norqs
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf brim_netsurf.sw.desktop symval(../../../../../../brimbelle/bin/netsurf-fb)
+f 0644 root sys usr/lib/filetype/install/iconlib/netsurf.fti usr/lib/filetype/install/iconlib/netsurf.fti brim_netsurf.sw.desktop norqs
+f 0644 root sys usr/lib/filetype/install/netsurf.ftr usr/lib/filetype/install/netsurf.ftr brim_netsurf.sw.desktop norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")

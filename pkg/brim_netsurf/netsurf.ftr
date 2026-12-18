@@ -1,0 +1,17 @@
+# NetSurf (framebuffer frontend, SDL surface): file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/netsurf.fti (brim_netsurf).
+
+TYPE NetSurfExecutable
+    MATCH       glob("netsurf-fb") || glob("NetSurf");
+    LEGEND      NetSurf web browser
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER -f sdl
+    CMD ALTOPEN $LEADER -f sdl
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/netsurf.fti");
+    }

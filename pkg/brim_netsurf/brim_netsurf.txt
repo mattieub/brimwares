@@ -1,0 +1,259 @@
+PACKAGE NAME:
+-------------
+
+brim_netsurf
+
+
+SOURCE/VERSION:
+---------------
+
+netsurf-all-3.11 / 1 (NetSurf 3.11 with its libraries and buildsystem)
+https://download.netsurf-browser.org/netsurf/releases/source-full/
+    netsurf-all-3.11.tar.gz
+SHA-256 4dea880ff3c2f698bfd62c982b259340f9abcd7f67e6c8eb2b32c61f71644b7b
+(no checksum is published next to the archive)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / GCC 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mips4 -mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/netsurf-fb          (brim_netsurf.sw.eoe)
+  /usr/brimbelle/share/netsurf/          (brim_netsurf.sw.eoe)
+  /usr/lib/filetype/install/netsurf.ftr,
+  /usr/lib/filetype/install/iconlib/netsurf.fti,
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf
+                                         (brim_netsurf.sw.desktop)
+  /usr/brimbelle/share/man/man1/netsurf-fb.1
+                                         (brim_netsurf.man.manpages)
+
+NetSurf, a small web browser with its own engine (HTML, CSS, PNG, JPEG,
+GIF, BMP and SVG images, HTTPS through libcurl and LibreSSL), with its
+framebuffer frontend drawn in an SDL 1.2 window
+(brim_sdl12compat) under X. The libraries of NetSurf (libcss, libdom,
+libhubbub, libnsfb, libsvgtiny...) are linked into netsurf-fb.
+
+From a winterm, or the NetSurf icon of the Applications page of the
+Icon Catalog:
+
+  netsurf-fb [-f sdl] [-w WIDTH] [-h HEIGHT] [-b BPP] [URL]
+
+Only these short options: IRIX has no getopt_long, the patch puts
+getopt in its place. The options of NetSurf itself are given as
+--NAME=VALUE (see netsurf-fb(1): --http_proxy_host, --font_size...), or
+one per line, NAME:VALUE, in ~/.netsurf/Choices. The resources are
+looked for in ~/.netsurf/, then $NETSURFRES, then
+/usr/brimbelle/share/netsurf.
+
+JavaScript (Duktape, ECMAScript 5.1 and a part of the DOM) is built in
+but off, as upstream ships it: NetSurf finds it experimental. To turn it
+on, add the line "enable_javascript:1" to ~/.netsurf/Choices, or run
+netsurf-fb --enable_javascript=1 URL; about:config shows the value.
+
+Downloads: Shift+click on a link. The address bar then proposes a path:
+Return accepts it (a file, a directory, ~ and relative paths work), and
+an address typed there (with ://) goes to it instead. The file is
+written as NAME.part, renamed at the end, never over an existing file
+(NAME-1.EXT). The directory proposed is $NETSURF_DOWNLOAD_DIR, else the
+last one chosen, else ~/Downloads if it exists, else $HOME, else /tmp.
+Stop cancels the downloads in progress.
+
+The icon: the file type rule (netsurf.ftr) and its badge (netsurf.fti,
+the globe of the NetSurf logo) of Mattieu, and a link to netsurf-fb in
+the Applications page of the Icon Catalog; opening it runs
+netsurf-fb -f sdl. The installation compiles the desktop database again
+(make -u in /usr/lib/filetype, an exitop of netsurf.ftr); the desktop
+shows the new icon after "/usr/lib/desktop/telldesktop quit", or a new
+login. After a removal, run "make -u" in /usr/lib/filetype (as root).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_netsurf.build.sh (brim_netsurf.opt.dist).
+Patch in /usr/brimbelle/src/brim_netsurf (brim_netsurf.opt.patches),
+the IRIX port of Mattieu (made with gcc 4.7 for /usr/local), with two
+additions for brimbelle:
+
+  netsurf-all-3.11-irix.patch
+    Build:
+      netsurf/Makefile.config (new): Duktape, SVG, OpenSSL (LibreSSL) on,
+        libnslog off; -liconv; -include irix/c99_snprintf.h (with
+        $(CURDIR), not an absolute path); -Wno-error=cpp (brimbelle:
+        jpeg.c warns "#warning Using libjpeg (libjpeg-turbo is
+        recommended)", and the monkey frontend builds with -Werror; the
+        IJG libjpeg is the one meant here).
+      Makefiles of nsgenbind, libnsutils, libnsfb and of the framebuffer
+        and monkey frontends: no -D_POSIX_C_SOURCE nor -D_XOPEN_SOURCE,
+        which hide the SGI interfaces (scandir, strcasecmp...).
+      framebuffer Makefile: -all/-notall, the ld32 names of
+        --whole-archive (or no libnsfb surface is linked in).
+      libnsfb.pc: -lX11 after -lnsfb (ld32 reads the libraries in
+        order).
+    The IRIX C library:
+      irix/c99_snprintf.h (new): C99 snprintf and vsnprintf; those of
+        IRIX return -1 for snprintf(NULL, 0, ...) (a broken User-Agent,
+        and HTTP 400).
+      PRIsizet and PRIssizet "u" and "d" in n32, %zu and %zd replaced
+        (layout_flex.c, clipboard.c, convert_font.c): the printf of IRIX
+        loops forever on %zu.
+      utils/config.h: no strndup, strcasestr, strchrnul, dirfd, unlinkat
+        nor fstatat on IRIX (_GNU_SOURCE, from sdl.pc, made NetSurf
+        believe in a glibc); nsgenbind: strndup (src/irix_compat.h, new).
+      getline (split-messages.c) and getopt_long (tools/
+        irix_getopt_long.h, new: getopt, short options) are missing.
+      file.c: the comparison function of scandir has no const on IRIX.
+      curl.c, certificate.c: the OpenSSL 1.0 code only for LibreSSL
+        before 3.5 (LibreSSL 4 has opaque structures and the 1.1 API).
+      libnsutils time.c: clock_gettime(CLOCK_SGI_CYCLE), a 64-bit
+        hardware counter (no CLOCK_MONOTONIC on IRIX).
+      desktop/netsurf.c: setlocale(LC_NUMERIC, "C") after
+        setlocale(LC_ALL, ""): with LANG=fr, strtod wants a comma, and
+        the decimals of SVG were cut.
+    Big-endian and the SDL visual (XBGR):
+      convert_image.c: the toolbar icons written A,B,G,R (they were
+        cyan), in an aligned array; gui.c: bitmaps in ABGR8888, as
+        libnsfb reads them; libnsfb plot.h: <sys/endian.h>, no
+        NSFB_BE_BYTE_ORDER; libnsfb sdl.c: the real format of the
+        surface read again after SDL_SetVideoMode (red and blue swapped
+        after a resize).
+    The framebuffer frontend:
+      the default surface is any surface, not the RAM one (upstream
+        bug: no window, 100% CPU, without -f sdl); the window title is
+        the page title, in Latin-1 (brimbelle: the title of an X window
+        is in the encoding of the locale, and a UTF-8 title came out
+        garbled; the euro sign becomes EUR, a dash -); window resizes
+        found under 4Dwm (SDL 1.2 loses some SDL_VIDEORESIZE: the real
+        size of the X window is read);
+        no new surface for a resize to the same size; the scroll bounds
+        applied again (a picture smaller than the view was drawn at the
+        bottom right); text widget: selection (drag, double click,
+        Shift with the keys, Ctrl+A), Ctrl+C, X and V, Delete, UTF-8
+        input; characters from SDL (SDL_EnableUNICODE), so the AZERTY
+        layout works, and the euro sign (brimbelle: U+20AC, out of
+        Latin-1, goes from libnsfb sdl.c to fbtk event.c as the key
+        NSFB_KEY_EURO); the pointer grabbed by a text selection, and not
+        held in place over text and scroll bars; Shift and Ctrl tracked
+        for the mouse clicks (Shift+click: download); downloads
+        (download.c, new, see above: upstream had none, and a transfer
+        still running at exit hit an assert in llcache).
+      fbpath.c (new): a path rasteriser (Bezier curves, nonzero and
+        evenodd filling, opacity, strokes with round joins, 4x
+        anti-aliasing): upstream draws no path in the framebuffer, so no
+        SVG was shown.
+      fbtk.h: the declaration of fbtk_get_modifiers (brimbelle: missing
+        from the patch, an implicit declaration in gui.c).
+    SVG: libsvgtiny reads fill-rule, fill-opacity, stroke-opacity and
+      opacity (attributes and style=""), plot_style.h and svg.c pass
+      them to the plotters; svg.c makes a new diagram before each parse
+      (upstream bug: each reformat doubled the shapes drawn).
+
+Built with GCC 4.7.4 of brim_gcc, brim_bash, brim_gmake, brim_perl,
+brim_bison, brim_flex, brim_m4 and brim_gperf: nothing of Nekoware or
+freeware is used to build it. The patch is applied by the patch of IRIX;
+install-sh (from the m4 source) stands in for GNU install.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_SOURCE \
+      -D_SGI_MP_SOURCE -Werror=implicit-function-declaration \
+      -I$I/include -I/usr/brimbelle/include"
+  LDFLAGS="-mabi=n32 -L$I/lib -L/usr/brimbelle/lib32 \
+      -Wl,-rpath,/usr/brimbelle/lib32"
+  PKG_CONFIG_PATH=$I/lib/pkgconfig:/usr/brimbelle/lib32/pkgconfig
+  M="gmake INSTALL=.../install-sh CC=gcc BUILD_CC=gcc \
+      BUILD=mips-sgi-irix6.5 HOST=mips-sgi-irix6.5"
+  $M -C buildsystem install PREFIX=$I
+  for each of libwapcaplet libparserutils libhubbub libdom libcss
+      libnsbmp libnsgif libnsutils libutf8proc libnspsl libsvgtiny
+      libnsfb nsgenbind: $M -C ... PREFIX=$I; $M -C ... PREFIX=$I install
+  cd netsurf
+  $M TARGET=monkey PREFIX=/usr/brimbelle
+  $M TARGET=framebuffer PREFIX=/usr/brimbelle
+  $M TARGET=framebuffer PREFIX=/usr/brimbelle DESTDIR=... install
+
+$I is a private prefix in the build tree: the libraries are static and
+nothing of them is installed. libnslog is left out. CFLAGS and LDFLAGS
+are given in the environment, as the NetSurf makefiles add to them.
+-D_SGI_SOURCE: the SGI and BSD interfaces, which -std=c99 hides.
+-D_SGI_MP_SOURCE makes errno (*__oserror()): libcurl and LibreSSL bring
+libpthread (the build script checks it with tools/errnocheck.sh).
+The build script checks that libparserutils uses GNU libiconv (the
+iconv of the IRIX libc knows neither ISO-8859-1 nor WINDOWS-1252) and
+that libnsfb has its SDL surface, as in the notes of Mattieu. The libnsfb
+surface is SDL 1.2 from brim_sdl12compat, on SDL2 (brim_sdl2): the
+patch was made with the SDL 1.2.15 of Nekoware; sdl12-compat has
+SDL_GetWMInfo, whose wmwindow is the SDL2 window itself.
+
+
+TESTS:
+------
+
+NetSurf has no test suite for the browser. The build script builds the
+monkey frontend (no display, driven on its standard input) and loads
+pages of a small HTTP server on 127.0.0.1 with it: the title of the page
+is read, the User-Agent sent is "Mozilla/5.0 (IRIX64) NetSurf/3.11"
+(the C99 snprintf at work), a page whose title comes from a script
+(document.write) has no title by default and gets it with
+--enable_javascript=1. All passed.
+
+By hand, monkey loaded https://www.netsurf-browser.org/: "NetSurf Web
+Browser", status SECURE (certificates of brim_libressl).
+
+On the screen of an Octane (R12000 400 MHz, VPro), netsurf-fb in a
+1024x768 window, with the test builds of brim_sdl12compat 1.2.78-2 and
+brim_sdl2 2.32.8-3, on pages of the same local server:
+
+- a page with text, colours and PNG, JPEG, GIF and SVG images (a frame
+  with an evenodd hole, a disc at 50% opacity, a curve): all shown
+  right;
+- the page title in the window title, with accents and a dash;
+- on a German QWERTZ keyboard, typed in a form field: adiaeresis,
+  odiaeresis, udiaeresis, ssharp, Adiaeresis, the euro sign (AltGr+E),
+  and e acute, a grave, o circumflex through the dead keys;
+- the mouse pointer, which NetSurf draws itself, follows the mouse
+  smoothly (with brim_sdl12compat 1.2.78-1, every update of the
+  window took 125 ms, 22 ms with 1.2.78-2: see its release notes);
+  scrolling, resizing the window and uncovering it redraw it right.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_curl, brim_libressl, brim_zlib, brim_libiconv, brim_expat,
+brim_libpng, brim_libjpeg and brim_sdl12compat 1.2.78-2 (with brim_sdl2
+2.32.8-3, for the dead keys and the euro sign), and X11 of IRIX. No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Known limits, from the port of Mattieu: SVG radial gradients,
+stop-opacity and spreadMethod are not drawn (libsvgtiny), the opacity
+of a group is applied to each shape, line caps are always "butt" and
+joins always round; JavaScript is ECMAScript 5.1 with a part of the DOM
+APIs (document.title cannot be set, for one). netsurf-fb -v gives no
+log (libnslog is not built). A "Bus error" was seen once while loading
+https://www.netsurf-browser.org/, and a "Connection timed out" once at
+the first load, neither seen again: if it happens, run
+"limit coredumpsize unlimited" (csh) and send the output of
+"dbx /usr/brimbelle/bin/netsurf-fb core" and "where".
+
+NetSurf is (C) the NetSurf developers, under the GNU General Public
+License version 2; its libraries (libutf8proc included) are under the
+MIT license; Duktape is (C) the Duktape authors, MIT license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.11 / 1     Mattieu (brimbelle)

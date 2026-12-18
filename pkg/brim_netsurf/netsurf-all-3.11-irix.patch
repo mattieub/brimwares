@@ -1,0 +1,3555 @@
+--- a/libnsfb/libnsfb.pc.in
++++ b/libnsfb/libnsfb.pc.in
+@@ -7,5 +7,5 @@
+ Description: Provides framebuffer access for netsurf.
+ Version: VERSION
+ REQUIRED
+-Libs: -L${libdir} -lnsfb
++Libs: -L${libdir} -lnsfb -lX11
+ Cflags: -I${includedir}
+--- a/libnsfb/Makefile
++++ b/libnsfb/Makefile
+@@ -29,7 +29,7 @@
+ # would like these flags but gcc earlier than 4.4 fail
+ #-pedantic -Wno-overlength-strings # For nsglobe.c
+ 
+-CFLAGS := -D_BSD_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L \
++CFLAGS := -D_BSD_SOURCE -D_DEFAULT_SOURCE \
+ 	-I$(CURDIR)/include/ -I$(CURDIR)/src \
+ 	$(WARNFLAGS) $(CFLAGS)
+ # Cope with gcc 2
+--- a/libnsfb/src/plot.h
++++ b/libnsfb/src/plot.h
+@@ -46,7 +46,12 @@
+         #error "Endian determination failed"
+     #endif
+ #else
+-    #include <endian.h>
++    #if defined(__sgi)
++        #include <standards.h>
++        #include <sys/endian.h>
++    #else
++        #include <endian.h>
++    #endif
+     #if defined(__BYTE_ORDER__)
+         #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+             #define NSFB_BE_BYTE_ORDER
+@@ -62,6 +67,12 @@
+     #else
+         #error "Endian determination failed"
+     #endif
++#endif
++
++#if defined(__sgi)
++/* IRIX + SDL : les masques SDL décrivent la valeur 32 bits, pas
++ * l ordre des octets en mémoire ; pas de conversion big-endian. */
++#undef NSFB_BE_BYTE_ORDER
+ #endif
+ 
+ /** Clears plotting area to a flat colour (if needed)
+--- a/libnsfb/src/surface/sdl.c
++++ b/libnsfb/src/surface/sdl.c
+@@ -21,6 +21,33 @@
+ #include "plot.h"
+ #include "cursor.h"
+ 
++#ifdef SDL_VIDEO_DRIVER_X11
++#include <SDL/SDL_syswm.h>
++
++/* Taille reelle de la fenetre X gérée par le gestionnaire de fenetres. */
++static bool sdl_x11_size(int *w, int *h)
++{
++    SDL_SysWMinfo info;
++    XWindowAttributes attr;
++    Status ok;
++
++    SDL_VERSION(&info.version);
++    if ((SDL_GetWMInfo(&info) <= 0) || (info.subsystem != SDL_SYSWM_X11))
++        return false;
++
++    info.info.x11.lock_func();
++    ok = XGetWindowAttributes(info.info.x11.display,
++                              info.info.x11.wmwindow, &attr);
++    info.info.x11.unlock_func();
++    if (ok == 0)
++        return false;
++
++    *w = attr.width;
++    *h = attr.height;
++    return true;
++}
++#endif
++
+ enum nsfb_key_code_e sdl_nsfb_map[] = {
+     NSFB_KEY_UNKNOWN,
+     NSFB_KEY_UNKNOWN,
+@@ -437,8 +464,25 @@
+         }
+ 
+         nsfb->surface_priv = sdl_screen;
++        SDL_EnableUNICODE(1); /* caractères selon la disposition réelle du clavier */
+         nsfb->ptr = sdl_screen->pixels;
+         nsfb->linelen = sdl_screen->pitch;
++
++        /* Relire le format réel de la nouvelle surface, comme
++         * sdl_initialise() : sinon, au redimensionnement, les fonctions
++         * de dessin sont choisies pour le format passé par l'appelant
++         * (rouge et bleu inversés sur un visuel XBGR). */
++        if (sdl_screen->format->BitsPerPixel == 32) {
++                enum nsfb_format_e fmt;
++
++                fmt = (sdl_screen->format->Rshift == 0) ?
++                        NSFB_FMT_XBGR8888 : NSFB_FMT_XRGB8888;
++                if (fmt != nsfb->format) {
++                        nsfb->format = fmt;
++                        select_plotters(nsfb);
++                        nsfb->plotter_fns->copy = sdlcopy;
++                }
++        }
+     }
+ 
+     return 0;
+@@ -500,6 +544,7 @@
+     }
+ 
+     nsfb->surface_priv = sdl_screen;
++    SDL_EnableUNICODE(1); /* caractères selon la disposition réelle du clavier */
+ 
+     if (nsfb->bpp == 8) {
+         nsfb_palette_new(&nsfb->palette, nsfb->width);
+@@ -570,10 +615,32 @@
+ 
+     event->type = NSFB_EVENT_NONE;
+ 
++#ifdef SDL_VIDEO_DRIVER_X11
++    /* Sous 4Dwm, SDL 1.2 perd une partie des SDL_VIDEORESIZE. A chaque
++     * SDL_ACTIVEEVENT (bord de fenetre saisi ou relache), on compare la
++     * taille reelle de la fenetre X a celle de la surface. */
++    if (sdlevent.type == SDL_ACTIVEEVENT) {
++        int ww, wh;
++
++        if (sdl_x11_size(&ww, &wh) &&
++            ((ww != nsfb->width) || (wh != nsfb->height))) {
++            event->type = NSFB_EVENT_RESIZE;
++            event->value.resize.w = ww;
++            event->value.resize.h = wh;
++            return true;
++        }
++    }
++#endif
++
+     switch (sdlevent.type) {
+     case SDL_KEYDOWN:
+ 	event->type = NSFB_EVENT_KEY_DOWN;
+ 	event->value.keycode = sdl_nsfb_map[sdlevent.key.keysym.sym];
++    /* disposition réelle du clavier : caractère imprimable traduit par SDL */
++    if (((sdlevent.key.keysym.unicode >= 0x20) && (sdlevent.key.keysym.unicode < 0x7f)) || ((sdlevent.key.keysym.unicode >= 0xa0) && (sdlevent.key.keysym.unicode <= 0xff))) event->value.keycode = sdlevent.key.keysym.unicode;
++    /* the euro sign (U+20AC, AltGr+E with brim_sdl2 on IRIX) is out of
++     * Latin-1: it goes as the NSFB_KEY_EURO key */
++    else if (sdlevent.key.keysym.unicode == 0x20ac) event->value.keycode = NSFB_KEY_EURO;
+ 	break;
+ 
+     case SDL_KEYUP:
+--- a/libnsutils/Makefile
++++ b/libnsutils/Makefile
+@@ -31,7 +31,7 @@
+   # __inline__ is a GCCism
+   CFLAGS := $(CFLAGS) -Dinline="__inline__"
+ endif
+-CFLAGS := $(CFLAGS) -D_POSIX_C_SOURCE=200809L
++#CFLAGS := $(CFLAGS) -D_POSIX_C_SOURCE=200809L
+ 
+ REQUIRED_LIBS := nsutils
+ 
+--- a/libnsutils/src/time.c
++++ b/libnsutils/src/time.c
+@@ -18,6 +18,8 @@
+ 
+ #if (defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && (defined _POSIX_MONOTONIC_CLOCK)) || defined(__OpenBSD__)
+ #include <time.h>
++#elif defined(__sgi)
++#include <time.h>
+ #elif defined(__riscos)
+ #include <oslib/os.h>
+ #elif defined(__MACH__) && defined(__APPLE__)
+@@ -46,6 +48,12 @@
+ 
+     clock_gettime(CLOCK_MONOTONIC, &tp);
+     current = (tp.tv_sec * 1000) + (tp.tv_nsec / 1000000);
++#elif defined(__sgi)
++    struct timespec tp;
++
++    /* IRIX : compteur de cycles matériel (64 bits sur l'IP30), insensible aux réglages d'horloge */
++    clock_gettime(CLOCK_SGI_CYCLE, &tp);
++    current = ((uint64_t)tp.tv_sec * 1000) + (tp.tv_nsec / 1000000);
+ #elif defined(__riscos)
+     os_t time;
+ 
+--- a/libsvgtiny/include/svgtiny.h
++++ b/libsvgtiny/include/svgtiny.h
+@@ -30,6 +30,10 @@
+ 	svgtiny_colour fill;
+ 	svgtiny_colour stroke;
+ 	int stroke_width;
++	/* port IRIX : règle de remplissage et opacités (0..1, opacity incluse) */
++	int fill_evenodd;
++	float fill_opacity;
++	float stroke_opacity;
+ };
+ 
+ struct svgtiny_diagram {
+--- a/libsvgtiny/src/svgtiny.c
++++ b/libsvgtiny/src/svgtiny.c
+@@ -20,6 +20,48 @@
+ #include "svgtiny.h"
+ #include "svgtiny_internal.h"
+ 
++/* port IRIX : valeur d'opacité (nombre ou pourcentage), bornée à 0..1 */
++static float svgtiny_irix_opacity(const char *s, size_t len, float dflt)
++{
++	char buf[32];
++	char *end;
++	double v;
++
++	while ((len > 0) && (*s == ' ')) {
++		s++;
++		len--;
++	}
++	if (len >= sizeof(buf))
++		len = sizeof(buf) - 1;
++	memcpy(buf, s, len);
++	buf[len] = '\0';
++
++	v = strtod(buf, &end);
++	if (end == buf)
++		return dflt;	/* inherit, valeur invalide... */
++	if (*end == '%')
++		v /= 100.0;
++	if (v < 0.0)
++		v = 0.0;
++	if (v > 1.0)
++		v = 1.0;
++	return (float) v;
++}
++
++/* port IRIX : fill-rule ; 1 = evenodd, 0 = nonzero */
++static int svgtiny_irix_fill_rule(const char *s, size_t len, int dflt)
++{
++	while ((len > 0) && (*s == ' ')) {
++		s++;
++		len--;
++	}
++	if ((len >= 7) && (strncmp(s, "evenodd", 7) == 0))
++		return 1;
++	if ((len >= 7) && (strncmp(s, "nonzero", 7) == 0))
++		return 0;
++	return dflt;
++}
++
+ /* Source file generated by `gperf`. */
+ #include "autogenerated_colors.c"
+ 
+@@ -723,6 +765,10 @@
+ 	state.fill = 0x000000;
+ 	state.stroke = svgtiny_TRANSPARENT;
+ 	state.stroke_width = 1;
++	state.fill_rule_evenodd = 0;
++	state.fill_opacity = 1;
++	state.stroke_opacity = 1;
++	state.opacity = 1;
+ 
+ 	/* parse tree */
+ 	code = svgtiny_parse_svg(svg, state);
+@@ -1867,6 +1913,37 @@
+ 	dom_string *attr;
+ 	dom_exception exc;
+ 
++	/* port IRIX : fill-rule et opacités en attributs */
++	exc = dom_element_get_attribute(node, state->interned_fill_rule, &attr);
++	if (exc == DOM_NO_ERR && attr != NULL) {
++		state->fill_rule_evenodd = svgtiny_irix_fill_rule(
++				dom_string_data(attr),
++				dom_string_byte_length(attr),
++				state->fill_rule_evenodd);
++		dom_string_unref(attr);
++	}
++
++	exc = dom_element_get_attribute(node, state->interned_fill_opacity, &attr);
++	if (exc == DOM_NO_ERR && attr != NULL) {
++		state->fill_opacity = svgtiny_irix_opacity(dom_string_data(attr),
++				dom_string_byte_length(attr), state->fill_opacity);
++		dom_string_unref(attr);
++	}
++
++	exc = dom_element_get_attribute(node, state->interned_stroke_opacity, &attr);
++	if (exc == DOM_NO_ERR && attr != NULL) {
++		state->stroke_opacity = svgtiny_irix_opacity(dom_string_data(attr),
++				dom_string_byte_length(attr), state->stroke_opacity);
++		dom_string_unref(attr);
++	}
++
++	exc = dom_element_get_attribute(node, state->interned_opacity, &attr);
++	if (exc == DOM_NO_ERR && attr != NULL) {
++		state->opacity *= svgtiny_irix_opacity(dom_string_data(attr),
++				dom_string_byte_length(attr), 1);
++		dom_string_unref(attr);
++	}
++
+ 	exc = dom_element_get_attribute(node, state->interned_fill, &attr);
+ 	if (exc == DOM_NO_ERR && attr != NULL) {
+ 		svgtiny_parse_color(attr, &state->fill, &state->fill_grad, state);
+@@ -1892,6 +1969,31 @@
+ 				      dom_string_byte_length(attr));
+ 		const char *s;
+ 		char *value;
++
++		/* port IRIX : fill-rule et opacités dans style="" */
++		if ((s = strstr(style, "fill-rule:"))) {
++			s += 10;
++			state->fill_rule_evenodd = svgtiny_irix_fill_rule(s,
++					strcspn(s, ";"), state->fill_rule_evenodd);
++		}
++		if ((s = strstr(style, "fill-opacity:"))) {
++			s += 13;
++			state->fill_opacity = svgtiny_irix_opacity(s,
++					strcspn(s, "; "), state->fill_opacity);
++		}
++		if ((s = strstr(style, "stroke-opacity:"))) {
++			s += 15;
++			state->stroke_opacity = svgtiny_irix_opacity(s,
++					strcspn(s, "; "), state->stroke_opacity);
++		}
++		/* "opacity:" seul, pas la fin de fill-/stroke-/stop-opacity: */
++		for (s = style; (s = strstr(s, "opacity:")) != NULL; s += 8) {
++			if ((s == style) || (s[-1] == ';') || (s[-1] == ' ')) {
++				state->opacity *= svgtiny_irix_opacity(s + 8,
++						strcspn(s + 8, ";"), 1);
++				break;
++			}
++		}
+ 		if ((s = strstr(style, "fill:"))) {
+ 			s += 5;
+ 			while (*s == ' ')
+@@ -2179,6 +2281,9 @@
+ 	shape->text = 0;
+ 	shape->fill = state->fill;
+ 	shape->stroke = state->stroke;
++	shape->fill_evenodd = state->fill_rule_evenodd;
++	shape->fill_opacity = state->fill_opacity * state->opacity;
++	shape->stroke_opacity = state->stroke_opacity * state->opacity;
+ 	shape->stroke_width = lroundf((float) state->stroke_width *
+ 			(state->ctm.a + state->ctm.d) / 2.0);
+ 	if (0 < state->stroke_width && shape->stroke_width == 0)
+--- a/libsvgtiny/src/svgtiny_internal.h
++++ b/libsvgtiny/src/svgtiny_internal.h
+@@ -52,6 +52,12 @@
+ 	svgtiny_colour fill;
+ 	svgtiny_colour stroke;
+ 	int stroke_width;
++	/* port IRIX : fill-rule, fill-opacity, stroke-opacity ; opacity est
++	 * multipliée le long de l'arbre (approximation de l'opacité de groupe) */
++	int fill_rule_evenodd;
++	float fill_opacity;
++	float stroke_opacity;
++	float opacity;
+ 
+ 	/* gradients */
+ 	struct svgtiny_parse_state_gradient fill_grad;
+--- a/libsvgtiny/src/svgtiny_strings.h
++++ b/libsvgtiny/src/svgtiny_strings.h
+@@ -50,6 +50,10 @@
+ SVGTINY_STRING_ACTION(gradientTransform)
+ SVGTINY_STRING_ACTION(userSpaceOnUse)
+ SVGTINY_STRING_ACTION2(stroke_width,stroke-width)
++SVGTINY_STRING_ACTION2(fill_rule,fill-rule)
++SVGTINY_STRING_ACTION2(fill_opacity,fill-opacity)
++SVGTINY_STRING_ACTION2(stroke_opacity,stroke-opacity)
++SVGTINY_STRING_ACTION(opacity)
+ SVGTINY_STRING_ACTION2(stop_color,stop-color)
+ SVGTINY_STRING_ACTION2(zero_percent,0%)
+ SVGTINY_STRING_ACTION2(hundred_percent,100%)
+--- a/netsurf/content/fetchers/about/certificate.c
++++ b/netsurf/content/fetchers/about/certificate.c
+@@ -137,10 +137,10 @@
+ /* OpenSSL 1.0.x, 1.0.2, 1.1.0 and 1.1.1 API all changed
+  * LibreSSL declares its OpenSSL version as 2.1 but only supports 1.0.x API
+  */
+-#if (defined(LIBRESSL_VERSION_NUMBER) || (OPENSSL_VERSION_NUMBER < 0x1010000fL))
++#if ((defined(LIBRESSL_VERSION_NUMBER) && (LIBRESSL_VERSION_NUMBER < 0x3050000fL)) || (OPENSSL_VERSION_NUMBER < 0x1010000fL))
+ /* 1.0.x */
+ 
+-#if (defined(LIBRESSL_VERSION_NUMBER) || (OPENSSL_VERSION_NUMBER < 0x1000200fL))
++#if ((defined(LIBRESSL_VERSION_NUMBER) && (LIBRESSL_VERSION_NUMBER < 0x3050000fL)) || (OPENSSL_VERSION_NUMBER < 0x1000200fL))
+ /* pre 1.0.2 */
+ static int ns_X509_get_signature_nid(X509 *cert)
+ {
+--- a/netsurf/content/fetchers/curl.c
++++ b/netsurf/content/fetchers/curl.c
+@@ -98,7 +98,7 @@
+ /* OpenSSL 1.0.x to 1.1.0 certificate reference counting changed
+  * LibreSSL declares its OpenSSL version as 2.1 but only supports the old way
+  */
+-#if (defined(LIBRESSL_VERSION_NUMBER) || (OPENSSL_VERSION_NUMBER < 0x1010000fL))
++#if ((defined(LIBRESSL_VERSION_NUMBER) && (LIBRESSL_VERSION_NUMBER < 0x3050000fL)) || (OPENSSL_VERSION_NUMBER < 0x1010000fL))
+ static int ns_X509_up_ref(X509 *cert)
+ {
+ 	cert->references++;
+--- a/netsurf/content/fetchers/file/file.c
++++ b/netsurf/content/fetchers/file/file.c
+@@ -666,7 +666,11 @@
+ 	int i; /* directory entry index */
+ 	int n; /* number of directory entries */
+ 
+-	n = scandir(ctx->path, &listing, 0, dir_sort_alpha);
++	n = scandir(ctx->path, &listing, 0,
++#ifdef __sgi
++		(int (*)(dirent_t **, dirent_t **))
++#endif
++		dir_sort_alpha);
+ 	if (n < 0) {
+ 		fetch_file_process_error(ctx,
+ 			fetch_file_errno_to_http_code(errno));
+--- a/netsurf/content/handlers/html/layout_flex.c
++++ b/netsurf/content/handlers/html/layout_flex.c
+@@ -719,7 +719,7 @@
+ 	grow = (line->main_size < available_main);
+ 	initial_free_main = available_main;
+ 
+-	NSLOG(flex, DEEPDEBUG, "box %p: line %zu: first: %zu, count: %zu",
++	NSLOG(flex, DEEPDEBUG, "box %p: line %u: first: %u, count: %u",
+ 			ctx->flex, line - ctx->line.data,
+ 			line->first, line->count);
+ 	NSLOG(flex, DEEPDEBUG, "Line main_size: %i, available_main: %i",
+@@ -911,7 +911,7 @@
+ 		pos += line->count;
+ 
+ 		NSLOG(flex, DEEPDEBUG, "flex-container: %p: "
+-				"fitted: %zu (total: %zu/%zu)",
++				"fitted: %u (total: %u/%u)",
+ 				ctx->flex, line->count,
+ 				pos, ctx->item.count);
+ 
+--- a/netsurf/content/handlers/image/svg.c
++++ b/netsurf/content/handlers/image/svg.c
+@@ -137,6 +137,18 @@
+ 	if (width != svg->current_width || height != svg->current_height) {
+ 		source_data = content__get_source_data(c, &source_size);
+ 
++                /* svgtiny_parse ajoute les formes au diagramme existant :
++                 * repartir d'un diagramme vide, sinon chaque reformatage
++                 * double le nombre de formes dessinées */
++                {
++                        struct svgtiny_diagram *fresh = svgtiny_create();
++
++                        if (fresh != NULL) {
++                                svgtiny_free(svg->diagram);
++                                svg->diagram = fresh;
++                        }
++                }
++
+ 		svgtiny_parse(svg->diagram,
+ 			      (const char *)source_data,
+ 			      source_size,
+@@ -197,6 +209,12 @@
+ 					diagram->shape[i].stroke_width);
+ 			pstyle.stroke_colour = BGR(diagram->shape[i].stroke);
+ 			pstyle.fill_colour = BGR(diagram->shape[i].fill);
++			/* port IRIX : règle de remplissage et opacités */
++			pstyle.fill_evenodd = diagram->shape[i].fill_evenodd;
++			pstyle.fill_transparency = 255 - (int)
++				((diagram->shape[i].fill_opacity * 255) + 0.5f);
++			pstyle.stroke_transparency = 255 - (int)
++				((diagram->shape[i].stroke_opacity * 255) + 0.5f);
+ 			res = ctx->plot->path(ctx,
+ 					&pstyle,
+ 					diagram->shape[i].path,
+--- a/netsurf/desktop/netsurf.c
++++ b/netsurf/desktop/netsurf.c
+@@ -198,6 +198,8 @@
+ 		return ret;
+ 
+ 	setlocale(LC_ALL, "");
++	/* nombres toujours au format C (atof, strtod, printf) */
++	setlocale(LC_NUMERIC, "C");
+ 
+ 	/* initialise the fetchers */
+ 	ret = fetcher_init();
+--- a/netsurf/frontends/framebuffer/clipboard.c
++++ b/netsurf/frontends/framebuffer/clipboard.c
+@@ -53,7 +53,7 @@
+ 
+ 	if (gui_clipboard.length > 0) {
+ 		assert(gui_clipboard.buffer != NULL);
+-		NSLOG(netsurf, INFO, "Pasting %zd bytes: \"%s\"\n",
++		NSLOG(netsurf, INFO, "Pasting %d bytes: \"%s\"\n",
+ 		      gui_clipboard.length, gui_clipboard.buffer);
+ 
+ 		*buffer = malloc(gui_clipboard.length);
+--- a/netsurf/frontends/framebuffer/fbtk/event.c
++++ b/netsurf/frontends/framebuffer/fbtk/event.c
+@@ -40,6 +40,45 @@
+ 
+ #include "widget.h"
+ 
++/* port IRIX : état global de Maj et Ctrl, quel que soit le widget qui a
++ * le focus (les clics de souris en ont besoin, ex. Maj+clic) */
++static fbtk_modifier_type fbtk_mods = FBTK_MOD_CLEAR;
++
++static void
++fbtk_track_modifiers(nsfb_event_t *event)
++{
++	fbtk_modifier_type m;
++
++	switch (event->value.keycode) {
++	case NSFB_KEY_LSHIFT:
++		m = FBTK_MOD_LSHIFT;
++		break;
++	case NSFB_KEY_RSHIFT:
++		m = FBTK_MOD_RSHIFT;
++		break;
++	case NSFB_KEY_LCTRL:
++		m = FBTK_MOD_LCTRL;
++		break;
++	case NSFB_KEY_RCTRL:
++		m = FBTK_MOD_RCTRL;
++		break;
++	default:
++		return;
++	}
++
++	if (event->type == NSFB_EVENT_KEY_DOWN)
++		fbtk_mods |= m;
++	else
++		fbtk_mods &= ~m;
++}
++
++/* exported function documented in fbtk.h */
++fbtk_modifier_type
++fbtk_get_modifiers(void)
++{
++	return fbtk_mods;
++}
++
+ /* exported function documented in fbtk.h */
+ void
+ fbtk_input(fbtk_widget_t *root, nsfb_event_t *event)
+@@ -72,7 +111,12 @@
+ 
+ 	nsfb_cursor_loc_get(root->u.root.fb, &cloc);
+ 
+-	clicked = fbtk_get_widget_at(root, cloc.x0, cloc.y0);
++	/* a widget holding the pointer grab also receives the clicks:
++	 * the release ending a drag reaches it wherever the pointer is */
++	if (root->u.root.grabbed != NULL)
++		clicked = root->u.root.grabbed;
++	else
++		clicked = fbtk_get_widget_at(root, cloc.x0, cloc.y0);
+ 
+ 	if (clicked == NULL)
+ 		return;
+@@ -161,6 +205,8 @@
+ 		/* pointer movement has been grabbed by a widget */
+ 		moved = root->u.root.grabbed;
+ 
++		nsfb_bbox_t unclamped = cloc;
++
+ 		/* ensure pointer remains within widget boundary */
+ 		x = fbtk_get_absx(moved);
+ 		y = fbtk_get_absy(moved);
+@@ -174,6 +220,13 @@
+ 		if (cloc.y0 > (y + moved->height))
+ 			cloc.y0 = (y + moved->height);
+ 
++		/* text widget (selection drag): no confinement, the cursor follows
++		 * the real pointer; moves are still posted to the widget */
++		if ((moved->type == FB_WIDGET_TYPE_TEXT) ||
++		    (moved->type == FB_WIDGET_TYPE_HSCROLL) ||
++		    (moved->type == FB_WIDGET_TYPE_VSCROLL))
++			cloc = unclamped;
++
+ 		/* update the pointer cursor */
+ 		nsfb_cursor_loc_set(root->u.root.fb, &cloc);
+ 	}
+@@ -220,6 +273,7 @@
+ 			    (event->value.keycode <= NSFB_KEY_MOUSE_5)) {
+ 				fbtk_click(root, event);
+ 			} else {
++				fbtk_track_modifiers(event);
+ 				fbtk_input(root, event);
+ 			}
+ 			break;
+@@ -302,6 +356,15 @@
+ {
+ 	int ucs4 = -1;
+ 
++        /* libnsfb (SDL) fournit déjà le caractère traduit selon la disposition
++         * réelle du clavier : ne pas réappliquer la table QWERTY (hors Ctrl) */
++        if (!(mods & (FBTK_MOD_LCTRL | FBTK_MOD_RCTRL)) &&
++            (((code >= 0x20) && (code < 0x7f)) || ((code >= 0xa0) && (code <= 0xff))))
++                return code;
++        /* the euro sign: libnsfb gives it as the NSFB_KEY_EURO key */
++        if ((code == NSFB_KEY_EURO) && !(mods & (FBTK_MOD_LCTRL | FBTK_MOD_RCTRL)))
++                return 0x20ac;
++
+ 	if (mods & FBTK_MOD_LSHIFT || mods & FBTK_MOD_RSHIFT) {
+ 		if ((code >= 0) && (code < (int) NOF_ELEMENTS(sh_keymap)))
+ 			ucs4 = sh_keymap[code];
+--- a/netsurf/frontends/framebuffer/fbtk/text.c
++++ b/netsurf/frontends/framebuffer/fbtk/text.c
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include <stdbool.h>
++#include <stdint.h>
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -27,9 +28,13 @@
+ #include <libnsfb_plot_util.h>
+ #include <libnsfb_event.h>
+ 
++#include <nsutils/time.h>
++
+ #include "utils/log.h"
++#include "utils/utf8.h"
+ #include "netsurf/browser_window.h"
+ #include "netsurf/plotters.h"
++#include "netsurf/clipboard.h"
+ 
+ #include "framebuffer/gui.h"
+ #include "framebuffer/fbtk.h"
+@@ -36,6 +41,7 @@
+ #include "framebuffer/font.h"
+ #include "framebuffer/framebuffer.h"
+ #include "framebuffer/image_data.h"
++#include "framebuffer/clipboard.h"
+ 
+ #include "widget.h"
+ 
+@@ -78,6 +84,69 @@
+ 	font_style->foreground = widget->fg;
+ }
+ 
++/* Selection highlight colour (0xAABBGGRR): light blue */
++#define TEXT_SEL_COLOUR 0xFFFFD8B0
++
++/* Maximum delay between two clicks for a double click (ms) */
++#define TEXT_DCLICK_MS 400
++
++/* Modifier state, shared by keyboard and mouse handlers */
++static fbtk_modifier_type text_modifier = FBTK_MOD_CLEAR;
++
++/* Double click detection */
++static uint64_t text_last_click_ms = 0;
++static fbtk_widget_t *text_last_click_widget = NULL;
++
++/* Widget holding the pointer grab during a selection drag: while grabbed,
++ * fbtk keeps the pointer inside the widget, so the button release is
++ * always delivered to it. */
++static fbtk_widget_t *text_grab_widget = NULL;
++
++static void text_grab(fbtk_widget_t *widget)
++{
++        if ((text_grab_widget == NULL) && fbtk_tgrab_pointer(widget))
++                text_grab_widget = widget;
++}
++
++static void text_ungrab(fbtk_widget_t *widget)
++{
++        if (text_grab_widget == widget) {
++                fbtk_tgrab_pointer(widget); /* toggle: releases our grab */
++                text_grab_widget = NULL;
++        }
++}
++
++/**
++ * Get the current selection of a text widget.
++ *
++ * The selection lies between the anchor and the caret.
++ *
++ * \param widget The text widget.
++ * \param lo Updated with the byte offset of the selection start.
++ * \param hi Updated with the byte offset of the selection end.
++ * \return true if there is a non empty selection.
++ */
++static bool
++text_sel_range(fbtk_widget_t *widget, int *lo, int *hi)
++{
++	int anchor = widget->u.text.sel_anchor;
++	int idx = widget->u.text.idx;
++
++	if ((!widget->u.text.sel_set) || (widget->u.text.text == NULL))
++		return false;
++
++	if (anchor > widget->u.text.len)
++		anchor = widget->u.text.len;
++	if (anchor < 0)
++		anchor = 0;
++	if (anchor == idx)
++		return false;
++
++	*lo = (anchor < idx) ? anchor : idx;
++	*hi = (anchor < idx) ? idx : anchor;
++	return true;
++}
++
+ /** Text redraw callback.
+  *
+  * Called when a text widget requires redrawing.
+@@ -97,6 +166,7 @@
+ 	int fh;
+ 	int padding;
+ 	int scroll = 0;
++	int sel_lo, sel_hi;
+ 	bool caret = false;
+ 	struct redraw_context ctx = {
+ 		.interactive = true,
+@@ -146,6 +216,24 @@
+ 			x +=  scroll;
+ 		}
+ 
++		/* selection highlight, only while the widget has the caret */
++		if (caret && text_sel_range(widget, &sel_lo, &sel_hi)) {
++			nsfb_bbox_t sel;
++			int px0 = 0;
++			int px1 = 0;
++
++			fb_font_width(&font_style, widget->u.text.text,
++					sel_lo, &px0);
++			fb_font_width(&font_style, widget->u.text.text,
++					sel_hi, &px1);
++			sel.x0 = x + px0;
++			sel.x1 = x + px1;
++			sel.y0 = bbox.y0 + padding;
++			sel.y1 = bbox.y1 - padding;
++			nsfb_plot_rectangle_fill(root->u.root.fb, &sel,
++					TEXT_SEL_COLOUR);
++		}
++
+ 		/* Call the fb text plotting, baseline is 3/4 down the font */
+ 		ctx.plot->text(&ctx,
+ 			       &font_style,
+@@ -292,6 +380,180 @@
+ 	}
+ }
+ 
++/**
++ * Horizontal scroll of the text, as computed by fb_redraw_text().
++ */
++static int
++text_scroll(fbtk_widget_t *widget, int padding)
++{
++	int caret_x = widget->u.text.idx_offset + padding;
++	int avail = widget->width - padding - padding;
++
++	if (caret_x > avail)
++		return avail - caret_x;
++	return 0;
++}
++
++/**
++ * Byte offset in the text closest to a widget relative x co-ordinate.
++ */
++static int
++text_index_at(fbtk_widget_t *widget, const plot_font_style_t *font_style,
++		int padding, int x)
++{
++	size_t idx = 0;
++	int actual_x;
++
++	if ((widget->u.text.text == NULL) || (widget->u.text.len == 0))
++		return 0;
++
++	fb_font_position(font_style, widget->u.text.text, widget->u.text.len,
++			x - padding - text_scroll(widget, padding),
++			&idx, &actual_x);
++
++	if ((int)idx > widget->u.text.len)
++		idx = widget->u.text.len;
++
++	return (int)idx;
++}
++
++/**
++ * Recompute the caret pixel position and move the caret.
++ */
++static void
++text_update_caret(fbtk_widget_t *widget, const plot_font_style_t *font_style,
++		int padding)
++{
++	fb_font_width(font_style, widget->u.text.text,
++			widget->u.text.idx, &widget->u.text.idx_offset);
++	fbtk_set_caret(widget, true,
++			widget->u.text.idx_offset + padding,
++			padding,
++			widget->height - padding - padding,
++			fb_text_input_remove_caret_cb);
++}
++
++/**
++ * Move the caret, optionally extending the selection.
++ */
++static void
++text_move(fbtk_widget_t *widget, int idx, bool extend)
++{
++	if (extend) {
++		if (!widget->u.text.sel_set) {
++			widget->u.text.sel_set = true;
++			widget->u.text.sel_anchor = widget->u.text.idx;
++		}
++	} else {
++		widget->u.text.sel_set = false;
++	}
++	widget->u.text.idx = idx;
++}
++
++/**
++ * Remove a byte range from the text; the caret ends at its start.
++ */
++static void
++text_delete_range(fbtk_widget_t *widget, int lo, int hi)
++{
++	/* also moves the terminating NUL */
++	memmove(widget->u.text.text + lo,
++			widget->u.text.text + hi,
++			widget->u.text.len - hi + 1);
++	widget->u.text.len -= hi - lo;
++	widget->u.text.idx = lo;
++	widget->u.text.sel_set = false;
++}
++
++/**
++ * Remove the selected text, if any.
++ *
++ * \return true if text was removed.
++ */
++static bool
++text_delete_selection(fbtk_widget_t *widget)
++{
++	int lo, hi;
++
++	if (!text_sel_range(widget, &lo, &hi))
++		return false;
++
++	text_delete_range(widget, lo, hi);
++	return true;
++}
++
++/**
++ * Insert UTF-8 text at the caret.
++ *
++ * \return true on success.
++ */
++static bool
++text_insert(fbtk_widget_t *widget, const char *s, size_t n)
++{
++	char *temp;
++	int idx = widget->u.text.idx;
++
++	if (n == 0)
++		return true;
++
++	temp = realloc(widget->u.text.text, widget->u.text.len + n + 1);
++	if (temp == NULL)
++		return false;
++
++	widget->u.text.text = temp;
++	/* also moves the terminating NUL */
++	memmove(temp + idx + n, temp + idx, widget->u.text.len - idx + 1);
++	memcpy(temp + idx, s, n);
++	widget->u.text.idx += (int)n;
++	widget->u.text.len += (int)n;
++	return true;
++}
++
++/**
++ * Copy the selected text to the clipboard.
++ */
++static void
++text_copy_selection(fbtk_widget_t *widget)
++{
++	int lo, hi;
++
++	if (text_sel_range(widget, &lo, &hi)) {
++		framebuffer_clipboard_table->set(widget->u.text.text + lo,
++				hi - lo, NULL, 0);
++	}
++}
++
++/**
++ * Replace the selection (if any) with the clipboard contents.
++ *
++ * \return true if the text changed.
++ */
++static bool
++text_paste(fbtk_widget_t *widget)
++{
++	char *buffer = NULL;
++	size_t length = 0;
++	size_t i;
++	bool changed;
++
++	framebuffer_clipboard_table->get(&buffer, &length);
++	if (buffer == NULL)
++		return false;
++
++	/* single line widget: control characters become spaces */
++	for (i = 0; i < length; i++) {
++		if ((unsigned char)buffer[i] < 0x20)
++			buffer[i] = ' ';
++	}
++
++	changed = text_delete_selection(widget);
++	if (text_insert(widget, buffer, length))
++		changed = true;
++
++	free(buffer);
++	return changed;
++}
++
+ /** Routine called when text events occour in writeable widget.
+  *
+  * @param widget The widget reciving input events.
+@@ -302,12 +564,18 @@
+ text_input(fbtk_widget_t *widget, fbtk_callback_info *cbi)
+ {
+ 	int value;
+-	static fbtk_modifier_type modifier = FBTK_MOD_CLEAR;
+-	char *temp;
++	int ucs4;
++	int target;
++	int lo, hi;
++	char utf8[6];
++	size_t utf8_len;
+ 	plot_font_style_t font_style;
+ 	int fh;
+ 	int border;
+-	bool caret_moved = false;
++	bool shift;
++	bool ctrl;
++	bool changed = false; /* text content changed */
++	bool moved = false; /* caret or selection changed */
+ 
+ 	fb_text_font_style(widget, &fh, &border, &font_style);
+ 
+@@ -319,24 +587,30 @@
+ 		return 0;
+ 	}
+ 
++	if (widget->u.text.text == NULL) {
++		widget->u.text.text = calloc(1, 1);
++		if (widget->u.text.text == NULL)
++			return 0;
++	}
++
+ 	value = cbi->event->value.keycode;
+ 
+ 	if (cbi->event->type != NSFB_EVENT_KEY_DOWN) {
+ 		switch (value) {
+ 		case NSFB_KEY_RSHIFT:
+-			modifier &= ~FBTK_MOD_RSHIFT;
++			text_modifier &= ~FBTK_MOD_RSHIFT;
+ 			break;
+ 
+ 		case NSFB_KEY_LSHIFT:
+-			modifier &= ~FBTK_MOD_LSHIFT;
++			text_modifier &= ~FBTK_MOD_LSHIFT;
+ 			break;
+ 
+ 		case NSFB_KEY_RCTRL:
+-			modifier &= ~FBTK_MOD_RCTRL;
++			text_modifier &= ~FBTK_MOD_RCTRL;
+ 			break;
+ 
+ 		case NSFB_KEY_LCTRL:
+-			modifier &= ~FBTK_MOD_LCTRL;
++			text_modifier &= ~FBTK_MOD_LCTRL;
+ 			break;
+ 
+ 		default:
+@@ -345,21 +619,33 @@
+ 		return 0;
+ 	}
+ 
++	shift = ((text_modifier & FBTK_MOD_LSHIFT) ||
++		 (text_modifier & FBTK_MOD_RSHIFT));
++	ctrl = ((text_modifier & FBTK_MOD_LCTRL) ||
++		(text_modifier & FBTK_MOD_RCTRL));
++
+ 	switch (value) {
+ 	case NSFB_KEY_BACKSPACE:
+-		if (widget->u.text.idx <= 0)
+-			break;
+-		memmove(widget->u.text.text + widget->u.text.idx - 1,
+-				widget->u.text.text + widget->u.text.idx,
+-				widget->u.text.len - widget->u.text.idx);
+-		widget->u.text.idx--;
+-		widget->u.text.len--;
+-		widget->u.text.text[widget->u.text.len] = 0;
+-
+-		fb_font_width(&font_style, widget->u.text.text,
+-				widget->u.text.len, &widget->u.text.width);
++		if (text_delete_selection(widget)) {
++			changed = true;
++		} else if (widget->u.text.idx > 0) {
++			target = (int)utf8_prev(widget->u.text.text,
++					widget->u.text.idx);
++			text_delete_range(widget, target, widget->u.text.idx);
++			changed = true;
++		}
++		break;
+ 
+-		caret_moved = true;
++	case NSFB_KEY_DELETE:
++		if (text_delete_selection(widget)) {
++			changed = true;
++		} else if (widget->u.text.idx < widget->u.text.len) {
++			target = (int)utf8_next(widget->u.text.text,
++					widget->u.text.len,
++					widget->u.text.idx);
++			text_delete_range(widget, widget->u.text.idx, target);
++			changed = true;
++		}
+ 		break;
+ 
+ 	case NSFB_KEY_RETURN:
+@@ -367,41 +653,46 @@
+ 		break;
+ 
+ 	case NSFB_KEY_RIGHT:
+-		if (widget->u.text.idx < widget->u.text.len) {
+-			if (modifier == FBTK_MOD_CLEAR)
+-				widget->u.text.idx++;
+-			else
+-				widget->u.text.idx = widget->u.text.len;
+-
+-			caret_moved = true;
++		if (ctrl) {
++			target = widget->u.text.len;
++		} else if ((!shift) && text_sel_range(widget, &lo, &hi)) {
++			/* collapse the selection to its end */
++			target = hi;
++		} else if (widget->u.text.idx < widget->u.text.len) {
++			target = (int)utf8_next(widget->u.text.text,
++					widget->u.text.len,
++					widget->u.text.idx);
++		} else {
++			target = widget->u.text.idx;
+ 		}
++		text_move(widget, target, shift);
++		moved = true;
+ 		break;
+ 
+ 	case NSFB_KEY_LEFT:
+-		if (widget->u.text.idx > 0) {
+-			if (modifier == FBTK_MOD_CLEAR)
+-				widget->u.text.idx--;
+-			else
+-				widget->u.text.idx = 0;
+-
+-			caret_moved = true;
++		if (ctrl) {
++			target = 0;
++		} else if ((!shift) && text_sel_range(widget, &lo, &hi)) {
++			/* collapse the selection to its start */
++			target = lo;
++		} else if (widget->u.text.idx > 0) {
++			target = (int)utf8_prev(widget->u.text.text,
++					widget->u.text.idx);
++		} else {
++			target = 0;
+ 		}
++		text_move(widget, target, shift);
++		moved = true;
+ 		break;
+ 
+ 	case NSFB_KEY_HOME:
+-		if (widget->u.text.idx > 0) {
+-			widget->u.text.idx = 0;
+-
+-			caret_moved = true;
+-		}
++		text_move(widget, 0, shift);
++		moved = true;
+ 		break;
+ 
+ 	case NSFB_KEY_END:
+-		if (widget->u.text.idx < widget->u.text.len) {
+-			widget->u.text.idx = widget->u.text.len;
+-
+-			caret_moved = true;
+-		}
++		text_move(widget, widget->u.text.len, shift);
++		moved = true;
+ 		break;
+ 
+ 	case NSFB_KEY_PAGEUP:
+@@ -413,67 +704,89 @@
+ 		break;
+ 
+ 	case NSFB_KEY_RSHIFT:
+-		modifier |= FBTK_MOD_RSHIFT;
++		text_modifier |= FBTK_MOD_RSHIFT;
+ 		break;
+ 
+ 	case NSFB_KEY_LSHIFT:
+-		modifier |= FBTK_MOD_LSHIFT;
++		text_modifier |= FBTK_MOD_LSHIFT;
+ 		break;
+ 
+ 	case NSFB_KEY_RCTRL:
+-		modifier |= FBTK_MOD_RCTRL;
++		text_modifier |= FBTK_MOD_RCTRL;
+ 		break;
+ 
+ 	case NSFB_KEY_LCTRL:
+-		modifier |= FBTK_MOD_LCTRL;
++		text_modifier |= FBTK_MOD_LCTRL;
+ 		break;
+ 
+ 	default:
+-		if (modifier & FBTK_MOD_LCTRL || modifier & FBTK_MOD_RCTRL) {
++		if (ctrl) {
+ 			/* CTRL pressed, don't enter any text */
+-			if (value == NSFB_KEY_u) {
++			switch (value) {
++			case NSFB_KEY_a:
++				/* CTRL+A: select all */
++				widget->u.text.sel_set = true;
++				widget->u.text.sel_anchor = 0;
++				widget->u.text.idx = widget->u.text.len;
++				moved = true;
++				break;
++
++			case NSFB_KEY_c:
++				/* CTRL+C: copy selection */
++				text_copy_selection(widget);
++				break;
++
++			case NSFB_KEY_x:
++				/* CTRL+X: cut selection */
++				text_copy_selection(widget);
++				if (text_delete_selection(widget))
++					changed = true;
++				break;
++
++			case NSFB_KEY_v:
++				/* CTRL+V: paste */
++				if (text_paste(widget))
++					changed = true;
++				break;
++
++			case NSFB_KEY_u:
+ 				/* CTRL+U: clear writable */
+ 				widget->u.text.idx = 0;
+ 				widget->u.text.len = 0;
+-				widget->u.text.text[widget->u.text.len] = '\0';
+-				widget->u.text.width = 0;
+-				caret_moved = true;
++				widget->u.text.text[0] = '\0';
++				widget->u.text.sel_set = false;
++				changed = true;
++				break;
++
++			default:
++				break;
+ 			}
+ 			break;
+ 		}
+ 
+-		/* allow for new character and null */
+-		temp = realloc(widget->u.text.text, widget->u.text.len + 2);
+-		if (temp == NULL) {
++		ucs4 = fbtk_keycode_to_ucs4(value, text_modifier);
++		if ((ucs4 < 0x20) || (ucs4 == 0x7f))
+ 			break;
+-		}
+ 
+-		widget->u.text.text = temp;
+-		memmove(widget->u.text.text + widget->u.text.idx + 1,
+-				widget->u.text.text + widget->u.text.idx,
+-				widget->u.text.len - widget->u.text.idx);
+-		widget->u.text.text[widget->u.text.idx] =
+-				fbtk_keycode_to_ucs4(value, modifier);
+-		widget->u.text.idx++;
+-		widget->u.text.len++;
+-		widget->u.text.text[widget->u.text.len] = '\0';
++		/* the text is UTF-8: encode the character */
++		utf8_len = utf8_from_ucs4((uint32_t)ucs4, utf8);
+ 
+-		fb_font_width(&font_style, widget->u.text.text,
+-				widget->u.text.len, &widget->u.text.width);
+-		caret_moved = true;
++		if (text_delete_selection(widget))
++			changed = true;
++		if (text_insert(widget, utf8, utf8_len))
++			changed = true;
+ 		break;
+ 	}
+ 
+-	if (caret_moved) {
++	if (changed) {
+ 		fb_font_width(&font_style, widget->u.text.text,
+-				widget->u.text.idx, &widget->u.text.idx_offset);
+-		fbtk_set_caret(widget, true,
+-				widget->u.text.idx_offset + border,
+-				border,
+-				widget->height - border - border,
+-				fb_text_input_remove_caret_cb);
++				widget->u.text.len, &widget->u.text.width);
++		moved = true;
+ 	}
+ 
++	if (moved)
++		text_update_caret(widget, &font_style, border);
++
+ 	fbtk_request_redraw(widget);
+ 
+ 	return 0;
+@@ -481,6 +794,9 @@
+ 
+ /** Routine called when click events occour in writeable widget.
+  *
++ * A press positions the caret and starts a selection drag, shift+press
++ * extends the selection and a double click selects all the text.
++ *
+  * @param widget The widget reciving click events.
+  * @param cbi The callback parameters.
+  * @return The callback result.
+@@ -491,28 +807,96 @@
+ 	plot_font_style_t font_style;
+ 	int fh;
+ 	int border;
+-	size_t idx;
++	int idx;
++	uint64_t now = 0;
++	bool shift;
+ 
+ 	fb_text_font_style(widget, &fh, &border, &font_style);
+ 
+-	widget->u.text.idx = widget->u.text.len;
++	if (widget->u.text.text == NULL) {
++		widget->u.text.text = calloc(1, 1);
++		if (widget->u.text.text == NULL)
++			return 0;
++	}
+ 
+-	fb_font_position(&font_style, widget->u.text.text,
+-			widget->u.text.len, cbi->x - border,
+-			&idx,
+-			&widget->u.text.idx_offset);
+-	widget->u.text.idx = idx;
+-	fbtk_set_caret(widget, true,
+-			widget->u.text.idx_offset + border,
+-			border,
+-			widget->height - border - border,
+-			fb_text_input_remove_caret_cb);
++	if (cbi->event != NULL) {
++		if (cbi->event->value.keycode != NSFB_KEY_MOUSE_1)
++			return 0;
++
++		if (cbi->event->type != NSFB_EVENT_KEY_DOWN) {
++			/* button released: end of any selection drag */
++			text_ungrab(widget);
++			widget->u.text.dragging = false;
++			return 0;
++		}
++	}
++
++	shift = ((text_modifier & FBTK_MOD_LSHIFT) ||
++		 (text_modifier & FBTK_MOD_RSHIFT));
++
++	idx = text_index_at(widget, &font_style, border, cbi->x);
++	nsu_getmonotonic_ms(&now);
+ 
++	if ((!shift) &&
++	    (widget == text_last_click_widget) &&
++	    ((now - text_last_click_ms) < TEXT_DCLICK_MS)) {
++		/* double click: select all */
++		widget->u.text.sel_set = true;
++		widget->u.text.sel_anchor = 0;
++		widget->u.text.idx = widget->u.text.len;
++		text_ungrab(widget);
++		widget->u.text.dragging = false;
++		text_last_click_ms = 0;
++	} else {
++		text_move(widget, idx, shift);
++		if (!shift) {
++			/* anchor for a selection drag */
++			widget->u.text.sel_set = true;
++			widget->u.text.sel_anchor = idx;
++		}
++		widget->u.text.dragging = true;
++		text_grab(widget);
++		text_last_click_ms = now;
++		text_last_click_widget = widget;
++	}
++
++	text_update_caret(widget, &font_style, border);
+ 	fbtk_request_redraw(widget);
+ 
+ 	return 0;
+ }
+ 
++/** Routine called when the pointer moves over a writeable widget.
++ *
++ * Extends the selection while the mouse button is held.
++ *
++ * @param widget The widget reciving the event.
++ * @param cbi The callback parameters.
++ * @return The callback result.
++ */
++static int
++text_input_move(fbtk_widget_t *widget, fbtk_callback_info *cbi)
++{
++	plot_font_style_t font_style;
++	int fh;
++	int border;
++	int idx;
++
++	if ((!widget->u.text.dragging) || (widget->u.text.text == NULL))
++		return 0;
++
++	fb_text_font_style(widget, &fh, &border, &font_style);
++
++	idx = text_index_at(widget, &font_style, border, cbi->x);
++	if (idx != widget->u.text.idx) {
++		widget->u.text.idx = idx;
++		text_update_caret(widget, &font_style, border);
++		fbtk_request_redraw(widget);
++	}
++
++	return 0;
++}
++
+ /** Routine called when "stripped of focus" event occours for writeable widget.
+  *
+  * @param widget The widget reciving "stripped of focus" event.
+@@ -522,7 +906,11 @@
+ static int
+ text_input_strip_focus(fbtk_widget_t *widget, fbtk_callback_info *cbi)
+ {
++	widget->u.text.sel_set = false;
++	text_ungrab(widget);
++	widget->u.text.dragging = false;
+ 	fbtk_set_caret(widget, false, 0, 0, 0, NULL);
++	fbtk_request_redraw(widget);
+ 
+ 	return 0;
+ }
+@@ -556,6 +944,9 @@
+ 	widget->u.text.text = strdup(text);
+ 	widget->u.text.len = strlen(text);
+ 	widget->u.text.idx = widget->u.text.len;
++	widget->u.text.sel_set = false;
++	text_ungrab(widget);
++	widget->u.text.dragging = false;
+ 
+ 
+ 	fb_text_font_style(widget, &fh, &border, &font_style);
+@@ -628,6 +1019,7 @@
+ 	fbtk_set_handler(neww, FBTK_CBT_REDRAW, fb_redraw_text, NULL);
+ 	fbtk_set_handler(neww, FBTK_CBT_DESTROY, fb_destroy_text, NULL);
+ 	fbtk_set_handler(neww, FBTK_CBT_CLICK, text_input_click, pw);
++	fbtk_set_handler(neww, FBTK_CBT_POINTERMOVE, text_input_move, NULL);
+ 	fbtk_set_handler(neww, FBTK_CBT_STRIP_FOCUS, text_input_strip_focus, NULL);
+ 	fbtk_set_handler(neww, FBTK_CBT_INPUT, text_input, neww);
+ 
+--- a/netsurf/frontends/framebuffer/fbtk/widget.h
++++ b/netsurf/frontends/framebuffer/fbtk/widget.h
+@@ -187,6 +187,9 @@
+ 			int len; /* text length */
+ 			int width; /* text width in px */
+ 			int idx_offset; /* caret pos in pixels */
++			int sel_anchor; /* selection anchor (byte offset) */
++			bool sel_set; /* sel_anchor is valid */
++			bool dragging; /* mouse selection in progress */
+ 		} text;
+ 
+ 		/* application driven widget */
+--- a/netsurf/frontends/framebuffer/framebuffer.c
++++ b/netsurf/frontends/framebuffer/framebuffer.c
+@@ -22,6 +22,7 @@
+ #include <stdbool.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <math.h>
+ 
+ #include <libnsfb.h>
+ #include <libnsfb_plot.h>
+@@ -40,6 +41,7 @@
+ #include "framebuffer/framebuffer.h"
+ #include "framebuffer/font.h"
+ #include "framebuffer/bitmap.h"
++#include "framebuffer/fbpath.h"
+ 
+ /* netsurf framebuffer library handle */
+ static nsfb_t *nsfb;
+@@ -266,14 +268,16 @@
+  */
+ static nserror
+ framebuffer_plot_path(const struct redraw_context *ctx,
+-		const plot_style_t *pstyle,
+-		const float *p,
+-		unsigned int n,
+-		const float transform[6])
++                      const plot_style_t *pstyle,
++                      const float *p,
++                      unsigned int n,
++                      const float transform[6])
+ {
+-	NSLOG(netsurf, INFO, "path unimplemented");
+-	return NSERROR_OK;
++        /* fbpath.c : remplissage nonzero (trous), jointures rondes,
++         * anticrénelage */
++        return fb_path_plot(nsfb, pstyle, p, n, transform);
+ }
++
+ 
+ 
+ /**
+--- a/netsurf/frontends/framebuffer/gui.c
++++ b/netsurf/frontends/framebuffer/gui.c
+@@ -26,6 +26,10 @@
+ #include <nsutils/time.h>
+ 
+ #include <libnsfb.h>
++#if defined(__sgi)
++#include <SDL.h>
++#undef HAVE_STRTOULL /* SDL_config.h la définit à 1, utils/config.h la redéfinit */
++#endif
+ #include <libnsfb_plot.h>
+ #include <libnsfb_event.h>
+ 
+@@ -34,6 +38,8 @@
+ #include "utils/filepath.h"
+ #include "utils/log.h"
+ #include "utils/messages.h"
++#include "utils/utf8.h"
++#include "netsurf/bitmap.h"
+ #include "netsurf/browser_window.h"
+ #include "netsurf/keypress.h"
+ #include "desktop/browser_history.h"
+@@ -52,11 +58,16 @@
+ #include "framebuffer/image_data.h"
+ #include "framebuffer/font.h"
+ #include "framebuffer/clipboard.h"
++#include "framebuffer/download.h"
+ #include "framebuffer/fetch.h"
+ #include "framebuffer/bitmap.h"
+ #include "framebuffer/local_history.h"
+ 
++#ifdef __sgi
++#include "tools/irix_getopt_long.h"
++#endif
+ 
++
+ #define NSFB_TOOLBAR_DEFAULT_LAYOUT "blfsrutc"
+ 
+ fbtk_widget_t *fbtk;
+@@ -172,6 +183,7 @@
+ 	/* do not pan off the bottom of the content */
+ 	if ((bwidget->scrolly + bwidget->pany) > (content_height - height))
+ 		bwidget->pany = (content_height - height) - bwidget->scrolly;
++        /* contenu plus petit que la vue : ne jamais remonter au-dessus de 0 */ if ((bwidget->scrolly + bwidget->pany) < 0) bwidget->pany = -bwidget->scrolly;
+ 
+ 	if (bwidget->pany == 0)
+ 		return;
+@@ -209,6 +221,7 @@
+ 	/* do not pan off the right of the content */
+ 	if ((bwidget->scrollx + bwidget->panx) > (content_width - width))
+ 		bwidget->panx = (content_width - width) - bwidget->scrollx;
++        /* contenu plus étroit que la vue : ne jamais aller à gauche de 0 */ if ((bwidget->scrollx + bwidget->panx) < 0) bwidget->panx = -bwidget->scrollx;
+ 
+ 	if (bwidget->panx == 0)
+ 		return;
+@@ -458,7 +471,6 @@
+ 	fprintf(stderr, "%s: %s\n", arg0, name);
+ }
+ 
+-static enum nsfb_type_e fetype = NSFB_SURFACE_COUNT;
+ static const char *fename;
+ static int febpp;
+ static int fewidth;
+@@ -468,7 +480,7 @@
+ static void
+ framebuffer_pick_default_fename(void *ctx, const char *name, enum nsfb_type_e type)
+ {
+-	if (type < fetype) {
++	if ((fename == NULL) || (type != NSFB_SURFACE_RAM)) { /* éviter RAM (aucun affichage) si une autre surface existe */
+ 		fename = name;
+ 	}
+ }
+@@ -642,6 +654,10 @@
+ {
+ 	NSLOG(netsurf, INFO, "gui_quit");
+ 
++	/* port IRIX : terminer les téléchargements avant la finalisation
++	 * des caches du coeur */
++	fb_download_quit();
++
+ 	urldb_save_cookies(nsoption_charp(cookie_jar));
+ 
+ 	framebuffer_finalise();
+@@ -789,6 +805,13 @@
+ 			last_click.type = CLICK_SINGLE;
+ 		}
+ 
++		/* port IRIX : Maj+clic = MOD_1 ; sur un lien, le coeur force
++		 * alors le téléchargement de la cible */
++		if (mouse && (fbtk_get_modifiers() &
++			      (FBTK_MOD_LSHIFT | FBTK_MOD_RSHIFT))) {
++			mouse |= BROWSER_MOUSE_MOD_1;
++		}
++
+ 		if (mouse) {
+ 			browser_window_mouse_click(gw->bw, mouse, x, y);
+ 		}
+@@ -1113,6 +1136,9 @@
+ 		return 0;
+ 
+ 	browser_window_stop(bw);
++
++	/* port IRIX : Stop annule aussi les téléchargements en cours */
++	fb_download_abort_all();
+ 	return 0;
+ }
+ 
+@@ -1164,9 +1190,17 @@
+ fb_url_enter(void *pw, char *text)
+ {
+ 	struct browser_window *bw = pw;
++	struct gui_window *gw;
+ 	nsurl *url;
+ 	nserror error;
+ 
++	/* port IRIX : la barre d'adresse peut servir à choisir le chemin
++	 * d'un téléchargement */
++	for (gw = window_list; gw != NULL; gw = gw->next) {
++		if ((gw->bw == bw) && fb_download_prompt_answer(gw, text))
++			return 0;
++	}
++
+ 	error = nsurl_create(text, &url);
+ 	if (error != NSERROR_OK) {
+ 		fb_warn_user("Errorcode:", messages_get_errorcode(error));
+@@ -1990,6 +2024,12 @@
+ static nserror
+ gui_window_set_url(struct gui_window *g, nsurl *url)
+ {
++	/* port IRIX : une question de téléchargement occupe la barre
++	 * d'adresse ; le coeur met à jour l'adresse à chaque clic, même sur un
++	 * lien de téléchargement : ne pas effacer la question (l'adresse de la
++	 * page est remise après la réponse) */
++	if (fb_download_prompt_active(g))
++		return NSERROR_OK;
+ 	fbtk_set_text(g->url, nsurl_access(url));
+ 	return NSERROR_OK;
+ }
+@@ -2147,7 +2187,41 @@
+ 	return NSERROR_OK;
+ }
+ 
++/**
++ * Set the window title (SDL surface only).
++ */
++static void
++fb_window_set_title(struct gui_window *gw, const char *title)
++{
++#if defined(__sgi)
++    char caption[256];
++    char *latin1 = NULL;
++
++    (void)gw;
++    if ((fename == NULL) || (strcmp(fename, "sdl") != 0))
++        return;
++    /* SDL (SDL 1.2, and SDL2 under sdl12-compat) puts the title in
++     * WM_NAME in the encoding of the locale, ISO 8859-1 on IRIX, not
++     * UTF-8: 4Dwm showed "â" and two control characters for an en
++     * dash. The characters out of Latin-1 are transliterated (GNU
++     * libiconv); the title stays as it is if the conversion fails. */
++    if ((title != NULL) && (title[0] != '\0') &&
++        (utf8_to_enc(title, "ISO-8859-1//TRANSLIT", 0, &latin1) == NSERROR_OK))
++        title = latin1;
++    if ((title != NULL) && (title[0] != '\0'))
++        snprintf(caption, sizeof(caption), "%s - NetSurf", title);
++    else
++        snprintf(caption, sizeof(caption), "NetSurf");
++    free(latin1);
++    SDL_WM_SetCaption(caption, "NetSurf");
++#else
++    (void)gw;
++    (void)title;
++#endif
++}
++
+ static struct gui_window_table framebuffer_window_table = {
++	.set_title = fb_window_set_title,
+ 	.create = gui_window_create,
+ 	.destroy = gui_window_destroy,
+ 	.invalidate = fb_window_invalidate_area,
+@@ -2189,6 +2263,7 @@
+ 		.misc = &framebuffer_misc_table,
+ 		.window = &framebuffer_window_table,
+ 		.clipboard = framebuffer_clipboard_table,
++		.download = framebuffer_download_table,
+ 		.fetch = framebuffer_fetch_table,
+ 		.utf8 = framebuffer_utf8_table,
+ 		.bitmap = framebuffer_bitmap_table,
+@@ -2226,6 +2301,12 @@
+ 	}
+ 
+ 	/* common initialisation */
++	/* libnsfb lit les pixels des bitmaps comme des valeurs 0xAABBGGRR */
++	bitmap_set_format(&(bitmap_fmt_t) {
++		.layout = BITMAP_LAYOUT_ABGR8888,
++		.pma = false,
++	});
++
+ 	ret = netsurf_init(NULL);
+ 	if (ret != NSERROR_OK) {
+ 		die("NetSurf failed to initialise");
+@@ -2297,6 +2378,11 @@
+ 		width = 300;
+ 	if (height < 200)
+ 		height = 200;
++
++        /* la detection X11 de libnsfb et SDL_VIDEORESIZE signalent
++         * souvent la meme taille deux fois */
++        if ((width == fewidth) && (height == feheight))
++                return;
+ 
+ 	if (framebuffer_resize(nsfb, width, height, febpp) == false) {
+ 		return;
+--- a/netsurf/frontends/framebuffer/Makefile
++++ b/netsurf/frontends/framebuffer/Makefile
+@@ -51,9 +51,9 @@
+ endif
+ 
+ # non optional pkg-configed libs
+-LDFLAGS += -Wl,--whole-archive
++LDFLAGS += -Wl,-all
+ $(eval $(call pkg_config_find_and_add,libnsfb,libnsfb))
+-LDFLAGS += -Wl,--no-whole-archive
++LDFLAGS += -Wl,-notall
+ 
+ # ---------------------------------------------------------------------------
+ # Target setup
+@@ -72,13 +72,12 @@
+ #   - openbsd does not require the default source flags
+ ifneq ($(HOST),FreeBSD)
+   ifneq ($(HOST),OpenBSD)
+-    CFLAGS += -D_POSIX_C_SOURCE=200809L \
+-	      -D_XOPEN_SOURCE=700 \
++    CFLAGS +=  \
+ 	      -D_BSD_SOURCE \
+ 	      -D_DEFAULT_SOURCE \
+ 	      -D_NETBSD_SOURCE
+   else
+-    CFLAGS += -D_POSIX_C_SOURCE=200809L
++    CFLAGS += 
+   endif
+ endif
+ 
+@@ -179,6 +178,7 @@
+ S_FRAMEBUFFER_FBTK := fbtk.c event.c fill.c bitmap.c user.c window.c 	\
+ 	text.c scroll.c osk.c 
+ 
++S_FRONTEND += download.c fbpath.c
+ S_FRONTEND += font_$(NETSURF_FB_FONTLIB).c
+ 
+ S_FRONTEND += $(addprefix fbtk/,$(S_FRAMEBUFFER_FBTK))
+--- a/netsurf/frontends/monkey/Makefile
++++ b/netsurf/frontends/monkey/Makefile
+@@ -33,8 +33,7 @@
+ # enable POSIX and XSI features.
+ # everywhere but freebsd where the default set already has them enabled
+ ifneq ($(HOST),FreeBSD)
+-  CFLAGS += -D_POSIX_C_SOURCE=200809L \
+-	    -D_XOPEN_SOURCE=700 \
++  CFLAGS += \
+ 	    -D_BSD_SOURCE \
+ 	    -D_DEFAULT_SOURCE \
+ 	    -D_NETBSD_SOURCE
+--- a/netsurf/include/netsurf/inttypes.h
++++ b/netsurf/include/netsurf/inttypes.h
+@@ -64,5 +64,19 @@
+ 
+ 
+ 
++/* IRIX 6.5 : la libc ne gère pas le modificateur 'z' (printf part en boucle).
++ * n32 : size_t = unsigned int, ssize_t = int ; n64 : long. */
++#if defined(__sgi)
++#undef PRIsizet
++#undef PRIssizet
++#if _MIPS_SZLONG == 32
++#define PRIsizet "u"
++#define PRIssizet "d"
++#else
++#define PRIsizet "lu"
++#define PRIssizet "ld"
++#endif
++#endif
++
+ #endif
+ 
+--- a/netsurf/include/netsurf/plot_style.h
++++ b/netsurf/include/netsurf/plot_style.h
+@@ -79,6 +79,11 @@
+ 	colour stroke_colour; /**< Colour of stroke */
+ 	plot_operation_type_t fill_type; /**< Fill plot type */
+ 	colour fill_colour; /**< Colour of fill */
++	/* port IRIX, utilisés par le tracé des chemins (SVG) ; 0 = comportement
++	 * d'origine (nonzero, opaque) pour les initialisations existantes */
++	unsigned char fill_evenodd; /**< règle de remplissage evenodd */
++	unsigned char fill_transparency; /**< 0 opaque .. 255 invisible */
++	unsigned char stroke_transparency; /**< 0 opaque .. 255 invisible */
+ } plot_style_t;
+ 
+ 
+--- a/netsurf/tools/convert_font.c
++++ b/netsurf/tools/convert_font.c
+@@ -33,6 +33,10 @@
+ #include <unistd.h>
+ #include <getopt.h>
+ 
++#ifdef __sgi
++#include "irix_getopt_long.h"
++#endif
++
+ #define GLYPH_LEN	16
+ #define BUCKETS		512
+ #define CHUNK_SIZE	(64 * 1024)
+@@ -1040,7 +1044,7 @@
+ 		return false;
+ 	}
+ 	fseek(fp, 0L, SEEK_SET);
+-	LOG(LOG_DEBUG, "Input size: %zu bytes\n", file_len);
++	LOG(LOG_DEBUG, "Input size: %u bytes\n", file_len);
+ 
+ 	/* Allocate buffer for data chunks */
+ 	buf = malloc(CHUNK_SIZE);
+@@ -1058,7 +1062,7 @@
+ 
+ 	/* Parse the input file in chunks */
+ 	for (done = 0; done < file_len; done += CHUNK_SIZE) {
+-		LOG(LOG_INFO, "Parsing input chunk %zu\n", done / CHUNK_SIZE);
++		LOG(LOG_INFO, "Parsing input chunk %u\n", done / CHUNK_SIZE);
+ 
+ 		/* Read chunk */
+ 		len = fread(buf, 1, CHUNK_SIZE, fp);
+@@ -1082,7 +1086,7 @@
+ 			fclose(fp);
+ 			return false;
+ 		}
+-		LOG(LOG_DEBUG, "Parsed %zu bytes\n", done + len);
++		LOG(LOG_DEBUG, "Parsed %u bytes\n", done + len);
+ 	}
+ 
+ 	fclose(fp);
+--- a/netsurf/tools/convert_image.c
++++ b/netsurf/tools/convert_image.c
+@@ -214,6 +214,10 @@
+ 	unsigned char buffer[1024];
+ 	int br;
+ 	int x, y, c;
++	const unsigned int one = 1;
++	/* libnsfb relit chaque pixel comme la valeur 32 bits 0xAABBGGRR :
++	 * sur un hote big-endian, il faut ranger les octets A,B,G,R */
++	const int be = (*(const unsigned char *)&one == 0);
+ 
+ 	if (argc != 4) {
+ 		usage();
+@@ -266,7 +270,7 @@
+ 	fprintf(f, "#include \"framebuffer/gui.h\"\n");
+ 	fprintf(f, "#include \"framebuffer/fbtk.h\"\n\n");
+ 
+-	fprintf(f, "static uint8_t %s_pixdata[] = {\n", argv[3]);
++	fprintf(f, "static uint8_t %s_pixdata[] __attribute__((aligned(4))) = {\n", argv[3]);
+ 	for (y = 0; y < HEIGHT; ++y) {
+ 		unsigned char *rowptr = bitmap_data + (rowstride * y);
+ 		if (is_cursor) {
+@@ -276,9 +280,10 @@
+ 		fprintf(f, "\t");
+ 		for (x = 0; x < WIDTH; ++x) {
+ 			for (c = 0; c < 4; ++c) {
+-				unsigned char b = *rowptr++;
++				unsigned char b = rowptr[be ? 3 - c : c];
+ 				fprintf(f, "0x%02x, ", b);
+ 			}
++			rowptr += 4;
+ 		}
+ 		fprintf(f, "\n");
+ 	}
+--- a/netsurf/tools/split-messages.c
++++ b/netsurf/tools/split-messages.c
+@@ -13,6 +13,41 @@
+ 
+ #include "utils/errors.h"
+ 
++#ifdef __sgi
++/* IRIX 6.5 : pas de getline() (POSIX 2008) */
++#include <sys/types.h>
++static ssize_t getline(char **lineptr, size_t *n, FILE *stream)
++{
++	size_t len = 0;
++	int c;
++
++	if (lineptr == NULL || n == NULL)
++		return -1;
++	if (*lineptr == NULL || *n == 0) {
++		*n = 128;
++		if ((*lineptr = malloc(*n)) == NULL)
++			return -1;
++	}
++	while ((c = getc(stream)) != EOF) {
++		if (len + 2 > *n) {
++			size_t nn = *n * 2;
++			char *p = realloc(*lineptr, nn);
++			if (p == NULL)
++				return -1;
++			*lineptr = p;
++			*n = nn;
++		}
++		(*lineptr)[len++] = (char)c;
++		if (c == '\n')
++			break;
++	}
++	if (len == 0)
++		return -1;
++	(*lineptr)[len] = '\0';
++	return (ssize_t)len;
++}
++#endif
++
+ enum out_fmt {
+ 	      OUTPUTFMT_NONE = 0,
+ 	      OUTPUTFMT_MESSAGES,
+--- a/netsurf/utils/config.h
++++ b/netsurf/utils/config.h
+@@ -199,4 +199,26 @@
+ 	#define NO_IPV6
+ #endif
+ 
++
++/* IRIX 6.5 : extensions GNU/POSIX 2008 absentes de la libc. Les CFLAGS
++ * de SDL définissent _GNU_SOURCE, ce qui fausse la détection ci-dessus :
++ * on force les implémentations de NetSurf (utils/). */
++#if defined(__sgi)
++#ifdef HAVE_STRNDUP
++#undef HAVE_STRNDUP
++char *strndup(const char *s, size_t n);
++#endif
++#ifdef HAVE_STRCASESTR
++#undef HAVE_STRCASESTR
++char *strcasestr(const char *haystack, const char *needle);
++#endif
++#ifdef HAVE_STRCHRNUL
++#undef HAVE_STRCHRNUL
++char *strchrnul(const char *s, int c);
++#endif
++#undef HAVE_DIRFD
++#undef HAVE_UNLINKAT
++#undef HAVE_FSTATAT
++#endif
++
+ #endif
+--- a/nsgenbind/Makefile
++++ b/nsgenbind/Makefile
+@@ -32,7 +32,7 @@
+   endif
+ endif
+ 
+-CFLAGS := -D_BSD_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L \
++CFLAGS := -include src/irix_compat.h -D_BSD_SOURCE -D_DEFAULT_SOURCE \
+ 	-I$(CURDIR)/include/ -I$(CURDIR)/src \
+ 	$(WARNFLAGS) $(CFLAGS)
+ ifneq ($(GCCVER),2)
+--- /dev/null
++++ b/irix/c99_snprintf.h
+@@ -0,0 +1,74 @@
++/*
++ * c99_snprintf.h - snprintf/vsnprintf conformes C99 pour IRIX 6.5
++ * La libc IRIX renvoie -1 pour snprintf(NULL, 0, ...) et, en cas de
++ * troncature, le nombre de caractères écrits au lieu de la longueur
++ * complète. On formate dans un tampon interne agrandi jusqu'à ce que
++ * le résultat tienne, puis on copie dans le tampon de l'appelant.
++ */
++#ifndef IRIX_C99_SNPRINTF_H
++#define IRIX_C99_SNPRINTF_H
++#if defined(__sgi)
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <stdarg.h>
++
++static inline int __attribute__((format(printf, 3, 0)))
++irix_c99_vsnprintf(char *str, size_t size, const char *fmt, va_list ap)
++{
++	char local[256];
++	char *buf = local;
++	size_t bsize = sizeof(local);
++	int n;
++	va_list aq;
++
++	for (;;) {
++		va_copy(aq, ap);
++		n = vsnprintf(buf, bsize, fmt, aq);
++		va_end(aq);
++		/* IRIX : n == bsize - 1 => peut-être tronqué, on agrandit */
++		if (n >= 0 && (size_t)n < bsize - 1)
++			break;
++		if (bsize >= (size_t)16 * 1024 * 1024) {
++			n = -1;
++			break;
++		}
++		bsize *= 2;
++		{
++			char *nb = (buf == local) ? malloc(bsize) : realloc(buf, bsize);
++			if (nb == NULL) {
++				n = -1;
++				break;
++			}
++			buf = nb;
++		}
++	}
++
++	if (n >= 0 && str != NULL && size > 0) {
++		size_t c = ((size_t)n < size) ? (size_t)n : size - 1;
++		memcpy(str, buf, c);
++		str[c] = '\0';
++	}
++	if (buf != local)
++		free(buf);
++	return n;
++}
++
++static inline int __attribute__((format(printf, 3, 4)))
++irix_c99_snprintf(char *str, size_t size, const char *fmt, ...)
++{
++	va_list ap;
++	int n;
++
++	va_start(ap, fmt);
++	n = irix_c99_vsnprintf(str, size, fmt, ap);
++	va_end(ap);
++	return n;
++}
++
++#define snprintf  irix_c99_snprintf
++#define vsnprintf irix_c99_vsnprintf
++
++#endif /* __sgi */
++#endif /* IRIX_C99_SNPRINTF_H */
+--- /dev/null
++++ b/netsurf/tools/irix_getopt_long.h
+@@ -0,0 +1,17 @@
++/* IRIX 6.5 : pas de getopt_long(). Cale minimale pour les outils de
++ * construction : seules les options courtes sont prises en compte. */
++#ifndef IRIX_GETOPT_LONG_H
++#define IRIX_GETOPT_LONG_H
++#include <unistd.h>
++struct option {
++	const char *name;
++	int has_arg;
++	int *flag;
++	int val;
++};
++#define no_argument       0
++#define required_argument 1
++#define optional_argument 2
++#define getopt_long(argc, argv, s, l, i) \
++	((void)(l), (void)(i), getopt((argc), (argv), (s)))
++#endif
+--- /dev/null
++++ b/netsurf/Makefile.config
+@@ -0,0 +1,18 @@
++# brimbelle: IRIX 6.5.30, gcc 4.7.4 (brim_gcc), n32
++override NETSURF_USE_DUKTAPE := YES
++override NETSURF_USE_NSLOG := NO
++override NETSURF_USE_NSSVG := YES
++override NETSURF_USE_OPENSSL := YES
++# libparserutils (static) uses GNU libiconv (brim_libiconv): the iconv of
++# the IRIX libc knows neither ISO-8859-1 nor WINDOWS-1252.
++# libcurl and LibreSSL (shared) bring libpthread themselves.
++LDFLAGS += -liconv
++override NETSURF_USE_LIBICONV_PLUG := NO
++CFLAGS += -Wno-error=maybe-uninitialized
++CFLAGS += -Wno-error=parentheses
++# content/handlers/image/jpeg.c: "#warning Using libjpeg (libjpeg-turbo is
++# recommended)": the IJG libjpeg (brim_libjpeg) is the one meant here; the
++# monkey frontend builds with -Werror
++CFLAGS += -Wno-error=cpp
++# C99 snprintf/vsnprintf: the IRIX ones return -1 for snprintf(NULL, 0, ...)
++CFLAGS += -include $(CURDIR)/../irix/c99_snprintf.h
+--- /dev/null
++++ b/netsurf/frontends/framebuffer/download.c
+@@ -0,0 +1,829 @@
++/*
++ * Copyright 2026 NetSurf IRIX port
++ *
++ * This file is part of NetSurf, http://www.netsurf-browser.org/
++ *
++ * NetSurf is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; version 2 of the License.
++ */
++
++/**
++ * \file
++ * Téléchargements du frontend framebuffer.
++ *
++ * Le frontend amont n'enregistre aucune table de téléchargement : le
++ * coeur utilise alors une table par défaut qui refuse tout.  Ici :
++ *
++ *  - le fichier est écrit sous un nom provisoire « nom.part » dans
++ *    $NETSURF_DOWNLOAD_DIR, sinon le dernier dossier choisi, sinon
++ *    $HOME/Downloads s'il existe, sinon $HOME, sinon /tmp ;
++ *  - le chemin final proposé s'affiche dans la barre d'adresse, qui a le
++ *    focus : Entrée valide (chemin modifié, dossier, ~ acceptés), le
++ *    bouton Stop annule les transferts en cours (un fichier déjà complet
++ *    garde le nom proposé), une adresse (« :// ») saisie à la place
++ *    navigue et garde les noms proposés ;
++ *  - à la fin, nom.part est renommé (copié si le dossier choisi est sur
++ *    un autre système de fichiers) ; un fichier existant n'est jamais
++ *    écrasé (nom-1.ext, nom-2.ext...) ;
++ *  - plusieurs téléchargements : une question à la fois, les suivantes
++ *    sont posées dans l'ordre d'arrivée ;
++ *  - un téléchargement annulé est libéré au prochain passage du
++ *    planificateur (contexte détruit hors des rappels du coeur) ;
++ *  - la progression s'affiche dans la barre d'état.
++ */
++
++#include <errno.h>
++#include <fcntl.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/types.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++#include <libnsfb.h>
++#include <libnsfb_plot.h>
++#include <libnsfb_event.h>
++#include <nsutils/time.h>
++
++#include "utils/errors.h"
++#include "utils/nsurl.h"
++#include "netsurf/browser_window.h"
++#include "netsurf/download.h"
++#include "desktop/download.h"
++
++#include "framebuffer/gui.h"
++#include "framebuffer/fbtk.h"
++#include "framebuffer/download.h"
++#include "framebuffer/schedule.h"
++
++/** Intervalle minimal entre deux mises à jour de la barre d'état (ms) */
++#define FB_DL_STATUS_MS 250
++
++#define FB_DL_HINT "Entrée : enregistrer sous le chemin affiché, Stop : annuler"
++#define FB_DL_HINT_DONE "Entrée : enregistrer sous le chemin affiché"
++
++struct gui_download_window {
++	struct gui_download_window *next; /**< liste des téléchargements */
++	download_context *ctx;	/**< NULL une fois détruit */
++	struct gui_window *parent;
++	FILE *fp;
++	char *dir;		/**< dossier de destination par défaut */
++	char *name;		/**< nom proposé (sans dossier) */
++	char *part;		/**< fichier provisoire en cours d'écriture */
++	char *proposed;		/**< chemin proposé dans la barre d'adresse */
++	char *final;		/**< chemin choisi, NULL = nom proposé */
++	bool done;		/**< transfert terminé, fichier fermé */
++	bool queued;		/**< attend que la question précédente soit réglée */
++	bool aborted;		/**< annulé par l'utilisateur */
++	unsigned long long received;
++	unsigned long long total;	/**< 0 si inconnue */
++	uint64_t last_status;
++};
++
++static struct gui_download_window *dl_list = NULL;
++/** téléchargements annulés, libérés au prochain passage du planificateur
++ * (jamais depuis un rappel du coeur en cours) */
++static struct gui_download_window *dl_zombies = NULL;
++static struct gui_download_window *dl_prompt = NULL; /**< question en attente */
++static char *dl_last_dir = NULL; /**< dernier dossier choisi (session) */
++
++/* La fenêtre existe-t-elle encore ? */
++static struct gui_window *fb_dl_window(const struct gui_download_window *dw)
++{
++	struct gui_window *gw;
++
++	for (gw = window_list; gw != NULL; gw = gw->next) {
++		if (gw == dw->parent)
++			return gw;
++	}
++	return NULL;
++}
++
++static void fb_dl_status(struct gui_download_window *dw, const char *text)
++{
++	struct gui_window *gw = fb_dl_window(dw);
++
++	if (gw != NULL)
++		fbtk_set_text(gw->status, text);
++}
++
++static void fb_dl_size(char *buf, size_t len, unsigned long long n)
++{
++	if (n < 10240ULL) {
++		snprintf(buf, len, "%lu o", (unsigned long)n);
++	} else if (n < 10485760ULL) {
++		snprintf(buf, len, "%lu Kio", (unsigned long)(n >> 10));
++	} else {
++		snprintf(buf, len, "%lu,%lu Mio",
++			 (unsigned long)(n >> 20),
++			 (unsigned long)(((n & 0xfffffULL) * 10) >> 20));
++	}
++}
++
++static void fb_dl_progress(struct gui_download_window *dw)
++{
++	char got[32], tot[32], pct[16], msg[512];
++
++	fb_dl_size(got, sizeof(got), dw->received);
++	tot[0] = pct[0] = '\0';
++	if (dw->total > 0) {
++		tot[0] = '/';
++		tot[1] = ' ';
++		fb_dl_size(tot + 2, sizeof(tot) - 2, dw->total);
++		snprintf(pct, sizeof(pct), " (%d %%)",
++			 (int)((dw->received * 100) / dw->total));
++	}
++	snprintf(msg, sizeof(msg), "%s : %s %s%s%s%s", dw->name, got, tot, pct,
++		 ((dw == dl_prompt) || dw->queued) ? " - " : "",
++		 (dw == dl_prompt) ? FB_DL_HINT :
++		 dw->queued ? "chemin demandé après le téléchargement précédent" :
++		 "");
++	fb_dl_status(dw, msg);
++}
++
++/* --------------------------------------------------------------------- */
++/* liste */
++
++static void fb_dl_unlink_list(struct gui_download_window *dw)
++{
++	struct gui_download_window **pp;
++
++	for (pp = &dl_list; *pp != NULL; pp = &(*pp)->next) {
++		if (*pp == dw) {
++			*pp = dw->next;
++			dw->next = NULL;
++			return;
++		}
++	}
++	for (pp = &dl_zombies; *pp != NULL; pp = &(*pp)->next) {
++		if (*pp == dw) {
++			*pp = dw->next;
++			dw->next = NULL;
++			return;
++		}
++	}
++}
++
++static void fb_dl_free(struct gui_download_window *dw);
++
++/* Libère les téléchargements annulés : leur contexte est détruit hors de
++ * tout rappel du coeur, ce qui arrête le transfert. */
++static void fb_dl_reap(void *p)
++{
++	struct gui_download_window *dw;
++
++	(void)p;
++	while ((dw = dl_zombies) != NULL)
++		fb_dl_free(dw);
++}
++
++/* Retire dw de la liste active et programme sa libération. */
++static void fb_dl_make_zombie(struct gui_download_window *dw)
++{
++	fb_dl_unlink_list(dw);
++	dw->queued = false;
++	dw->next = dl_zombies;
++	dl_zombies = dw;
++	framebuffer_schedule(0, fb_dl_reap, NULL);
++}
++
++static void fb_dl_free(struct gui_download_window *dw)
++{
++	fb_dl_unlink_list(dw);
++	if (dl_prompt == dw)
++		dl_prompt = NULL;
++	if (dw->ctx != NULL)
++		download_context_destroy(dw->ctx);
++	free(dw->dir);
++	free(dw->name);
++	free(dw->part);
++	free(dw->proposed);
++	free(dw->final);
++	free(dw);
++}
++
++/* --------------------------------------------------------------------- */
++/* barre d'adresse */
++
++/* Remet l'adresse de la page dans la barre et le focus sur la page. */
++static void fb_dl_restore_url(struct gui_download_window *dw)
++{
++	struct gui_window *gw = fb_dl_window(dw);
++	struct nsurl *url;
++
++	if (gw == NULL)
++		return;
++	url = browser_window_access_url(gw->bw);
++	fbtk_set_text(gw->url, (url != NULL) ? nsurl_access(url) : "");
++	fbtk_set_focus(gw->browser);
++}
++
++/* --------------------------------------------------------------------- */
++/* chemins */
++
++static char *fb_dl_join(const char *a, const char *b)
++{
++	size_t la = strlen(a), lb = strlen(b);
++	char *r = malloc(la + lb + 2);
++
++	if (r == NULL)
++		return NULL;
++	memcpy(r, a, la);
++	r[la] = '/';
++	memcpy(r + la + 1, b, lb + 1);
++	return r;
++}
++
++static bool fb_dl_is_dir(const char *path)
++{
++	struct stat st;
++
++	return (stat(path, &st) == 0) && S_ISDIR(st.st_mode);
++}
++
++static bool fb_dl_exists(const char *path)
++{
++	struct stat st;
++
++	return lstat(path, &st) == 0;
++}
++
++/* Dossier de destination par défaut (chaîne statique ou de session). */
++static const char *fb_dl_dir(void)
++{
++	static char dir[1024];
++	const char *env;
++
++	env = getenv("NETSURF_DOWNLOAD_DIR");
++	if ((env != NULL) && (*env != '\0') && fb_dl_is_dir(env))
++		return env;
++
++	if ((dl_last_dir != NULL) && fb_dl_is_dir(dl_last_dir))
++		return dl_last_dir;
++
++	env = getenv("HOME");
++	if ((env == NULL) || (*env == '\0'))
++		return "/tmp";
++
++	snprintf(dir, sizeof(dir), "%s/Downloads", env);
++	if (fb_dl_is_dir(dir))
++		return dir;
++
++	return env;
++}
++
++/* Nom de fichier sûr : pas de '/', pas de caractère de contrôle,
++ * pas de fichier caché. */
++static void fb_dl_sanitise(const char *in, char *out, size_t len)
++{
++	size_t i = 0;
++
++	if ((in == NULL) || (*in == '\0'))
++		in = "telechargement";
++	if (*in == '.')
++		out[i++] = '_';
++	for (; (*in != '\0') && (i < len - 1); in++) {
++		unsigned char c = (unsigned char)*in;
++
++		out[i++] = ((c < 0x20) || (c == 0x7f) || (c == '/')) ? '_' : *in;
++	}
++	out[i] = '\0';
++}
++
++/* Variante libre de « path » : path, puis base-1.ext, base-2.ext...
++ * Retourne une chaîne allouée, ou NULL. */
++static char *fb_dl_unique(const char *path)
++{
++	const char *slash = strrchr(path, '/');
++	const char *base = (slash != NULL) ? slash + 1 : path;
++	const char *dot = strrchr(base, '.');
++	size_t stem = ((dot != NULL) && (dot != base)) ?
++		(size_t)(dot - path) : strlen(path);
++	size_t len = strlen(path) + 16;
++	char *r;
++	int i;
++
++	r = malloc(len);
++	if (r == NULL)
++		return NULL;
++	for (i = 0; i < 1000; i++) {
++		if (i == 0)
++			snprintf(r, len, "%s", path);
++		else
++			snprintf(r, len, "%.*s-%d%s", (int)stem, path, i,
++				 path + stem);
++		if (!fb_dl_exists(r))
++			return r;
++	}
++	free(r);
++	return NULL;
++}
++
++/* Copie src vers dst (création exclusive), pour un autre système de
++ * fichiers.  Retourne 0, ou un code errno. */
++static int fb_dl_copy(const char *src, const char *dst)
++{
++	char buf[16384];
++	int in, out, err = 0;
++	ssize_t n;
++
++	in = open(src, O_RDONLY);
++	if (in < 0)
++		return errno;
++	out = open(dst, O_WRONLY | O_CREAT | O_EXCL, 0644);
++	if (out < 0) {
++		err = errno;
++		close(in);
++		return err;
++	}
++	while ((n = read(in, buf, sizeof(buf))) > 0) {
++		if (write(out, buf, n) != n) {
++			err = (errno != 0) ? errno : EIO;
++			break;
++		}
++	}
++	if ((n < 0) && (err == 0))
++		err = errno;
++	close(in);
++	if ((close(out) != 0) && (err == 0))
++		err = errno;
++	if (err != 0)
++		unlink(dst);
++	return err;
++}
++
++/* Interprète la saisie : vide = nom proposé, ~ = $HOME, relatif = par
++ * rapport au dossier par défaut, dossier = dossier + nom proposé. */
++static char *fb_dl_resolve(const struct gui_download_window *dw,
++			   const char *text, bool *in_dir)
++{
++	char *t, *p, *r;
++	size_t n;
++	const char *home;
++
++	while ((*text == ' ') || (*text == '\t'))
++		text++;
++	t = strdup(text);
++	if (t == NULL)
++		return NULL;
++	n = strlen(t);
++	while ((n > 0) && ((t[n - 1] == ' ') || (t[n - 1] == '\t')))
++		t[--n] = '\0';
++	while ((n > 1) && (t[n - 1] == '/'))
++		t[--n] = '\0';
++
++	*in_dir = false;
++	if (n == 0) {
++		free(t);
++		return (dw->proposed != NULL) ? strdup(dw->proposed) :
++			fb_dl_join(dw->dir, dw->name);
++	}
++
++	home = getenv("HOME");
++	if ((t[0] == '~') && ((t[1] == '/') || (t[1] == '\0')) &&
++	    (home != NULL)) {
++		p = fb_dl_join(home, (t[1] == '/') ? t + 2 : "");
++		if ((p != NULL) && (t[1] == '\0'))
++			p[strlen(p) - 1] = '\0'; /* "~" seul : pas de '/' final */
++	} else if (t[0] != '/') {
++		p = fb_dl_join(dw->dir, t);
++	} else {
++		p = strdup(t);
++	}
++	free(t);
++	if (p == NULL)
++		return NULL;
++
++	if (fb_dl_is_dir(p)) {
++		r = fb_dl_join(p, dw->name);
++		free(p);
++		*in_dir = true;	/* nom proposé : variante libre acceptée */
++		return r;
++	}
++	return p;
++}
++
++/* --------------------------------------------------------------------- */
++/* fin d'un téléchargement */
++
++/* Renomme le fichier provisoire vers sa destination, puis libère dw. */
++static void fb_dl_finalise(struct gui_download_window *dw)
++{
++	char got[32], msg[1280];
++	char *want, *target;
++	int err = 0;
++
++	want = (dw->final != NULL) ? strdup(dw->final) :
++		(dw->proposed != NULL) ? strdup(dw->proposed) :
++		fb_dl_join(dw->dir, dw->name);
++	target = (want != NULL) ? fb_dl_unique(want) : NULL;
++	free(want);
++
++	if (target == NULL) {
++		err = ENOMEM;
++	} else if (rename(dw->part, target) != 0) {
++		err = errno;
++		if (err == EXDEV) {
++			err = fb_dl_copy(dw->part, target);
++			if (err == 0)
++				unlink(dw->part);
++		}
++	}
++
++	if (err == 0) {
++		fb_dl_size(got, sizeof(got), dw->received);
++		snprintf(msg, sizeof(msg), "Téléchargé : %s (%s)", target, got);
++	} else {
++		snprintf(msg, sizeof(msg),
++			 "Enregistrement impossible (%s), fichier laissé dans %s",
++			 strerror(err), dw->part);
++	}
++	fb_dl_status(dw, msg);
++	free(target);
++	fb_dl_free(dw);
++}
++
++/* Supprime le fichier provisoire et signale l'annulation ou l'échec. */
++static void fb_dl_discard(struct gui_download_window *dw, const char *what,
++			  const char *why)
++{
++	char msg[512];
++
++	if (dw->fp != NULL) {
++		fclose(dw->fp);
++		dw->fp = NULL;
++	}
++	unlink(dw->part);
++
++	if (dl_prompt == dw) {
++		dl_prompt = NULL;
++		fb_dl_restore_url(dw);
++	}
++
++	if (why != NULL)
++		snprintf(msg, sizeof(msg), "%s %s : %s", what, dw->name, why);
++	else
++		snprintf(msg, sizeof(msg), "%s %s", what, dw->name);
++	fb_dl_status(dw, msg);
++}
++
++/* --------------------------------------------------------------------- */
++/* questions dans la barre d'adresse (une à la fois, les autres attendent) */
++
++static void fb_dl_done_status(struct gui_download_window *dw)
++{
++	char got[32], msg[512];
++
++	fb_dl_size(got, sizeof(got), dw->received);
++	snprintf(msg, sizeof(msg), "%s : terminé (%s) - %s", dw->name, got,
++		 (dw == dl_prompt) ? FB_DL_HINT_DONE :
++		 "chemin demandé après le téléchargement précédent");
++	fb_dl_status(dw, msg);
++}
++
++/* Pose la question pour dw (chemin proposé dans la barre d'adresse). */
++static void fb_dl_ask(struct gui_download_window *dw)
++{
++	struct gui_window *gw = fb_dl_window(dw);
++	char *want;
++
++	dw->queued = false;
++	if ((gw != NULL) && (dw->proposed == NULL)) {
++		want = fb_dl_join(dw->dir, dw->name);
++		dw->proposed = (want != NULL) ? fb_dl_unique(want) : NULL;
++		free(want);
++	}
++	if ((gw == NULL) || (dw->proposed == NULL)) {
++		/* pas de question possible : nom par défaut */
++		if (dw->done)
++			fb_dl_finalise(dw);
++		return;
++	}
++
++	dl_prompt = dw;
++	fbtk_set_text(gw->url, dw->proposed);
++	fbtk_set_focus(gw->url);
++	if (dw->done)
++		fb_dl_done_status(dw);
++	else
++		fb_dl_progress(dw);
++}
++
++/* Question suivante : le plus ancien téléchargement en attente. */
++static void fb_dl_next_prompt(void)
++{
++	struct gui_download_window *dw, *oldest = NULL;
++
++	if (dl_prompt != NULL)
++		return;
++	for (dw = dl_list; dw != NULL; dw = dw->next) {
++		if (dw->queued && !dw->aborted)
++			oldest = dw;	/* la liste est en ordre inverse */
++	}
++	if (oldest != NULL)
++		fb_dl_ask(oldest);
++}
++
++/* --------------------------------------------------------------------- */
++/* API exportée (download.h) */
++
++void fb_download_abort_all(void)
++{
++	struct gui_download_window *dw, *next;
++
++	for (dw = dl_list; dw != NULL; dw = next) {
++		next = dw->next;
++		if (dw->aborted)
++			continue;
++
++		if (dw->done) {
++			/* transfert fini, seule la question attendait :
++			 * Stop n'annule que les transferts en cours, le
++			 * fichier est enregistré sous le nom proposé */
++			if (dl_prompt == dw) {
++				dl_prompt = NULL;
++				fb_dl_restore_url(dw);
++			}
++			fb_dl_finalise(dw);
++		} else {
++			dw->aborted = true;
++			fb_dl_discard(dw, "Téléchargement annulé :", NULL);
++			/* le coeur peut encore appeler error/done : on garde
++			 * dw (et le contexte) jusque-là, hors de la liste.
++			 * dw n'est plus touché après l'abandon, au cas où le
++			 * coeur rappellerait error() immédiatement. */
++			fb_dl_make_zombie(dw);
++			download_context_abort(dw->ctx);
++		}
++	}
++	fb_dl_next_prompt();
++}
++
++bool fb_download_prompt_active(struct gui_window *gw)
++{
++	return (dl_prompt != NULL) && (dl_prompt->parent == gw);
++}
++
++bool fb_download_prompt_answer(struct gui_window *gw, const char *text)
++{
++	struct gui_download_window *dw = dl_prompt;
++	char msg[1280];
++	char *path, *slash, *u;
++	bool in_dir;
++
++	if ((dw == NULL) || (dw->parent != gw))
++		return false;
++
++	/* une adresse saisie à la place d'un chemin : on navigue, et les
++	 * questions en cours gardent le nom proposé */
++	if (strstr(text, "://") != NULL) {
++		fb_download_prompt_cancel(gw);
++		return false;
++	}
++
++	path = fb_dl_resolve(dw, text, &in_dir);
++	if (path == NULL)
++		return true;
++	if (in_dir) {
++		u = fb_dl_unique(path);
++		free(path);
++		path = u;
++		if (path == NULL)
++			return true;
++	}
++
++	slash = strrchr(path, '/');
++	if ((slash != NULL) && (slash != path)) {
++		*slash = '\0';
++		if (!fb_dl_is_dir(path)) {
++			snprintf(msg, sizeof(msg), "Dossier inexistant : %s - %s",
++				 path, FB_DL_HINT);
++			fb_dl_status(dw, msg);
++			free(path);
++			return true; /* la question reste posée */
++		}
++		/* mémorisé pour les téléchargements suivants */
++		free(dl_last_dir);
++		dl_last_dir = strdup(path);
++		*slash = '/';
++	}
++	if (fb_dl_exists(path)) {
++		snprintf(msg, sizeof(msg), "Existe déjà : %s - %s", path,
++			 FB_DL_HINT);
++		fb_dl_status(dw, msg);
++		free(path);
++		return true;
++	}
++
++	free(dw->final);
++	dw->final = path;
++	dl_prompt = NULL;
++	fb_dl_restore_url(dw);
++
++	if (dw->done)
++		fb_dl_finalise(dw);
++	else
++		fb_dl_progress(dw);
++	fb_dl_next_prompt();
++	return true;
++}
++
++void fb_download_prompt_cancel(struct gui_window *gw)
++{
++	struct gui_download_window *dw, *next;
++
++	if ((dl_prompt == NULL) || (dl_prompt->parent != gw))
++		return;
++
++	/* la question en cours et celles en attente gardent le nom proposé */
++	dl_prompt->queued = true;
++	dl_prompt = NULL;
++	for (dw = dl_list; dw != NULL; dw = next) {
++		next = dw->next;
++		if (!dw->queued)
++			continue;
++		dw->queued = false;
++		if (dw->done)
++			fb_dl_finalise(dw);
++	}
++}
++
++void fb_download_quit(void)
++{
++	struct gui_download_window *dw;
++
++	dl_prompt = NULL;
++
++	while ((dw = dl_list) != NULL) {
++		if (dw->done) {
++			fb_dl_finalise(dw);	/* nom proposé, libère dw */
++		} else {
++			if (dw->fp != NULL) {
++				fclose(dw->fp);
++				dw->fp = NULL;
++			}
++			unlink(dw->part);
++			fb_dl_free(dw);		/* détruit le contexte */
++		}
++	}
++	while ((dw = dl_zombies) != NULL)
++		fb_dl_free(dw);
++
++	free(dl_last_dir);
++	dl_last_dir = NULL;
++}
++
++/* --------------------------------------------------------------------- */
++/* table du coeur */
++
++static struct gui_download_window *
++fb_download_create(download_context *ctx, struct gui_window *parent)
++{
++	struct gui_download_window *dw;
++	struct gui_window *gw;
++	char name[256];
++	char partname[272];
++	char msg[512];
++	char *want;
++	int fd;
++
++	dw = calloc(1, sizeof(*dw));
++	if (dw == NULL)
++		return NULL;
++	dw->ctx = ctx;
++	dw->parent = parent;
++	dw->total = download_context_get_total_length(ctx);
++
++	fb_dl_sanitise(download_context_get_filename(ctx), name, sizeof(name));
++	dw->dir = strdup(fb_dl_dir());
++	dw->name = strdup(name);
++	snprintf(partname, sizeof(partname), "%s.part", name);
++	want = (dw->dir != NULL) ? fb_dl_join(dw->dir, partname) : NULL;
++	dw->part = (want != NULL) ? fb_dl_unique(want) : NULL;
++	free(want);
++	if ((dw->name == NULL) || (dw->part == NULL)) {
++		free(dw->dir);
++		free(dw->name);
++		free(dw->part);
++		free(dw);
++		return NULL;	/* le coeur détruit lui-même le contexte */
++	}
++
++	fd = open(dw->part, O_WRONLY | O_CREAT | O_EXCL, 0644);
++	if ((fd < 0) || ((dw->fp = fdopen(fd, "wb")) == NULL)) {
++		snprintf(msg, sizeof(msg), "Téléchargement impossible dans %s : %s",
++			 dw->dir, strerror(errno));
++		if (fd >= 0) {
++			close(fd);
++			unlink(dw->part);
++		}
++		fb_dl_status(dw, msg);
++		free(dw->dir);
++		free(dw->name);
++		free(dw->part);
++		free(dw);
++		return NULL;
++	}
++
++	dw->next = dl_list;
++	dl_list = dw;
++
++	nsu_getmonotonic_ms(&dw->last_status);
++
++	/* question dans la barre d'adresse ; si une autre est posée, celle-ci
++	 * attend son tour */
++	gw = fb_dl_window(dw);
++	if ((dl_prompt != NULL) && (gw != NULL)) {
++		dw->queued = true;
++		fb_dl_progress(dw);
++		/* le clic sur le lien a donné le focus à la page : le rendre
++		 * à la question en cours */
++		if (dl_prompt->parent == gw)
++			fbtk_set_focus(gw->url);
++	} else {
++		fb_dl_ask(dw);
++		if (dl_prompt != dw)
++			fb_dl_progress(dw);
++	}
++
++	return dw;
++}
++
++static nserror
++fb_download_data(struct gui_download_window *dw, const char *data,
++		 unsigned int size)
++{
++	uint64_t now;
++
++	if (dw->aborted || (dw->fp == NULL))
++		return NSERROR_SAVE_FAILED;
++
++	if ((size > 0) && (fwrite(data, 1, size, dw->fp) != size)) {
++		fb_dl_discard(dw, "Échec du téléchargement de", strerror(errno));
++		dw->aborted = true;
++		fb_dl_make_zombie(dw);
++		fb_dl_next_prompt();
++		return NSERROR_SAVE_FAILED;
++	}
++	dw->received += size;
++
++	nsu_getmonotonic_ms(&now);
++	if ((now - dw->last_status) >= FB_DL_STATUS_MS) {
++		dw->last_status = now;
++		fb_dl_progress(dw);
++	}
++
++	return NSERROR_OK;
++}
++
++static void
++fb_download_error(struct gui_download_window *dw, const char *error_msg)
++{
++	if (!dw->aborted)
++		fb_dl_discard(dw, "Échec du téléchargement de", error_msg);
++	fb_dl_free(dw);
++	fb_dl_next_prompt();
++}
++
++static void fb_download_done(struct gui_download_window *dw)
++{
++	int err;
++
++	if (dw->aborted) {
++		fb_dl_free(dw);
++		return;
++	}
++
++	/* le contexte n'est plus utile une fois le transfert terminé */
++	download_context_destroy(dw->ctx);
++	dw->ctx = NULL;
++
++	err = (fclose(dw->fp) != 0) ? errno : 0;
++	dw->fp = NULL;
++	if (err != 0) {
++		fb_dl_discard(dw, "Échec du téléchargement de", strerror(err));
++		fb_dl_free(dw);
++		return;
++	}
++
++	dw->done = true;
++	if ((dl_prompt == dw) || dw->queued) {
++		/* on attend la réponse dans la barre d'adresse */
++		fb_dl_done_status(dw);
++		return;
++	}
++	fb_dl_finalise(dw);
++}
++
++static struct gui_download_table download_table = {
++	.create = fb_download_create,
++	.data = fb_download_data,
++	.error = fb_download_error,
++	.done = fb_download_done,
++};
++
++struct gui_download_table *framebuffer_download_table = &download_table;
+--- /dev/null
++++ b/netsurf/frontends/framebuffer/download.h
+@@ -0,0 +1,53 @@
++/*
++ * Copyright 2026 NetSurf IRIX port
++ *
++ * This file is part of NetSurf, http://www.netsurf-browser.org/
++ *
++ * NetSurf is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; version 2 of the License.
++ */
++
++#ifndef NETSURF_FB_DOWNLOAD_H
++#define NETSURF_FB_DOWNLOAD_H
++
++#include <stdbool.h>
++
++struct gui_window;
++
++/** Table des téléchargements du frontend framebuffer. */
++extern struct gui_download_table *framebuffer_download_table;
++
++/** Annule tous les téléchargements en cours (bouton Stop). */
++void fb_download_abort_all(void);
++
++/**
++ * Réponse saisie dans la barre d'adresse.
++ *
++ * \return true si une question de téléchargement était en attente pour
++ *         cette fenêtre et que le texte lui était destiné.
++ */
++bool fb_download_prompt_answer(struct gui_window *gw, const char *text);
++
++/** Abandonne la question en cours et celles en attente (nom proposé). */
++void fb_download_prompt_cancel(struct gui_window *gw);
++
++/**
++ * Une question de téléchargement occupe-t-elle la barre d'adresse ?
++ *
++ * Le coeur met à jour l'adresse à chaque clic sur un lien, y compris un
++ * lien de téléchargement : tant qu'une question est posée, ces mises à
++ * jour ne doivent pas effacer la question.
++ */
++bool fb_download_prompt_active(struct gui_window *gw);
++
++/**
++ * Fermeture de NetSurf : à appeler depuis gui_quit(), avant que le coeur
++ * ne finalise ses caches.  Les téléchargements terminés sont enregistrés
++ * sous le nom proposé, les autres sont abandonnés, et tous les contextes
++ * sont détruits (sinon un transfert encore actif rappelle le cache après
++ * sa finalisation : assertion dans llcache_fetch_callback).
++ */
++void fb_download_quit(void);
++
++#endif
+--- /dev/null
++++ b/netsurf/frontends/framebuffer/fbpath.c
+@@ -0,0 +1,610 @@
++/*
++ * Copyright 2026 NetSurf IRIX port
++ *
++ * This file is part of NetSurf, http://www.netsurf-browser.org/
++ *
++ * NetSurf is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; version 2 of the License.
++ */
++
++/**
++ * \file
++ * Tracé des chemins pour le frontend framebuffer.
++ *
++ * Le chemin est transformé puis aplati en polylignes (courbes de
++ * Bézier découpées selon leur taille à l'écran).  Remplissage et
++ * contour passent par le même rastériseur à balayage :
++ *  - remplissage : arêtes de tous les sous-chemins (fermés
++ *    implicitement), règle nonzero ou evenodd (fill_evenodd), donc les
++ *    trous sont respectés ; opacité via fill/stroke_transparency ;
++ *  - contour : un quadrilatère par segment et un disque par
++ *    jointure (jointures rondes, extrémités « butt »), tous orientés
++ *    dans le même sens puis réunis par la règle nonzero : pas de
++ *    double mélange aux recouvrements.
++ * Anticrénelage : 4 sous-lignes par pixel, couverture horizontale
++ * exacte.  Les pixels entièrement couverts sont écrits par
++ * nsfb_plot_rectangle_fill(), les pixels de bord par
++ * nsfb_plot_point() avec un alpha égal à la couverture.
++ */
++
++#include <math.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include <libnsfb.h>
++#include <libnsfb_plot.h>
++
++#include "utils/errors.h"
++#include "netsurf/plot_style.h"
++#include "netsurf/plotters.h"
++
++#include "framebuffer/fbpath.h"
++
++#define FBP_SUB 4		/* sous-lignes par pixel */
++#define FBP_MAX_BEZ 64		/* segments max par courbe */
++#define FBP_DISC_MIN 8		/* côtés min d'un disque de jointure */
++#define FBP_DISC_MAX 32
++
++typedef struct {
++	float x, y;
++} fbp_pt;
++
++/* polyligne aplatie (un sous-chemin) */
++typedef struct {
++	unsigned int start;	/* indice du premier point */
++	unsigned int count;
++	bool closed;
++} fbp_sub;
++
++typedef struct {
++	float x0, y0, x1, y1;	/* y0 < y1 */
++	int dir;		/* +1 descendante, -1 montante */
++} fbp_edge;
++
++typedef struct {
++	fbp_pt *pt;
++	unsigned int npt, apt;
++	fbp_sub *sub;
++	unsigned int nsub, asub;
++	fbp_edge *edge;
++	unsigned int nedge, aedge;
++	bool oom;
++} fbp_ctx;
++
++typedef struct {
++	float x;
++	int dir;
++} fbp_cross;
++
++static bool fbp_grow(void **buf, unsigned int *alloc, unsigned int need,
++		     size_t size)
++{
++	unsigned int na;
++	void *nb;
++
++	if (need <= *alloc) {
++		return true;
++	}
++	na = (*alloc == 0) ? 64 : *alloc;
++	while (na < need) {
++		na *= 2;
++	}
++	nb = realloc(*buf, na * size);
++	if (nb == NULL) {
++		return false;
++	}
++	*buf = nb;
++	*alloc = na;
++	return true;
++}
++
++static void fbp_add_pt(fbp_ctx *c, float x, float y)
++{
++	fbp_sub *s;
++
++	if (c->oom || (c->nsub == 0)) {
++		return;
++	}
++	s = &c->sub[c->nsub - 1];
++	/* points confondus inutiles */
++	if ((s->count > 0) &&
++	    (fabsf(c->pt[c->npt - 1].x - x) < 0.01f) &&
++	    (fabsf(c->pt[c->npt - 1].y - y) < 0.01f)) {
++		return;
++	}
++	if (!fbp_grow((void **)&c->pt, &c->apt, c->npt + 1, sizeof(fbp_pt))) {
++		c->oom = true;
++		return;
++	}
++	c->pt[c->npt].x = x;
++	c->pt[c->npt].y = y;
++	c->npt++;
++	s->count++;
++}
++
++static void fbp_new_sub(fbp_ctx *c)
++{
++	if (c->oom) {
++		return;
++	}
++	/* réutilise un sous-chemin vide */
++	if ((c->nsub > 0) && (c->sub[c->nsub - 1].count == 0)) {
++		return;
++	}
++	if (!fbp_grow((void **)&c->sub, &c->asub, c->nsub + 1,
++		      sizeof(fbp_sub))) {
++		c->oom = true;
++		return;
++	}
++	c->sub[c->nsub].start = c->npt;
++	c->sub[c->nsub].count = 0;
++	c->sub[c->nsub].closed = false;
++	c->nsub++;
++}
++
++static void fbp_add_edge(fbp_ctx *c, float x0, float y0, float x1, float y1)
++{
++	fbp_edge *e;
++
++	if (c->oom || (y0 == y1)) {
++		return;	/* arête horizontale : aucun croisement */
++	}
++	if (!fbp_grow((void **)&c->edge, &c->aedge, c->nedge + 1,
++		      sizeof(fbp_edge))) {
++		c->oom = true;
++		return;
++	}
++	e = &c->edge[c->nedge++];
++	if (y0 < y1) {
++		e->x0 = x0; e->y0 = y0; e->x1 = x1; e->y1 = y1; e->dir = 1;
++	} else {
++		e->x0 = x1; e->y0 = y1; e->x1 = x0; e->y1 = y0; e->dir = -1;
++	}
++}
++
++/* Ajoute un polygone en forçant son orientation (aire positive). */
++static void fbp_add_poly(fbp_ctx *c, const fbp_pt *v, unsigned int n)
++{
++	float area = 0;
++	unsigned int i;
++
++	for (i = 0; i < n; i++) {
++		const fbp_pt *a = &v[i], *b = &v[(i + 1) % n];
++
++		area += (a->x * b->y) - (b->x * a->y);
++	}
++	for (i = 0; i < n; i++) {
++		const fbp_pt *a = &v[i], *b = &v[(i + 1) % n];
++
++		if (area >= 0) {
++			fbp_add_edge(c, a->x, a->y, b->x, b->y);
++		} else {
++			fbp_add_edge(c, b->x, b->y, a->x, a->y);
++		}
++	}
++}
++
++/* Transformation affine (voir plotters.h) */
++static void fbp_xform(const float t[6], float x, float y, float *ox, float *oy)
++{
++	*ox = (t[0] * x) + (t[2] * y) + t[4];
++	*oy = (t[1] * x) + (t[3] * y) + t[5];
++}
++
++static void fbp_bezier(fbp_ctx *c, fbp_pt p0, fbp_pt p1, fbp_pt p2, fbp_pt p3)
++{
++	float len;
++	int n, i;
++
++	len = hypotf(p1.x - p0.x, p1.y - p0.y) +
++		hypotf(p2.x - p1.x, p2.y - p1.y) +
++		hypotf(p3.x - p2.x, p3.y - p2.y);
++	n = (int)(sqrtf(len) * 1.5f) + 2;
++	if (n > FBP_MAX_BEZ) {
++		n = FBP_MAX_BEZ;
++	}
++
++	for (i = 1; i <= n; i++) {
++		float t = (float)i / n, u = 1.0f - t;
++		float a = u * u * u, b = 3 * u * u * t;
++		float d = 3 * u * t * t, e = t * t * t;
++
++		fbp_add_pt(c, (a * p0.x) + (b * p1.x) + (d * p2.x) + (e * p3.x),
++			   (a * p0.y) + (b * p1.y) + (d * p2.y) + (e * p3.y));
++	}
++}
++
++/* Aplatit le chemin en sous-chemins (coordonnées écran). */
++static bool fbp_flatten(fbp_ctx *c, const float *p, unsigned int n,
++			const float t[6])
++{
++	unsigned int i = 0;
++	fbp_pt cur = { 0, 0 }, start = { 0, 0 };
++
++	while (i < n) {
++		switch ((int)p[i]) {
++		case PLOTTER_PATH_MOVE:
++			if (i + 2 >= n) {
++				return false;
++			}
++			fbp_xform(t, p[i + 1], p[i + 2], &cur.x, &cur.y);
++			start = cur;
++			fbp_new_sub(c);
++			fbp_add_pt(c, cur.x, cur.y);
++			i += 3;
++			break;
++
++		case PLOTTER_PATH_LINE:
++			if (i + 2 >= n) {
++				return false;
++			}
++			if (c->nsub == 0) {
++				fbp_new_sub(c);
++				fbp_add_pt(c, cur.x, cur.y);
++			}
++			fbp_xform(t, p[i + 1], p[i + 2], &cur.x, &cur.y);
++			fbp_add_pt(c, cur.x, cur.y);
++			i += 3;
++			break;
++
++		case PLOTTER_PATH_BEZIER: {
++			fbp_pt p1, p2, p3;
++
++			if (i + 6 >= n) {
++				return false;
++			}
++			if (c->nsub == 0) {
++				fbp_new_sub(c);
++				fbp_add_pt(c, cur.x, cur.y);
++			}
++			fbp_xform(t, p[i + 1], p[i + 2], &p1.x, &p1.y);
++			fbp_xform(t, p[i + 3], p[i + 4], &p2.x, &p2.y);
++			fbp_xform(t, p[i + 5], p[i + 6], &p3.x, &p3.y);
++			fbp_bezier(c, cur, p1, p2, p3);
++			cur = p3;
++			i += 7;
++			break;
++		}
++
++		case PLOTTER_PATH_CLOSE:
++			if (c->nsub > 0) {
++				c->sub[c->nsub - 1].closed = true;
++			}
++			cur = start;
++			/* un tracé après CLOSE repart du point initial */
++			fbp_new_sub(c);
++			fbp_add_pt(c, cur.x, cur.y);
++			i++;
++			break;
++
++		default:
++			return false;	/* chemin invalide */
++		}
++		if (c->oom) {
++			return false;
++		}
++	}
++	return true;
++}
++
++/* Arêtes de remplissage : tous les sous-chemins, fermés implicitement. */
++static void fbp_fill_edges(fbp_ctx *c)
++{
++	unsigned int s, i;
++
++	for (s = 0; s < c->nsub; s++) {
++		const fbp_pt *v = &c->pt[c->sub[s].start];
++		unsigned int n = c->sub[s].count;
++
++		if (n < 3) {
++			continue;
++		}
++		for (i = 0; i < n; i++) {
++			const fbp_pt *a = &v[i], *b = &v[(i + 1) % n];
++
++			fbp_add_edge(c, a->x, a->y, b->x, b->y);
++		}
++	}
++}
++
++static void fbp_disc(fbp_ctx *c, fbp_pt o, float r)
++{
++	fbp_pt v[FBP_DISC_MAX];
++	int n, i;
++
++	n = (int)(r * 2.0f) + FBP_DISC_MIN;
++	if (n > FBP_DISC_MAX) {
++		n = FBP_DISC_MAX;
++	}
++	for (i = 0; i < n; i++) {
++		float a = (6.2831853f * i) / n;
++
++		v[i].x = o.x + (r * cosf(a));
++		v[i].y = o.y + (r * sinf(a));
++	}
++	fbp_add_poly(c, v, n);
++}
++
++/* Arêtes du contour : quadrilatère par segment, disque par jointure. */
++static void fbp_stroke_edges(fbp_ctx *c, float w)
++{
++	float r = w / 2.0f;
++	unsigned int s, i;
++
++	for (s = 0; s < c->nsub; s++) {
++		const fbp_pt *v = &c->pt[c->sub[s].start];
++		unsigned int n = c->sub[s].count;
++		bool closed = c->sub[s].closed && (n > 2);
++		unsigned int nseg = closed ? n : n - 1;
++
++		if (n < 2) {
++			continue;
++		}
++		for (i = 0; i < nseg; i++) {
++			const fbp_pt *a = &v[i], *b = &v[(i + 1) % n];
++			float dx = b->x - a->x, dy = b->y - a->y;
++			float l = hypotf(dx, dy);
++			fbp_pt q[4];
++
++			if (l <= 0) {
++				continue;
++			}
++			dx = (dx / l) * r;
++			dy = (dy / l) * r;
++			q[0].x = a->x - dy; q[0].y = a->y + dx;
++			q[1].x = b->x - dy; q[1].y = b->y + dx;
++			q[2].x = b->x + dy; q[2].y = b->y - dx;
++			q[3].x = a->x + dy; q[3].y = a->y - dx;
++			fbp_add_poly(c, q, 4);
++		}
++		/* jointures (et non les extrémités d'un chemin ouvert) */
++		if (r > 0.75f) {
++			for (i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) {
++				fbp_disc(c, v[i], r);
++			}
++		}
++	}
++}
++
++static int fbp_cross_cmp(const void *a, const void *b)
++{
++	float d = ((const fbp_cross *)a)->x - ((const fbp_cross *)b)->x;
++
++	return (d < 0) ? -1 : (d > 0) ? 1 : 0;
++}
++
++/* Ajoute la couverture horizontale [a, b[ pondérée par w. */
++static void fbp_span(float *cov, int x0, int width, float a, float b, float w)
++{
++	int ia, ib, i;
++
++	a -= x0;
++	b -= x0;
++	if (a < 0) {
++		a = 0;
++	}
++	if (b > width) {
++		b = width;
++	}
++	if (b <= a) {
++		return;
++	}
++	ia = (int)a;
++	ib = (int)b;
++	if (ia == ib) {
++		cov[ia] += (b - a) * w;
++		return;
++	}
++	cov[ia] += ((ia + 1) - a) * w;
++	for (i = ia + 1; i < ib; i++) {
++		cov[i] += w;
++	}
++	if (ib < width) {
++		cov[ib] += (b - ib) * w;
++	}
++}
++
++static bool fbp_raster(fbp_ctx *c, nsfb_t *nsfb, colour col,
++		       bool evenodd, int alpha)
++{
++	nsfb_bbox_t clip, r;
++	float minx, maxx, miny, maxy;
++	int x0, x1, y0, y1, width, y, s, x;
++	unsigned int i, ncr;
++	float *cov;
++	fbp_cross *cr;
++	nsfb_colour_t rgb = col & 0x00FFFFFF;
++
++	if (c->nedge == 0) {
++		return true;
++	}
++
++	minx = maxx = c->edge[0].x0;
++	miny = c->edge[0].y0;
++	maxy = c->edge[0].y1;
++	for (i = 0; i < c->nedge; i++) {
++		const fbp_edge *e = &c->edge[i];
++
++		if (e->x0 < minx) minx = e->x0;
++		if (e->x1 < minx) minx = e->x1;
++		if (e->x0 > maxx) maxx = e->x0;
++		if (e->x1 > maxx) maxx = e->x1;
++		if (e->y0 < miny) miny = e->y0;
++		if (e->y1 > maxy) maxy = e->y1;
++	}
++
++	nsfb_plot_get_clip(nsfb, &clip);
++	x0 = (int)floorf(minx);
++	x1 = (int)ceilf(maxx) + 1;
++	y0 = (int)floorf(miny);
++	y1 = (int)ceilf(maxy) + 1;
++	if (x0 < clip.x0) x0 = clip.x0;
++	if (x1 > clip.x1) x1 = clip.x1;
++	if (y0 < clip.y0) y0 = clip.y0;
++	if (y1 > clip.y1) y1 = clip.y1;
++	if ((x1 <= x0) || (y1 <= y0)) {
++		return true;
++	}
++	width = x1 - x0;
++
++	cov = malloc(width * sizeof(float));
++	cr = malloc(c->nedge * sizeof(fbp_cross));
++	if ((cov == NULL) || (cr == NULL)) {
++		free(cov);
++		free(cr);
++		return false;
++	}
++
++	for (y = y0; y < y1; y++) {
++		bool any = false;
++
++		memset(cov, 0, width * sizeof(float));
++
++		for (s = 0; s < FBP_SUB; s++) {
++			float sy = y + ((s + 0.5f) / FBP_SUB);
++			int wind = 0;
++			float start = 0;
++
++			ncr = 0;
++			for (i = 0; i < c->nedge; i++) {
++				const fbp_edge *e = &c->edge[i];
++
++				if ((sy < e->y0) || (sy >= e->y1)) {
++					continue;
++				}
++				cr[ncr].x = e->x0 + ((sy - e->y0) *
++					(e->x1 - e->x0) / (e->y1 - e->y0));
++				cr[ncr].dir = e->dir;
++				ncr++;
++			}
++			if (ncr < 2) {
++				continue;
++			}
++			qsort(cr, ncr, sizeof(fbp_cross), fbp_cross_cmp);
++
++			for (i = 0; i < ncr; i++) {
++				int was = wind;
++
++				bool in_was, in_now;
++
++				wind += cr[i].dir;
++				in_was = evenodd ? ((was & 1) != 0) : (was != 0);
++				in_now = evenodd ? ((wind & 1) != 0) : (wind != 0);
++				if (!in_was && in_now) {
++					start = cr[i].x;
++				} else if (in_was && !in_now) {
++					fbp_span(cov, x0, width, start, cr[i].x,
++						 1.0f / FBP_SUB);
++					any = true;
++				}
++			}
++		}
++		if (!any) {
++			continue;
++		}
++
++		/* écriture : plages pleines puis pixels de bord */
++		x = 0;
++		while (x < width) {
++			int a;
++
++			if ((alpha == 255) && (cov[x] >= 0.998f)) {
++				int e = x;
++
++				while ((e < width) && (cov[e] >= 0.998f)) {
++					e++;
++				}
++				r.x0 = x0 + x;
++				r.x1 = x0 + e;
++				r.y0 = y;
++				r.y1 = y + 1;
++				nsfb_plot_rectangle_fill(nsfb, &r,
++							 rgb | 0xFF000000);
++				x = e;
++				continue;
++			}
++			a = (int)((cov[x] * alpha) + 0.5f);
++			if (a > 255) {
++				a = 255;
++			}
++			if (a > 0) {
++				nsfb_plot_point(nsfb, x0 + x, y,
++					rgb | ((nsfb_colour_t)a << 24));
++			}
++			x++;
++		}
++	}
++
++	free(cov);
++	free(cr);
++	return true;
++}
++
++nserror fb_path_plot(nsfb_t *nsfb, const plot_style_t *style,
++		     const float *p, unsigned int n,
++		     const float transform[6])
++{
++	fbp_ctx c;
++	nserror res = NSERROR_OK;
++	bool do_fill, do_stroke;
++	float w = 0;
++	/* port IRIX : champs ajoutés à plot_style_t (0 = opaque, nonzero) */
++	int fill_alpha = 255 - style->fill_transparency;
++	int stroke_alpha = 255 - style->stroke_transparency;
++
++	/* Seules les couleurs font foi : dans NetSurf 3.11, svg.c ne
++	 * renseigne pas fill_type/stroke_type (valeurs indéterminées) et
++	 * signale l'absence de remplissage ou de trait par NS_TRANSPARENT. */
++	do_fill = (style->fill_colour != NS_TRANSPARENT) && (fill_alpha > 0);
++	do_stroke = (style->stroke_colour != NS_TRANSPARENT) &&
++		(stroke_alpha > 0);
++	if (do_stroke) {
++		/* épaisseur dans le repère du chemin : on lui applique
++		 * l'échelle moyenne de la transformation */
++		float det = (transform[0] * transform[3]) -
++			(transform[1] * transform[2]);
++
++		w = plot_style_fixed_to_float(style->stroke_width) *
++			sqrtf(fabsf(det));
++		if (w <= 0) {
++			do_stroke = false;
++		}
++	}
++	if (!do_fill && !do_stroke) {
++		return NSERROR_OK;
++	}
++
++	memset(&c, 0, sizeof(c));
++	if (!fbp_flatten(&c, p, n, transform)) {
++		res = c.oom ? NSERROR_NOMEM : NSERROR_INVALID;
++		goto out;
++	}
++
++	if (do_fill) {
++		fbp_fill_edges(&c);
++		if (c.oom || !fbp_raster(&c, nsfb, style->fill_colour,
++					 style->fill_evenodd != 0, fill_alpha)) {
++			res = NSERROR_NOMEM;
++			goto out;
++		}
++		c.nedge = 0;
++	}
++
++	if (do_stroke) {
++		fbp_stroke_edges(&c, w);
++		/* contour : union des morceaux, toujours en nonzero */
++		if (c.oom || !fbp_raster(&c, nsfb, style->stroke_colour,
++					 false, stroke_alpha)) {
++			res = NSERROR_NOMEM;
++		}
++	}
++
++out:
++	free(c.pt);
++	free(c.sub);
++	free(c.edge);
++	return res;
++}
+--- /dev/null
++++ b/netsurf/frontends/framebuffer/fbpath.h
+@@ -0,0 +1,25 @@
++/*
++ * Copyright 2026 NetSurf IRIX port
++ *
++ * This file is part of NetSurf, http://www.netsurf-browser.org/
++ *
++ * NetSurf is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; version 2 of the License.
++ */
++
++#ifndef NETSURF_FB_FBPATH_H
++#define NETSURF_FB_FBPATH_H
++
++/**
++ * Trace un chemin (SVG) sur une surface libnsfb.
++ *
++ * Remplissage nonzero ou evenodd sur l'ensemble des sous-chemins
++ * (les trous sont respectés), contours épais avec jointures rondes,
++ * anticrénelage 4 sous-lignes x couverture horizontale exacte.
++ */
++nserror fb_path_plot(nsfb_t *nsfb, const plot_style_t *style,
++		     const float *p, unsigned int n,
++		     const float transform[6]);
++
++#endif
+--- /dev/null
++++ b/nsgenbind/src/irix_compat.h
+@@ -0,0 +1,24 @@
++/* Port IRIX : strndup absente de la libc d'IRIX 6.5 */
++#ifndef NSGENBIND_IRIX_COMPAT_H
++#define NSGENBIND_IRIX_COMPAT_H
++#if defined(__sgi)
++#include <stdlib.h>
++#include <string.h>
++
++static inline char *irix_strndup(const char *s, size_t n)
++{
++        size_t len = 0;
++        char *r;
++
++        while ((len < n) && (s[len] != '\0'))
++                len++;
++        r = malloc(len + 1);
++        if (r != NULL) {
++                memcpy(r, s, len);
++                r[len] = '\0';
++        }
++        return r;
++}
++#define strndup(s, n) irix_strndup((s), (n))
++#endif
++#endif
+--- a/netsurf/frontends/framebuffer/fbtk.h
++++ b/netsurf/frontends/framebuffer/fbtk.h
+@@ -208,6 +208,11 @@
+  */
+ int fbtk_keycode_to_ucs4(int code, fbtk_modifier_type mods);
+ 
++/** Get the state of the Shift and Ctrl keys, whatever widget has the
++ * input focus (the mouse clicks need it: Shift+click).
++ */
++fbtk_modifier_type fbtk_get_modifiers(void);
++
+ 
+ /******************* Widget Information **********************/
+ 
