@@ -96,6 +96,16 @@ fi
 rm -rf $S
 gmake base-install DESTDIR=$S
 cd $S$B
+# the IRIX man stays the man (decided 2026-12-18, 1.14.6-2): it finds the
+# IRIX pages and the brimbelle ones, and formats these with mandoc
+# (MANFMTCMD, libexec/mandoc-manfmt); the man, apropos, whatis and
+# makewhatis of mandoc cannot read the packed IRIX pages and would come
+# before the IRIX ones in a PATH that has /usr/brimbelle/bin first
+rm bin/man bin/apropos bin/whatis sbin/makewhatis
+rmdir sbin
+rm share/man/man1/man.1 share/man/man1/apropos.1 share/man/man1/whatis.1
+rm share/man/man5/mandoc.db.5 share/man/man8/makewhatis.8
+rmdir share/man/man8
 # the Makefile installs 0555 programs and 0444 pages; the IRIX strip
 # cannot open a read-only file, and brimbelle files are 0755 and 0644
 chmod 755 bin/mandoc bin/demandoc bin/soelim
@@ -115,7 +125,7 @@ fi
 mkdir -p libexec
 cp $K/mandoc-manfmt.sh libexec/mandoc-manfmt
 chmod 755 libexec/mandoc-manfmt
-ls -l bin sbin libexec
+ls -l bin libexec
 
 # the installed mandoc on every man page of the system that built it
 # (/usr/brimbelle/share/man): no crash, no output missing

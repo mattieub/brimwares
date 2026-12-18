@@ -7,7 +7,7 @@ brim_mandoc
 SOURCE/VERSION:
 ---------------
 
-mandoc-1.14.6 / 1
+mandoc-1.14.6 / 2
 https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz
 SHA-256 8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c
 
@@ -26,10 +26,6 @@ INSTALLATION:
   /usr/brimbelle/bin/mandoc              (brim_mandoc.sw.eoe)
   /usr/brimbelle/bin/demandoc
   /usr/brimbelle/bin/soelim
-  /usr/brimbelle/bin/man -> mandoc
-  /usr/brimbelle/bin/apropos -> mandoc
-  /usr/brimbelle/bin/whatis -> mandoc
-  /usr/brimbelle/sbin/makewhatis -> ../bin/mandoc
   /usr/brimbelle/libexec/mandoc-manfmt
   /usr/brimbelle/share/man/man1/mandoc.1 ...  (brim_mandoc.man.manpages)
 
@@ -73,9 +69,11 @@ as nroff would read it, run by man from there); with mandoc alone, eight
 pages (bunzip2, bzcat, bzcmp, bzegrep, bzfgrep, bzip2recover, pkg-config,
 zshall) show only "See the file man1/bzip2.1." or the like.
 MANPATH is the default search path of the IRIX man, then
-/usr/brimbelle/share/man. The IRIX pages come first, as the IRIX
-commands come first in the PATH: "man sed" shows the page of the sed
-that runs. The page of a brimbelle command that IRIX also has:
+/usr/brimbelle/share/man. The IRIX man shows every page of the name it
+is given, in the MANPATH order: "man sed" shows the IRIX page, then the
+brimbelle one. A user whose PATH has /usr/brimbelle/bin first may put
+/usr/brimbelle/share/man first in MANPATH: the page of the command that
+runs then comes first. Only the brimbelle page:
 
   man -M /usr/brimbelle/share/man sed
 
@@ -96,21 +94,24 @@ one, in a page in Latin-1 too. Bold and underline are overstrikes, as
 nroff writes them; the IRIX man passes them through col(1) to more(1)
 or the PAGER, as it does for its own pages.
 
-The man, apropos and whatis of mandoc are masked by the IRIX ones
-(/usr/bin), which come first in the PATH; makewhatis is in
-/usr/brimbelle/sbin. They are installed as mandoc installs them and
-work with their full path, on /usr/brimbelle/share/man only (they cannot
-read the packed pages of /usr/share/catman). Their configuration file is
-/usr/brimbelle/etc/man.conf (man.conf(5)), not /etc/man.conf; there is
-none, so they use the defaults. apropos and whatis need the
-database that makewhatis writes (mandoc.db in the directory):
+Since 1.14.6-2, brim_mandoc does not install the man, apropos, whatis
+and makewhatis that mandoc can also be: they read the source and
+gzipped pages only, not the packed pages of /usr/share/catman ("man
+inst" found nothing), they printed "outdated mandoc.db lacks ..." for
+every page without a database written by makewhatis, and in a PATH with
+/usr/brimbelle/bin first they came before the IRIX ones. The IRIX man
+finds both kinds of pages; man -k and man -f (the IRIX apropos and
+whatis) use the whatis database of IRIX, which does not list the
+brimbelle pages.
 
-  /usr/brimbelle/sbin/makewhatis /usr/brimbelle/share/man   (as root)
-  /usr/brimbelle/bin/apropos compress
+mandoc also reads a page that is not installed, and checks one:
 
-brim_mandoc does not run makewhatis: the database would not follow the
-packages installed later. The IRIX apropos and whatis (man -k, man -f)
-use the whatis database of IRIX.
+  mandoc page.1 | more
+  mandoc -Tlint page.1
+
+With -W style (-Tlint), mandoc reads /usr/brimbelle/etc/man.conf
+(man.conf(5)), not /etc/man.conf; there is none, so it uses the
+defaults.
 
 
 BUILD:
@@ -138,6 +139,7 @@ used to build it.
   sh ./configure
   gmake
   gmake base-install DESTDIR=...
+  (then man, apropos, whatis, makewhatis and their pages are removed)
 
 mandoc has its own configure (not autoconf). IRIX has no err, getline,
 mkdtemp, mkstemps, progname, reallocarray, recallocarray, strcasestr,
@@ -164,13 +166,18 @@ The patch:
     character only: the header of every page was "A" for
     "ARGS-ROFF(1)", and 1299 of the 1427 regression tests failed. Under
     __sgi, it grows a buffer until the output fits with room to spare.
+  - main.c (1.14.6-2): the IRIX glob() returns 0 and no path, not
+    GLOB_NOMATCH, when nothing matches. The man mode of mandoc took it
+    for a page found and crashed (SIGSEGV) on any page not in the first
+    directory of MANPATH ("man sed" with /usr/share/catman first). It
+    now takes 0 with no path as GLOB_NOMATCH.
   - manpath.c, mdoc_validate.c, term_ps.c, term_tag.c, tree.c: 27
     formats %zu become %lu (size_t is as wide as long in n32 and n64).
     The IRIX printf family knows no z modifier and writes spaces without
     end. They are the width of .Bl -width lists in mdoc pages, the tag
     file for less -T, the PostScript and PDF output, man.conf output
     options and -Ttree.
-  - apropos.1, makewhatis.8, man.1, man.conf.5, mandoc.1, mandoc.db.5:
+  - man.conf.5, mandoc.1:
     the default search path is /usr/brimbelle/share/man (MANPATH_DEFAULT
     and MANPATH_BASE) and the configuration file is
     /usr/brimbelle/etc/man.conf, not /usr/share/man, /usr/X11R6/man,
@@ -210,21 +217,26 @@ lines).
 Checked by hand on the staged files: en and em dashes, curly quotes,
 the euro sign, e with diaeresis, e acute (\[u00E9]) and a page in
 Latin-1 (cafe, naive with their accents) give the ASCII written above;
-makewhatis on a copy of the brim_mandoc pages writes mandoc.db, then
-"apropos -M dir format" finds mandoc(1), man(7) and mdoc(7), and
-"whatis -M dir mandoc" finds mandoc(1); the man of mandoc with
-MANPAGER=cat shows soelim(1); "man -M /usr/brimbelle/share/man git"
-with the IRIX man shows git(1), with bold headings.
+"man -M /usr/brimbelle/share/man git" with the IRIX man shows git(1),
+with bold headings.
+
+The regression suite and the test of every page were run for 1.14.6-1.
+1.14.6-2 changes the search of the man mode only (main.c), which does
+not format pages, and installs fewer files: main.c was rebuilt and
+mandoc relinked, nothing else. The man mode of the new mandoc (a link
+named man to it, in the build tree), with
+MANPATH=/usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man:
+"man sed" and "man bunzip2" show the brimbelle pages ("man sed" crashed
+with 1.14.6-1), "man inst" says "No entry", as the IRIX pages are
+packed.
 
 
 KNOWN DEPENDENCIES:
 -------------------
 
 brim_zlib (libz.so.1). The IRIX man needs nothing else, once MANFMTCMD
-and MANPATH are set (see INSTALLATION). The man of mandoc uses
-/usr/brimbelle/bin/less (brim_less) as its pager, unless MANPAGER or
-PAGER is set. No Nekoware nor freeware package is needed to install or
-run it.
+and MANPATH are set (see INSTALLATION). No Nekoware nor freeware
+package is needed to install or run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -243,4 +255,4 @@ PACKAGED BY:
 
 VER          PORTER
 -------------------------------------
-1.14.6 / 1   Mattieu (brimbelle)
+1.14.6 / 2   Mattieu (brimbelle)

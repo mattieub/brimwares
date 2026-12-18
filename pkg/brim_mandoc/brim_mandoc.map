@@ -1,6 +1,5 @@
 # brim_mandoc: file -> subsystem (first match wins)
 ^usr/brimbelle/bin/	brim_mandoc.sw.eoe
-^usr/brimbelle/sbin/	brim_mandoc.sw.eoe
 ^usr/brimbelle/libexec/	brim_mandoc.sw.eoe
 ^usr/brimbelle/share/man/	brim_mandoc.man.manpages	norqs
 ^usr/brimbelle/relnotes/	brim_mandoc.opt.relnotes	norqs

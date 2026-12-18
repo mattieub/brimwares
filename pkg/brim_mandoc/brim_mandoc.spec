@@ -1,4 +1,4 @@
-# tardist 1.14.6-1
+# tardist 1.14.6-2
 product brim_mandoc
     id "mandoc 1.14.6 man page formatter"
     image sw
@@ -6,7 +6,7 @@ product brim_mandoc
         version 1
         order 9999
         subsys eoe default
-            id "mandoc, demandoc, soelim, man, apropos, whatis, makewhatis, mandoc-manfmt"
+            id "mandoc, demandoc, soelim, mandoc-manfmt"
             replaces self
             prereq ( brim_zlib.sw.lib 2026121610 maxint )
             exp brim_mandoc.sw.eoe
