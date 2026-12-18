@@ -71,7 +71,20 @@ diff -ru a/include/SDL/SDL_endian.h b/include/SDL/SDL_endian.h
 diff -ru a/src/SDL12_compat.c b/src/SDL12_compat.c
 --- a/src/SDL12_compat.c
 +++ b/src/SDL12_compat.c
-@@ -1201,6 +1201,17 @@
+@@ -983,6 +983,12 @@
+ static SDL_Renderer *VideoRenderer20 = NULL;
+ static SDL_mutex *VideoRendererLock = NULL;
+ static SDL_Texture *VideoTexture20 = NULL;
++#ifdef __sgi
++static Uint32 VideoTextureFormat20 = 0;  /* the format VideoTexture20 was created with */
++static int VideoTextureWidth20 = 0;  /* ...and its size */
++static int VideoTextureHeight20 = 0;
++static SDL_bool VideoDirect20 = SDL_FALSE;  /* the screen surface is the window surface */
++#endif
+ static SDL12_Surface VideoSurface12Location;
+ static SDL12_Surface *VideoSurface12 = NULL;
+ static SDL_Palette *VideoPhysicalPalette20 = NULL;
+@@ -1201,6 +1207,17 @@
      SetEnvironmentVariableA(name, value);
      #elif defined (__WATCOMC__)
      setenv(name, value, 1); /* OW19 has no unsetenv(). NULL newvalue passed to setenv() behaves as unsetenv(). */
@@ -89,7 +102,7 @@ diff -ru a/src/SDL12_compat.c b/src/SDL12_compat.c
      #else  /* we might need other platforms, or a simple `return;` for platforms without an environment table. */
      if (value) {
          setenv(name, value, 1);
-@@ -1341,7 +1352,14 @@
+@@ -1341,7 +1358,14 @@
      }
  #elif defined(__unix__)
      #include <dlfcn.h>
@@ -104,13 +117,10 @@ diff -ru a/src/SDL12_compat.c b/src/SDL12_compat.c
      #define SDL20_REQUIRED_VER SDL_VERSIONNUM(2,0,7)
      static void *Loaded_SDL20 = NULL;
      #define LoadSDL20Library() ((Loaded_SDL20 = dlopen(SDL20_LIBNAME, RTLD_LOCAL|RTLD_NOW)) != NULL)
-@@ -1843,6 +1861,26 @@
- {
-     if (!SDL12Compat_GetHintBoolean("SDL12COMPAT_NO_UNLOAD", SDL_FALSE)) {
-         UnloadSDL20();
-+    }
-+}
-+
+@@ -1846,6 +1870,26 @@
+     }
+ }
+ 
 +#elif defined(__sgi)
 +/* IRIX MIPSpro has no constructor attribute: the library is linked with
 +   -init SDL12COMPAT_IRIX_dllinit -fini SDL12COMPAT_IRIX_dllquit, which rld
@@ -128,6 +138,447 @@ diff -ru a/src/SDL12_compat.c b/src/SDL12_compat.c
 +{
 +    if (!SDL12Compat_GetHintBoolean("SDL12COMPAT_NO_UNLOAD", SDL_FALSE)) {
 +        UnloadSDL20();
-     }
++    }
++}
++
+ #elif defined(_WIN32) && (defined(_MSC_VER) || defined(__MINGW32__) || defined(__WATCOMC__))
+ #if defined(_MSC_VER) && !defined(__FLTUSED__)
+ #define __FLTUSED__
+@@ -4853,6 +4897,47 @@
+     return 1;
  }
  
++#ifdef __sgi
++/* IRIX: SDL2 sends no SDL_KEYDOWN for the keys it has no scancode for
++   (adiaeresis, odiaeresis, udiaeresis and ssharp on a German keyboard,
++   the accented letters of a French one...), only their SDL_TEXTINPUT,
++   which FlushPendingKeydownEvent() then has no KEYDOWN to put in.
++   SDL 1.2 reported such a key with its unicode, and with SDLK_WORLD_0..95
++   (its Latin-1 code, in lowercase) as keysym: make up that KEYDOWN and
++   its KEYUP, or the character is lost. */
++static void PushTextKeyEvents(Uint32 codepoint)
++{
++    SDL12_Event event12;
++    Uint32 sym = SDLK12_UNKNOWN;
++
++    if (codepoint > 0xFFFF) {
++        return;  /* the unicode of SDL 1.2 is UCS-2 */
++    }
++    if (codepoint >= 'A' && codepoint <= 'Z') {
++        sym = codepoint + 0x20;
++    } else if (codepoint >= 0xC0 && codepoint <= 0xDE && codepoint != 0xD7) {
++        sym = codepoint + 0x20;
++    } else if ((codepoint >= 0x20 && codepoint < 0x7F) || (codepoint >= 0xA0 && codepoint <= 0xFF)) {
++        sym = codepoint;
++    }
++
++    SDL20_zero(event12);
++    event12.type = SDL12_KEYDOWN;
++    event12.key.which = 0;
++    event12.key.state = SDL_PRESSED;
++    event12.key.keysym.scancode = 0;
++    event12.key.keysym.sym = (SDL12Key) sym;
++    event12.key.keysym.mod = SDL20_GetModState();  /* these match up between 1.2 and 2.0 */
++    event12.key.keysym.unicode = (Uint16) codepoint;
++    PushEventIfNotFiltered(&event12);
++
++    event12.type = SDL12_KEYUP;
++    event12.key.state = SDL_RELEASED;
++    event12.key.keysym.unicode = 0;
++    PushEventIfNotFiltered(&event12);
++}
++#endif
++
+ static int SDLCALL
+ EventFilter20to12(void *data, SDL_Event *event20)
+ {
+@@ -4880,6 +4965,13 @@
+ 
+                 case SDL_WINDOWEVENT_SHOWN:
+                 case SDL_WINDOWEVENT_EXPOSED:
++#ifdef __sgi
++                    /* the direct window surface: put the window back at the
++                       next SDL_PumpEvents(), as SDL 1.2 did on X11 */
++                    if (VideoDirect20) {
++                        VideoSurfacePresentTicks = 1;
++                    }
++#endif
+                     /* drop these during window creation (see issue #229) */
+                     if (!SetVideoModeInProgress) {
+                         event12.type = SDL12_VIDEOEXPOSE;
+@@ -5169,8 +5261,19 @@
+         case SDL_TEXTEDITING: return 1;
+         case SDL_TEXTINPUT: {
+             char *text = event20->text.text;
++#ifdef __sgi
++            /* every character of the text: the first one goes in the
++               pending KEYDOWN, if there is one (see PushTextKeyEvents) */
++            int codePoint;
++            while ((codePoint = DecodeUTF8Char(&text)) != 0) {
++                if (!FlushPendingKeydownEvent(codePoint)) {
++                    PushTextKeyEvents(codePoint);
++                }
++            }
++#else
+             const int codePoint = DecodeUTF8Char(&text);
+             FlushPendingKeydownEvent(codePoint);
++#endif
+             return 1;
+         }
+ 
+@@ -6033,10 +6136,16 @@
+         VideoPhysicalPalette20 = NULL;
+     }
+     if (VideoSurface12) {
++#ifdef __sgi
++        if (!VideoDirect20)  /* the pixels of the window surface went with the window */
++#endif
+         SDL20_free(VideoSurface12->pixels);
+         VideoSurface12->pixels = NULL;
+         FreeSurfaceContents(VideoSurface12);
+     }
++#ifdef __sgi
++    VideoDirect20 = SDL_FALSE;
++#endif
+     if (VideoConvertSurface20) {
+         SDL20_FreeSurface(VideoConvertSurface20);
+         VideoConvertSurface20 = NULL;
+@@ -6428,6 +6537,44 @@
+     return SDL_FALSE;
+ }
+ 
++#ifdef __sgi
++/* IRIX: the direct window surface. Through the renderer, every display
++   copies the screen surface into a texture, clears the window and copies
++   the texture into it: three passes over the whole window, about 20 ms
++   each on an Octane (memcpy and SDL_FillRect are bound by its memory),
++   on top of the X server, for every update however small (112 ms for
++   1024x768 against 19 ms with SDL 1.2; the OpenGL renderer of SDL2 needs
++   OpenGL 1.4 and does not start). As SDL 1.2 did with the X11 shared
++   memory, the screen surface here is the SDL2 window surface itself, and
++   SDL_UpdateRects() sends the rectangles to the X server with
++   SDL_UpdateWindowSurfaceRects(). Used for a window (not fullscreen, not
++   OpenGL) of the size asked for, in the format of the display (the 32 bpp
++   surfaces take it: see appfmt); SDL12COMPAT_DIRECT_SURFACE=0 goes back to
++   the renderer. No YUV overlays in this mode: they need the renderer. */
++static SDL_bool
++InitDirectWindowSurface(int width, int height, Uint32 appfmt)
++{
++    SDL_Surface *surface20;
++
++    if (!VideoRendererLock) {  /* LockVideoRenderer() is called everywhere */
++        VideoRendererLock = SDL20_CreateMutex();
++        if (!VideoRendererLock) {
++            return SDL_FALSE;
++        }
++    }
++    surface20 = SDL20_GetWindowSurface(VideoWindow20);
++    if (!surface20 || (surface20->format->format != appfmt) ||
++        (surface20->w != width) || (surface20->h != height)) {
++        return SDL_FALSE;  /* the renderer then (the software one uses this surface too) */
++    }
++    VideoSurface12->pitch = VideoSurface12->surface20->pitch = surface20->pitch;
++    VideoSurface12->pixels = VideoSurface12->surface20->pixels = surface20->pixels;
++    SDL20_memset(surface20->pixels, 0, surface20->h * surface20->pitch);
++    VideoDirect20 = SDL_TRUE;
++    return SDL_TRUE;
++}
++#endif
++
+ static SDL12_Surface *
+ SetVideoModeImpl(int width, int height, int bpp, Uint32 flags12)
+ {
+@@ -6445,6 +6592,9 @@
+     const char *fromwin_env = NULL;
+     int gl_max_fps;
+     SDL_bool force_display_mode = SDL_FALSE;
++#ifdef __sgi
++    SDL_bool want_direct = SDL_FALSE;
++#endif
+     VideoSurface12 = &VideoSurface12Location;
+ 
+     if (flags12 & SDL12_OPENGL) {
+@@ -6528,6 +6678,23 @@
+     }
+ 
+     appfmt = BPPToPixelFormat(bpp);
++#ifdef __sgi
++    /* IRIX: SDL 1.2 gave the screen surface the pixel format of the X
++       visual (XBGR8888 on an Octane), but sdl12-compat always takes
++       XRGB8888: every display then converted the whole screen to the
++       texture format, ARGB8888 (blended), then to the format of the
++       window. Take the format of the display when it has 32 bits per pixel
++       and no alpha, as SDL 1.2 did: the texture takes it too (see below;
++       125 ms down to 112 ms for 1024x768 on an Octane through the
++       renderer), and the direct window surface needs it (see
++       InitDirectWindowSurface). The programs read the masks of the
++       surface, as with SDL 1.2. */
++    if ((bpp == 32) && !(flags12 & SDL12_OPENGL) &&
++        SDL_ISPIXELFORMAT_PACKED(dmode.format) && !SDL_ISPIXELFORMAT_ALPHA(dmode.format) &&
++        (SDL_BYTESPERPIXEL(dmode.format) == 4)) {
++        appfmt = dmode.format;
++    }
++#endif
+ 
+     SDL_assert((VideoSurface12->surface20 != NULL) == (VideoWindow20 != NULL));
+ 
+@@ -6621,6 +6788,18 @@
+         scaled_height = (int) (window_size_scaling * height);
+     }
+ 
++#ifdef __sgi
++    /* the direct window surface (see InitDirectWindowSurface): a window
++       of the size of the screen surface, in the format of the display */
++    want_direct = (!(flags12 & (SDL12_OPENGL | SDL12_FULLSCREEN)) && !fromwin_env &&
++                   (fullscreen_flags20 == 0) && (scaled_width == width) && (scaled_height == height) &&
++                   (appfmt == dmode.format) &&
++                   SDL12Compat_GetHintBoolean("SDL12COMPAT_DIRECT_SURFACE", SDL_TRUE)) ? SDL_TRUE : SDL_FALSE;
++    if (VideoWindow20 && (want_direct != VideoDirect20)) {
++        EndVidModeCreate();  /* to or from the direct window surface: a new window */
++    }
++#endif
++
+     if (fromwin_env) {
+         char *endp = NULL;
+         const Uint64 windowid = SDL_strtoull(fromwin_env, &endp, 0);
+@@ -6642,7 +6821,11 @@
+         if (flags12 & SDL12_NOFRAME) { flags20 |= SDL_WINDOW_BORDERLESS; }
+         if (use_highdpi) { flags20 |= SDL_WINDOW_ALLOW_HIGHDPI; }
+ 
+-        if (!(flags20 & SDL_WINDOW_OPENGL) && ShouldUseOpenGL()) {
++        if (!(flags20 & SDL_WINDOW_OPENGL) && ShouldUseOpenGL()
++#ifdef __sgi
++            && !want_direct  /* no renderer: the default visual, no GLX one */
++#endif
++            ) {
+             flags20 |= SDL_WINDOW_OPENGL;
+         }
+ 
+@@ -6693,6 +6876,9 @@
+     }
+ 
+     if (VideoSurface12->surface20) {
++#ifdef __sgi
++        if (!VideoDirect20)  /* the pixels of the window surface belong to SDL2 */
++#endif
+         SDL20_free(VideoSurface12->pixels);
+     } else {
+         CreateVideoSurface(appfmt);
+@@ -6704,6 +6890,9 @@
+     VideoSurface12->surface20->flags |= SDL_PREALLOC;
+     VideoSurface12->flags |= SDL12_PREALLOC;
+     VideoSurface12->pixels = VideoSurface12->surface20->pixels = NULL;
++#ifdef __sgi
++    VideoDirect20 = SDL_FALSE;  /* set again by InitDirectWindowSurface */
++#endif
+     VideoSurface12->w = VideoSurface12->surface20->w = width;
+     VideoSurface12->h = VideoSurface12->surface20->h = height;
+     VideoSurface12->pitch = VideoSurface12->surface20->pitch = width * SDL_BYTESPERPIXEL(appfmt);
+@@ -6783,11 +6972,18 @@
+             SDL20_GL_SetSwapInterval(SwapInterval);
+         }
+ 
+-    } else {
++    } else
++#ifdef __sgi
++    if (want_direct && InitDirectWindowSurface(width, height, appfmt)) {
++        VideoSurface12->flags &= ~SDL12_OPENGL;
++    } else
++#endif
++    {
+         /* always use a renderer for non-OpenGL windows. */
+         const char *old_scale_quality = SDL20_GetHint(SDL_HINT_RENDER_SCALE_QUALITY);
+         const SDL_bool want_vsync = (vsync_env && SDL20_atoi(vsync_env)) ? SDL_TRUE : SDL_FALSE;
+         SDL_RendererInfo rinfo;
++        Uint32 texfmt;
+         SDL_assert(!VideoGLContext20);  /* either a new window or we destroyed all this */
+ 
+         if (!VideoRendererLock) {
+@@ -6824,9 +7020,38 @@
+             return EndVidModeCreate();
+         }
+ 
++        texfmt = rinfo.texture_formats[0];
++#ifdef __sgi
++        /* IRIX: a texture in the format of the screen surface if the
++           renderer has it (the software renderer, the only one on an
++           Octane, has XBGR8888): no conversion when the screen is updated,
++           and a texture without alpha is copied, not blended. */
++        {
++            Uint32 i;
++            for (i = 0; i < rinfo.num_texture_formats; i++) {
++                if (rinfo.texture_formats[i] == appfmt) {
++                    texfmt = appfmt;
++                }
++            }
++        }
++        /* a new texture for a new format, or a new size: the window is
++           kept when it is resized (SDL_RESIZABLE), and upstream kept the
++           texture of the old size, past the end of which SDL_UpdateRects()
++           then wrote (the software renderer does not clip the rectangle of
++           SDL_LockTexture) */
++        if (VideoTexture20 && ((VideoTextureFormat20 != texfmt) ||
++            (VideoTextureWidth20 != width) || (VideoTextureHeight20 != height))) {
++            SDL20_DestroyTexture(VideoTexture20);
++            VideoTexture20 = NULL;
++        }
++        VideoTextureFormat20 = texfmt;
++        VideoTextureWidth20 = width;
++        VideoTextureHeight20 = height;
++#endif
++
+         if (!VideoTexture20) {
+             SDL20_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, WantScaleMethodNearest ? "0" : "1");
+-            VideoTexture20 = SDL20_CreateTexture(VideoRenderer20, rinfo.texture_formats[0], SDL_TEXTUREACCESS_STREAMING, width, height);
++            VideoTexture20 = SDL20_CreateTexture(VideoRenderer20, texfmt, SDL_TEXTUREACCESS_STREAMING, width, height);
+             SDL20_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, old_scale_quality);
+             if (!VideoTexture20) {
+                 return EndVidModeCreate();
+@@ -6843,14 +7068,20 @@
+         }
+ 
+         /* don't need conversion, or need to change the conversion surface's format? Nuke the existing surface (and maybe rebuild it later). */
+-        if (VideoConvertSurface20 && ((rinfo.texture_formats[0] == appfmt) || (rinfo.texture_formats[0] != VideoConvertSurface20->format->format))) {
++        if (VideoConvertSurface20 && ((texfmt == appfmt) || (texfmt != VideoConvertSurface20->format->format)
++#ifdef __sgi
++            /* it is made again below in any case: upstream lost the old
++               one when the format stayed the same */
++            || SDL_TRUE
++#endif
++            )) {
+             SDL20_FreeSurface(VideoConvertSurface20);
+             VideoConvertSurface20 = NULL;
+         }
+ 
+-        if (rinfo.texture_formats[0] != appfmt) {
++        if (texfmt != appfmt) {
+             /* need to convert between app's format and texture format */
+-            VideoConvertSurface20 = CreateNullPixelSurface20(width, height, rinfo.texture_formats[0]);
++            VideoConvertSurface20 = CreateNullPixelSurface20(width, height, texfmt);
+             if (!VideoConvertSurface20) {
+                 return EndVidModeCreate();
+             }
+@@ -7267,7 +7498,23 @@
+ PresentScreen(void)
+ {
+     QueuedOverlayItem *overlay;
+-    SDL_Renderer *renderer = LockVideoRenderer();
++    SDL_Renderer *renderer;
++
++#ifdef __sgi
++    if (VideoDirect20) {
++        /* the whole window surface; the X11 calls stay in the thread of
++           SDL_SetVideoMode (its next SDL_PumpEvents() does it) */
++        if (SDL20_ThreadID() == SetVideoModeThread) {
++            VideoSurfacePresentTicks = 0;
++            VideoSurfaceUpdatedInBackgroundThread = SDL_FALSE;
++            SDL20_UpdateWindowSurface(VideoWindow20);
++            VideoSurfaceLastPresentTicks = SDL20_GetTicks();
++        }
++        return;
++    }
++#endif
++
++    renderer = LockVideoRenderer();
+ 
+     if (!renderer) {
+         return;
+@@ -7490,6 +7737,47 @@
+         return;
+     }
+ 
++#ifdef __sgi
++    if (VideoDirect20 && (surface12 == VideoSurface12)) {
++        /* the rectangles of the window surface go to the X server now, as
++           with SDL 1.2; from another thread, the whole window goes at the
++           next SDL_PumpEvents() of the thread of SDL_SetVideoMode */
++        SDL_Rect stackrects20[16];
++        SDL_Rect *rects20 = stackrects20;
++        SDL_bool whole_screen = SDL_FALSE;
++        int i, n = 0;
++
++        if (!ThisIsSetVideoModeThread) {
++            VideoSurfaceUpdatedInBackgroundThread = SDL_TRUE;
++            VideoSurfacePresentTicks = 1;
++            return;
++        }
++        if (numrects > (int) SDL_arraysize(stackrects20)) {
++            rects20 = (SDL_Rect *) SDL20_malloc(numrects * sizeof (SDL_Rect));
++            if (!rects20) {
++                PresentScreen();
++                return;
++            }
++        }
++        for (i = 0; i < numrects; i++) {
++            UpdateRect12to20(surface12, &rects12[i], &rects20[n], &whole_screen);
++            if (rects20[n].w && rects20[n].h) {
++                n++;
++            }
++        }
++        if (whole_screen) {
++            PresentScreen();
++        } else if (n) {
++            SDL20_UpdateWindowSurfaceRects(VideoWindow20, rects20, n);
++            VideoSurfaceLastPresentTicks = SDL20_GetTicks();
++        }
++        if (rects20 != stackrects20) {
++            SDL20_free(rects20);
++        }
++        return;
++    }
++#endif
++
+     /* everything else is marked SDL12_DOUBLEBUF and SHOULD BE a no-op here,
+      * but in practice most apps never got a double-buffered surface and
+      * don't handle it correctly, so we have to work around it. */
+@@ -7768,6 +8056,11 @@
+ SDL_WM_ToggleFullScreen(SDL12_Surface *surface)
+ {
+     int retval = 0;
++#ifdef __sgi
++    if (VideoDirect20) {
++        return 0;  /* no scaling of the direct window surface: SDL_SetVideoMode(SDL_FULLSCREEN) */
++    }
++#endif
+     if (surface == VideoSurface12) {
+         Uint32 flags20;
+         SDL_assert(VideoWindow20);
+@@ -7878,6 +8171,11 @@
+ 
+                 scale_x = (float)viewport.w / OpenGLLogicalScalingWidth;
+                 scale_y = (float)viewport.h / OpenGLLogicalScalingHeight;
++#ifdef __sgi
++            } else if (VideoDirect20) {  /* no renderer, no scaling */
++                viewport.x = viewport.y = 0;
++                scale_x = scale_y = 1.0f;
++#endif
+             } else {
+                 SDL20_RenderGetViewport(VideoRenderer20, &viewport);
+                 SDL20_RenderGetScale(VideoRenderer20, &scale_x, &scale_y);
+@@ -8111,6 +8409,13 @@
+         return NULL;
+     }
+ 
++#ifdef __sgi
++    if (VideoDirect20) {
++        SDL20_SetError("YUV overlays need the renderer: set SDL12COMPAT_DIRECT_SURFACE=0");
++        return NULL;
++    }
++#endif
++
+     switch (format12) {
+         #define SUPPORTED_YUV_FORMAT(x) case SDL12_##x##_OVERLAY: format20 = SDL_PIXELFORMAT_##x; break
+         SUPPORTED_YUV_FORMAT(YV12);
+diff -ru a/src/SDL20_syms.h b/src/SDL20_syms.h
+--- a/src/SDL20_syms.h
++++ b/src/SDL20_syms.h
+@@ -89,6 +89,9 @@
+ SDL20_SYM(void,DestroyWindow,(SDL_Window *a),(a),)
+ SDL20_SYM(void,SetWindowIcon,(SDL_Window *a,SDL_Surface *b),(a,b),)
+ SDL20_SYM(int,UpdateWindowSurface,(SDL_Window *a),(a),return)
++#ifdef __sgi  /* the direct window surface of IRIX */
++SDL20_SYM(int,UpdateWindowSurfaceRects,(SDL_Window *a,const SDL_Rect *b,int c),(a,b,c),return)
++#endif
+ SDL20_SYM(SDL_Surface *,GetWindowSurface,(SDL_Window *a),(a),return)
+ SDL20_SYM(void,GetWindowPosition,(SDL_Window *a,int *b, int *c),(a,b,c),)
+ SDL20_SYM(void,SetWindowSize,(SDL_Window *a, int b, int c),(a,b,c),)

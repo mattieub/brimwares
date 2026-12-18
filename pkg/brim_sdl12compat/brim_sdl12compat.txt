@@ -7,7 +7,7 @@ brim_sdl12compat
 SOURCE/VERSION:
 ---------------
 
-sdl12-compat-1.2.78 / 1
+sdl12-compat-1.2.78 / 2
 https://github.com/libsdl-org/sdl12-compat/archive/refs/tags/release-1.2.78.tar.gz
 SHA-256 40ec5f0bab13a217ffae7aab0c450f1f798761e91fb185051b5211925c9da11a
 
@@ -62,6 +62,9 @@ has its own, described in README.md of the source archive
   SDL12COMPAT_FAKE_CDROM_PATH   a directory of trackXX.mp3 files that
                                 stands for an audio CD: there is no CD
                                 audio otherwise
+  SDL12COMPAT_DIRECT_SURFACE=0  display through an SDL2 renderer, as
+                                upstream, instead of the direct window
+                                surface of IRIX (see BUILD)
 
 What works is what brim_sdl2 offers: x11 video (with OpenGL through
 GLX), irix audio, threads, timers, events. SDL_GetWMInfo gives the X11
@@ -94,6 +97,51 @@ brim_sdl12compat.check.sh (brim_sdl12compat.opt.dist). The patch is in
         build time (SDL12COMPAT_SDL2_PATH); the library init and fini
         functions, which load and unload SDL2, as plain functions given
         to ld (-init, -fini): MIPSpro has no constructor attribute.
+      - src/SDL12_compat.c, keyboard (new in 1.2.78-2): SDL2 sends
+        no key event for the keys it has no scancode for on IRIX
+        (adiaeresis, odiaeresis, udiaeresis and ssharp of a German
+        keyboard, the accented letters of other ones, the dead keys
+        and the euro sign of brim_sdl2 2.32.8-3), only their text,
+        which sdl12-compat dropped: such a character is now sent as
+        a key press and release with it as unicode and, as SDL 1.2
+        did, its lowercase Latin-1 code as keysym (SDLK_WORLD_*).
+        Every character of a text event is sent, not only the first.
+      - src/SDL12_compat.c, display (new in 1.2.78-2): a 32 bpp screen
+        surface takes the pixel format of the display (XBGR8888 on an
+        Octane), as with SDL 1.2, instead of XRGB8888 always; the
+        texture takes the same format when the renderer has it; and
+        the direct window surface, below.
+      - src/SDL12_compat.c, resizing (new in 1.2.78-2): a window
+        displayed through the renderer and resized (SDL_RESIZABLE,
+        then SDL_SetVideoMode() with a new size) kept the texture of
+        its old size, past the end of which SDL_UpdateRects() wrote
+        when the window grew: the heap was corrupted, and the program
+        crashed (a bus error in SDL_MapRGBA, found with the modes test
+        below). The texture is now made again for the new size, and the
+        conversion surface, made again each time, is freed first
+        (sdl12-compat lost the old one).
+      - src/SDL20_syms.h (new in 1.2.78-2): SDL_UpdateWindowSurfaceRects
+        is taken from SDL2, for the direct window surface.
+
+The direct window surface (new in 1.2.78-2): upstream displays a
+window that is not OpenGL through an SDL2 renderer. Each update,
+however small, copies the whole screen surface into a texture, clears
+the window and copies the texture into it. The OpenGL renderer of SDL2
+needs OpenGL 1.4 (glBlendFuncSeparate) and does not start on an Octane,
+and with the software one each of these passes over a 1024x768 window
+takes about 20 ms (memcpy and SDL_FillRect are bound by the memory):
+125 ms per update, and the mouse pointer that a program draws itself,
+as NetSurf does, lagged behind. As SDL 1.2 did with the X11 shared
+memory, the screen surface is now the window surface of SDL2 itself,
+and SDL_UpdateRect() and SDL_UpdateRects() send only the rectangles
+given to the X server (SDL_UpdateWindowSurfaceRects). This is used for
+a window, not SDL_FULLSCREEN nor SDL_OPENGL, at 32 bpp (or any depth
+whose format is that of the display), unless SDL12COMPAT_DIRECT_SURFACE
+is 0. In this mode SDL_CreateYUVOverlay() fails (overlays need the
+renderer) and SDL_WM_ToggleFullScreen() does nothing and returns 0
+(SDL_SetVideoMode() with SDL_FULLSCREEN goes through the renderer, as
+upstream): programs that need them must run with
+SDL12COMPAT_DIRECT_SURFACE=0.
 
   PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
   CC="c99 -n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_SOURCE \
@@ -150,16 +198,51 @@ video and audio drivers. All pass:
                 UCS-4 to UTF-8, UTF-16 and UTF-32 (both byte orders)
                 and UCS-4, and back, with no difference
 
-The x11 video driver is not tested yet on a screen with sdl12-compat;
-it is the one of brim_sdl2, tried with ioquake3.
+1.2.78-2 gives the same results.
+
+  modes         (new in 1.2.78-2, written in the check script)
+                SDL_SetVideoMode() in turn at 320x240, 400x300 (the
+                same window resized) and 640x480, at 8, 16 and 32 bpp
+                and at the depth of the display, in a window and
+                fullscreen; each time a fill, updates (one rectangle,
+                20 of them, the whole screen) and the pixels read back:
+                all right, through the direct window surface (the 32
+                bpp windows) and the renderer (the others), and again
+                all through the renderer (SDL12COMPAT_DIRECT_SURFACE=0).
+                1.2.78-1 crashes there when the window is resized.
+
+On the screen of an Octane (R12000 400 MHz, VPro, X11 24 bits), with
+brim_sdl2 2.32.8-3 (new in 1.2.78-2):
+
+- NetSurf 3.11 framebuffer (brim_netsurf, sdl surface, 1024x768x32):
+  a page with text and PNG, JPEG, GIF and SVG images shows in the
+  right colours; the mouse pointer, drawn by NetSurf, follows the
+  mouse smoothly; scrolling, resizing the window and uncovering it
+  redraw it right. With the keyboard changes (built alone), on a German
+  QWERTZ keyboard, typed in a form field: adiaeresis, odiaeresis,
+  udiaeresis, ssharp, Adiaeresis, the euro sign (AltGr+E), and e acute,
+  a grave, o circumflex through the dead keys.
+- one 1024x768x32 window, filled and updated in full, then a 300x20
+  rectangle at a time (about what moving a mouse pointer drawn by the
+  program updates), in ms per update:
+
+    library                        whole window   300x20 rectangle
+    sdl12-compat 1.2.78-1              125.1           1.90
+    sdl12-compat 1.2.78-2               21.7           0.50
+    SDL 1.2.15 (Nekoware, for
+      comparison only)                  19.2           0.46
+
+  With the dummy video driver of SDL2 (no X server): 68 ms and
+  0.74 ms with 1.2.78-1, 13 ms and 0.10 ms with 1.2.78-2.
 
 
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_sdl2 2.32.8-2 (brim_sdl2.sw.lib, loaded at run time), and IRIX
-libc and libpthread. No Nekoware nor freeware package is needed to
-install or run it.
+brim_sdl2 2.32.8-2 or later (brim_sdl2.sw.lib, loaded at run time;
+2.32.8-3 for the dead keys and the euro sign), and IRIX libc and
+libpthread. No Nekoware nor freeware package is needed to install or
+run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -169,6 +252,13 @@ sdl12-compat is (C) Sam Lantinga, zlib license; it includes dr_mp3
 (public domain or MIT-0). See LICENSE.txt in the source archive of
 brim_sdl12compat.opt.src.
 
+A capture of the screen with scrsave shows a window of sdl12-compat
+1.2.78-2 in wrong colours (grey turns green, for one), though the
+screen shows it right: without OpenGL, SDL2 creates the window with
+the 24-bit DirectColor visual of the Octane, which scrsave reads wrong.
+SDL_VIDEO_X11_NODIRECTCOLOR=1 makes SDL2 take a TrueColor visual (not
+tried with scrsave).
+
 
 PACKAGED BY:
 ------------
@@ -176,3 +266,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 1.2.78 / 1   Mattieu (brimbelle)
+1.2.78 / 2   Mattieu (brimbelle)

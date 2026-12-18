@@ -1,4 +1,4 @@
-# tardist 1.2.78-1
+# tardist 1.2.78-2
 product brim_sdl12compat
     id "sdl12-compat 1.2.78 SDL 1.2 API over SDL2"
     image sw
