@@ -1,0 +1,30 @@
+l 0755 root sys usr/brimbelle/bin/apropos usr/brimbelle/bin/apropos brim_mandoc.sw.eoe symval(mandoc)
+f 0755 root sys usr/brimbelle/bin/demandoc usr/brimbelle/bin/demandoc brim_mandoc.sw.eoe
+l 0755 root sys usr/brimbelle/bin/man usr/brimbelle/bin/man brim_mandoc.sw.eoe symval(mandoc)
+f 0755 root sys usr/brimbelle/bin/mandoc usr/brimbelle/bin/mandoc brim_mandoc.sw.eoe
+f 0755 root sys usr/brimbelle/bin/soelim usr/brimbelle/bin/soelim brim_mandoc.sw.eoe
+l 0755 root sys usr/brimbelle/bin/whatis usr/brimbelle/bin/whatis brim_mandoc.sw.eoe symval(mandoc)
+f 0755 root sys usr/brimbelle/dist/brim_mandoc.build.sh usr/brimbelle/dist/brim_mandoc.build.sh brim_mandoc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mandoc.idb usr/brimbelle/dist/brim_mandoc.idb brim_mandoc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mandoc.map usr/brimbelle/dist/brim_mandoc.map brim_mandoc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mandoc.spec usr/brimbelle/dist/brim_mandoc.spec brim_mandoc.opt.dist norqs
+f 0755 root sys usr/brimbelle/libexec/mandoc-manfmt usr/brimbelle/libexec/mandoc-manfmt brim_mandoc.sw.eoe
+f 0644 root sys usr/brimbelle/relnotes/brim_mandoc.txt usr/brimbelle/relnotes/brim_mandoc.txt brim_mandoc.opt.relnotes norqs
+l 0755 root sys usr/brimbelle/sbin/makewhatis usr/brimbelle/sbin/makewhatis brim_mandoc.sw.eoe symval(../bin/mandoc)
+f 0644 root sys usr/brimbelle/share/man/man1/apropos.1 usr/brimbelle/share/man/man1/apropos.1 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/demandoc.1 usr/brimbelle/share/man/man1/demandoc.1 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/man.1 usr/brimbelle/share/man/man1/man.1 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/mandoc.1 usr/brimbelle/share/man/man1/mandoc.1 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/soelim.1 usr/brimbelle/share/man/man1/soelim.1 brim_mandoc.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man1/whatis.1 usr/brimbelle/share/man/man1/whatis.1 brim_mandoc.man.manpages norqs symval(apropos.1)
+f 0644 root sys usr/brimbelle/share/man/man5/man.conf.5 usr/brimbelle/share/man/man5/man.conf.5 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/mandoc.db.5 usr/brimbelle/share/man/man5/mandoc.db.5 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/eqn.7 usr/brimbelle/share/man/man7/eqn.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/man.7 usr/brimbelle/share/man/man7/man.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/mandoc_char.7 usr/brimbelle/share/man/man7/mandoc_char.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/mdoc.7 usr/brimbelle/share/man/man7/mdoc.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/roff.7 usr/brimbelle/share/man/man7/roff.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/tbl.7 usr/brimbelle/share/man/man7/tbl.7 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/makewhatis.8 usr/brimbelle/share/man/man8/makewhatis.8 brim_mandoc.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_mandoc/mandoc-1.14.6-irix.patch usr/brimbelle/src/brim_mandoc/mandoc-1.14.6-irix.patch brim_mandoc.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_mandoc/mandoc-1.14.6.tar.gz usr/brimbelle/src/brim_mandoc/mandoc-1.14.6.tar.gz brim_mandoc.opt.src norqs

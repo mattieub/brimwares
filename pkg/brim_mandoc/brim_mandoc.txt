@@ -1,0 +1,240 @@
+PACKAGE NAME:
+-------------
+
+brim_mandoc
+
+
+SOURCE/VERSION:
+---------------
+
+mandoc-1.14.6 / 1
+https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz
+SHA-256 8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/mandoc              (brim_mandoc.sw.eoe)
+  /usr/brimbelle/bin/demandoc
+  /usr/brimbelle/bin/soelim
+  /usr/brimbelle/bin/man -> mandoc
+  /usr/brimbelle/bin/apropos -> mandoc
+  /usr/brimbelle/bin/whatis -> mandoc
+  /usr/brimbelle/sbin/makewhatis -> ../bin/mandoc
+  /usr/brimbelle/libexec/mandoc-manfmt
+  /usr/brimbelle/share/man/man1/mandoc.1 ...  (brim_mandoc.man.manpages)
+
+mandoc formats man pages written with the man(7) or mdoc(7) macros, and
+the roff(7), tbl(7) and eqn(7) parts they use. IRIX has no nroff (it
+comes with the Documenter's Workbench, which is not installed), so its
+man formats the pages that are not preformatted with awf(1), which
+shows the requests that begin with a quote ('\" on the first line of
+git pages, 'br and 'in of the pages made by pod2man, of all Tcl
+pages...) and \k as text: many pages of /usr/brimbelle/share/man come
+out garbled. The IRIX man does not look in /usr/brimbelle/share/man
+either.
+
+To read the brimbelle pages with the IRIX man, set two variables for
+every user (root edits /etc/profile and /etc/cshrc; brim_mandoc does
+not):
+
+  sh, ksh, bash, zsh (/etc/profile):
+    MANFMTCMD=/usr/brimbelle/libexec/mandoc-manfmt
+    MANPATH=/usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man
+    export MANFMTCMD MANPATH
+
+  csh, tcsh (/etc/cshrc):
+    setenv MANFMTCMD /usr/brimbelle/libexec/mandoc-manfmt
+    setenv MANPATH /usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man
+
+MANFMTCMD makes the IRIX man (man(1), "MANFMTCMD") run mandoc-manfmt on
+every page that is not preformatted, with the full path of the page; the
+preformatted IRIX pages of /usr/share/catman are shown as before.
+mandoc-manfmt, a shell script, runs mandoc from the root of the man
+pages (/usr/brimbelle/share/man for /usr/brimbelle/share/man/man1/x.1):
+the IRIX man leaves the formatter in the directory of the user, and a
+page that includes another names it from that root (".so man1/bzip2.1",
+as nroff would read it, run by man from there); with mandoc alone, eight
+pages (bunzip2, bzcat, bzcmp, bzegrep, bzfgrep, bzip2recover, pkg-config,
+zshall) show only "See the file man1/bzip2.1." or the like.
+MANPATH is the default search path of the IRIX man, then
+/usr/brimbelle/share/man. The IRIX pages come first, as the IRIX
+commands come first in the PATH: "man sed" shows the page of the sed
+that runs. The page of a brimbelle command that IRIX also has:
+
+  man -M /usr/brimbelle/share/man sed
+
+Pages are formatted each time they are read, never stored: the pages
+that packages install later in /usr/brimbelle/share/man are read the
+same way, with nothing to run nor reinstall. The IRIX man finds the
+source pages only in directories man1 to man8, manl, mann, mano, manp
+and manD, under a name with a suffix (name.1, name.3x, name.1m, Perl
+modules such as File::Find.3), and not compressed (it uncompresses the
+preformatted pages only). Every brimbelle package installs its pages
+that way (tools/mkdist.sh checks it since brim_mandoc 1.14.6-1).
+
+mandoc writes ASCII: IRIX has no UTF-8 locale, so -Tlocale (the
+default) is -Tascii, and the characters out of ASCII are written as
+ASCII approximations: - for an en dash, -- for an em dash, " for the
+curly quotes, EUR for the euro sign, the bare letter for an accented
+one, in a page in Latin-1 too. Bold and underline are overstrikes, as
+nroff writes them; the IRIX man passes them through col(1) to more(1)
+or the PAGER, as it does for its own pages.
+
+The man, apropos and whatis of mandoc are masked by the IRIX ones
+(/usr/bin), which come first in the PATH; makewhatis is in
+/usr/brimbelle/sbin. They are installed as mandoc installs them and
+work with their full path, on /usr/brimbelle/share/man only (they cannot
+read the packed pages of /usr/share/catman). Their configuration file is
+/usr/brimbelle/etc/man.conf (man.conf(5)), not /etc/man.conf; there is
+none, so they use the defaults. apropos and whatis need the
+database that makewhatis writes (mandoc.db in the directory):
+
+  /usr/brimbelle/sbin/makewhatis /usr/brimbelle/share/man   (as root)
+  /usr/brimbelle/bin/apropos compress
+
+brim_mandoc does not run makewhatis: the database would not follow the
+packages installed later. The IRIX apropos and whatis (man -k, man -f)
+use the whatis database of IRIX.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_mandoc.build.sh (brim_mandoc.opt.dist).
+Patch: /usr/brimbelle/src/brim_mandoc/mandoc-1.14.6-irix.patch.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  configure.local:
+    PREFIX=/usr/brimbelle  BINDIR=/usr/brimbelle/bin
+    SBINDIR=/usr/brimbelle/sbin  MANDIR=/usr/brimbelle/share/man
+    MANPATH_DEFAULT=/usr/brimbelle/share/man
+    MANPATH_BASE=/usr/brimbelle/share/man
+    OSNAME="IRIX 6.5"
+    CC="c99 -n32"
+    CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+        -diag_error 1035,1196 -I/usr/brimbelle/include"
+    LDFLAGS="-L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+    LN="ln -sf"
+    INSTALL=".../install-sh -c"   (from the OpenSSH source)
+  sh ./configure
+  gmake
+  gmake base-install DESTDIR=...
+
+mandoc has its own configure (not autoconf). IRIX has no err, getline,
+mkdtemp, mkstemps, progname, reallocarray, recallocarray, strcasestr,
+stringlist, strndup, strsep, strtonum, vasprintf, fts nor ohash: mandoc
+uses its own (compat_*.c). The Makefile wants a BSD install (several
+files, then a directory), which IRIX does not have. OSNAME is the footer
+of mdoc pages without .Os (configure would put "IRIX64 6.5"). libz is
+the one of brim_zlib (libz.so.1), not the one of IRIX (libz.so); mandoc
+reads gzipped pages. -D_SGI_MP_SOURCE makes errno (*__oserror()), as in
+every brimbelle program (the build script checks it with
+tools/errnocheck.sh). The Makefile installs 0555 programs and 0444
+pages: the build script makes them 0755 and 0644, as the other
+brimbelle files. configure writes MAN_CONF_FILE "/etc/man.conf" in
+config.h, with no option to change it: the build script makes it
+"/usr/brimbelle/etc/man.conf", where brimbelle keeps its configuration
+files.
+
+The patch:
+
+  - compat_vasprintf.c: the IRIX vsnprintf predates C99: when the
+    output does not fit, it returns the size of the buffer minus one,
+    not the length of the whole output. The vasprintf of mandoc measures
+    the output with a buffer of two bytes, so it returned the first
+    character only: the header of every page was "A" for
+    "ARGS-ROFF(1)", and 1299 of the 1427 regression tests failed. Under
+    __sgi, it grows a buffer until the output fits with room to spare.
+  - manpath.c, mdoc_validate.c, term_ps.c, term_tag.c, tree.c: 27
+    formats %zu become %lu (size_t is as wide as long in n32 and n64).
+    The IRIX printf family knows no z modifier and writes spaces without
+    end. They are the width of .Bl -width lists in mdoc pages, the tag
+    file for less -T, the PostScript and PDF output, man.conf output
+    options and -Ttree.
+  - apropos.1, makewhatis.8, man.1, man.conf.5, mandoc.1, mandoc.db.5:
+    the default search path is /usr/brimbelle/share/man (MANPATH_DEFAULT
+    and MANPATH_BASE) and the configuration file is
+    /usr/brimbelle/etc/man.conf, not /usr/share/man, /usr/X11R6/man,
+    /usr/local/man and /etc/man.conf.
+
+The compiler gives 43 warnings, all known as harmless: an enum mixed
+with an int (13), a 64-bit off_t converted to size_t (11), a function
+that ends with abort() without a return (12, MIPSpro has no noreturn
+attribute), a pointer read as an integer in va_arg (6), a meaningless
+const in a cast (1). Checked before the build with brimbelle
+tools/mipspro and tools/libc: no C99 designated initializers, no "!" on
+a (bool) cast, no automatic char array initialized with a string that
+begins with NUL, no restrict structure copy; the z modifiers are those
+of the patch.
+
+
+TESTS:
+------
+
+The regression suite of mandoc (regress/regress.pl, run with
+brim_perl): 1427 tests, 1408 passed. The 19 failures are all utf8
+tests: without wide characters the utf8 output is the ascii one (an en
+dash is written -, "the utf8 device" becomes "the ascii device"). All
+ascii, tag and man tests (565 + 28 + 244), html (68), markdown (253)
+and lint (248) tests pass. Without the patch, 1299 failed.
+
+The build script formats with the staged mandoc (-Tascii) every man
+page of /usr/brimbelle/share/man on the build system, from the root of
+the pages: 2832 pages (1.14.6-1 built after all the brimbelle packages
+up to brim_netsurf 3.11), all with exit status 0 and a non-empty
+output. It then runs the IRIX man with MANFMTCMD set to mandoc-manfmt
+(a copy that runs the staged mandoc), from another directory, and
+PAGER=cat: "man -M /usr/brimbelle/share/man bunzip2" shows bzip2(1)
+(.so man1/bzip2.1), and zshall shows its 15 included pages (31281
+lines).
+
+Checked by hand on the staged files: en and em dashes, curly quotes,
+the euro sign, e with diaeresis, e acute (\[u00E9]) and a page in
+Latin-1 (cafe, naive with their accents) give the ASCII written above;
+makewhatis on a copy of the brim_mandoc pages writes mandoc.db, then
+"apropos -M dir format" finds mandoc(1), man(7) and mdoc(7), and
+"whatis -M dir mandoc" finds mandoc(1); the man of mandoc with
+MANPAGER=cat shows soelim(1); "man -M /usr/brimbelle/share/man git"
+with the IRIX man shows git(1), with bold headings.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib (libz.so.1). The IRIX man needs nothing else, once MANFMTCMD
+and MANPATH are set (see INSTALLATION). The man of mandoc uses
+/usr/brimbelle/bin/less (brim_less) as its pager, unless MANPAGER or
+PAGER is set. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+mandoc is (C) Ingo Schwarze, Kristaps Dzonsons and others, under the
+ISC license (some files under the 2- or 3-clause BSD license): see
+LICENSE in the source, in brim_mandoc.opt.src.
+
+The utf8 output (-Tutf8) is the same as the ascii output: mandoc is
+built without wide characters, as IRIX has no UTF-8 locale.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.14.6 / 1   Mattieu (brimbelle)

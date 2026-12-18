@@ -1,0 +1,371 @@
+--- a/compat_vasprintf.c
++++ b/compat_vasprintf.c
+@@ -26,6 +26,44 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
++#if defined(__sgi)
++#include <limits.h>
++
++/*
++ * IRIX: vsnprintf() predates C99. When the output does not fit, it
++ * returns the size of the buffer minus one, not the length of the whole
++ * output, so a small buffer cannot measure it (the code below would
++ * return the first character only). Grow the buffer until the output
++ * fits with room to spare.
++ */
++int
++vasprintf(char **ret, const char *format, va_list ap)
++{
++	va_list	 ap2;
++	char	*buf, *nbuf;
++	size_t	 bsz;
++	int	 sz;
++
++	buf = NULL;
++	for (bsz = 128; bsz <= INT_MAX; bsz *= 2) {
++		if ((nbuf = realloc(buf, bsz)) == NULL)
++			break;
++		buf = nbuf;
++		va_copy(ap2, ap);
++		sz = vsnprintf(buf, bsz, format, ap2);
++		va_end(ap2);
++		if (sz < 0)
++			break;
++		if ((size_t)sz < bsz - 1) {
++			*ret = buf;
++			return sz;
++		}
++	}
++	free(buf);
++	*ret = NULL;
++	return -1;
++}
++#else
+ int
+ vasprintf(char **ret, const char *format, va_list ap)
+ {
+@@ -45,3 +83,4 @@
+ 	*ret = NULL;
+ 	return -1;
+ }
++#endif
+--- a/manpath.c
++++ b/manpath.c
+@@ -290,7 +290,7 @@
+ 		return 0;
+ 	case 4:
+ 		if (conf->indent) {
+-			mandoc_asprintf(&oldval, "%zu", conf->indent);
++			mandoc_asprintf(&oldval, "%lu", conf->indent);
+ 			break;
+ 		}
+ 		conf->indent = strtonum(cp, 0, 1000, &errstr);
+@@ -301,7 +301,7 @@
+ 		return -1;
+ 	case 5:
+ 		if (conf->width) {
+-			mandoc_asprintf(&oldval, "%zu", conf->width);
++			mandoc_asprintf(&oldval, "%lu", conf->width);
+ 			break;
+ 		}
+ 		conf->width = strtonum(cp, 1, 1000, &errstr);
+--- a/mdoc_validate.c
++++ b/mdoc_validate.c
+@@ -1838,7 +1838,7 @@
+ 		width = macro2len(tok);
+ 
+ 	free(*arg);
+-	mandoc_asprintf(arg, "%zun", width);
++	mandoc_asprintf(arg, "%lun", width);
+ }
+ 
+ static void
+--- a/term_ps.c
++++ b/term_ps.c
+@@ -723,7 +723,7 @@
+ 	}
+ 
+ 	p->ps->pdfobjs[(int)obj - 1] = p->ps->pdfbytes;
+-	ps_printf(p, "%zu 0 obj\n", obj);
++	ps_printf(p, "%lu 0 obj\n", obj);
+ }
+ 
+ static void
+@@ -750,7 +750,7 @@
+ 
+ 		/* Length of content. */
+ 		pdf_obj(p, base + 1);
+-		ps_printf(p, "%zu\nendobj\n", len);
++		ps_printf(p, "%lu\nendobj\n", len);
+ 
+ 		/* Resource for content. */
+ 		pdf_obj(p, base + 2);
+@@ -765,8 +765,8 @@
+ 		ps_printf(p, "<<\n");
+ 		ps_printf(p, "/Type /Page\n");
+ 		ps_printf(p, "/Parent 2 0 R\n");
+-		ps_printf(p, "/Resources %zu 0 R\n", base + 2);
+-		ps_printf(p, "/Contents %zu 0 R\n", base);
++		ps_printf(p, "/Resources %lu 0 R\n", base + 2);
++		ps_printf(p, "/Contents %lu 0 R\n", base);
+ 		ps_printf(p, ">>\nendobj\n");
+ 	} else
+ 		ps_printf(p, "showpage\n");
+@@ -799,22 +799,22 @@
+ 
+ 	if (TERMTYPE_PS == p->type) {
+ 		ps_printf(p, "%%%%Trailer\n");
+-		ps_printf(p, "%%%%Pages: %zu\n", p->ps->pages);
++		ps_printf(p, "%%%%Pages: %lu\n", p->ps->pages);
+ 		ps_printf(p, "%%%%EOF\n");
+ 		return;
+ 	}
+ 
+ 	pdf_obj(p, 2);
+ 	ps_printf(p, "<<\n/Type /Pages\n");
+-	ps_printf(p, "/MediaBox [0 0 %zu %zu]\n",
++	ps_printf(p, "/MediaBox [0 0 %lu %lu]\n",
+ 			(size_t)AFM2PNT(p, p->ps->width),
+ 			(size_t)AFM2PNT(p, p->ps->height));
+ 
+-	ps_printf(p, "/Count %zu\n", p->ps->pages);
++	ps_printf(p, "/Count %lu\n", p->ps->pages);
+ 	ps_printf(p, "/Kids [");
+ 
+ 	for (i = 0; i < p->ps->pages; i++)
+-		ps_printf(p, " %zu 0 R", i * 4 + p->ps->pdfbody + 3);
++		ps_printf(p, " %lu 0 R", i * 4 + p->ps->pdfbody + 3);
+ 
+ 	base = (p->ps->pages - 1) * 4 + p->ps->pdfbody + 4;
+ 
+@@ -826,21 +826,21 @@
+ 	ps_printf(p, ">>\nendobj\n");
+ 	xref = p->ps->pdfbytes;
+ 	ps_printf(p, "xref\n");
+-	ps_printf(p, "0 %zu\n", base + 1);
++	ps_printf(p, "0 %lu\n", base + 1);
+ 	ps_printf(p, "0000000000 65535 f \n");
+ 
+ 	for (i = 0; i < base; i++)
+-		ps_printf(p, "%.10zu 00000 n \n",
++		ps_printf(p, "%.10lu 00000 n \n",
+ 		    p->ps->pdfobjs[(int)i]);
+ 
+ 	ps_printf(p, "trailer\n");
+ 	ps_printf(p, "<<\n");
+-	ps_printf(p, "/Size %zu\n", base + 1);
+-	ps_printf(p, "/Root %zu 0 R\n", base);
++	ps_printf(p, "/Size %lu\n", base + 1);
++	ps_printf(p, "/Root %lu 0 R\n", base);
+ 	ps_printf(p, "/Info 1 0 R\n");
+ 	ps_printf(p, ">>\n");
+ 	ps_printf(p, "startxref\n");
+-	ps_printf(p, "%zu\n", xref);
++	ps_printf(p, "%lu\n", xref);
+ 	ps_printf(p, "%%%%EOF\n");
+ }
+ 
+@@ -898,7 +898,7 @@
+ 		ps_printf(p, "%%%%Orientation: Portrait\n");
+ 		ps_printf(p, "%%%%Pages: (atend)\n");
+ 		ps_printf(p, "%%%%PageOrder: Ascend\n");
+-		ps_printf(p, "%%%%DocumentMedia: man-%s %zu %zu 0 () ()\n",
++		ps_printf(p, "%%%%DocumentMedia: man-%s %lu %lu 0 () ()\n",
+ 		    p->ps->medianame, width, height);
+ 		ps_printf(p, "%%%%DocumentNeededResources: font");
+ 
+@@ -912,7 +912,7 @@
+ 		ps_printf(p, "%%%%BeginResource: procset MandocProcs "
+ 		    "10170 10170\n");
+ 		/* The font size is effectively hard-coded for now. */
+-		ps_printf(p, "/fs %zu def\n", p->ps->scale);
++		ps_printf(p, "/fs %lu def\n", p->ps->scale);
+ 		for (i = 0; i < (int)TERMFONT__MAX; i++)
+ 			ps_printf(p, "/f%d { /%s fs selectfont } def\n",
+ 			    i, fonts[i].name);
+@@ -924,7 +924,7 @@
+ 		ps_printf(p, "%%%%BeginSetup\n");
+ 		ps_printf(p, "%%%%BeginFeature: *PageSize %s\n",
+ 		    p->ps->medianame);
+-		ps_printf(p, "<</PageSize [%zu %zu]>>setpagedevice\n",
++		ps_printf(p, "<</PageSize [%lu %lu]>>setpagedevice\n",
+ 		    width, height);
+ 		ps_printf(p, "%%%%EndFeature\n");
+ 		ps_printf(p, "%%%%EndSetup\n");
+@@ -965,14 +965,14 @@
+ 
+ 	if (PS_NEWPAGE & p->ps->flags) {
+ 		if (TERMTYPE_PS == p->type) {
+-			ps_printf(p, "%%%%Page: %zu %zu\n",
++			ps_printf(p, "%%%%Page: %lu %lu\n",
+ 			    p->ps->pages + 1, p->ps->pages + 1);
+ 			ps_printf(p, "f%d\n", (int)p->ps->lastf);
+ 		} else {
+ 			pdf_obj(p, p->ps->pdfbody +
+ 			    p->ps->pages * 4);
+ 			ps_printf(p, "<<\n");
+-			ps_printf(p, "/Length %zu 0 R\n",
++			ps_printf(p, "/Length %lu 0 R\n",
+ 			    p->ps->pdfbody + 1 + p->ps->pages * 4);
+ 			ps_printf(p, ">>\nstream\n");
+ 		}
+@@ -987,7 +987,7 @@
+ 
+ 	if ( ! (PS_INLINE & p->ps->flags)) {
+ 		if (TERMTYPE_PS != p->type) {
+-			ps_printf(p, "BT\n/F%d %zu Tf\n",
++			ps_printf(p, "BT\n/F%d %lu Tf\n",
+ 			    (int)p->ps->lastf, p->ps->scale);
+ 			ps_printf(p, "%.3f %.3f Td\n(",
+ 			    AFM2PNT(p, p->ps->pscol),
+@@ -1277,7 +1277,7 @@
+ 	if (TERMTYPE_PS == p->type)
+ 		ps_printf(p, "f%d\n", (int)f);
+ 	else
+-		ps_printf(p, "/F%d %zu Tf\n",
++		ps_printf(p, "/F%d %lu Tf\n",
+ 		    (int)f, p->ps->scale);
+ }
+ 
+--- a/term_tag.c
++++ b/term_tag.c
+@@ -160,7 +160,7 @@
+ 	if (cp[0] == '\\' && (cp[1] == '&' || cp[1] == 'e'))
+ 		cp += 2;
+ 	len = strcspn(cp, " \t\\");
+-	fprintf(tag_files.tfs, "%.*s %s %zu\n",
++	fprintf(tag_files.tfs, "%.*s %s %lu\n",
+ 	    len, cp, tag_files.ofn, line);
+ }
+ 
+--- a/tree.c
++++ b/tree.c
+@@ -373,9 +373,9 @@
+ 	if (ep->size != EQN_DEFSIZE)
+ 		printf(" size=%d", ep->size);
+ 	if (ep->expectargs != UINT_MAX && ep->expectargs != ep->args)
+-		printf(" badargs=%zu(%zu)", ep->args, ep->expectargs);
++		printf(" badargs=%lu(%lu)", ep->args, ep->expectargs);
+ 	else if (ep->args)
+-		printf(" args=%zu", ep->args);
++		printf(" args=%lu", ep->args);
+ 	putchar('\n');
+ 
+ 	print_box(ep->first, indent + 4);
+--- a/apropos.1
++++ b/apropos.1
+@@ -372,12 +372,12 @@
+ is specified.
+ .El
+ .Sh FILES
+-.Bl -tag -width "/etc/man.conf" -compact
++.Bl -tag -width "/usr/brimbelle/etc/man.conf" -compact
+ .It Pa mandoc.db
+ name of the
+ .Xr makewhatis 8
+ keyword database
+-.It Pa /etc/man.conf
++.It Pa /usr/brimbelle/etc/man.conf
+ default
+ .Xr man 1
+ configuration file
+--- a/makewhatis.8
++++ b/makewhatis.8
+@@ -154,7 +154,7 @@
+ A database of manpages relative to the directory of the file.
+ This file is portable across architectures and systems, so long as the
+ manpage hierarchy it indexes does not change.
+-.It Pa /etc/man.conf
++.It Pa /usr/brimbelle/etc/man.conf
+ The default
+ .Xr man 1
+ configuration file.
+--- a/man.1
++++ b/man.1
+@@ -224,7 +224,7 @@
+ entries in the
+ .Xr man.conf 5
+ file, or with
+-.Pa /usr/share/man : Ns Pa /usr/X11R6/man : Ns Pa /usr/local/man
++.Pa /usr/brimbelle/share/man
+ by default.
+ Within each of these, directories are searched in the order provided.
+ Within each directory, the search proceeds according to the following
+@@ -333,8 +333,8 @@
+ is used.
+ .El
+ .Sh FILES
+-.Bl -tag -width /etc/man.conf -compact
+-.It Pa /etc/man.conf
++.Bl -tag -width /usr/brimbelle/etc/man.conf -compact
++.It Pa /usr/brimbelle/etc/man.conf
+ default
+ .Nm
+ configuration file
+--- a/man.conf.5
++++ b/man.conf.5
+@@ -103,8 +103,8 @@
+ .El
+ .El
+ .Sh FILES
+-.Bl -tag -width /etc/examples/man.conf -compact
+-.It Pa /etc/man.conf
++.Bl -tag -width /usr/brimbelle/etc/man.conf -compact
++.It Pa /usr/brimbelle/etc/man.conf
+ .El
+ .Sh EXAMPLES
+ The following configuration file reproduces the defaults:
+@@ -112,9 +112,7 @@
+ .Nm
+ file at all.
+ .Bd -literal -offset indent
+-manpath /usr/share/man
+-manpath /usr/X11R6/man
+-manpath /usr/local/man
++manpath /usr/brimbelle/share/man
+ .Ed
+ .Sh SEE ALSO
+ .Xr apropos 1 ,
+--- a/mandoc.1
++++ b/mandoc.1
+@@ -1016,7 +1016,7 @@
+ When running with
+ .Fl W Cm base ,
+ the search is restricted to the base system, by default to
+-.Pa /usr/share/man : Ns Pa /usr/X11R6/man .
++.Pa /usr/brimbelle/share/man .
+ This path can be configured at compile time using the
+ .Dv MANPATH_BASE
+ preprocessor macro.
+@@ -1033,7 +1033,7 @@
+ environment variable, the
+ .Xr man.conf 5
+ file and falling back to the default of
+-.Pa /usr/share/man : Ns Pa /usr/X11R6/man : Ns Pa /usr/local/man ,
++.Pa /usr/brimbelle/share/man ,
+ also configurable at compile time using the
+ .Dv MANPATH_DEFAULT
+ preprocessor macro.
+--- a/mandoc.db.5
++++ b/mandoc.db.5
+@@ -186,16 +186,9 @@
+ followed by the number 0.
+ .El
+ .Sh FILES
+-.Bl -tag -width /usr/share/man/mandoc.db -compact
+-.It Pa /usr/share/man/mandoc.db
+-The manual page database for the base system.
+-.It Pa /usr/X11R6/man/mandoc.db
+-The same for the
+-.Xr X 7
+-Window System.
+-.It Pa /usr/local/man/mandoc.db
+-The same for
+-.Xr packages 7 .
++.Bl -tag -width /usr/brimbelle/share/man/mandoc.db -compact
++.It Pa /usr/brimbelle/share/man/mandoc.db
++The manual page database for the brimbelle packages.
+ .El
+ .Pp
+ A program to dump
