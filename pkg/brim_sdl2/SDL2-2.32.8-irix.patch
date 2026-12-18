@@ -702,3 +702,133 @@ index 7cc5dee..ac7ad1c 100644
          *-*-linux*|*-*-uclinux*)
              pthread_cflags="-D_REENTRANT"
              pthread_lib="-lpthread"
+diff -ru a/src/video/x11/SDL_x11events.c b/src/video/x11/SDL_x11events.c
+--- a/src/video/x11/SDL_x11events.c
++++ b/src/video/x11/SDL_x11events.c
+@@ -769,6 +769,114 @@
+     return result;
+ }
+ 
++#if defined(__sgi) && !defined(X_HAVE_UTF8_STRING)
++/* IRIX: the Xlib has no UTF8_STRING, so SDL opens no input method and
++   nothing composes the dead keys: XLookupString() gives the accent alone
++   (an acute accent for dead_acute), then the letter. They are composed
++   here into Latin-1, as an X input method does. */
++#include <X11/keysym.h>
++
++static const struct
++{
++    KeySym dead;
++    unsigned char accent;  /* the accent alone: dead key, then space */
++    const char *base;      /* the letters it goes on... */
++    const char *composed;  /* ...and the Latin-1 letters they give */
++} X11_IRIX_DeadKeys[] = {
++    { XK_dead_grave, 0x60, "AEIOUaeiou",
++      "\xC0\xC8\xCC\xD2\xD9\xE0\xE8\xEC\xF2\xF9" },
++    { XK_dead_acute, 0xB4, "AEIOUYaeiouy",
++      "\xC1\xC9\xCD\xD3\xDA\xDD\xE1\xE9\xED\xF3\xFA\xFD" },
++    { XK_dead_circumflex, 0x5E, "AEIOUaeiou",
++      "\xC2\xCA\xCE\xD4\xDB\xE2\xEA\xEE\xF4\xFB" },
++    { XK_dead_tilde, 0x7E, "ANOano",
++      "\xC3\xD1\xD5\xE3\xF1\xF5" },
++    { XK_dead_diaeresis, 0xA8, "AEIOUaeiouy",
++      "\xC4\xCB\xCF\xD6\xDC\xE4\xEB\xEF\xF6\xFC\xFF" },
++    { XK_dead_abovering, 0xB0, "Aa",
++      "\xC5\xE5" },
++    { XK_dead_cedilla, 0xB8, "Cc",
++      "\xC7\xE7" }
++};
++static int X11_IRIX_dead = -1; /* the pending dead key, or -1 */
++
++static void X11_IRIX_Latin1ToUTF8(unsigned char c, char *text)
++{
++    if (c < 0x80) {
++        text[0] = (char)c;
++        text[1] = '\0';
++    } else {
++        text[0] = (char)(0xC0 | (c >> 6));
++        text[1] = (char)(0x80 | (c & 0x3F));
++        text[2] = '\0';
++    }
++}
++
++/* KeyPress: text is the UTF-8 text of the key, from XLookupStringAsUTF8;
++   it can be changed or emptied, and the accent of a dead key that
++   composes with nothing is sent here, before the key. */
++static void X11_IRIX_ComposeKey(_THIS, KeyCode keycode, KeySym keysym, char *text)
++{
++    const int ndead = (int)SDL_arraysize(X11_IRIX_DeadKeys);
++    const char *p;
++    char accent[3];
++    int i;
++
++    /* The euro: the IRIX keyboard maps (German, Swiss German, French,
++       Finnish, Swedish) put the keysym currency on AltGr+E for the euro,
++       which is 0xA4 in the ISO 8859-15 locales. Only the currency of the
++       E key (the key that gives e alone) becomes U+20AC: elsewhere, Shift+4
++       of the Nordic maps or AltGr+$ of the French one, it stays a sign
++       U+00A4. */
++    if (keysym == XK_currency && X11_KeyCodeToSym(_this, keycode, 0) == XK_e) {
++        SDL_strlcpy(text, "\xE2\x82\xAC", SDL_TEXTINPUTEVENT_TEXT_SIZE);
++    }
++
++    for (i = 0; i < ndead; ++i) {
++        if (keysym == X11_IRIX_DeadKeys[i].dead) {
++            break;
++        }
++    }
++    if (i < ndead) {
++        /* a dead key: no text yet; after another dead key, the accent of
++           that one */
++        if (X11_IRIX_dead >= 0) {
++            X11_IRIX_Latin1ToUTF8(X11_IRIX_DeadKeys[X11_IRIX_dead].accent, accent);
++            SDL_SendKeyboardText(accent);
++        }
++        X11_IRIX_dead = i;
++        text[0] = '\0';
++        return;
++    }
++    /* Shift, AltGr...: the dead key waits for the next key (the IRIX
++       IsModifierKey() leaves out the ISO_Level3_Shift... keysyms) */
++    if (X11_IRIX_dead < 0 || IsModifierKey(keysym) ||
++        (keysym >= 0xFE01 && keysym <= 0xFE0F)) {
++        return;
++    }
++    i = X11_IRIX_dead;
++    X11_IRIX_dead = -1;
++    if (keysym == XK_space) {
++        X11_IRIX_Latin1ToUTF8(X11_IRIX_DeadKeys[i].accent, text);
++        return;
++    }
++    if (text[0] != '\0' && text[1] == '\0') {
++        p = SDL_strchr(X11_IRIX_DeadKeys[i].base, text[0]);
++        if (p) {
++            X11_IRIX_Latin1ToUTF8((unsigned char)X11_IRIX_DeadKeys[i].composed[p - X11_IRIX_DeadKeys[i].base], text);
++            return;
++        }
++    }
++    /* nothing to compose: the accent, then the character of the key; a
++       key without a printable character (arrow, Escape, BackSpace...)
++       drops the accent */
++    if ((unsigned char)text[0] >= 0x20 && text[0] != 0x7F) {
++        X11_IRIX_Latin1ToUTF8(X11_IRIX_DeadKeys[i].accent, accent);
++        SDL_SendKeyboardText(accent);
++    }
++}
++#endif /* __sgi && !X_HAVE_UTF8_STRING */
++
+ void X11_GetBorderValues(void /* SDL_WindowData */ *data_)
+ {
+     SDL_WindowData *data = (SDL_WindowData *)data_;
+@@ -1137,6 +1245,11 @@
+ #else
+         XLookupStringAsUTF8(&xevent->xkey, text, sizeof(text), &keysym, NULL);
+ #endif
++#if defined(__sgi) && !defined(X_HAVE_UTF8_STRING)
++        if (xevent->type == KeyPress) {
++            X11_IRIX_ComposeKey(_this, keycode, keysym, text);
++        }
++#endif
+ 
+ #ifdef SDL_USE_IME
+         if (SDL_GetEventState(SDL_TEXTINPUT) == SDL_ENABLE) {
