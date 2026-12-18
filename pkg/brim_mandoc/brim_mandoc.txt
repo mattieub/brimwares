@@ -44,10 +44,9 @@ out garbled. The IRIX man does not look in /usr/brimbelle/share/man
 either.
 
 To read the brimbelle pages with the IRIX man, set two variables for
-every user (root edits /etc/profile and /etc/cshrc; brim_mandoc does
-not):
+every user (root edits these files; brim_mandoc does not):
 
-  sh, ksh, bash, zsh (/etc/profile):
+  sh, ksh, bash (/etc/profile):
     MANFMTCMD=/usr/brimbelle/libexec/mandoc-manfmt
     MANPATH=/usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man
     export MANFMTCMD MANPATH
@@ -55,6 +54,13 @@ not):
   csh, tcsh (/etc/cshrc):
     setenv MANFMTCMD /usr/brimbelle/libexec/mandoc-manfmt
     setenv MANPATH /usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man
+
+  zsh of brim_zsh (/usr/brimbelle/etc/zshenv, read by every zsh; it
+  does not read /etc/profile):
+    export MANFMTCMD=/usr/brimbelle/libexec/mandoc-manfmt
+    export MANPATH=/usr/share/catman:/usr/share/man:/usr/catman:/usr/man:/usr/brimbelle/share/man
+
+The shells started after the change have them.
 
 MANFMTCMD makes the IRIX man (man(1), "MANFMTCMD") run mandoc-manfmt on
 every page that is not preformatted, with the full path of the page; the
