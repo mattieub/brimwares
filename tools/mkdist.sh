@@ -58,6 +58,23 @@ if [ -s $T ]; then
 fi
 rm -f $T
 
+# man pages: the IRIX man, which runs the formatter of brim_mandoc
+# (MANFMTCMD) each time a page is read, finds a source page only in a
+# directory man1 to man8, manl, mann, mano, manp or manD (or LANG/manX),
+# named NAME.SUFFIX with a suffix that begins with a section (x.1, x.3x,
+# x.1m), not compressed: it uncompresses only the preformatted cat pages
+if [ -d $S/usr/brimbelle/share/man ]; then
+	(cd $S/usr/brimbelle/share/man && find . \( -type f -o -type l \) -print) |
+		sed 's|^\./||' |
+		egrep -v '^([A-Za-z_.@-]+/)?man[1-8lnopD]/[^/]+\.[1-8lnopD][^/.]*$' > $T || true
+	if [ -s $T ]; then
+		echo "mkdist: man pages that the IRIX man cannot find (share/man):" >&2
+		sed 's/^/  /' $T >&2
+		[ -n "$MKDIST_FORCE" ] || { rm -f $T; echo "mkdist: stop (MKDIST_FORCE=1 to go on)" >&2; exit 1; }
+	fi
+	rm -f $T
+fi
+
 # objects that use the global errno where libpthread may give a second
 # one (tools/errnocheck.sh; brim_git 2.56.1, brim_libiconv 1.19.1): a
 # warning only, the fix is to build with -D_SGI_MP_SOURCE
