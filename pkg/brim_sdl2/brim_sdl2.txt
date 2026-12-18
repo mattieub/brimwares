@@ -7,7 +7,7 @@ brim_sdl2
 SOURCE/VERSION:
 ---------------
 
-SDL2-2.32.8 / 3
+SDL2-2.32.8 / 4
 https://github.com/libsdl-org/SDL/releases/download/release-2.32.8/SDL2-2.32.8.tar.gz
 SHA-256 0ca83e9c9b31e18288c7ec811108e58bac1f1bb5ec6577ad386830eac51c787e
 
@@ -64,6 +64,14 @@ leave it alone; SDL then converts to the current device rate.
 The IRIX Xlib predates UTF8_STRING: the clipboard and window titles use
 Latin-1 (STRING), as SDL warns when it is built.
 
+Window titles (new in 2.32.8-4): SDL stored the title with the encoding
+of the locale as type, STRING in the C locale but ISO8859-1 or
+ISO8859-15 in the de, fr, en_US... ones, which 4Dwm does not show: the
+title bar stayed empty. As SDL 1.2 did, the title (UTF-8) is now
+converted to Latin-1, "?" for the characters out of it, and stored as
+STRING. A title that is not valid UTF-8 is taken for Latin-1 already,
+as programs written for SDL 1.2 on IRIX often pass it.
+
 The keyboard (new in 2.32.8-3): without UTF8_STRING, SDL opens no X
 input method, and nothing composed the dead keys: a dead key gave its
 accent alone, then the letter. SDL now composes them into Latin-1, as
@@ -117,6 +125,8 @@ See /usr/brimbelle/dist/brim_sdl2.build.sh and brim_sdl2.check.sh
         rebuilt.
       - src/video/x11/SDL_x11events.c (new in 2.32.8-3): the dead keys
         and the euro sign, see INSTALLATION.
+      - src/video/x11/SDL_x11window.c (new in 2.32.8-4): the window
+        title stored as STRING, see INSTALLATION.
 
   PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
       (GNU sed for libtool, bash, tar, gmake: all of brimbelle)
@@ -206,6 +216,14 @@ euro sign (AltGr+E), e acute, a grave and o circumflex through the
 dead keys, and a dead key followed by a key that does not take its
 accent (the accent, then the key): all right.
 
+2.32.8-4 is 2.32.8-3 with SDL_x11window.c compiled again and the
+library linked again; the automated tests do not reach window titles.
+On the same Octane, two windows of 2.32.8-3 with an ASCII title, after
+setlocale(LC_ALL, ""): with LANG=C the title showed, with LANG=de the
+title bar was empty. The UTF-8 test of 2.32.8-4 was checked apart on
+ASCII, UTF-8 (e acute, euro, an emoji), Latin-1, a cut sequence and an
+overlong one.
+
 
 KNOWN DEPENDENCIES:
 -------------------
@@ -238,3 +256,4 @@ VER          PORTER
 2.32.8 / 1   Mattieu (brimbelle)
 2.32.8 / 2   Mattieu (brimbelle)
 2.32.8 / 3   Mattieu (brimbelle)
+2.32.8 / 4   Mattieu (brimbelle)

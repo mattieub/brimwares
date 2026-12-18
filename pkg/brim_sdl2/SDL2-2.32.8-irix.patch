@@ -832,3 +832,76 @@ diff -ru a/src/video/x11/SDL_x11events.c b/src/video/x11/SDL_x11events.c
  
  #ifdef SDL_USE_IME
          if (SDL_GetEventState(SDL_TEXTINPUT) == SDL_ENABLE) {
+diff -ru a/src/video/x11/SDL_x11window.c b/src/video/x11/SDL_x11window.c
+--- a/src/video/x11/SDL_x11window.c
++++ b/src/video/x11/SDL_x11window.c
+@@ -1899,8 +1899,61 @@
+     return 0;
+ }
+ 
++#if defined(__sgi) && !defined(X_HAVE_UTF8_STRING)
++/* IRIX: whether a title is UTF-8 (else it is taken for Latin-1) */
++static SDL_bool X11_IRIX_IsUTF8(const char *s)
++{
++    const unsigned char *p = (const unsigned char *)s;
++    int n;
++
++    while (*p) {
++        if (*p < 0x80) {
++            n = 0;
++        } else if (*p >= 0xC2 && *p <= 0xDF) {
++            n = 1;
++        } else if (*p >= 0xE0 && *p <= 0xEF) {
++            n = 2;
++        } else if (*p >= 0xF0 && *p <= 0xF4) {
++            n = 3;
++        } else {
++            return SDL_FALSE;
++        }
++        for (p++; n > 0; n--, p++) {
++            if ((*p & 0xC0) != 0x80) {
++                return SDL_FALSE;
++            }
++        }
++    }
++    return SDL_TRUE;
++}
++#endif
++
+ int SDL_X11_SetWindowTitle(Display *display, Window xwindow, char *title)
+ {
++#if defined(__sgi) && !defined(X_HAVE_UTF8_STRING)
++    /* IRIX: XmbTextListToTextProperty() with XTextStyle gives WM_NAME the
++       encoding of the locale as type: STRING in the C locale, but
++       ISO8859-1 or ISO8859-15 in the de, fr, en_US... ones, which 4Dwm
++       does not show (an empty title bar), and the UTF-8 title was taken
++       for text of the locale. As SDL 1.2 did, the title is converted to
++       Latin-1 ("?" for the characters out of it) and stored as STRING.
++       A title that is not UTF-8 is taken for Latin-1 already, as the
++       programs written for SDL 1.2 on IRIX often pass (NetSurf of
++       brim_netsurf does). */
++    XTextProperty titleprop;
++    char *latin1 = X11_IRIX_IsUTF8(title) ?
++        SDL_iconv_string("ISO-8859-1", "UTF-8", title, SDL_strlen(title) + 1) : NULL;
++    char *text = latin1 ? latin1 : title;
++    Status status = X11_XStringListToTextProperty(&text, 1, &titleprop);
++
++    if (status) {
++        X11_XSetTextProperty(display, xwindow, &titleprop, XA_WM_NAME);
++        X11_XFree(titleprop.value);
++    }
++    SDL_free(latin1);
++    X11_XFlush(display);
++    return status ? 0 : SDL_OutOfMemory();
++#else
+     Atom _NET_WM_NAME = X11_XInternAtom(display, "_NET_WM_NAME", False);
+     XTextProperty titleprop;
+     int conv = X11_XmbTextListToTextProperty(display, &title, 1, XTextStyle, &titleprop);
+@@ -1933,6 +1986,7 @@
+ 
+     X11_XFlush(display);
+     return 0;
++#endif /* __sgi && !X_HAVE_UTF8_STRING */
+ }
+ 
+ #endif /* SDL_VIDEO_DRIVER_X11 */
