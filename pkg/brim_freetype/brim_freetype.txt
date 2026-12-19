@@ -1,0 +1,133 @@
+PACKAGE NAME:
+-------------
+
+brim_freetype
+
+
+SOURCE/VERSION:
+---------------
+
+FreeType 2.15.0 / 1
+https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
+SHA-256 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libfreetype.so.7.7  (brim_freetype.sw.lib)
+  /usr/brimbelle/include/freetype2/      (brim_freetype.sw.hdr)
+  /usr/brimbelle/lib32/libfreetype.a, libfreetype.so
+  /usr/brimbelle/lib32/pkgconfig/freetype2.pc
+  /usr/brimbelle/bin/freetype-config
+  /usr/brimbelle/share/aclocal/freetype2.m4
+  /usr/brimbelle/share/man/man1/freetype-config.1
+                                         (brim_freetype.man.manpages)
+
+FreeType renders fonts: TrueType and OpenType (with the bytecode
+interpreter), Type 1 (.pfa, .pfb), CID-keyed Type 1, CFF, PCF and BDF
+bitmap fonts, Windows FNT, PFR and WOFF, also compressed with gzip,
+bzip2 or compress (.gz, .bz2, .Z, as the PCF fonts of X), and the color
+glyphs in PNG of emoji fonts. It is the font engine of fontconfig, Xft,
+SDL_ttf, MPlayer...
+
+Not in this build: HarfBuzz (it needs FreeType; the autohinter works
+without it), Brotli (WOFF2 fonts), librsvg (SVG glyphs).
+
+The library is libfreetype.so.7, as the libtool of IRIX numbers it
+(current - age + 1; libfreetype.so.6 on Linux), the same soname as the
+FreeType 2.1.5 that IRIX installs with xpdf (/usr/lib32/libfreetype.so.7,
+xpdf.sw.xpdf, without headers). They do not mix: the programs of
+brimbelle find theirs by their RPATH (/usr/brimbelle/lib32), those of
+IRIX keep /usr/lib32. Build against brimbelle with
+"pkg-config --cflags --libs freetype2" (or freetype-config) and
+-rpath /usr/brimbelle/lib32.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_freetype.build.sh (brim_freetype.opt.dist).
+No patch: FreeType builds with MIPSpro as it is.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  PKG_CONFIG_LIBDIR=/usr/brimbelle/lib32/pkgconfig
+  CC="c99 -n32"
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS=-I/usr/brimbelle/include
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32"
+  MAKE=gmake bash ./configure --prefix=/usr/brimbelle
+      --libdir=/usr/brimbelle/lib32 --enable-shared --enable-static
+      --enable-freetype-config --with-zlib=yes --with-bzip2=yes
+      --with-png=yes --with-harfbuzz=no --with-brotli=no
+      --with-librsvg=no
+  gmake
+
+-Wl,-rpath: libtool takes a bare -rpath for its own option and leaves it
+out of the link of libfreetype.so, which then had no RPATH to find the
+libz.so.1, libbz2.so.1.0 and libpng16.so.16 of brimbelle (the libz.so
+of IRIX is older). -D_SGI_MP_SOURCE makes errno (*__oserror()), as in
+every brimbelle library (the build script checks it with
+tools/errnocheck.sh).
+
+The compiler gives 24 warnings: conversions of pointers to integers of
+the same size (22), variables set but not used (2).
+
+
+TESTS:
+------
+
+FreeType has no test suite in its source archive (the tests of its git
+tree need meson and download fonts). The build script builds a small
+program against the staged library, as a user would, which opens fonts
+of each format and renders a glyph at 24 pixels:
+
+  DejaVu Sans 2.37 (TrueType, for the test only, not packaged): A 17x18
+  ITC Avant Garde Gothic Book (/usr/lib/X11/fonts/Type1, Type 1 .pfa):
+      A 18x18
+  Swiss721-Bold (/usr/lib/X11/fonts/CID, CID-keyed Type 1, no
+      character map: its most inked glyph of the first 300, an OE
+      ligature 26x17)
+  6x13 (/usr/lib/X11/fonts/misc, PCF): A 6x13, from the .pcf.Z of IRIX
+      (compress, LZW), and gzip- and bzip2-compressed copies (zlib,
+      bzip2)
+
+The A of DejaVu Sans is drawn in the build log.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib (libz), brim_bzip2 (libbz2), brim_libpng (libpng16). No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+FreeType is (C) David Turner, Robert Wilhelm, Werner Lemberg and
+others, under the FreeType License (BSD-like, with credit) or the GNU
+GPL version 2, at your choice: see docs/FTL.TXT, docs/GPLv2.TXT and
+LICENSE.TXT in the source, in brim_freetype.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.15.0 / 1   Mattieu (brimbelle)

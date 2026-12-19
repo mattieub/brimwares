@@ -1,0 +1,15 @@
+# brim_freetype: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libfreetype\.so\.[0-9.]+$	brim_freetype.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config,
+# freetype-config, the autoconf macro
+^usr/brimbelle/lib32/libfreetype\.so$	brim_freetype.sw.hdr
+^usr/brimbelle/lib32/libfreetype\.a$	brim_freetype.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_freetype.sw.hdr	norqs
+^usr/brimbelle/include/	brim_freetype.sw.hdr	norqs
+^usr/brimbelle/bin/freetype-config$	brim_freetype.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_freetype.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_freetype.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_freetype.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_freetype.opt.src	norqs
+^usr/brimbelle/dist/	brim_freetype.opt.dist	norqs
