@@ -1,6 +1,6 @@
 l 0755 root sys usr/brimbelle/bin/tclsh usr/brimbelle/bin/tclsh brim_tcl.sw.eoe symval(tclsh8.6)
 f 0755 root sys usr/brimbelle/bin/tclsh8.6 usr/brimbelle/bin/tclsh8.6 brim_tcl.sw.eoe
-f 0644 root sys usr/brimbelle/dist/brim_tcl.build.sh usr/brimbelle/dist/brim_tcl.build.sh brim_tcl.opt.dist norqs
+f 0755 root sys usr/brimbelle/dist/brim_tcl.build.sh usr/brimbelle/dist/brim_tcl.build.sh brim_tcl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_tcl.idb usr/brimbelle/dist/brim_tcl.idb brim_tcl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_tcl.map usr/brimbelle/dist/brim_tcl.map brim_tcl.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_tcl.spec usr/brimbelle/dist/brim_tcl.spec brim_tcl.opt.dist norqs

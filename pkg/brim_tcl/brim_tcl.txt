@@ -77,8 +77,8 @@ freeware is used to build it. unix/tcl.m4 knows IRIX64-6.* (ld -n32
 
   cd unix
   CC=c99 CPPFLAGS=-I/usr/brimbelle/include \
-  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 \
-      -woff 3970 -I/usr/brimbelle/include" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196 -woff 3970 -I/usr/brimbelle/include" \
   LDFLAGS="-n32 -L/usr/brimbelle/lib32" \
   bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
       --mandir=/usr/brimbelle/share/man --enable-man-symlinks
@@ -92,9 +92,18 @@ unix/dltest (the extensions that the tests load) adds gcc warning
 options to CFLAGS (-Wall -Wextra -Wc++-compat -Wconversion -Werror),
 which c99 refuses: build.sh removes them from its Makefile.
 
-Tcl has no array of structures initialized by designated index and no !
-on a (bool) cast (the two MIPSpro 7.4.4m bugs, brimbelle
-tools/mipspro). MIPSpro warnings: 50, none of them a bug: casts between
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh): libtcl
+links libpthread (Tcl 8.6 is threaded), and a program that loads it
+with libraries built that way (tk, python3) must see one errno. 8.6.18-1
+used the global errno.
+
+The finders of brimbelle tools/mipspro find none of the MIPSpro 7.4.4m
+bugs they look for in Tcl: no ! on a (bool) cast, no automatic array
+initialized by a string that begins with NUL, no structure assigned
+through a restrict pointer; nor is there an array of structures
+initialized by designated index. The test suite covers the optimizer
+bugs of -O2. MIPSpro warnings: 50, none of them a bug: casts between
 ClientData and function pointers (cc-1164, the same size in n32), enum
 and int mixed (cc-1185), expressions without effect in macros
 (cc-1171), 64-bit to 32-bit conversions (cc-3968, on values that fit),
@@ -105,7 +114,7 @@ and a jump over the initialization of l1 in TclExecuteByteCode
 TESTS:
 ------
 
-gmake test, in 33 min on a 400 MHz R12000 with the build: 152 test
+gmake test, in 15 min on a 400 MHz R12000 (24 with the build): 152 test
 files, 47159 tests, 43787 passed, 3370 skipped, 2 failed. The skipped
 tests need a test server (serverNeeded, 1996), another system
 (Windows, macOS, DDE), the Thread package, which brim_tcl does not
@@ -145,3 +154,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 8.6.18 / 1   Mattieu (brimbelle)
+8.6.18 / 2   Mattieu (brimbelle)

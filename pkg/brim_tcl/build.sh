@@ -35,9 +35,12 @@ cd unix
 # CPPFLAGS, to the compiler, and LDFLAGS to the ld of libtcl.
 # --enable-man-symlinks: one page has up to 20 names, hard links that
 # inst would copy one by one
+# -D_SGI_MP_SOURCE: errno is (*__oserror()), as in every brimbelle
+# library: libtcl links libpthread (8.6 is threaded by default); 8.6.18-1
+# used the global errno
 CC=c99 \
 CPPFLAGS=-I$B/include \
-CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -diag_error 1035,1196 -woff 3970 -I$B/include" \
+CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE -diag_error 1035,1196 -woff 3970 -I$B/include" \
 LDFLAGS="-n32 -L$B/lib32" \
 bash ./configure --prefix=$B --libdir=$B/lib32 --mandir=$B/share/man \
 	--enable-man-symlinks \
@@ -93,6 +96,10 @@ for f in `ls -l | awk '$NF == "Thread.3" {print $(NF - 2)}'`; do
 done
 )
 cd $S$B
+sh $D/tools/errnocheck.sh $S > $W/errno.list
+if [ -s $W/errno.list ]; then
+	echo "build.sh: global errno in:" >&2; cat $W/errno.list >&2; exit 1
+fi
 # scripts call tclsh by that name
 ln -s tclsh8.6 bin/tclsh
 # an archive, not a program (Tcl installs it 0755)

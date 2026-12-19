@@ -1,4 +1,4 @@
-# tardist 8.6.18-1
+# tardist 8.6.18-2
 product brim_tcl
     id "Tcl 8.6.18 Tool Command Language"
     image sw
