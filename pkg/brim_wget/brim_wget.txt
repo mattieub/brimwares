@@ -1,0 +1,150 @@
+PACKAGE NAME:
+-------------
+
+brim_wget
+
+
+SOURCE/VERSION:
+---------------
+
+GNU Wget 1.25.0 / 1
+https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz
+SHA-256 766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/wget                (brim_wget.sw.eoe)
+  /usr/brimbelle/etc/wgetrc              (system wgetrc, all comments)
+  /usr/brimbelle/share/man/man1/wget.1   (brim_wget.man.manpages)
+  /usr/brimbelle/share/info/wget.info    (brim_wget.man.info)
+
+wget downloads files over HTTP, HTTPS and FTP, also in the background
+(-b), resumes interrupted downloads (-c), follows links to mirror a site
+(-r, -m, -k), and handles cookies, proxies, Basic, Digest and NTLM
+authentication, and gzip encoding (--compression=auto or gzip).
+
+HTTPS uses brim_libressl. The certificates are checked against
+/usr/brimbelle/etc/ssl/cert.pem of brim_libressl (the default of
+LibreSSL); --no-check-certificate turns the check off. The default
+protocol (auto) negotiates up to TLS 1.3. --secure-protocol=TLSv1_3 is
+refused ("Your OpenSSL version is too old to support TLS 1.3"): Wget
+1.25.0 gives TLS 1.3 alone with OpenSSL only. TLSv1_2 works.
+
+--regex-type=pcre uses brim_pcre2.
+
+Not in this build: IRI and IDN (--iri, --local-encoding, international
+domain names: they need libidn2 and libunistring), the public suffix
+list (libpsl: wget falls back to its own checks of cookie domains),
+translated messages (NLS), Metalink and c-ares.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_wget.build.sh (brim_wget.opt.dist).
+Patches in /usr/brimbelle/src/brim_wget (brim_wget.opt.patches):
+wget-1.25.0-aaec8d52.patch and wget-1.25.0-irix.patch.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  PKG_CONFIG_LIBDIR=/usr/brimbelle/lib32/pkgconfig
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  CC=c99
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS=-I/usr/brimbelle/include
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --sysconfdir=/usr/brimbelle/etc
+      --with-ssl=openssl --with-openssl=yes --with-zlib --enable-pcre2
+      --disable-pcre --disable-nls --disable-iri --without-libpsl
+      --without-metalink --without-cares --without-libuuid
+  gmake
+
+-diag_error 1035,1196 turns the use of undeclared functions into errors,
+so that configure does not find functions that IRIX does not have.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh). wget is
+linked with libiconv (brim_libiconv) by gnulib.
+
+The patches:
+
+  - wget-1.25.0-aaec8d52.patch, upstream commit aaec8d52: LibreSSL 4
+    has no SSLv3_client_method().
+  - wget-1.25.0-irix.patch:
+    - lib/stdckdint.in.h (gnulib): MIPSpro 7.4.4m drops a "!" applied
+      to a (bool) cast, so that "!ckd_add (...)" was ckd_add (...),
+      and an overflow check had the inverse result. ckd_add(),
+      ckd_sub() and ckd_mul() compare with 0 instead of casting.
+    - src/wget.h: DO_REALLOC() added an offset to a void pointer (a
+      GCC extension); MIPSpro refuses it: the pointer is cast to char *.
+
+The compiler gives 520 warnings, none of a real problem: implicit
+conversions between integer types (402), comparisons of unsigned values
+with 0 (38), expressions without effect in gnulib macros (34), enums
+mixed with ints (17), gotos over initialized declarations to error
+labels that do not use them (10), macros defined again with the same
+meaning (9: MIN and MAX of wget.h and <sys/param.h>, WCHAR_MIN and
+WCHAR_MAX of <stdint.h>, _UC_RESTRICT), no return after abort() or a
+switch that returns in every case (7), variables not used (3).
+
+
+TESTS:
+------
+
+gmake -C src check: the unit tests pass.
+
+gmake -C tests check PERL=/usr/brimbelle/bin/perl: 88 tests, 63 pass,
+25 skipped, 0 fail. They need brim_perl (configure finds the perl 5.004
+of IRIX, which cannot run them) and, for the HTTP tests, the CPAN
+modules HTTP-Daemon 6.17, HTTP-Message 7.04, HTTP-Date 6.08, URI 5.40,
+LWP-MediaTypes 6.05, IO-HTML 1.004, Encode-Locale 1.05 and Clone 0.53,
+installed in a private directory (PERL5LIB) for the tests only. The
+skipped tests: IRI and IDN (14, not built), HTTPS with a local server
+(10, they need the CPAN module IO::Socket::SSL), Test-stdouterr (IRIX
+has no /dev/full).
+
+Not run: fuzz/ (one fuzzer does not compile with MIPSpro, and it
+stopped "gmake check" before the tests) and testenv/ (Python 3).
+
+Checked by hand: a page of https://example.com/, also with
+--compression=gzip; self-signed and expired certificates
+(badssl.com) refused (exit status 5); --secure-protocol=TLSv1_2.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libressl (libssl, libcrypto), brim_zlib (libz), brim_pcre2
+(libpcre2-8), brim_libiconv (libiconv). No Nekoware nor freeware
+package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU Wget is (C) the Free Software Foundation, under the GNU GPL version
+3 or later: see COPYING in the source, in brim_wget.opt.src.
+
+/usr/brimbelle/etc/wgetrc is kept if you edit it: a new one is then
+installed as wgetrc.N. ~/.wgetrc is read after it.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.25.0 / 1   Mattieu (brimbelle)

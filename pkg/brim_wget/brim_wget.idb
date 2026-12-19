@@ -1,0 +1,12 @@
+f 0755 root sys usr/brimbelle/bin/wget usr/brimbelle/bin/wget brim_wget.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_wget.build.sh usr/brimbelle/dist/brim_wget.build.sh brim_wget.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_wget.idb usr/brimbelle/dist/brim_wget.idb brim_wget.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_wget.map usr/brimbelle/dist/brim_wget.map brim_wget.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_wget.spec usr/brimbelle/dist/brim_wget.spec brim_wget.opt.dist norqs
+f 0644 root sys usr/brimbelle/etc/wgetrc usr/brimbelle/etc/wgetrc brim_wget.sw.eoe config(suggest) norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_wget.txt usr/brimbelle/relnotes/brim_wget.txt brim_wget.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/info/wget.info usr/brimbelle/share/info/wget.info brim_wget.man.info norqs
+f 0644 root sys usr/brimbelle/share/man/man1/wget.1 usr/brimbelle/share/man/man1/wget.1 brim_wget.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_wget/wget-1.25.0-aaec8d52.patch usr/brimbelle/src/brim_wget/wget-1.25.0-aaec8d52.patch brim_wget.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_wget/wget-1.25.0-irix.patch usr/brimbelle/src/brim_wget/wget-1.25.0-irix.patch brim_wget.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_wget/wget-1.25.0.tar.gz usr/brimbelle/src/brim_wget/wget-1.25.0.tar.gz brim_wget.opt.src norqs

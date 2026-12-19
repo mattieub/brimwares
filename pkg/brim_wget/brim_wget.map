@@ -1,0 +1,10 @@
+# brim_wget: file -> subsystem (first match wins)
+# the system wgetrc: all comments, kept if edited
+^usr/brimbelle/etc/wgetrc$	brim_wget.sw.eoe	config(suggest) norqs
+^usr/brimbelle/bin/	brim_wget.sw.eoe
+^usr/brimbelle/share/man/	brim_wget.man.manpages	norqs
+^usr/brimbelle/share/info/	brim_wget.man.info	norqs
+^usr/brimbelle/relnotes/	brim_wget.opt.relnotes	norqs
+^usr/brimbelle/src/brim_wget/.*\.patch$	brim_wget.opt.patches	norqs
+^usr/brimbelle/src/	brim_wget.opt.src	norqs
+^usr/brimbelle/dist/	brim_wget.opt.dist	norqs
