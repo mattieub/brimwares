@@ -1,0 +1,13 @@
+# brim_libxft: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libXft\.so\.[0-9.]+$	brim_libxft.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libXft\.so$	brim_libxft.sw.hdr
+^usr/brimbelle/lib32/libXft\.a$	brim_libxft.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libxft.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libxft.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_libxft.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libxft.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libxft/.*\.patch$	brim_libxft.opt.patches	norqs
+^usr/brimbelle/src/	brim_libxft.opt.src	norqs
+^usr/brimbelle/dist/	brim_libxft.opt.dist	norqs

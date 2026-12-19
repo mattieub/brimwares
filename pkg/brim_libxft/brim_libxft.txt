@@ -1,0 +1,134 @@
+PACKAGE NAME:
+-------------
+
+brim_libxft
+
+
+SOURCE/VERSION:
+---------------
+
+libXft 2.3.9 / 1
+https://www.x.org/releases/individual/lib/libXft-2.3.9.tar.xz
+SHA-256 60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libXft.so.2.3       (brim_libxft.sw.lib)
+  /usr/brimbelle/include/X11/Xft/Xft.h, XftCompat.h   (brim_libxft.sw.hdr)
+  /usr/brimbelle/lib32/libXft.a, libXft.so
+  /usr/brimbelle/lib32/pkgconfig/xft.pc
+  /usr/brimbelle/share/man/man3/Xft*.3     (brim_libxft.man.manpages)
+
+libXft draws text of the fonts that fontconfig finds, rendered by
+FreeType, antialiased, in X programs: xterm with -fa, and the programs
+of GTK, Qt or Tk that use it.
+
+The X server of IRIX has no RENDER extension: libXft draws through the
+core X protocol then. Without antialiasing, it sends the glyphs as
+bitmaps; with antialiasing, it reads back the pixels under the text
+(XGetImage), blends the glyphs into them and writes them again
+(XPutImage). It works, more slowly than with RENDER: see TESTS.
+
+xft.pc has no "Requires: xproto": IRIX has no xproto.pc, and pkg-config
+refused xft for it. xrender, fontconfig and freetype2 of brimbelle have
+their .pc files (Requires.private).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libxft.build.sh (brim_libxft.opt.dist).
+Patch in /usr/brimbelle/src/brim_libxft (brim_libxft.opt.patches):
+libXft-2.3.9-irix.patch.
+
+Built with MIPSpro, brim_bash and brim_gmake, against brim_libxrender,
+brim_fontconfig, brim_freetype and the libX11 of IRIX: nothing of
+Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  CC="c99 -n32"
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32
+      -Wl,-no_unresolved"
+  XRENDER_CFLAGS=-I/usr/brimbelle/include
+  XRENDER_LIBS="-L/usr/brimbelle/lib32 -lXrender -lX11"
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking
+      --enable-shared --enable-static
+  gmake
+
+XRENDER_CFLAGS and XRENDER_LIBS stand for "pkg-config xrender x11
+xproto": IRIX has no x11.pc nor xproto.pc. -Wl,-no_unresolved: a
+function that a library lacks would stop the link of libXft.so.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+
+The patch, for the Xfuncproto.h of IRIX (X11R6.6), which defines none
+of the macros of newer X11 headers:
+
+  - include/X11/Xft/Xft.h.in: _X_SENTINEL, empty when not defined. Xft.h
+    is installed: without it, no program could include Xft.h on IRIX.
+  - src/xftint.h: _X_EXPORT, _X_HIDDEN and _X_UNUSED, empty when not
+    defined.
+
+The compiler gives 33 warnings: 16 cc-1047 (the Xlibint.h of IRIX
+defines _SGI_MP_SOURCE again, without a value), 14 cc-3970 (conversions
+between a pointer and an integer of the same size, mostly the variable
+arguments of xftlist.c), 2 cc-1185 (enumerated types mixed with
+integers) and 1 more cc-3970 in xftglyphs.c.
+
+
+TESTS:
+------
+
+libXft has no test suite. xfttest.c (in brim_libxft.opt.src) is built
+by the build script against the staged library and its Xft.h, with the
+X11 headers of IRIX. On the display of the Octane (V6, no RENDER), it
+opens fonts through fontconfig, draws a string of 54 characters in a
+pixmap (no window) 50 times and counts the inked pixels:
+
+  DejaVu Sans Mono 12, antialiased     42,000 characters/s
+  DejaVu Sans Mono 12, not antialiased 187,000 characters/s
+  DejaVu Sans 12, antialiased          48,000 characters/s
+
+An 80x24 terminal (1920 characters) antialiased takes about 0.05 s.
+These are times in a pixmap: in a window, reading back the pixels of
+the screen can be slower.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libxrender, brim_fontconfig and brim_freetype (and the libraries
+they need); the libX11 of IRIX. No Nekoware nor freeware package is
+needed to install or run it. A TrueType font package, such as
+brim_dejavu, is needed for good results: the outline fonts of IRIX are
+Type 1 fonts of the 1990s, without hinting for the screen.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libXft is (C) Keith Packard and others, under the MIT license: see
+COPYING in the sources, in brim_libxft.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.3.9 / 1    Mattieu (brimbelle)
