@@ -1,4 +1,4 @@
-# tardist 414-1
+# tardist 414-3
 product brim_xterm
     id "xterm 414 terminal emulator for X"
     image sw
@@ -13,6 +13,12 @@ product brim_xterm
                 brim_ncurses.sw.terminfo 1 maxint
             )
             exp brim_xterm.sw.eoe
+        endsubsys
+        subsys desktop default
+            id "desktop icon and Icon Catalog link"
+            replaces self
+            prereq ( brim_xterm.sw.eoe 1 maxint )
+            exp brim_xterm.sw.desktop
         endsubsys
     endimage
     image man
@@ -33,6 +39,11 @@ product brim_xterm
             id "release notes"
             replaces self
             exp brim_xterm.opt.relnotes
+        endsubsys
+        subsys patches
+            id "MIPSpro and IRIX patches"
+            replaces self
+            exp brim_xterm.opt.patches
         endsubsys
         subsys src
             id "original source code"

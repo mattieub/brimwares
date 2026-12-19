@@ -1,0 +1,55 @@
+--- a/main.c
++++ b/main.c
+@@ -2390,6 +2390,42 @@
+     return result;
+ }
+ 
++#ifdef __sgi
++/*
++ * brimbelle: the Xt of IRIX looks for the resources of an application
++ * (app-defaults) in /usr/lib/X11 only, where IRIX has those of its own
++ * xterm.  Put the directory of this xterm first in XFILESEARCHPATH, then
++ * the path of IRIX; once, since the shell in xterm gets the variable.
++ * Done here rather than in a script, so that WM_COMMAND keeps the path
++ * xterm was started with: the IRIX desktop finds the icon of a running
++ * program by it (the icon shows its mat raised).
++ */
++#define BRIM_X11 "/usr/brimbelle/lib/X11"
++#define IRIX_X11 "/usr/lib/X11"
++static void
++brimFileSearchPath(void)
++{
++    static const char head[] = "XFILESEARCHPATH="
++	BRIM_X11 "/%T/%N%C%S:" BRIM_X11 "/%T/%N%S";
++    static const char tail[] =
++	IRIX_X11 "/%L/%T/%N%C%S:" IRIX_X11 "/%l/%T/%N%C%S:"
++	IRIX_X11 "/%T/%N%C%S:" IRIX_X11 "/%L/%T/%N%S:"
++	IRIX_X11 "/%l/%T/%N%S:" IRIX_X11 "/%T/%N%S";
++    const char *old = getenv("XFILESEARCHPATH");
++    char *both;
++
++    if (old != NULL && strstr(old, BRIM_X11 "/%T/%N%S") != NULL)
++	return;
++    if (old == NULL || *old == '\0')
++	old = NULL;
++    both = malloc(sizeof(head) + (old ? strlen(old) + 1 : 0) + sizeof(tail));
++    if (both == NULL)
++	return;
++    sprintf(both, "%s%s%s:%s", head, old ? ":" : "", old ? old : "", tail);
++    putenv(both);
++}
++#endif /* __sgi */
++
+ int
+ main(int argc, char *argv[]ENVP_ARG)
+ {
+@@ -2418,6 +2454,9 @@
+     ProgramPath = xtermFindShell(argv[0], True);
+     if (ProgramPath != NULL)
+ 	argv[0] = ProgramPath;
++#ifdef __sgi
++    brimFileSearchPath();
++#endif
+ 
+ #ifdef HAVE_POSIX_SAVED_IDS
+     save_euid = geteuid();

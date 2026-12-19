@@ -1,10 +1,13 @@
 # brim_xterm: file -> subsystem (first match wins)
-# xterm (a script that sets XFILESEARCHPATH), the program in
-# libexec/xterm, uxterm, resize and the resources (app-defaults)
+# xterm, uxterm, resize and the resources (app-defaults)
 ^usr/brimbelle/bin/	brim_xterm.sw.eoe
-^usr/brimbelle/libexec/xterm/	brim_xterm.sw.eoe
 ^usr/brimbelle/lib/X11/app-defaults/	brim_xterm.sw.eoe	norqs
+# the icon of the IRIX desktop and its link in the Icon Catalog
+^usr/lib/filetype/install/xterm\.ftr$	brim_xterm.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/xterm\.fti$	brim_xterm.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/(DesktopTools|Applications)/xterm$	brim_xterm.sw.desktop
 ^usr/brimbelle/share/man/	brim_xterm.man.manpages	norqs
 ^usr/brimbelle/relnotes/	brim_xterm.opt.relnotes	norqs
+^usr/brimbelle/src/brim_xterm/.*\.patch$	brim_xterm.opt.patches	norqs
 ^usr/brimbelle/src/	brim_xterm.opt.src	norqs
 ^usr/brimbelle/dist/	brim_xterm.opt.dist	norqs

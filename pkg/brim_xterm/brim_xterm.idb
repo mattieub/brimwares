@@ -9,9 +9,14 @@ f 0644 root sys usr/brimbelle/lib/X11/app-defaults/UXTerm usr/brimbelle/lib/X11/
 f 0644 root sys usr/brimbelle/lib/X11/app-defaults/UXTerm-color usr/brimbelle/lib/X11/app-defaults/UXTerm-color brim_xterm.sw.eoe norqs
 f 0644 root sys usr/brimbelle/lib/X11/app-defaults/XTerm usr/brimbelle/lib/X11/app-defaults/XTerm brim_xterm.sw.eoe norqs
 f 0644 root sys usr/brimbelle/lib/X11/app-defaults/XTerm-color usr/brimbelle/lib/X11/app-defaults/XTerm-color brim_xterm.sw.eoe norqs
-f 0755 root sys usr/brimbelle/libexec/xterm/xterm usr/brimbelle/libexec/xterm/xterm brim_xterm.sw.eoe
 f 0644 root sys usr/brimbelle/relnotes/brim_xterm.txt usr/brimbelle/relnotes/brim_xterm.txt brim_xterm.opt.relnotes norqs
 f 0644 root sys usr/brimbelle/share/man/man1/resize.1 usr/brimbelle/share/man/man1/resize.1 brim_xterm.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/uxterm.1 usr/brimbelle/share/man/man1/uxterm.1 brim_xterm.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/xterm.1 usr/brimbelle/share/man/man1/xterm.1 brim_xterm.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_xterm/mkfti-xterm.pl usr/brimbelle/src/brim_xterm/mkfti-xterm.pl brim_xterm.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_xterm/xterm-414-irix.patch usr/brimbelle/src/brim_xterm/xterm-414-irix.patch brim_xterm.opt.patches norqs
 f 0644 root sys usr/brimbelle/src/brim_xterm/xterm-414.tgz usr/brimbelle/src/brim_xterm/xterm-414.tgz brim_xterm.opt.src norqs
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/Applications/xterm usr/lib/desktop/iconcatalog/pages/C/Applications/xterm brim_xterm.sw.desktop symval(../../../../../../brimbelle/bin/xterm)
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/DesktopTools/xterm usr/lib/desktop/iconcatalog/pages/C/DesktopTools/xterm brim_xterm.sw.desktop symval(../../../../../../brimbelle/bin/xterm)
+f 0644 root sys usr/lib/filetype/install/iconlib/xterm.fti usr/lib/filetype/install/iconlib/xterm.fti brim_xterm.sw.desktop norqs
+f 0644 root sys usr/lib/filetype/install/xterm.ftr usr/lib/filetype/install/xterm.ftr brim_xterm.sw.desktop norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")

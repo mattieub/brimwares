@@ -7,7 +7,7 @@ brim_xterm
 SOURCE/VERSION:
 ---------------
 
-xterm 414 (Thomas Dickey) / 1
+xterm 414 (Thomas Dickey) / 3
 https://invisible-island.net/archives/xterm/xterm-414.tgz
 SHA-256 1c51b31fa05e07cc4d9f18d72b1ceb5cb7bebb6575118f99e6fe2539467ad2b4
 
@@ -24,10 +24,13 @@ INSTALLATION:
 -------------
 
   /usr/brimbelle/bin/xterm               (brim_xterm.sw.eoe)
-  /usr/brimbelle/libexec/xterm/xterm     (the program)
   /usr/brimbelle/bin/uxterm, resize
   /usr/brimbelle/lib/X11/app-defaults/XTerm, XTerm-color, UXTerm,
       UXTerm-color
+  /usr/lib/filetype/install/xterm.ftr     (brim_xterm.sw.desktop)
+  /usr/lib/filetype/install/iconlib/xterm.fti
+  /usr/lib/desktop/iconcatalog/pages/C/DesktopTools/xterm
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/xterm
   /usr/brimbelle/share/man/man1/xterm.1 ...  (brim_xterm.man.manpages)
 
 The current xterm, maintained by Thomas Dickey, in place of the old xterm
@@ -39,13 +42,13 @@ today expect. It uses the core X fonts of the X server of IRIX (which
 has no RENDER extension, so no Xft fonts) and the X libraries of IRIX
 (Xaw, Xmu, Xt, Xext, Xpm, X11).
 
-/usr/brimbelle/bin/xterm is a script: the Xt of IRIX looks for the
-resources of an application in /usr/lib/X11/app-defaults only, where
-IRIX has those of its own xterm. The script puts
+The resources: the Xt of IRIX looks for the resources of an application
+in /usr/lib/X11/app-defaults only, where IRIX has those of its own
+xterm. xterm-414-irix.patch makes xterm put
 /usr/brimbelle/lib/X11/%T/%N%C%S and %T/%N%S first in XFILESEARCHPATH,
-then the path of IRIX, and runs /usr/brimbelle/libexec/xterm/xterm.
-The shell in xterm gets this XFILESEARCHPATH (the script does not add
-it twice); other programs still find their resources in /usr/lib/X11.
+then the path of IRIX, when it starts. The shell in xterm gets this
+XFILESEARCHPATH (xterm does not add it twice); other programs still
+find their resources in /usr/lib/X11.
 
 xterm sets TERM=xterm: the terminfo of IRIX has an xterm entry (8
 colors), and that of brim_ncurses has the entry of the current xterm.
@@ -63,17 +66,35 @@ locales (the programs in uxterm do not work in UTF-8) nor fonts in ISO
 "fixed" (Latin-1), so only the Latin-1 characters show. xterm in the
 Latin-1 locales of IRIX (en_US, fr, de...) is the better choice.
 
+The icons: xterm shows its own icon (the "X" and "T" of xterm, in
+color, from icons/ of the source, built in with --enable-builtin-xpms)
+when 4Dwm minimizes its window. On the IRIX desktop, the file type rule
+(xterm.ftr) and its badge (xterm.fti, the same logo drawn by
+mkfti-xterm.pl, in /usr/brimbelle/src/brim_xterm) give an xterm icon to
+the xterm links of the Icon Catalog, in the Desktop Tools page (beside
+xwsh) and the Applications page, and to any executable file named
+xterm (the xterm of IRIX too). Opening it runs xterm; dropping a file
+or a directory on it opens xterm in that directory, as for xwsh. The
+installation compiles the desktop database again (make -u in
+/usr/lib/filetype, an exitop of xterm.ftr); the desktop shows the new
+icon after "/usr/lib/desktop/telldesktop quit", or a new login.
+
 Not in this build: setuid (no utmp entry: who and finger do not list
 the xterm windows; the ptys come from _getpty() and the setuid mkpts of
 IRIX), Xft fonts, luit (no IRIX locale needs it), koi8rxterm (it needs
-luit and a KOI8-R locale), the freedesktop icons and desktop files.
+luit and a KOI8-R locale), the freedesktop icon files and desktop files.
 
 
 BUILD:
 ------
 
-See /usr/brimbelle/dist/brim_xterm.build.sh (brim_xterm.opt.dist). No
-patch: xterm builds with MIPSpro as it is.
+See /usr/brimbelle/dist/brim_xterm.build.sh (brim_xterm.opt.dist).
+Patch in /usr/brimbelle/src/brim_xterm (brim_xterm.opt.patches):
+xterm-414-irix.patch. xterm builds with MIPSpro as it is; the patch only
+sets XFILESEARCHPATH (see above), in main() rather than in a script
+that would run xterm: WM_COMMAND keeps the path xterm was started with,
+by which the IRIX desktop finds the icon of a running program and
+raises its mat.
 
 Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
 used to build it.
@@ -92,7 +113,7 @@ used to build it.
       --with-app-defaults=/usr/brimbelle/lib/X11/app-defaults
       --disable-freetype --disable-setuid --disable-setgid
       --disable-desktop --without-xinerama --without-pcre2
-      --disable-luit
+      --disable-luit --enable-builtin-xpms
   gmake
 
 cf_cv_lib_part_tgetent makes xterm and resize use the termcap functions
@@ -113,7 +134,11 @@ xterm has no test suite. Checked on the display of the Octane (V6): an
 xterm window opens, TERM=xterm, the resources of brimbelle are loaded
 (appres XTerm lists those of xterm 414), the window is 80x24 with
 intr ^C (from the resources), erase ^H and susp ^Z; xterm -u8 -class
-UXTerm opens with "fixed" (see above).
+UXTerm opens with "fixed" (see above). On the desktop: the badge shows in
+the Desktop Tools and Applications pages of the Icon Catalog, its mat
+rises while the xterm started from it runs, a directory dropped on it
+opens xterm in that directory, and 4Dwm shows the icon of xterm for a
+minimized window.
 
 
 KNOWN DEPENDENCIES:
@@ -137,3 +162,5 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 414 / 1      Mattieu (brimbelle)
+414 / 2      Mattieu (brimbelle)
+414 / 3      Mattieu (brimbelle)

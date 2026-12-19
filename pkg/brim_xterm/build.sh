@@ -22,9 +22,8 @@ mkdir -p $W
 cd $W
 gzip -dc $D/dl/xterm-$V.tgz | tar xf -
 cd xterm-$V
-if [ -f $K/xterm-$V-irix.patch ]; then
-	GIT_CEILING_DIRECTORIES=$D/build git apply -p1 $K/xterm-$V-irix.patch
-fi
+# main.c: XFILESEARCHPATH for the resources of brimbelle (see below)
+GIT_CEILING_DIRECTORIES=$D/build git apply -p1 $K/xterm-$V-irix.patch
 
 # The X server of IRIX has no RENDER extension: no Xft (FreeType) fonts,
 # xterm uses the core X fonts. Not setuid: no utmp entries (who does not
@@ -42,6 +41,7 @@ bash ./configure --prefix=$B --x-includes=/usr/include \
 	--x-libraries=/usr/lib32 --with-app-defaults=$B/lib/X11/app-defaults \
 	--disable-freetype --disable-setuid --disable-setgid \
 	--disable-desktop --without-xinerama --without-pcre2 --disable-luit \
+	--enable-builtin-xpms \
 	> $W/configure.log 2>&1 || { tail -30 $W/configure.log >&2; exit 1; }
 if egrep 'usr/local|nekoware' Makefile > /dev/null; then
 	echo "build.sh: Makefile names /usr/local or Nekoware" >&2; exit 1
@@ -54,25 +54,9 @@ gmake install DESTDIR=$S > $W/install.log 2>&1 || {
 	tail -30 $W/install.log >&2; exit 1; }
 cd $S$B
 # Xt looks for the application defaults (XTerm, UXTerm...) in /usr/lib/X11
-# only, where IRIX has those of its old xterm: bin/xterm is a script that
-# puts $B/lib/X11 first in XFILESEARCHPATH, then the path of IRIX, and
-# runs the program, installed in libexec/xterm.
-mkdir -p libexec/xterm
-mv bin/xterm libexec/xterm/xterm
-I=/usr/lib/X11
-cat > bin/xterm <<EOS
-#!/bin/sh
-# xterm of brimbelle: its resources are in $B/lib/X11/app-defaults,
-# where the Xt of IRIX does not look; the path of IRIX follows (once: the
-# shell in xterm gets XFILESEARCHPATH).
-case ":\$XFILESEARCHPATH:" in
-*:$B/lib/X11/%T/%N%S:*) ;;
-*) XFILESEARCHPATH=$B/lib/X11/%T/%N%C%S:$B/lib/X11/%T/%N%S\${XFILESEARCHPATH:+:\$XFILESEARCHPATH}:$I/%L/%T/%N%C%S:$I/%l/%T/%N%C%S:$I/%T/%N%C%S:$I/%L/%T/%N%S:$I/%l/%T/%N%S:$I/%T/%N%S
-   export XFILESEARCHPATH ;;
-esac
-exec $B/libexec/xterm/xterm "\$@"
-EOS
-chmod 755 bin/xterm
+# only, where IRIX has those of its old xterm: xterm-$V-irix.patch puts
+# $B/lib/X11 first in XFILESEARCHPATH, in main() (a script would change
+# WM_COMMAND, by which the IRIX desktop finds the icon of a running xterm).
 # The pty of IRIX starts with intr = DEL (ldterm); IRIX sets ^C in the
 # .profile of a login shell only, not run in xterm: ^C in the resources.
 cat >> lib/X11/app-defaults/XTerm <<'EOR'
@@ -81,7 +65,8 @@ cat >> lib/X11/app-defaults/XTerm <<'EOR'
 ! console (stty intr '^C' of /etc/stdprofile, for login shells only)
 *ttyModes: intr ^c
 EOR
-# the freedesktop icons serve no IRIX desktop; koi8rxterm needs luit and
+# the freedesktop icons serve no IRIX desktop (the window icon is built
+# in, --enable-builtin-xpms); koi8rxterm needs luit and
 # a KOI8-R locale, which IRIX does not have
 rm -rf share/pixmaps share/icons share/applications
 rm -f bin/koi8rxterm share/man/man1/koi8rxterm.1 lib/X11/app-defaults/KOI8RXTerm*
@@ -89,13 +74,40 @@ rm -f bin/koi8rxterm share/man/man1/koi8rxterm.1 lib/X11/app-defaults/KOI8RXTerm
 sed "s,XTERM_PROGRAM=xterm},XTERM_PROGRAM=$B/bin/xterm}," bin/uxterm > bin/uxterm.new
 mv bin/uxterm.new bin/uxterm
 chmod 755 bin/uxterm
-strip libexec/xterm/xterm bin/resize
+# the icon of the IRIX desktop (xterm.ftr, and xterm.fti made from the
+# logo of xterm by mkfti-xterm.pl) and its link in the Icon Catalog
+# (Desktop Tools page, beside xwsh, and Applications page), relative as
+# the others there (a link takes its type from its own name:
+# glob("xterm"))
+mkdir -p $S/usr/lib/filetype/install/iconlib
+cp $K/xterm.ftr $S/usr/lib/filetype/install/xterm.ftr
+cp $K/xterm.fti $S/usr/lib/filetype/install/iconlib/xterm.fti
+chmod 644 $S/usr/lib/filetype/install/xterm.ftr $S/usr/lib/filetype/install/iconlib/xterm.fti
+for p in DesktopTools Applications; do
+	mkdir -p $S/usr/lib/desktop/iconcatalog/pages/C/$p
+	ln -s ../../../../../../brimbelle/bin/xterm \
+		$S/usr/lib/desktop/iconcatalog/pages/C/$p/xterm
+done
+# the rule compiled as /usr/lib/filetype would, with the icons it includes
+T=$W/ftr
+mkdir -p $T/install/iconlib $T/iconlib
+cp /usr/lib/filetype/iconlib/generic.exec.open.fti /usr/lib/filetype/iconlib/generic.exec.closed.fti $T/iconlib/
+cp $K/xterm.ftr $T/install/
+cp $K/xterm.fti $T/install/iconlib/
+if (cd $T/install && /usr/sbin/fftr xterm.ftr -o ../xterm.otr) > $W/fftr.out 2>&1; then :; else
+	echo "build.sh: fftr:" >&2; cat $W/fftr.out >&2; exit 1
+fi
+if [ -s $W/fftr.out ]; then
+	echo "build.sh: fftr:" >&2; cat $W/fftr.out >&2; exit 1
+fi
+cd $S$B
+strip bin/xterm bin/resize
 sh $D/tools/errnocheck.sh $S > $W/errno.list
 if [ -s $W/errno.list ]; then
 	echo "build.sh: global errno in:" >&2; cat $W/errno.list >&2; exit 1
 fi
-elfdump -Dl libexec/xterm/xterm | egrep 'lib'
+elfdump -Dl bin/xterm | egrep 'lib'
 find . \( -type f -o -type l \) -print | sort
 mkdir -p src/brim_xterm
-cp $D/dl/xterm-$V.tgz src/brim_xterm/
-if [ -f $K/xterm-$V-irix.patch ]; then cp $K/xterm-$V-irix.patch src/brim_xterm/; fi
+cp $D/dl/xterm-$V.tgz $K/mkfti-xterm.pl src/brim_xterm/
+cp $K/xterm-$V-irix.patch src/brim_xterm/

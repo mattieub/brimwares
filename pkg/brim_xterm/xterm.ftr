@@ -1,0 +1,30 @@
+# xterm (brim_xterm): file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/xterm.fti
+# (brim_xterm).
+# The links of the Icon Catalog (Desktop Tools, Applications) are named
+# xterm; dropping a file or a directory on the icon opens xterm in that
+# directory, as for xwsh.
+
+TYPE XTermExecutable
+    MATCH       glob("xterm") && (mode & 0111) != 0;
+    LEGEND      xterm terminal emulator
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER
+    CMD ALTOPEN launch -c $LEADER
+    CMD DROP    for i in $SELECTEDTYPE
+                do
+                    if [ "$i" = 'Directory' ]
+                    then
+                        cd $SELECTED; $TARGET
+                    else
+                        cd `dirname $SELECTED`; $TARGET
+                    fi
+                done
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/xterm.fti");
+    }
