@@ -1,0 +1,204 @@
+PACKAGE NAME:
+-------------
+
+brim_fontconfig
+
+
+SOURCE/VERSION:
+---------------
+
+fontconfig 2.15.0 / 1
+https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.15.0.tar.xz
+SHA-256 63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e
+(the same as fontconfig_2.15.0.orig.tar.xz of Debian)
+
+2.15.0 is the last version that builds without Python 3: 2.16 and 2.17
+make two headers with Python scripts, and 2.18 builds only with Meson.
+A newer fontconfig will come after a brimbelle python3.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libfontconfig.so.2.1   (brim_fontconfig.sw.lib)
+  /usr/brimbelle/etc/fonts/fonts.conf, conf.d/
+  /usr/brimbelle/share/fontconfig/conf.avail/
+  /usr/brimbelle/share/xml/fontconfig/fonts.dtd
+  /usr/brimbelle/bin/fc-cache, fc-cat, fc-conflist, fc-list, fc-match,
+      fc-pattern, fc-query, fc-scan, fc-validate (brim_fontconfig.sw.eoe)
+  /usr/brimbelle/include/fontconfig/          (brim_fontconfig.sw.hdr)
+  /usr/brimbelle/lib32/libfontconfig.a, libfontconfig.so
+  /usr/brimbelle/lib32/pkgconfig/fontconfig.pc
+  /usr/brimbelle/share/man/man1, man3, man5   (brim_fontconfig.man.manpages)
+
+fontconfig finds the fonts of the system and chooses one for a request
+("monospace", "DejaVu Sans:bold"); libXft and the programs that draw
+text with FreeType use it.
+
+The fonts it reads:
+
+  /usr/brimbelle/share/fonts       the font packages of brimbelle
+  /usr/lib/X11/fonts/Type1         the outline fonts of IRIX:
+  /usr/lib/X11/fonts/CID             Courier, Utopia, Charter, Swiss721...
+  ~/.fonts, ~/.local/share/fonts   the fonts of each user
+  $XDG_DATA_DIRS/fonts             by default /usr/brimbelle/share/fonts
+                                     and /usr/share/fonts
+
+Not the bitmap fonts of IRIX (misc, 75dpi, 100dpi): the X server draws
+them for the programs of the core protocol, the programs of Xft want
+outline fonts, and some 650 .pcf.Z files are slow to scan. Nor Speedo:
+FreeType no longer reads it.
+
+fonts.conf is installed as config(suggest): it is made to be replaced at
+each version. Local settings go in /usr/brimbelle/etc/fonts/local.conf
+(read by conf.d/51-local.conf), or in ~/.config/fontconfig/fonts.conf.
+
+The font cache of the system is /usr/brimbelle/var/cache/fontconfig: an
+exitop of brim_fontconfig.sw.eoe runs "fc-cache -s" at the end of the
+installation (2 seconds on a 400 MHz Octane), and a removeop deletes the
+cache with the package. A font package of brimbelle runs fc-cache again
+at its installation. Fonts added by hand: run "fc-cache -s" as root; a
+user without a valid cache for a directory gets one in
+~/.cache/fontconfig.
+
+libfontconfig.so.2 is the libtool name of IRIX for libfontconfig.so.1
+of other systems.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_fontconfig.build.sh (brim_fontconfig.opt.dist).
+Patch in /usr/brimbelle/src/brim_fontconfig (brim_fontconfig.opt.patches):
+fontconfig-2.15.0-irix.patch.
+
+Built with MIPSpro, brim_bash, brim_gmake and brim_gperf, against
+brim_freetype and brim_expat: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  CC="c99 -n32"
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32"
+  PYTHON=<a python3 that only answers configure>
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --sysconfdir=/usr/brimbelle/etc --localstatedir=/usr/brimbelle/var
+      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking
+      --enable-shared --enable-static --disable-nls --disable-docbook
+      --disable-cache-build --with-default-fonts=/usr/brimbelle/share/fonts
+      --with-add-fonts=/usr/lib/X11/fonts/Type1,/usr/lib/X11/fonts/CID
+  gmake
+  gmake install DESTDIR=<stage> PYTHON=:
+
+The configure of fontconfig asks for Python 3 (AM_PATH_PYTHON), which
+IRIX does not have; fccase.h and fclang.h, the headers its scripts make,
+are in the sources. The build script gives configure a python3 that
+answers the version check and stops the build if a Python script is ever
+run. At installation, conf.d/link_confs.py (Python) makes the links of
+conf.d: the build script makes them, from CONF_LINKS of conf.d/Makefile.
+
+libtool cannot relink the programs for DESTDIR while libfontconfig is
+not installed, and installs its wrapper scripts: the build script links
+them again with the run path /usr/brimbelle/lib32 only, and checks that
+no run path of the package names the build directory. -D_SGI_MP_SOURCE
+makes errno (*__oserror()), as in every brimbelle library (the build
+script checks it with tools/errnocheck.sh).
+
+The patch:
+
+  - src/fcatomic.h: the atomic operations of fontconfig (reference
+    counts, the global configuration) with the synchronization
+    intrinsics of MIPSpro, __fetch_and_add, __compare_and_swap and
+    __synchronize (sync(3C)), each a full barrier. configure finds none
+    of the ones it knows (C11 stdatomic, __sync of GCC, Solaris), and
+    fontconfig would use plain, non-atomic operations. The locks of
+    fontconfig are the ones of libpthread.
+  - src/fcint.h: FC_LIKELY and FC_UNLIKELY without __builtin_expect,
+    which MIPSpro does not have.
+  - src/fccfg.c: without XDG_DATA_DIRS, the data directories are
+    /usr/brimbelle/share and /usr/share, not /usr/local/share (the
+    default of the XDG specification), which is not part of IRIX: no
+    font of /usr/local/share/fonts is read unless XDG_DATA_DIRS names it.
+  - test/test-migration.c, test-issue107.c, test-issue110.c,
+    test-d1f48f11.c: setenv() with putenv(); IRIX has no setenv.
+
+The compiler gives 791 warnings:
+
+  - 728 cc-3970, conversions between a pointer and an integer of the
+    same size: fontconfig stores offsets in place of pointers in its
+    cache files (FcPtrToOffset, FcValueString), and the casts of the
+    intrinsics of the patch.
+  - 49 cc-1548, in fcfreetype.c: the gotos to bail2 jump over the
+    initialization of the variable "wrapper", not used after the labels.
+  - 8 cc-1185, enumerated types mixed with integers (FcOp, the status of
+    the cache).
+  - 4 cc-3968, in fccache.c: the size of a cache file (off_t, 64 bits)
+    given to mmap and malloc (size_t, 32 bits).
+  - 2 cc-1552, variables set but not used.
+
+
+TESTS:
+------
+
+gmake check: 10 tests passed, 1 skipped (run-test-conf.sh needs json-c);
+check-missing-doc passed. run-test.sh, the tests of the caches, is a
+bash script that uses commands of GNU that IRIX does not have: the
+build script gives it mktemp, md5sum, "touch -d @EPOCH" and "stat -c",
+small ones in perl, in the build directory and for the tests only. Its
+tests in a sandbox are skipped (no bubblewrap). Its test "MT-safe global
+config" (test-crbug1004254, threads) downloads Noto with curl: the
+build script gives it DejaVu instead.
+
+test-pthread (100 threads over FcFontList) passes.
+
+The staged programs, with the outline fonts of IRIX and DejaVu 2.37
+(DejaVu Sans, Sans Mono and Serif, for the test only): 74 fonts; a first
+fc-cache takes 2.0 s, then 0.09 s; fc-list 0.09 s. Matches:
+
+  monospace      DejaVu Sans Mono       Courier    Courier (Type 1)
+  sans-serif     DejaVu Sans            Utopia:bold  Utopia Bold (Type 1)
+  serif          DejaVu Serif           Times      DejaVu Serif
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_freetype 2.15.0-1 and brim_expat, and the libraries they need
+(brim_zlib, brim_bzip2, brim_libpng); libpthread of IRIX. No Nekoware
+nor freeware package is needed to install or run it.
+
+No font comes with this package: without a font package of brimbelle,
+the generic names (monospace, sans-serif, serif) get the Type 1 fonts of
+IRIX. DejaVu will come in its own package.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The Helvetica of IRIX (Type1) is Helvetica Narrow only, and IRIX has no
+Times in Type1: fc-match gives Helvetica Narrow for Helvetica, and a
+serif font of brimbelle for Times. The CID fonts of IRIX have their
+style in their family name (Swiss721-Roman, Swiss721-Bold...).
+
+fontconfig is (C) Keith Packard, Red Hat, Google and others, under a
+license of the MIT kind: see COPYING in the sources, in
+brim_fontconfig.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.15.0 / 1   Mattieu (brimbelle)

@@ -1,0 +1,22 @@
+# brim_fontconfig: file -> subsystem (first match wins)
+# run time: the shared library and its configuration (fonts.conf, the
+# links of conf.d, conf.avail, the DTD)
+^usr/brimbelle/lib32/libfontconfig\.so\.[0-9.]+$	brim_fontconfig.sw.lib	stripdso
+^usr/brimbelle/etc/fonts/fonts\.conf$	brim_fontconfig.sw.lib	config(suggest) norqs
+^usr/brimbelle/etc/fonts/	brim_fontconfig.sw.lib	norqs
+^usr/brimbelle/share/fontconfig/	brim_fontconfig.sw.lib	norqs
+^usr/brimbelle/share/xml/fontconfig/	brim_fontconfig.sw.lib	norqs
+# the programs; fc-cache builds the font cache of the system at the end
+# of the installation, and the cache goes with the package
+^usr/brimbelle/bin/fc-cache$	brim_fontconfig.sw.eoe	exitop("if test -x $rbase/usr/brimbelle/bin/fc-cache; then chroot $rbase /usr/brimbelle/bin/fc-cache -s > /dev/null 2>&1; fi; true") removeop("rm -rf $rbase/usr/brimbelle/var/cache/fontconfig; true")
+^usr/brimbelle/bin/	brim_fontconfig.sw.eoe
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libfontconfig\.so$	brim_fontconfig.sw.hdr
+^usr/brimbelle/lib32/libfontconfig\.a$	brim_fontconfig.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_fontconfig.sw.hdr	norqs
+^usr/brimbelle/include/	brim_fontconfig.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_fontconfig.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_fontconfig.opt.relnotes	norqs
+^usr/brimbelle/src/brim_fontconfig/.*\.patch$	brim_fontconfig.opt.patches	norqs
+^usr/brimbelle/src/	brim_fontconfig.opt.src	norqs
+^usr/brimbelle/dist/	brim_fontconfig.opt.dist	norqs
