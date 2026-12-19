@@ -1,0 +1,140 @@
+PACKAGE NAME:
+-------------
+
+brim_unzip
+
+
+SOURCE/VERSION:
+---------------
+
+unzip60 (UnZip 6.0 of Info-ZIP) / 1, with the Ubuntu patches
+6.0-28ubuntu4.1 and bzip2 1.0.8
+https://downloads.sourceforge.net/project/infozip/UnZip%206.x%20%28latest%29/UnZip%206.0/unzip60.tar.gz
+SHA-256 036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37
+http://archive.ubuntu.com/ubuntu/pool/main/u/unzip/unzip_6.0-28ubuntu4.1.debian.tar.xz
+SHA-256 d123c8e6972dbdd17ba1a4920fb57ed2ede9237dbae149dcbf55df829c77baf3
+https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+SHA-256 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/unzip               (brim_unzip.sw.eoe)
+  /usr/brimbelle/bin/zipinfo             (link to unzip)
+  /usr/brimbelle/bin/funzip, unzipsfx, zipgrep
+  /usr/brimbelle/share/man/man1/unzip.1 ...  (brim_unzip.man.manpages)
+
+unzip lists, tests and extracts zip archives, also those of more than
+4 GB or with members of more than 4 GB (Zip64), with the methods of
+PKZIP up to bzip2 (method 12, the bzip2 library is built in) and
+Deflate64, and decrypts the traditional zip encryption (zip -e). It
+restores the Unix permissions, times and symbolic links. funzip
+extracts the first member of an archive from a pipe; unzipsfx is the
+stub of self-extracting archives; zipgrep runs egrep on the members.
+
+unzip -O CHARSET and -I CHARSET (Debian) give the character set of the
+names in archives made on MS-DOS or Windows (for example -O CP850) or
+on other systems; the names are converted with iconv (brim_libiconv)
+to the character set of the locale.
+
+Not in this build: AES encryption (WinZip), LZMA and PPMd methods
+(UnZip 6.0 has none of them).
+
+brim_zip makes the archives.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_unzip.build.sh (brim_unzip.opt.dist).
+Patch in /usr/brimbelle/src/brim_unzip (brim_unzip.opt.patches):
+unzip60-irix.patch. The sources and the Ubuntu patches are in
+brim_unzip.opt.src.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  (apply the Ubuntu patches, but 02-this-is-debian-unzip, which writes
+  "by Debian" in the banner, then unzip60-irix.patch; copy the sources
+  of bzip2-1.0.8 to bzip2/)
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -I/usr/brimbelle/include"
+  sh unix/configure c99 "-I. -Ibzip2 -DUNIX $F" bzip2
+  (add -diag_error 1035,1196 to CF in the flags file)
+  eval gmake -f unix/Makefile unzips ACONF_DEP=flags `cat flags`
+      'CFLAGS_BZ="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE"'
+      'LF2="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32
+      -liconv"'
+
+unix/configure tests functions with programs that have no prototypes:
+it runs without -diag_error, which would make it find none. It builds
+the bzip2 library with "-O" only: CFLAGS_BZ gives it the flags of
+UnZip. The library is built with BZ_NO_STDIO (bzip2/Makebz2.iz), as
+UnZip requires, and linked statically. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle program (the build script checks
+it with tools/errnocheck.sh).
+
+The patch:
+
+  - unzpriv.h: the 64-bit type of Zip64 was unsigned long long only for
+    GCC, HP-UX and Sun C, and unsigned __int64 for the others, which
+    MIPSpro does not know: unsigned long long for __sgi too.
+  - unix/unix.c, in the iconv code of the Debian patch for -O and -I:
+    bzero() without <strings.h> becomes memset(), and oem_intern() and
+    iso_intern() are no longer "inline": C99 does not let an inline
+    function with external linkage call a static function (GCC warns,
+    MIPSpro refuses).
+
+The compiler gives 9 warnings: variables declared or set but not used
+(7), and a K&R function, cover_add() of extract.c, called with 0 for a
+64-bit parameter (2): an int is passed sign-extended in a 64-bit
+register in n32, so the function gets 0.
+
+
+TESTS:
+------
+
+UnZip has no test suite. Checked on the staged unzip and brim_zip:
+archives made with zip -r -y (deflate) and zip -Z bzip2, tested (unzip
+-t) and extracted, the files and the symbolic link identical; zip -fz
+(Zip64) read back with unzip -p; zip -P decrypted with the right
+password, refused with a wrong one; funzip, zipinfo -1, zipgrep -l; the
+pak0.pk3 of Quake III (a zip archive) tested.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libiconv (libiconv). No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+UnZip is (C) Info-ZIP, under the Info-ZIP license (BSD-like): see
+LICENSE in the source, in brim_unzip.opt.src. bzip2 is (C) Julian
+Seward, under a BSD-like license.
+
+The Ubuntu patches fix the known security problems of UnZip 6.0 (CVE
+2014-8139 to 2022-0530, among them the zip bombs of CVE-2019-13232),
+restore the times of the Unix extra field accurately, and add -O and
+-I.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+6.0 / 1      Mattieu (brimbelle)

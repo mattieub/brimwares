@@ -1,0 +1,14 @@
+--- a/zipsplit.c
++++ b/zipsplit.c
+@@ -375,7 +375,10 @@
+       t = 0;
+     }
+     t += *a;
+-    *(ulg huge *)a++ = k;
++    /* a[] holds uzoff_t: storing an ulg there set the upper half of a
++       64-bit uzoff_t on a big-endian system (MIPS), and the lower half,
++       read back as the bin number, was the size: zipsplit crashed */
++    *a++ = k;
+   }
+   return k + 1;
+ }

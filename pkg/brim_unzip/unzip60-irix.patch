@@ -1,0 +1,39 @@
+--- a/unzpriv.h
++++ b/unzpriv.h
+@@ -1904,7 +1904,8 @@
+ 
+ #ifdef ZIP64_SUPPORT
+ # ifndef Z_UINT8_DEFINED
+-#   if (defined(__GNUC__) || defined(__hpux) || defined(__SUNPRO_C))
++#   if (defined(__GNUC__) || defined(__hpux) || defined(__SUNPRO_C) \
++        || defined(__sgi))
+   typedef unsigned long long    z_uint8;
+ #   else
+   typedef unsigned __int64      z_uint8;
+--- a/unix/unix.c
++++ b/unix/unix.c
+@@ -1953,7 +1953,7 @@
+     if(!d)
+     	goto cleanup;
+ 
+-    bzero(buf,buflen);
++    memset(buf, 0, buflen);
+     dlen = buflen - 1;
+ 
+     if(iconv(cd, &s, &slen, &d, &dlen) == (size_t)-1)
+@@ -1966,13 +1966,13 @@
+ }
+ 
+ /* Convert a string from OEM_CP to the current locale charset. */
+-inline void oem_intern(char *string)
++void oem_intern(char *string)
+ {
+     charset_to_intern(string, OEM_CP);
+ }
+ 
+ /* Convert a string from ISO_CP to the current locale charset. */
+-inline void iso_intern(char *string)
++void iso_intern(char *string)
+ {
+     charset_to_intern(string, ISO_CP);
+ }

@@ -1,0 +1,127 @@
+PACKAGE NAME:
+-------------
+
+brim_zip
+
+
+SOURCE/VERSION:
+---------------
+
+zip30 (Zip 3.0 of Info-ZIP) / 1, with the Debian patches 3.0-16 and
+bzip2 1.0.8
+https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz
+SHA-256 f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369
+http://deb.debian.org/debian/pool/main/z/zip/zip_3.0-16.debian.tar.xz
+SHA-256 fa79a0226f00f487b290489f62e1cd7f4a338df529a1e413fea4d168b8eee8f7
+https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+SHA-256 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/zip                 (brim_zip.sw.eoe)
+  /usr/brimbelle/bin/zipcloak, zipnote, zipsplit
+  /usr/brimbelle/share/man/man1/zip.1 ...   (brim_zip.man.manpages)
+
+zip makes and updates zip archives, of more than 4 GB if needed
+(Zip64), with deflate (the default) or bzip2 (zip -Z bzip2, the bzip2
+library is built in), stores the Unix permissions, times, owners and
+symbolic links (zip -y), and encrypts with the traditional zip
+encryption (zip -e). zipcloak encrypts or decrypts an archive, zipnote
+edits the comments, zipsplit splits an archive into smaller ones.
+
+Not in this build: AES encryption (Zip 3.0 has none).
+
+brim_unzip lists, tests and extracts the archives.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_zip.build.sh (brim_zip.opt.dist).
+Patch in /usr/brimbelle/src/brim_zip (brim_zip.opt.patches):
+zip30-irix.patch. The sources and the Debian patches are in
+brim_zip.opt.src.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE"
+  (libbz2.a: the 7 library files of bzip2-1.0.8, compiled with
+  c99 $F -DBZ_NO_STDIO, in a directory with bzlib.h)
+  (apply the Debian patches, but fix-build-with-gcc-14, then
+  zip30-irix.patch)
+  LDFLAGS=-n32 sh unix/configure c99 "-I. -DUNIX $F" <libbz2 directory>
+  (add -diag_error 1035,1196 to CFLAGS in the flags file)
+  eval gmake -f unix/Makefile zips `cat flags`
+
+fix-build-with-gcc-14 is left out: it turns the configure checks off
+and assumes the functions of glibc. unix/configure tests functions with
+programs that have no prototypes: it runs without -diag_error, which
+would make it find none. The bzip2 library is built with BZ_NO_STDIO,
+as Zip recommends (Zip reports its errors), and linked statically.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh).
+
+The patch:
+
+  - zipsplit.c: simple() stored the number of the output archive of
+    each member as an unsigned long in an array of 64-bit sizes
+    (uzoff_t, with large file support). On a big-endian system that
+    set the upper half; the lower half, read back as the archive
+    number, was still the size of the member, and zipsplit crashed
+    (zipsplit error: Interrupted (aborting), on SIGSEGV). The number
+    is stored as uzoff_t.
+
+The compiler gives 18 warnings, all variables declared or set but not
+used (some files are compiled twice, for zip and for the utilities).
+
+
+TESTS:
+------
+
+Zip has no test suite. Checked on the staged zip and brim_unzip:
+archives made with zip -r -y (deflate) and zip -Z bzip2, tested and
+extracted, the files and the symbolic link identical; zip -fz (Zip64)
+read back; zip -P decrypted with the right password, refused with a
+wrong one; zipnote -w; zipsplit -n 100000 of an archive of 4 files into
+2 archives, extracted, the 4 files identical (it crashed without the
+patch).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None: zip uses the libc of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Zip is (C) Info-ZIP, under the Info-ZIP license (BSD-like): see LICENSE
+in the source, in brim_zip.opt.src. bzip2 is (C) Julian Seward, under a
+BSD-like license.
+
+The Debian patches fix a buffer overflow with Unicode file names
+(CVE-2018-13410 and another), a command injection through the archive
+name in the command that zip -T runs to test the archive, the
+detection of changed symbolic links on update, and typos.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.0 / 1      Mattieu (brimbelle)

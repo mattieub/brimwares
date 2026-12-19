@@ -1,0 +1,17 @@
+f 0755 root sys usr/brimbelle/bin/zip usr/brimbelle/bin/zip brim_zip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/zipcloak usr/brimbelle/bin/zipcloak brim_zip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/zipnote usr/brimbelle/bin/zipnote brim_zip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/zipsplit usr/brimbelle/bin/zipsplit brim_zip.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_zip.build.sh usr/brimbelle/dist/brim_zip.build.sh brim_zip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zip.idb usr/brimbelle/dist/brim_zip.idb brim_zip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zip.map usr/brimbelle/dist/brim_zip.map brim_zip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_zip.spec usr/brimbelle/dist/brim_zip.spec brim_zip.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_zip.txt usr/brimbelle/relnotes/brim_zip.txt brim_zip.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zip.1 usr/brimbelle/share/man/man1/zip.1 brim_zip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zipcloak.1 usr/brimbelle/share/man/man1/zipcloak.1 brim_zip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zipnote.1 usr/brimbelle/share/man/man1/zipnote.1 brim_zip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zipsplit.1 usr/brimbelle/share/man/man1/zipsplit.1 brim_zip.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_zip/bzip2-1.0.8.tar.gz usr/brimbelle/src/brim_zip/bzip2-1.0.8.tar.gz brim_zip.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_zip/zip30-irix.patch usr/brimbelle/src/brim_zip/zip30-irix.patch brim_zip.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_zip/zip30.tar.gz usr/brimbelle/src/brim_zip/zip30.tar.gz brim_zip.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_zip/zip_3.0-16.debian.tar.xz usr/brimbelle/src/brim_zip/zip_3.0-16.debian.tar.xz brim_zip.opt.src norqs

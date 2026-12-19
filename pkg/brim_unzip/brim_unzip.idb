@@ -1,0 +1,19 @@
+f 0755 root sys usr/brimbelle/bin/funzip usr/brimbelle/bin/funzip brim_unzip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/unzip usr/brimbelle/bin/unzip brim_unzip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/unzipsfx usr/brimbelle/bin/unzipsfx brim_unzip.sw.eoe
+f 0755 root sys usr/brimbelle/bin/zipgrep usr/brimbelle/bin/zipgrep brim_unzip.sw.eoe
+l 0755 root sys usr/brimbelle/bin/zipinfo usr/brimbelle/bin/zipinfo brim_unzip.sw.eoe symval(unzip)
+f 0755 root sys usr/brimbelle/dist/brim_unzip.build.sh usr/brimbelle/dist/brim_unzip.build.sh brim_unzip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_unzip.idb usr/brimbelle/dist/brim_unzip.idb brim_unzip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_unzip.map usr/brimbelle/dist/brim_unzip.map brim_unzip.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_unzip.spec usr/brimbelle/dist/brim_unzip.spec brim_unzip.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_unzip.txt usr/brimbelle/relnotes/brim_unzip.txt brim_unzip.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/funzip.1 usr/brimbelle/share/man/man1/funzip.1 brim_unzip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/unzip.1 usr/brimbelle/share/man/man1/unzip.1 brim_unzip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/unzipsfx.1 usr/brimbelle/share/man/man1/unzipsfx.1 brim_unzip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zipgrep.1 usr/brimbelle/share/man/man1/zipgrep.1 brim_unzip.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/zipinfo.1 usr/brimbelle/share/man/man1/zipinfo.1 brim_unzip.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_unzip/bzip2-1.0.8.tar.gz usr/brimbelle/src/brim_unzip/bzip2-1.0.8.tar.gz brim_unzip.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_unzip/unzip60-irix.patch usr/brimbelle/src/brim_unzip/unzip60-irix.patch brim_unzip.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_unzip/unzip60.tar.gz usr/brimbelle/src/brim_unzip/unzip60.tar.gz brim_unzip.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_unzip/unzip_6.0-28ubuntu4.1.debian.tar.xz usr/brimbelle/src/brim_unzip/unzip_6.0-28ubuntu4.1.debian.tar.xz brim_unzip.opt.src norqs
