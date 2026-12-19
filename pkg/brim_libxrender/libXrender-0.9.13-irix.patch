@@ -1,0 +1,52 @@
+--- a/src/Picture.c
++++ b/src/Picture.c
+@@ -26,7 +26,23 @@
+ #include <config.h>
+ #endif
+ #include "Xrenderint.h"
++#ifdef __sgi
++/*
++ * brimbelle: the Xlib of IRIX (X11R6.6) does not install Xregion.h; the
++ * region of its Xlib, the same since X11R4 (lib/X11/region.h).
++ */
++typedef struct {
++    short x1, x2, y1, y2;
++} BOX;
++typedef struct _XRegion {
++    long size;
++    long numRects;
++    BOX *rects;
++    BOX extents;
++} REGION;
++#else
+ #include <X11/Xregion.h>
++#endif
+ 
+ static void
+ _XRenderProcessPictureAttributes (Display		    *dpy,
+--- a/src/Xrenderint.h
++++ b/src/Xrenderint.h
+@@ -37,6 +37,23 @@
+ #define _X_UNUSED /* nothing */
+ #endif
+ 
++#if defined(__sgi) && !defined(HAVE__XEATDATAWORDS)
++/*
++ * brimbelle: the Xlib of IRIX (X11R6.6) has no _XEatDataWords (libX11
++ * 1.5): the one of libX11, which skips n words of a reply.
++ */
++#include <limits.h>
++static inline void
++_XEatDataWords(Display *dpy, unsigned long n)
++{
++# ifndef LONG64
++    if (n >= (ULONG_MAX >> 2))
++	_XIOError(dpy);
++# endif
++    _XEatData(dpy, n << 2);
++}
++#endif
++
+ typedef struct {
+     Visual		*visual;
+     XRenderPictFormat	*format;

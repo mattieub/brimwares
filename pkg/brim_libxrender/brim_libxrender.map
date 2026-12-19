@@ -1,0 +1,13 @@
+# brim_libxrender: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libXrender\.so\.[0-9.]+$	brim_libxrender.sw.lib	stripdso
+# development: headers (with render.h and renderproto.h of xorgproto),
+# static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libXrender\.so$	brim_libxrender.sw.hdr
+^usr/brimbelle/lib32/libXrender\.a$	brim_libxrender.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libxrender.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libxrender.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libxrender.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libxrender/.*\.patch$	brim_libxrender.opt.patches	norqs
+^usr/brimbelle/src/	brim_libxrender.opt.src	norqs
+^usr/brimbelle/dist/	brim_libxrender.opt.dist	norqs

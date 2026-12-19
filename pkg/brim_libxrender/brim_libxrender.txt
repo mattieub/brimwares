@@ -1,0 +1,126 @@
+PACKAGE NAME:
+-------------
+
+brim_libxrender
+
+
+SOURCE/VERSION:
+---------------
+
+libXrender 0.9.13 / 1, with render.h and renderproto.h of xorgproto
+2026.1
+https://www.x.org/releases/individual/lib/libXrender-0.9.13.tar.xz
+SHA-256 3fe88c609df6782e1e7af2e4de36b2563d70cd70ff7dcb1cda561ad64912bb64
+https://www.x.org/releases/individual/proto/xorgproto-2026.1.tar.xz
+SHA-256 f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libXrender.so.1.3   (brim_libxrender.sw.lib)
+  /usr/brimbelle/include/X11/extensions/Xrender.h, render.h,
+      renderproto.h                      (brim_libxrender.sw.hdr)
+  /usr/brimbelle/lib32/libXrender.a, libXrender.so
+  /usr/brimbelle/lib32/pkgconfig/xrender.pc
+
+The client library of the X Rendering Extension (RENDER): pictures,
+compositing with alpha, glyph sets, gradients and transforms. libXft
+needs it; it is a library of the X client side, over the libX11 of
+IRIX.
+
+The X server of IRIX has no RENDER extension (xdpyinfo lists 30
+extensions, RENDER is not among them): on it, XRenderQueryExtension
+returns False, and the programs that use RENDER must work without it.
+libXft does: it draws its text through the core X protocol then.
+
+render.h and renderproto.h, the protocol headers, come from xorgproto
+(IRIX has none of them), with one change in render.h: it includes
+<X11/X.h> instead of <X11/Xdefs.h> (X11R6.7, not in IRIX), only for
+XID. The Xdefs.h of xorgproto cannot be used with the X.h of IRIX: both
+define XID and Atom, X.h without the _XTYPEDEF_ guards of Xdefs.h.
+
+xrender.pc has no Requires (xproto renderproto x11): IRIX has none of
+these .pc files, and pkg-config refused xrender for them. -lX11 is in
+its Libs.private.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libxrender.build.sh (brim_libxrender.opt.dist).
+Patch in /usr/brimbelle/src/brim_libxrender (brim_libxrender.opt.patches):
+libXrender-0.9.13-irix.patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  (render.h and renderproto.h in proto/X11/extensions)
+  CC="c99 -n32"
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS=-I<proto> LDFLAGS=-Wl,-no_unresolved
+  RENDER_CFLAGS=-I<proto> RENDER_LIBS=-lX11
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --disable-dependency-tracking --enable-shared --enable-static
+  gmake
+
+RENDER_CFLAGS and RENDER_LIBS stand for "pkg-config x11 renderproto".
+-Wl,-no_unresolved: a function of Xlib that the libX11 of IRIX lacks
+would stop the link of libXrender.so. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle library (the build script checks
+it with tools/errnocheck.sh).
+
+The patch, for the Xlib of IRIX (X11R6.6):
+
+  - src/Xrenderint.h: _XEatDataWords() (libX11 1.5), as libX11 defines
+    it, over _XEatData().
+  - src/Picture.c: the structure of a region (Xregion.h, not installed
+    by the Xlib of IRIX), the same since X11R4, for
+    XRenderSetPictureClipRegion.
+
+The compiler gives 13 warnings, all the same: the Xlibint.h of IRIX
+defines _SGI_MP_SOURCE again, without a value.
+
+
+TESTS:
+------
+
+libXrender has no test suite. The build script builds a program against
+the staged library that links 11 functions of Xrender.h (formats,
+pictures, compositing, glyph sets, transforms, filters, gradients,
+trapezoids). On the display of the Octane (V6), XRenderQueryExtension
+answers that the server has no RENDER extension, as expected.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+The libX11 of IRIX (x_eoe). No Nekoware nor freeware package is needed
+to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libXrender is (C) Keith Packard and others, under the MIT license; the
+headers of xorgproto too: see COPYING in the sources, in
+brim_libxrender.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.9.13 / 1   Mattieu (brimbelle)

@@ -1,0 +1,16 @@
+f 0755 root sys usr/brimbelle/dist/brim_libxrender.build.sh usr/brimbelle/dist/brim_libxrender.build.sh brim_libxrender.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libxrender.idb usr/brimbelle/dist/brim_libxrender.idb brim_libxrender.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libxrender.map usr/brimbelle/dist/brim_libxrender.map brim_libxrender.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libxrender.spec usr/brimbelle/dist/brim_libxrender.spec brim_libxrender.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/X11/extensions/Xrender.h usr/brimbelle/include/X11/extensions/Xrender.h brim_libxrender.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/X11/extensions/render.h usr/brimbelle/include/X11/extensions/render.h brim_libxrender.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/X11/extensions/renderproto.h usr/brimbelle/include/X11/extensions/renderproto.h brim_libxrender.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libXrender.a usr/brimbelle/lib32/libXrender.a brim_libxrender.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libXrender.so usr/brimbelle/lib32/libXrender.so brim_libxrender.sw.hdr symval(libXrender.so.1.3)
+l 0755 root sys usr/brimbelle/lib32/libXrender.so.1 usr/brimbelle/lib32/libXrender.so.1 brim_libxrender.sw.lib stripdso symval(libXrender.so.1.3)
+f 0755 root sys usr/brimbelle/lib32/libXrender.so.1.3 usr/brimbelle/lib32/libXrender.so.1.3 brim_libxrender.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/xrender.pc usr/brimbelle/lib32/pkgconfig/xrender.pc brim_libxrender.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libxrender.txt usr/brimbelle/relnotes/brim_libxrender.txt brim_libxrender.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_libxrender/libXrender-0.9.13-irix.patch usr/brimbelle/src/brim_libxrender/libXrender-0.9.13-irix.patch brim_libxrender.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libxrender/libXrender-0.9.13.tar.xz usr/brimbelle/src/brim_libxrender/libXrender-0.9.13.tar.xz brim_libxrender.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_libxrender/xorgproto-2026.1.tar.xz usr/brimbelle/src/brim_libxrender/xorgproto-2026.1.tar.xz brim_libxrender.opt.src norqs
