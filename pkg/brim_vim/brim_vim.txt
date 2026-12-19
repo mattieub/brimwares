@@ -1,0 +1,219 @@
+PACKAGE NAME:
+-------------
+
+brim_vim
+
+
+SOURCE/VERSION:
+---------------
+
+vim-9.2.1421 / 1
+https://github.com/vim/vim/archive/refs/tags/v9.2.1421.tar.gz
+SHA-256 1553911f2170b4d5f5809de8a2a277a0b93ef177f994fa4bcc7cb1fa03b2d89a
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/vim                 (brim_vim.sw.eoe)
+  /usr/brimbelle/bin/ex, view, rvim, rview, vimdiff, vimtutor
+                                         (links to vim, and vimtutor)
+  /usr/brimbelle/bin/xxd
+  /usr/brimbelle/share/vim/vim92         (runtime files: syntax, ftplugin,
+                                         indent, colors, doc, tutor...)
+  /usr/brimbelle/share/man/man1/vim.1 ...   (brim_vim.man.manpages)
+
+The "huge" feature set without GUI: Vim runs in a terminal (winterm,
+xterm, a remote terminal through ssh). With X11 (when DISPLAY is set)
+it has the clipboard, the "* and "+ registers, and sets the title of
+the xterm. :terminal runs a shell or a program in a Vim window; jobs and
+channels (job_start(), ch_open()...), Vim9 script, the netbeans
+interface, IPv6, :help (the documentation is installed).
+
+/usr/brimbelle/bin/vi is not installed: vi stays the IRIX vi. Put an
+alias (alias vi vim) in your shell to get Vim when you type vi.
+
+Not in this build: the GUI (gvim), the interfaces to Perl, Python,
+Ruby, Lua and Tcl, messages in other languages than English (no gettext
+in brimbelle), libsodium encryption (:set cm=xchacha20; blowfish2 works),
+canberra sounds, the gpm mouse (Linux), image support.
+
+The X11 libraries come from IRIX (/usr/lib32): libX11 and libXt.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_vim.build.sh (brim_vim.opt.dist).
+Patch in /usr/brimbelle/src/brim_vim (brim_vim.opt.patches):
+vim-9.2.1421-irix.patch.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+      :/usr/bin/X11
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  CC=c99
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS="-I/usr/brimbelle/include/ncursesw -I/usr/brimbelle/include"
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --with-features=huge
+      --enable-gui=no --with-x --x-includes=/usr/include
+      --x-libraries=/usr/lib32 --with-tlib=ncursesw --disable-nls
+      --disable-canberra --disable-libsodium --disable-gpm
+      --disable-sysmouse --disable-selinux --disable-smack
+      --without-wayland --with-compiledby=brimbelle --without-local-dir
+  gmake
+  gmake test
+  gmake install DESTDIR=...
+
+--without-local-dir: configure adds -I/usr/local/include and
+-L/usr/local/lib when they exist. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle program (the build script checks
+it with tools/errnocheck.sh).
+
+The patch:
+
+  - src/structs.h: in n32, object_T (the header of a Vim9 object) is 20
+    bytes long, and the members of an object, which follow it in the
+    same allocation, were not aligned on 8 bytes: storing a number or a
+    float in an object member (this.x = 1 in a method) was a bus error,
+    and Vim crashed. object_T gets an int of padding under __sgi, and a
+    compile-time check that its size is a multiple of 8. Also: OP_NONE,
+    which <sys/fcntl.h> of IRIX defines, is undefined before Vim's own.
+  - src/misc1.c: IRIX has no unsetenv(): Vim put "NAME=" in the
+    environment, so an unset variable was still there, empty, in the
+    programs Vim runs ($HOME tests, :unlet $VAR). It is removed from
+    environ.
+  - src/os_unix.c, sigaltstack(): IRIX takes ss_sp as the top of the
+    signal stack, which grows downward (see the example in
+    sigaltstack(2)), not as its base. Vim gave the base: its signal
+    handlers ran below the stack, over other data, and a deadly signal
+    (kill -TERM of a Vim) crashed it while it preserved the swap files,
+    which could not be recovered.
+  - src/os_unix.c, mch_signal(): Vim installs its signal handlers with
+    SA_RESTART. Linux never restarts select() anyway, but IRIX does:
+    Vim waiting for a key did not see SIGWINCH (it redrew a resized
+    window only at the next key) nor SIGTSTP (kill -TSTP did not
+    suspend it). These two handlers are installed without SA_RESTART;
+    both redraw the screen, so output cut by the signal is not lost.
+  - src/channel.c: when the program in a terminal window exits, the
+    master of the IRIX pty reports it once only (read() gives 0, then
+    EAGAIN); Linux gives an error on every read. When that came after
+    some output, Vim missed it and never closed the channel: term_wait()
+    and the end of a :terminal job looped for ever, using all the CPU.
+  - src/pty.c: the slaves of /dev/ptmx have no terminal modules on IRIX:
+    ptem and ldterm are pushed, as on Solaris, so that the program in a
+    terminal window has a termios (stty works) and a window size that
+    follows the Vim window. The characters of ldterm are those of SVR4
+    (interrupt DEL, no suspend): they are set to CTRL-C and CTRL-Z, as
+    in xterm and in the .profile of IRIX (stty intr '^C').
+  - src/os_unix.c, job start: IRIX has no TIOCSCTTY, so the program in
+    a terminal window had no controlling terminal: no job control, and
+    CTRL-C typed in the window did not reach it. A session leader with
+    no controlling terminal gets one on IRIX by opening the tty (Vim
+    opened it O_NOCTTY): the child opens it once by name.
+  - src/message_test.c (unit test only): the IRIX printf writes %p
+    without "0x".
+
+
+TESTS:
+------
+
+gmake test (no X display, with brim_gawk for the awk of the test
+Makefile and small seq and yes scripts in PATH, see the build script):
+8126 tests run, 195 skipped, 31 failed. The skipped ones need
+MS-Windows, the GUI, an X display, PowerShell, libsodium, Python, or a
+shorter path for the build directory. The build script gives each test
+150 seconds instead of 45 (src/testdir/runtest.vim, not installed): a
+test that waits longer is killed with the rest of its file, and some
+take longer on a 400 MHz Octane.
+
+Failures that come from IRIX, not from Vim (checked):
+
+  - Test_term_gettty: expects the Linux /dev/pts/N; IRIX names its
+    ptys /dev/ttyqN.
+  - Test_cmd_bang_args: runs ":!ls ~"; the IRIX /bin/sh does not expand
+    the tilde.
+  - Test_detect_fifo, Test_read_fifo_utf8: the process substitution of
+    bash, <(...), gives a character special file on IRIX, whose pipes
+    are STREAMS devices, as on Solaris (the test expects this on
+    Solaris only).
+  - Test_terminal_composing_unicode: there is no UTF-8 locale on IRIX
+    for the shell in the terminal window.
+  - Test_xxd_buffer_overflow (looks for "64-bit" in the output of file,
+    which says "N32" on IRIX) and Test_xxd_overflow (expects a larger
+    /bin/true).
+  - Test_cd_from_non_existing_dir: getcwd() of IRIX still works in a
+    directory that was removed.
+  - Test_opt_set_keycode, Test_set_completion: they depend on the xterm
+    description of the terminfo database (brim_ncurses).
+  - Test_Man_uses_shellescape: the IRIX man prints other messages.
+  - Test_client_server_socketserver_unsafe_dir: the permissions of a
+    socket on IRIX.
+
+Timing on a 400 MHz machine: Test_interrupt_global (waits 1 second for
+"Interrupted", while :sleep reads the keys once a second),
+Test_spelldump and Test_search_stat_option (time limits), and
+Test_memory_func_capture_lvars, Test_popup_setbuf_terminal,
+Test_popupwin_exiting_terminal, which passed when run alone.
+
+Not investigated: Test_crash1_3, Test_delete_temp_dir,
+Test_compiler_cppcheck_project_path, two resizes of a terminal window
+seen late by the program in it (Test_term_win_resize,
+Test_terminal_restore_cursor_after_resize), Test_terminal_sync_shell_dir,
+and screen dumps that differ (Test_conceal_wrapped_cursorline_wincolor,
+Test_diff_screen, Test_echo_verbose_system, Test_popup_border,
+Test_pum_matchins_highlight_combine, Test_terminal_visual_empty_listchars).
+
+The full run was made before the last change to src/pty.c (CTRL-C and
+CTRL-Z): test_terminal, test_terminal2, test_terminal3, test_signals
+and test_display were run again with it, with the same failures or
+fewer (Test_terminal_postponed_scrollback passed).
+
+Without the patch, Vim crashed on Vim9 classes (a bus error). With
+only the parts for structs.h and misc1.c, it crashed on kill -TERM (the
+core of test_signals) and every test that runs Vim in a terminal window
+looped until the time limit: 4679 tests ran, 108 failed, 57 timed out.
+
+Checked by hand: a Vim9 class with number and float members, CTRL-C
+typed in a terminal window running sh (its trap ran), and kill -TERM of
+a Vim (its swap file recovered, test_signals).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses (libncursesw, and its terminfo entries) and brim_libiconv
+(libiconv). The X11 libraries are those of IRIX (x_eoe).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Vim is (C) Bram Moolenaar and the Vim contributors, under the Vim
+license (charityware, compatible with the GNU GPL): see :help license,
+or README.txt and LICENSE in the source, in brim_vim.opt.src.
+
+IRIX has no UTF-8 locale: Vim works in the single-byte locales (C,
+en_US, fr...); :set encoding=utf-8 lets it edit UTF-8 files, but the
+terminal (winterm, xterm of IRIX) shows only Latin-1.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+9.2.1421 / 1    Mattieu (brimbelle)

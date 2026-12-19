@@ -1,0 +1,8 @@
+# brim_vim: file -> subsystem (first match wins)
+^usr/brimbelle/bin/	brim_vim.sw.eoe
+^usr/brimbelle/share/vim/	brim_vim.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_vim.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_vim.opt.relnotes	norqs
+^usr/brimbelle/src/brim_vim/.*\.patch$	brim_vim.opt.patches	norqs
+^usr/brimbelle/src/	brim_vim.opt.src	norqs
+^usr/brimbelle/dist/	brim_vim.opt.dist	norqs

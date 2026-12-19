@@ -1,0 +1,187 @@
+--- a/src/channel.c
++++ b/src/channel.c
+@@ -4526,7 +4526,15 @@
+     }
+ 
+     // Reading a disconnection (readlen == 0), or an error.
+-    if (readlen <= 0)
++    if (readlen <= 0
++#ifdef __sgi
++	    // IRIX: the master of a pty gives a disconnection (read() == 0)
++	    // once only, then EAGAIN: when it comes after some output it
++	    // must be seen here, or the channel of a finished terminal job
++	    // is never closed and term_wait() loops for ever.
++	    || len == 0
++#endif
++	    )
+     {
+ 	if (!channel->ch_keep_open)
+ 	    ch_close_part_on_error(channel, part, (len < 0), func);
+--- a/src/message_test.c
++++ b/src/message_test.c
+@@ -293,7 +293,8 @@
+ 	// %p format is not tested in Vim script tests Test_printf*()
+ 	// as it only makes sense in C code.
+ 	// NOTE: SunOS libc doesn't use the prefix "0x" on %p.
+-#ifdef SUN_SYSTEM
++	// Neither does IRIX libc ("%012p" pads with zeros, as SunOS).
++#if defined(SUN_SYSTEM) || defined(__sgi)
+ # define PREFIX_LEN  0
+ # define PREFIX_STR1 ""
+ # define PREFIX_STR2 "00"
+--- a/src/misc1.c
++++ b/src/misc1.c
+@@ -2042,6 +2042,21 @@
+ {
+ #ifdef HAVE_UNSETENV
+     unsetenv((char *)var);
++#elif defined(__sgi)
++    // IRIX has no unsetenv(): with an empty value the variable would still
++    // be in the environment of the commands Vim runs ("FOO="). Remove it.
++    {
++	extern char **environ;
++	size_t	len = STRLEN(var);
++	char	**ep, **dp;
++
++	for (ep = environ; ep != NULL && *ep != NULL; )
++	    if (STRNCMP(*ep, var, len) == 0 && (*ep)[len] == '=')
++		for (dp = ep; (dp[0] = dp[1]) != NULL; ++dp)
++		    ;
++	    else
++		++ep;
++    }
+ #else
+     vim_setenv(var, (char_u *)"");
+ #endif
+--- a/src/os_unix.c
++++ b/src/os_unix.c
+@@ -383,6 +383,14 @@
+     sigemptyset(&sa.sa_mask);
+ # ifdef SA_RESTART
+     sa.sa_flags = SA_RESTART;
++#  if defined(__sgi) && defined(SIGWINCH) && defined(SIGTSTP)
++    // IRIX restarts select() after a handler installed with SA_RESTART,
++    // and Linux never does: RealWaitForChar() did not get the EINTR that
++    // tells it the window was resized or Vim must suspend. Both redraw
++    // the screen: output cut by the signal is not lost.
++    if (sig == SIGWINCH || sig == SIGTSTP)
++	sa.sa_flags = 0;
++#  endif
+ # else
+     sa.sa_flags = 0;
+ # endif
+@@ -907,6 +915,13 @@
+ #  else
+     sigstk.ss_sp = signal_stack;
+ #  endif
++#  ifdef __sgi
++    // IRIX: ss_sp is the top of the stack, which grows downward (see the
++    // example in sigaltstack(2)). Given the base, the signal handlers ran
++    // below the stack, over the heap, and a deadly signal crashed Vim
++    // while it preserved the swap files.
++    sigstk.ss_sp = signal_stack + get_signal_stack_size() - 1;
++#  endif
+     sigstk.ss_size = get_signal_stack_size();
+     sigstk.ss_flags = 0;
+     (void)sigaltstack(&sigstk, NULL);
+@@ -5124,6 +5139,17 @@
+ 		    // Try to become controlling tty (probably doesn't work,
+ 		    // unless run by root)
+ 		    ioctl(pty_slave_fd, TIOCSCTTY, (char *)NULL);
++#  elif defined(__sgi)
++		    // IRIX has no TIOCSCTTY: a session leader without a controlling
++		    // terminal gets one by opening it (it was opened O_NOCTTY):
++		    // CTRL-C and job control work in the terminal window.
++		    {
++			char	*tty = ttyname(pty_slave_fd);
++			int	fd;
++
++			if (tty != NULL && (fd = open(tty, O_RDWR | O_EXTRA, 0)) >= 0)
++			    close(fd);
++		    }
+ #  endif
+ 		}
+ # endif
+@@ -6136,6 +6162,17 @@
+ 	    // Try to become controlling tty (probably doesn't work,
+ 	    // unless run by root)
+ 	    ioctl(pty_slave_fd, TIOCSCTTY, (char *)NULL);
++# elif defined(__sgi)
++	    // IRIX has no TIOCSCTTY: a session leader without a controlling
++	    // terminal gets one by opening it (it was opened O_NOCTTY):
++	    // CTRL-C and job control work in the terminal window.
++	    {
++		char	*tty = ttyname(pty_slave_fd);
++		int	fd;
++
++		if (tty != NULL && (fd = open(tty, O_RDWR | O_EXTRA, 0)) >= 0)
++		    close(fd);
++	    }
+ # endif
+ 	}
+ 
+--- a/src/pty.c
++++ b/src/pty.c
+@@ -163,9 +163,30 @@
+     int
+ setup_slavepty(int fd)
+ {
++#if defined(I_PUSH) && defined(HAVE_SVR4_PTYS) && defined(sgi)
++    struct termios	tio;
++
++#endif
+     if (fd < 0)
+ 	return 0;
+-#if defined(I_PUSH) && defined(HAVE_SVR4_PTYS) && !defined(sgi) \
++#if defined(I_PUSH) && defined(HAVE_SVR4_PTYS) && defined(sgi)
++    // IRIX: the slaves of /dev/ptmx are STREAMS devices with no terminal
++    // modules: without ptem and ldterm they have no termios and no window
++    // size. I_FIND: never push a module twice.
++    if (ioctl(fd, I_FIND, "ptem") == 0 && ioctl(fd, I_PUSH, "ptem") != 0)
++	return -1;
++    if (ioctl(fd, I_FIND, "ldterm") == 0 && ioctl(fd, I_PUSH, "ldterm") != 0)
++	return -1;
++    // The characters of ldterm are those of SVR4: the interrupt is DEL and
++    // there is no suspend. Give the program in the terminal window those
++    // of xterm and of the IRIX .profile (stty intr '^C'): CTRL-C, CTRL-Z.
++    if (tcgetattr(fd, &tio) == 0)
++    {
++	tio.c_cc[VINTR] = Ctrl_C;
++	tio.c_cc[VSUSP] = Ctrl_Z;
++	(void)tcsetattr(fd, TCSANOW, &tio);
++    }
++#elif defined(I_PUSH) && defined(HAVE_SVR4_PTYS) \
+ 	&& !defined(linux) && !defined(__osf__) && !defined(M_UNIX)
+ # if defined(HAVE_SYS_PTEM_H) || defined(hpux)
+     if (ioctl(fd, I_PUSH, "ptem") != 0)
+--- a/src/structs.h
++++ b/src/structs.h
+@@ -670,6 +670,10 @@
+ /*
+  * :set operator types
+  */
++#if defined(__sgi) && defined(OP_NONE)
++// IRIX <sys/fcntl.h> defines OP_NONE (an oplock type) as a macro
++# undef OP_NONE
++#endif
+ typedef enum {
+     OP_NONE = 0,
+     OP_ADDING,		// "opt+=arg"
+@@ -1778,7 +1782,17 @@
+     object_T	*obj_next_used;	    // for list headed by "first_object"
+     object_T	*obj_prev_used;	    // for list headed by "first_object"
+     int		obj_copyID;	    // used by garbage collection
++#if defined(__sgi)
++    // The member variables (typval_T) follow the structure: keep them on
++    // 8 bytes, or the 64-bit numbers in them trap (SIGBUS) in IRIX n32,
++    // where the fields above take 20 bytes. n64 keeps its 40 bytes.
++    int		obj_pad;
++#endif
+ };
++#if defined(__sgi)
++typedef char object_T_keeps_members_aligned[
++			    sizeof(object_T) % sizeof(varnumber_T) == 0 ? 1 : -1];
++#endif
+ 
+ struct typealias_S
+ {

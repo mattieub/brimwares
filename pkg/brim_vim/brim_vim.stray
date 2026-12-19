@@ -1,0 +1,5 @@
+/share/vim/vim92/doc/	# the help files name /usr/local as an example
+/share/vim/vim92/filetype\.vim$	# a file name pattern: */usr/local/nginx/conf/* is nginx
+/share/vim/vim92/compiler/rime_deployer\.vim$	# a list of directories where rime-data may be
+/share/vim/vim92/tools/ccfilter_README\.txt$	# documentation of an extra tool
+/share/vim/vim92/tools/shtags\.pl$	# a version string of the script, not a path it uses
