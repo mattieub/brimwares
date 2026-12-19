@@ -72,7 +72,8 @@ freeware is used to build it.
 
   PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
   CONFIG_SHELL=/usr/brimbelle/bin/bash CC=c99 \
-  CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196 -woff 3970" \
+  CFLAGS="-n32 -mips4 -O2 -D_SGI_MP_SOURCE -diag_error 1035,1196
+      -woff 3970" \
   LDFLAGS="-n32 -rpath /usr/brimbelle/lib32" \
   bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
       --with-shared --enable-widec --without-cxx --without-cxx-binding \
@@ -85,10 +86,18 @@ freeware is used to build it.
   gmake && gmake install DESTDIR=...
 
 --with-shlib-version=abi gives the libraries the soname
-libncursesw.so.6 (none by default on IRIX). cc-3970 (pointer converted
-to an integer of the same size) is harmless in n32. The sources contain
-neither of the MIPSpro miscompilation patterns known (brimbelle
-tools/mipspro). Based on Mattieu's IRIX notes for tmux.
+libncursesw.so.6 (none by default on IRIX). -D_SGI_MP_SOURCE makes
+errno (*__oserror()), as in every brimbelle library (the build script
+checks it with tools/errnocheck.sh): 6.6-1 used the global errno, which
+IRIX does not keep up to date for the code of a program that has
+libpthread, such as xterm with Xft fonts (libfontconfig needs
+libpthread). The libraries of 6.6-2 replace those of 6.6-1 for the
+programs already built.
+
+cc-3970 (pointer converted to an integer of the same size) is harmless
+in n32. The sources contain neither of the MIPSpro miscompilation
+patterns known (brimbelle tools/mipspro). Based on Mattieu's IRIX notes
+for tmux.
 
 
 TESTS:
@@ -128,3 +137,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 6.6 / 1      Mattieu (brimbelle)
+6.6 / 2      Mattieu (brimbelle)

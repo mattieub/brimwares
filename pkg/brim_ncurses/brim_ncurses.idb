@@ -9,7 +9,7 @@ f 0755 root sys usr/brimbelle/bin/tic usr/brimbelle/bin/tic brim_ncurses.sw.eoe
 f 0755 root sys usr/brimbelle/bin/toe usr/brimbelle/bin/toe brim_ncurses.sw.eoe
 f 0755 root sys usr/brimbelle/bin/tput usr/brimbelle/bin/tput brim_ncurses.sw.eoe
 f 0755 root sys usr/brimbelle/bin/tset usr/brimbelle/bin/tset brim_ncurses.sw.eoe
-f 0644 root sys usr/brimbelle/dist/brim_ncurses.build.sh usr/brimbelle/dist/brim_ncurses.build.sh brim_ncurses.opt.dist norqs
+f 0755 root sys usr/brimbelle/dist/brim_ncurses.build.sh usr/brimbelle/dist/brim_ncurses.build.sh brim_ncurses.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_ncurses.idb usr/brimbelle/dist/brim_ncurses.idb brim_ncurses.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_ncurses.map usr/brimbelle/dist/brim_ncurses.map brim_ncurses.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_ncurses.spec usr/brimbelle/dist/brim_ncurses.spec brim_ncurses.opt.dist norqs

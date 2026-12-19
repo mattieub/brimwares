@@ -1,4 +1,4 @@
-# tardist 6.6-1
+# tardist 6.6-2
 product brim_ncurses
     id "ncurses 6.6 Terminal Handling Library (wide character)"
     image sw

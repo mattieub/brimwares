@@ -27,13 +27,15 @@ gzip -dc $D/dl/ncurses-$V.tar.gz | tar xf -
 cd ncurses-$V
 
 # cc-3970 (pointer converted to an integer of the same size) is harmless
-# in n32. The IRIX terminfo database is searched after brimbelle's.
+# in n32. -D_SGI_MP_SOURCE: errno is (*__oserror()), as in every brimbelle
+# library (any program may load it with libpthread; 6.6-1 used the global
+# errno). The IRIX terminfo database is searched after brimbelle's.
 # --disable-overwrite: the headers stay in include/ncursesw, so that
 # programs built for the IRIX curses keep the IRIX <curses.h>.
 # --with-shlib-version=abi: soname libncursesw.so.6 (IRIX default: none).
 # --enable-symlinks: tic links terminfo aliases with symbolic links (inst
 # would ship each hard link as a full copy).
-CC=c99 CFLAGS="-n32 -mips4 -O2 -diag_error 1035,1196 -woff 3970" \
+CC=c99 CFLAGS="-n32 -mips4 -O2 -D_SGI_MP_SOURCE -diag_error 1035,1196 -woff 3970" \
 LDFLAGS="-n32 -rpath $B/lib32" \
 bash ./configure --prefix=$B --libdir=$B/lib32 --with-shared \
 	--enable-widec --without-cxx --without-cxx-binding --without-ada \
@@ -67,6 +69,10 @@ for f in bin/tic bin/infocmp bin/toe bin/tput bin/tset bin/clear bin/tabs; do
 done
 mkdir -p src/brim_ncurses
 cp $D/dl/ncurses-$V.tar.gz src/brim_ncurses/
+sh $D/tools/errnocheck.sh $S > $W/errno.list
+if [ -s $W/errno.list ]; then
+	echo "build.sh: global errno in:" >&2; cat $W/errno.list >&2; exit 1
+fi
 
 if [ -n "$CHECK" ]; then
 	{
