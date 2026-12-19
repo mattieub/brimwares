@@ -1,0 +1,14 @@
+--- a/posixselect.h
++++ b/posixselect.h
+@@ -33,6 +33,11 @@
+ #if defined (HAVE_SYS_SELECT_H)
+ #  include <sys/select.h>
+ #endif
++#if defined (__sgi)
++/* brimbelle: the sys/select.h of IRIX does not give sigset_t, which
++   rlprivate.h uses (_rl_timeout_select) */
++#  include <signal.h>
++#endif
+ 
+ #ifndef USEC_PER_SEC
+ #  define USEC_PER_SEC 1000000

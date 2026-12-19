@@ -1,0 +1,35 @@
+f 0755 root sys usr/brimbelle/dist/brim_readline.build.sh usr/brimbelle/dist/brim_readline.build.sh brim_readline.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_readline.idb usr/brimbelle/dist/brim_readline.idb brim_readline.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_readline.map usr/brimbelle/dist/brim_readline.map brim_readline.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_readline.spec usr/brimbelle/dist/brim_readline.spec brim_readline.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/readline/chardefs.h usr/brimbelle/include/readline/chardefs.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/history.h usr/brimbelle/include/readline/history.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/keymaps.h usr/brimbelle/include/readline/keymaps.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/readline.h usr/brimbelle/include/readline/readline.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/rlconf.h usr/brimbelle/include/readline/rlconf.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/rlstdc.h usr/brimbelle/include/readline/rlstdc.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/rltypedefs.h usr/brimbelle/include/readline/rltypedefs.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/readline/tilde.h usr/brimbelle/include/readline/tilde.h brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libhistory.a usr/brimbelle/lib32/libhistory.a brim_readline.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libhistory.so usr/brimbelle/lib32/libhistory.so brim_readline.sw.hdr symval(libhistory.so.8)
+f 0755 root sys usr/brimbelle/lib32/libhistory.so.8 usr/brimbelle/lib32/libhistory.so.8 brim_readline.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libreadline.a usr/brimbelle/lib32/libreadline.a brim_readline.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libreadline.so usr/brimbelle/lib32/libreadline.so brim_readline.sw.hdr symval(libreadline.so.8)
+f 0755 root sys usr/brimbelle/lib32/libreadline.so.8 usr/brimbelle/lib32/libreadline.so.8 brim_readline.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/history.pc usr/brimbelle/lib32/pkgconfig/history.pc brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/readline.pc usr/brimbelle/lib32/pkgconfig/readline.pc brim_readline.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_readline.txt usr/brimbelle/relnotes/brim_readline.txt brim_readline.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/info/history.info usr/brimbelle/share/info/history.info brim_readline.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/readline.info usr/brimbelle/share/info/readline.info brim_readline.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/rluserman.info usr/brimbelle/share/info/rluserman.info brim_readline.man.info norqs
+f 0644 root sys usr/brimbelle/share/man/man3/history.3 usr/brimbelle/share/man/man3/history.3 brim_readline.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/readline.3 usr/brimbelle/share/man/man3/readline.3 brim_readline.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline-8.3-irix.patch usr/brimbelle/src/brim_readline/readline-8.3-irix.patch brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline-8.3.tar.gz usr/brimbelle/src/brim_readline/readline-8.3.tar.gz brim_readline.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-001 usr/brimbelle/src/brim_readline/readline83-001 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-002 usr/brimbelle/src/brim_readline/readline83-002 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-003 usr/brimbelle/src/brim_readline/readline83-003 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-004 usr/brimbelle/src/brim_readline/readline83-004 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-005 usr/brimbelle/src/brim_readline/readline83-005 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/readline83-006 usr/brimbelle/src/brim_readline/readline83-006 brim_readline.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_readline/rltest.exp usr/brimbelle/src/brim_readline/rltest.exp brim_readline.opt.src norqs

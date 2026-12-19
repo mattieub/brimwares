@@ -1,0 +1,26 @@
+# rltest.exp: GNU readline in a pty, with examples/rl (one line, printed
+# back): editing keys of emacs mode and file name completion
+set timeout 10
+set fail 0
+proc check {name keys want} {
+	global fail
+	spawn env TERM=xterm ./rl -p "rl> "
+	expect "rl> "
+	send -- $keys
+	expect eof
+	set buf $expect_out(buffer)
+	regsub -all {\033\[\?2004[hl]} $buf {} buf
+	set got ""
+	foreach l [split [string map [list "\r\n" "\n"] $buf] "\n"] {
+		set l [string trimleft $l "\r"]
+		if {$l ne ""} { set got $l }
+	}
+	if {$got eq $want} { puts "ok   $name: <$got>" } else { puts "FAIL $name: got <$got>, want <$want>"; set fail 1 }
+	catch {wait}
+}
+check "^A to the start"      "world\001hello \r"          "hello world"
+check "^A, ^K"               "one two three\001\013X\r"  "X"
+check "^W deletes a word"    "one two three\027\r"       "one two "
+check "left arrow, insert"   "acd\033\[D\033\[Db\r"       "abcd"
+check "file name completion" "ls ../shli\t\r"            "ls ../shlib/"
+exit $fail

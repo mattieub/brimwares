@@ -1,0 +1,126 @@
+PACKAGE NAME:
+-------------
+
+brim_readline
+
+
+SOURCE/VERSION:
+---------------
+
+GNU readline 8.3, with the official patches 001 to 006 / 1
+https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz
+SHA-256 fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc
+(SHA-512 as in pkgsrc)
+https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-001 ...
+readline83-006 (the same as on ftpmirror.gnu.org and mirrors.kernel.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libreadline.so.8, libhistory.so.8
+                                            (brim_readline.sw.lib)
+  /usr/brimbelle/include/readline/          (brim_readline.sw.hdr)
+  /usr/brimbelle/lib32/libreadline.a, libhistory.a, libreadline.so,
+      libhistory.so, pkgconfig/readline.pc, history.pc
+  /usr/brimbelle/share/man/man3/readline.3, history.3
+                                            (brim_readline.man.manpages)
+  /usr/brimbelle/share/info/readline.info, history.info, rluserman.info
+                                            (brim_readline.man.info)
+
+The line editing library of GNU: editing with the keys of emacs or vi,
+history, completion. For the interactive interpreter of python3 (its
+readline module), sqlite3 and other programs of brimbelle. It reads
+~/.inputrc (see readline(3)).
+
+libreadline.so.8 is linked with libncursesw of brim_ncurses for its
+termcap functions: a program names only -lreadline.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_readline.build.sh (brim_readline.opt.dist).
+In /usr/brimbelle/src/brim_readline (brim_readline.opt.patches): the
+official patches readline83-001 to 006, applied with the patch of IRIX
+(context diffs), and readline-8.3-irix.patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  CC="c99 -n32"
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS=-D_SGI_SOURCE
+  LDFLAGS="-L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+  bash_cv_termcap_lib=libncursesw
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --mandir=/usr/brimbelle/share/man --infodir=/usr/brimbelle/share/info
+      --enable-shared --enable-static --enable-multibyte --with-curses
+      --with-shared-termcap-library --disable-install-examples
+  gmake SHLIB_LIBS="-lncursesw -lc"
+
+bash_cv_termcap_lib: configure would take libtermcap.so of IRIX, a link
+to its old libcurses. -D_SGI_SOURCE: with c99, the headers of IRIX hide
+what is not strict C or POSIX. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle library (the build script checks
+it with tools/errnocheck.sh). The shared libraries are linked by the ld
+of IRIX (ld -shared -no_unresolved, from support/shobj-conf), which does
+not add the libc: SHLIB_LIBS gives -lc (the readline of Nekoware had the
+same fix), and the build script stops on any unresolved symbol.
+
+The patch: posixselect.h includes <signal.h> on IRIX, whose
+<sys/select.h> does not give sigset_t (rlprivate.h uses it).
+
+The compiler gives 80 warnings: 44 cc-1047, chardefs.h defines CHAR_MAX
+(127) and UCHAR_MAX (255) before <limits.h> of IRIX (char is unsigned:
+255 and 255U), only for IN_CTYPE_DOMAIN, which is 1 with a C89 libc;
+24 cc-1552 and 10 cc-1174, variables set or declared and not used;
+2 cc-1183, comparisons of unsigned values with zero.
+
+
+TESTS:
+------
+
+readline has no test suite. The build script checks:
+
+  - rltest.exp (in brim_readline.opt.src), with brim_expect, runs
+    examples/rl in a pty (TERM=xterm) and checks the line it gives back:
+    ^A, ^K and ^W, the left arrow and insertion, and file name
+    completion (../shli<TAB> gives ../shlib/).
+  - a program linked with the staged libreadline.so.8 prints its
+    version (8.3, 0x0803), reads a line from a pipe and adds it to the
+    history.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses 6.6-2 or later (libncursesw). No Nekoware nor freeware
+package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+readline is (C) the Free Software Foundation, under the GNU GPL version
+3 or later: see COPYING in the sources, in brim_readline.opt.src. A
+program that uses it is under the GPL too.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+8.3.6 / 1    Mattieu (brimbelle)

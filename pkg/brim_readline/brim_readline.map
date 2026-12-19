@@ -1,0 +1,14 @@
+# brim_readline: file -> subsystem (first match wins)
+# run time: the shared libraries
+^usr/brimbelle/lib32/lib(readline|history)\.so\.[0-9]+$	brim_readline.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/lib(readline|history)\.so$	brim_readline.sw.hdr
+^usr/brimbelle/lib32/lib(readline|history)\.a$	brim_readline.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_readline.sw.hdr	norqs
+^usr/brimbelle/include/	brim_readline.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_readline.man.manpages	norqs
+^usr/brimbelle/share/info/	brim_readline.man.info	norqs
+^usr/brimbelle/relnotes/	brim_readline.opt.relnotes	norqs
+^usr/brimbelle/src/brim_readline/(.*\.patch|readline83-[0-9]+)$	brim_readline.opt.patches	norqs
+^usr/brimbelle/src/	brim_readline.opt.src	norqs
+^usr/brimbelle/dist/	brim_readline.opt.dist	norqs
