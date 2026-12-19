@@ -1,0 +1,21 @@
+# brim_tk: file -> subsystem (first match wins)
+# run time: libtk, its pkgIndex.tcl and its script library (tk.tcl,
+# ttk, the bindings of the widgets...): libtk cannot start without them
+^usr/brimbelle/lib32/libtk8\.6\.so$	brim_tk.sw.lib	stripdso
+^usr/brimbelle/lib32/tk8\.6/	brim_tk.sw.lib	norqs
+^usr/brimbelle/lib/tk8\.6/tkAppInit\.c$	brim_tk.sw.hdr	norqs
+# the widget demonstrations (lib/tk8.6/demos/widget)
+^usr/brimbelle/lib/tk8\.6/demos/	brim_tk.sw.demos	norqs
+^usr/brimbelle/lib/tk8\.6/	brim_tk.sw.lib	norqs
+# development: headers (the private ones too), stub library, tkConfig.sh
+^usr/brimbelle/lib32/libtkstub8\.6\.a$	brim_tk.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_tk.sw.hdr	norqs
+^usr/brimbelle/lib32/tkConfig\.sh$	brim_tk.sw.hdr	norqs
+^usr/brimbelle/include/	brim_tk.sw.hdr	norqs
+# wish
+^usr/brimbelle/bin/	brim_tk.sw.eoe
+^usr/brimbelle/share/man/	brim_tk.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_tk.opt.relnotes	norqs
+^usr/brimbelle/src/brim_tk/.*\.patch$	brim_tk.opt.patches	norqs
+^usr/brimbelle/src/	brim_tk.opt.src	norqs
+^usr/brimbelle/dist/	brim_tk.opt.dist	norqs

@@ -1,0 +1,139 @@
+PACKAGE NAME:
+-------------
+
+brim_tk
+
+
+SOURCE/VERSION:
+---------------
+
+Tk 8.6.18 / 1
+https://prdownloads.sourceforge.net/tcl/tk8.6.18-src.tar.gz
+SHA-256 95cd528a80f5e4bdb557af9b14a7197d6860793a3894e25e7c9fad2ed05d4c3c
+(SHA-512 as in pkgsrc)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libtk8.6.so, lib32/tk8.6/pkgIndex.tcl
+                                               (brim_tk.sw.lib)
+  /usr/brimbelle/lib/tk8.6                     the script library:
+      tk.tcl, ttk, the bindings of the widgets, dialogs, images...
+                                               (brim_tk.sw.lib)
+  /usr/brimbelle/bin/wish8.6, wish             (brim_tk.sw.eoe)
+  /usr/brimbelle/include/tk*.h, ttk/, lib32/libtkstub8.6.a,
+  lib32/tkConfig.sh, lib32/pkgconfig/tk.pc,
+  lib/tk8.6/tkAppInit.c                        (brim_tk.sw.hdr)
+  /usr/brimbelle/lib/tk8.6/demos               (brim_tk.sw.demos)
+  /usr/brimbelle/share/man/man1, man3, mann    (brim_tk.man.manpages)
+
+The graphical toolkit of Tcl, over brim_tcl: wish, "package require
+Tk" in tclsh, and tkinter in python3.
+
+Tk draws its text with Xft (brim_libxft, fontconfig and FreeType):
+antialiased fonts, the DejaVu fonts of brim_dejavu among them. The X
+server of IRIX has no RENDER extension: Xft draws through the core
+protocol, more slowly than the core X fonts would, but fast enough for
+widgets. The font names of Tk go through fontconfig: with brim_dejavu,
+Times gives DejaVu Serif, and "fixed" a font wider than the core one.
+
+The widget demonstrations: wish /usr/brimbelle/lib/tk8.6/demos/widget
+(install brim_tk.sw.demos).
+
+Programs linked with libtk need -rpath /usr/brimbelle/lib32 (MIPSpro)
+or -Wl,-rpath,/usr/brimbelle/lib32 (gcc); tkConfig.sh names the
+installed files (TK_BUILD_LIB_SPEC and the like are rewritten, as in
+tclConfig.sh).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_tk.build.sh (brim_tk.opt.dist).
+In /usr/brimbelle/src/brim_tk (brim_tk.opt.patches): tk-8.6.18-irix.patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it. unix/tcl.m4 knows IRIX64-6.* (ld -n32
+-shared, -rpath).
+
+  cd unix
+  CC=c99 CPPFLAGS=-I/usr/brimbelle/include \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196 -woff 3970 -I/usr/brimbelle/include" \
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32" \
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --with-tcl=/usr/brimbelle/lib32 \
+      --enable-xft --enable-man-symlinks
+  gmake
+  gmake install install-private-headers DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh): libtk
+uses libpthread through libtcl. The build script checks that libtk is
+linked with libXft, and with the FreeType of brimbelle (libfreetype.so.7
+sgi7.7, found by the rpath), not the FreeType 2.1.5 of IRIX.
+
+The patch: unix/tkUnixEvent.c declares XSetIMValues on IRIX, whose
+Xlib.h (X11R6.3) lacks it, though libX11 has the function.
+
+MIPSpro warnings: 6, none of them a bug: 3 cc-1164, the client data of
+XRegisterIMInstantiateCallback, which the Xlib.h of IRIX declares
+XPointer * (the value is only passed back to the callback); 3 cc-1185,
+enum and int mixed.
+
+
+TESTS:
+------
+
+gmake test, with the build, on the display of a 400 MHz R12000 Octane
+(V6, 4Dwm), in 8 min: 92 test files, 9724 tests, 8833 passed, 864
+skipped, 27 failed; ttk: 17 files, 506 tests, 488 passed, 17 skipped,
+1 failed. None of the failures is a fault of the build:
+
+  - 21 depend on the fonts: the tests expect the core X fonts ("fixed"
+    6 pixels wide, Times, Courier, Helvetica), and Xft gives the DejaVu
+    fonts (unixfont-1.2 to 9.2, 15 tests; font-4.9, font-8.4;
+    textDisp-3.1, 9.8, 9.9 and textTag-16.2, whose layout follows the
+    width of the font).
+  - 4 depend on the window manager, 4Dwm: focus-2.6, 2.7 and 2.9 (the
+    focus events it sends), unixWm-4.3 (where it places a window).
+  - bind-28.10 and 28.12: the libX11 of IRIX (X11R6.3) gives the old
+    names of two keysyms (Ooblique for Oslash, Greek_IOTAdiaeresis).
+  - progressbar-2.2: the value after a step that wraps is -0.0, where
+    the test expects 0.0.
+
+The build script also loads libtk into tclsh without a display, which
+must answer "no display name and no $DISPLAY environment variable".
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_tcl 8.6.18-2 or later, brim_libxft, brim_fontconfig, brim_freetype,
+brim_zlib. The fonts: brim_dejavu (recommended). No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Tk is under a BSD-style license: see license.terms in the sources, in
+brim_tk.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+8.6.18 / 1   Mattieu (brimbelle)

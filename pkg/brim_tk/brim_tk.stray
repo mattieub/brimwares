@@ -1,0 +1,3 @@
+# files that only name /usr/local in their text (not a dependency)
+usr/brimbelle/lib/tk8\.6/demos/tcolor$	# one of the rgb.txt files looked for (IRIX has /usr/lib/X11/rgb.txt)
+usr/brimbelle/share/man/man1/wish\.1$	# example #! line

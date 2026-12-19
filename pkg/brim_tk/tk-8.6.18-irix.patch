@@ -1,0 +1,16 @@
+--- a/unix/tkUnixEvent.c
++++ b/unix/tkUnixEvent.c
+@@ -17,6 +17,13 @@
+ #else
+ #  define XkbOpenDisplay(D,V,E,M,m,R) (((void)D),((void)V),((void)E),((void)M),((void)m),((void)R),(NULL))
+ #endif
++#if defined(__sgi) && defined(TK_USE_INPUT_METHODS)
++/*
++ * brimbelle: the Xlib.h of IRIX (X11R6.3) does not declare XSetIMValues,
++ * which its libX11 has.
++ */
++extern char *XSetIMValues(XIM, ...);
++#endif
+ 
+ /*
+  * The following static indicates whether this module has been initialized in

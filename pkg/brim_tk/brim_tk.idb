@@ -1,0 +1,583 @@
+l 0755 root sys usr/brimbelle/bin/wish usr/brimbelle/bin/wish brim_tk.sw.eoe symval(wish8.6)
+f 0755 root sys usr/brimbelle/bin/wish8.6 usr/brimbelle/bin/wish8.6 brim_tk.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_tk.build.sh usr/brimbelle/dist/brim_tk.build.sh brim_tk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tk.idb usr/brimbelle/dist/brim_tk.idb brim_tk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tk.map usr/brimbelle/dist/brim_tk.map brim_tk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_tk.spec usr/brimbelle/dist/brim_tk.spec brim_tk.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/tk.h usr/brimbelle/include/tk.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkDecls.h usr/brimbelle/include/tkDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkInt.h usr/brimbelle/include/tkInt.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkIntDecls.h usr/brimbelle/include/tkIntDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkIntPlatDecls.h usr/brimbelle/include/tkIntPlatDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkIntXlibDecls.h usr/brimbelle/include/tkIntXlibDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkPlatDecls.h usr/brimbelle/include/tkPlatDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkPort.h usr/brimbelle/include/tkPort.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkUnixDefault.h usr/brimbelle/include/tkUnixDefault.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkUnixInt.h usr/brimbelle/include/tkUnixInt.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/tkUnixPort.h usr/brimbelle/include/tkUnixPort.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/ttkDecls.h usr/brimbelle/include/ttkDecls.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/ttkTheme.h usr/brimbelle/include/ttkTheme.h brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/bgerror.tcl usr/brimbelle/lib/tk8.6/bgerror.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/button.tcl usr/brimbelle/lib/tk8.6/button.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/choosedir.tcl usr/brimbelle/lib/tk8.6/choosedir.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/clrpick.tcl usr/brimbelle/lib/tk8.6/clrpick.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/comdlg.tcl usr/brimbelle/lib/tk8.6/comdlg.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/console.tcl usr/brimbelle/lib/tk8.6/console.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/README usr/brimbelle/lib/tk8.6/demos/README brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/anilabel.tcl usr/brimbelle/lib/tk8.6/demos/anilabel.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/aniwave.tcl usr/brimbelle/lib/tk8.6/demos/aniwave.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/arrow.tcl usr/brimbelle/lib/tk8.6/demos/arrow.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/bind.tcl usr/brimbelle/lib/tk8.6/demos/bind.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/bitmap.tcl usr/brimbelle/lib/tk8.6/demos/bitmap.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/browse usr/brimbelle/lib/tk8.6/demos/browse brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/button.tcl usr/brimbelle/lib/tk8.6/demos/button.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/check.tcl usr/brimbelle/lib/tk8.6/demos/check.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/clrpick.tcl usr/brimbelle/lib/tk8.6/demos/clrpick.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/colors.tcl usr/brimbelle/lib/tk8.6/demos/colors.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/combo.tcl usr/brimbelle/lib/tk8.6/demos/combo.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/cscroll.tcl usr/brimbelle/lib/tk8.6/demos/cscroll.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ctext.tcl usr/brimbelle/lib/tk8.6/demos/ctext.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/dialog1.tcl usr/brimbelle/lib/tk8.6/demos/dialog1.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/dialog2.tcl usr/brimbelle/lib/tk8.6/demos/dialog2.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/en.msg usr/brimbelle/lib/tk8.6/demos/en.msg brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/entry1.tcl usr/brimbelle/lib/tk8.6/demos/entry1.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/entry2.tcl usr/brimbelle/lib/tk8.6/demos/entry2.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/entry3.tcl usr/brimbelle/lib/tk8.6/demos/entry3.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/filebox.tcl usr/brimbelle/lib/tk8.6/demos/filebox.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/floor.tcl usr/brimbelle/lib/tk8.6/demos/floor.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/fontchoose.tcl usr/brimbelle/lib/tk8.6/demos/fontchoose.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/form.tcl usr/brimbelle/lib/tk8.6/demos/form.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/goldberg.tcl usr/brimbelle/lib/tk8.6/demos/goldberg.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/hello usr/brimbelle/lib/tk8.6/demos/hello brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/hscale.tcl usr/brimbelle/lib/tk8.6/demos/hscale.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/icon.tcl usr/brimbelle/lib/tk8.6/demos/icon.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/image1.tcl usr/brimbelle/lib/tk8.6/demos/image1.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/image2.tcl usr/brimbelle/lib/tk8.6/demos/image2.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/earth.gif usr/brimbelle/lib/tk8.6/demos/images/earth.gif brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/earthmenu.png usr/brimbelle/lib/tk8.6/demos/images/earthmenu.png brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/earthris.gif usr/brimbelle/lib/tk8.6/demos/images/earthris.gif brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/flagdown.xbm usr/brimbelle/lib/tk8.6/demos/images/flagdown.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/flagup.xbm usr/brimbelle/lib/tk8.6/demos/images/flagup.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/gray25.xbm usr/brimbelle/lib/tk8.6/demos/images/gray25.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/letters.xbm usr/brimbelle/lib/tk8.6/demos/images/letters.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/noletter.xbm usr/brimbelle/lib/tk8.6/demos/images/noletter.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/ouster.png usr/brimbelle/lib/tk8.6/demos/images/ouster.png brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/pattern.xbm usr/brimbelle/lib/tk8.6/demos/images/pattern.xbm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/tcllogo.gif usr/brimbelle/lib/tk8.6/demos/images/tcllogo.gif brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/images/teapot.ppm usr/brimbelle/lib/tk8.6/demos/images/teapot.ppm brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/items.tcl usr/brimbelle/lib/tk8.6/demos/items.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/ixset usr/brimbelle/lib/tk8.6/demos/ixset brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/knightstour.tcl usr/brimbelle/lib/tk8.6/demos/knightstour.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/label.tcl usr/brimbelle/lib/tk8.6/demos/label.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/labelframe.tcl usr/brimbelle/lib/tk8.6/demos/labelframe.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/license.terms usr/brimbelle/lib/tk8.6/demos/license.terms brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/mclist.tcl usr/brimbelle/lib/tk8.6/demos/mclist.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/menu.tcl usr/brimbelle/lib/tk8.6/demos/menu.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/menubu.tcl usr/brimbelle/lib/tk8.6/demos/menubu.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/msgbox.tcl usr/brimbelle/lib/tk8.6/demos/msgbox.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/nl.msg usr/brimbelle/lib/tk8.6/demos/nl.msg brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/paned1.tcl usr/brimbelle/lib/tk8.6/demos/paned1.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/paned2.tcl usr/brimbelle/lib/tk8.6/demos/paned2.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/pendulum.tcl usr/brimbelle/lib/tk8.6/demos/pendulum.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/plot.tcl usr/brimbelle/lib/tk8.6/demos/plot.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/puzzle.tcl usr/brimbelle/lib/tk8.6/demos/puzzle.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/radio.tcl usr/brimbelle/lib/tk8.6/demos/radio.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/rmt usr/brimbelle/lib/tk8.6/demos/rmt brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/rolodex usr/brimbelle/lib/tk8.6/demos/rolodex brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ruler.tcl usr/brimbelle/lib/tk8.6/demos/ruler.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/sayings.tcl usr/brimbelle/lib/tk8.6/demos/sayings.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/search.tcl usr/brimbelle/lib/tk8.6/demos/search.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/spin.tcl usr/brimbelle/lib/tk8.6/demos/spin.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/states.tcl usr/brimbelle/lib/tk8.6/demos/states.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/style.tcl usr/brimbelle/lib/tk8.6/demos/style.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/tclIndex usr/brimbelle/lib/tk8.6/demos/tclIndex brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/tcolor usr/brimbelle/lib/tk8.6/demos/tcolor brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/text.tcl usr/brimbelle/lib/tk8.6/demos/text.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/textpeer.tcl usr/brimbelle/lib/tk8.6/demos/textpeer.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/timer usr/brimbelle/lib/tk8.6/demos/timer brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/toolbar.tcl usr/brimbelle/lib/tk8.6/demos/toolbar.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/tree.tcl usr/brimbelle/lib/tk8.6/demos/tree.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkbut.tcl usr/brimbelle/lib/tk8.6/demos/ttkbut.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkmenu.tcl usr/brimbelle/lib/tk8.6/demos/ttkmenu.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttknote.tcl usr/brimbelle/lib/tk8.6/demos/ttknote.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkpane.tcl usr/brimbelle/lib/tk8.6/demos/ttkpane.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkprogress.tcl usr/brimbelle/lib/tk8.6/demos/ttkprogress.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkscale.tcl usr/brimbelle/lib/tk8.6/demos/ttkscale.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/ttkspin.tcl usr/brimbelle/lib/tk8.6/demos/ttkspin.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/twind.tcl usr/brimbelle/lib/tk8.6/demos/twind.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/unicodeout.tcl usr/brimbelle/lib/tk8.6/demos/unicodeout.tcl brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/demos/vscale.tcl usr/brimbelle/lib/tk8.6/demos/vscale.tcl brim_tk.sw.demos norqs
+f 0755 root sys usr/brimbelle/lib/tk8.6/demos/widget usr/brimbelle/lib/tk8.6/demos/widget brim_tk.sw.demos norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/dialog.tcl usr/brimbelle/lib/tk8.6/dialog.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/entry.tcl usr/brimbelle/lib/tk8.6/entry.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/focus.tcl usr/brimbelle/lib/tk8.6/focus.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/fontchooser.tcl usr/brimbelle/lib/tk8.6/fontchooser.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/iconlist.tcl usr/brimbelle/lib/tk8.6/iconlist.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/icons.tcl usr/brimbelle/lib/tk8.6/icons.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/README usr/brimbelle/lib/tk8.6/images/README brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/logo.eps usr/brimbelle/lib/tk8.6/images/logo.eps brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/logo100.gif usr/brimbelle/lib/tk8.6/images/logo100.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/logo64.gif usr/brimbelle/lib/tk8.6/images/logo64.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/logoLarge.gif usr/brimbelle/lib/tk8.6/images/logoLarge.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/logoMed.gif usr/brimbelle/lib/tk8.6/images/logoMed.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo.eps usr/brimbelle/lib/tk8.6/images/pwrdLogo.eps brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo100.gif usr/brimbelle/lib/tk8.6/images/pwrdLogo100.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo150.gif usr/brimbelle/lib/tk8.6/images/pwrdLogo150.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo175.gif usr/brimbelle/lib/tk8.6/images/pwrdLogo175.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo200.gif usr/brimbelle/lib/tk8.6/images/pwrdLogo200.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/pwrdLogo75.gif usr/brimbelle/lib/tk8.6/images/pwrdLogo75.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/images/tai-ku.gif usr/brimbelle/lib/tk8.6/images/tai-ku.gif brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/listbox.tcl usr/brimbelle/lib/tk8.6/listbox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/megawidget.tcl usr/brimbelle/lib/tk8.6/megawidget.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/menu.tcl usr/brimbelle/lib/tk8.6/menu.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/mkpsenc.tcl usr/brimbelle/lib/tk8.6/mkpsenc.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgbox.tcl usr/brimbelle/lib/tk8.6/msgbox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/cs.msg usr/brimbelle/lib/tk8.6/msgs/cs.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/da.msg usr/brimbelle/lib/tk8.6/msgs/da.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/de.msg usr/brimbelle/lib/tk8.6/msgs/de.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/el.msg usr/brimbelle/lib/tk8.6/msgs/el.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/en.msg usr/brimbelle/lib/tk8.6/msgs/en.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/en_gb.msg usr/brimbelle/lib/tk8.6/msgs/en_gb.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/eo.msg usr/brimbelle/lib/tk8.6/msgs/eo.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/es.msg usr/brimbelle/lib/tk8.6/msgs/es.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/fi.msg usr/brimbelle/lib/tk8.6/msgs/fi.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/fr.msg usr/brimbelle/lib/tk8.6/msgs/fr.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/hu.msg usr/brimbelle/lib/tk8.6/msgs/hu.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/it.msg usr/brimbelle/lib/tk8.6/msgs/it.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/nl.msg usr/brimbelle/lib/tk8.6/msgs/nl.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/pl.msg usr/brimbelle/lib/tk8.6/msgs/pl.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/pt.msg usr/brimbelle/lib/tk8.6/msgs/pt.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/ru.msg usr/brimbelle/lib/tk8.6/msgs/ru.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/sv.msg usr/brimbelle/lib/tk8.6/msgs/sv.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/msgs/zh_cn.msg usr/brimbelle/lib/tk8.6/msgs/zh_cn.msg brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/obsolete.tcl usr/brimbelle/lib/tk8.6/obsolete.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/optMenu.tcl usr/brimbelle/lib/tk8.6/optMenu.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/palette.tcl usr/brimbelle/lib/tk8.6/palette.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/panedwindow.tcl usr/brimbelle/lib/tk8.6/panedwindow.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/safetk.tcl usr/brimbelle/lib/tk8.6/safetk.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/scale.tcl usr/brimbelle/lib/tk8.6/scale.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/scrlbar.tcl usr/brimbelle/lib/tk8.6/scrlbar.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/spinbox.tcl usr/brimbelle/lib/tk8.6/spinbox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/tclIndex usr/brimbelle/lib/tk8.6/tclIndex brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/tearoff.tcl usr/brimbelle/lib/tk8.6/tearoff.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/text.tcl usr/brimbelle/lib/tk8.6/text.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/tk.tcl usr/brimbelle/lib/tk8.6/tk.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/tkAppInit.c usr/brimbelle/lib/tk8.6/tkAppInit.c brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/tkfbox.tcl usr/brimbelle/lib/tk8.6/tkfbox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/altTheme.tcl usr/brimbelle/lib/tk8.6/ttk/altTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/aquaTheme.tcl usr/brimbelle/lib/tk8.6/ttk/aquaTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/button.tcl usr/brimbelle/lib/tk8.6/ttk/button.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/clamTheme.tcl usr/brimbelle/lib/tk8.6/ttk/clamTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/classicTheme.tcl usr/brimbelle/lib/tk8.6/ttk/classicTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/combobox.tcl usr/brimbelle/lib/tk8.6/ttk/combobox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/cursors.tcl usr/brimbelle/lib/tk8.6/ttk/cursors.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/defaults.tcl usr/brimbelle/lib/tk8.6/ttk/defaults.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/entry.tcl usr/brimbelle/lib/tk8.6/ttk/entry.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/fonts.tcl usr/brimbelle/lib/tk8.6/ttk/fonts.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/menubutton.tcl usr/brimbelle/lib/tk8.6/ttk/menubutton.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/notebook.tcl usr/brimbelle/lib/tk8.6/ttk/notebook.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/panedwindow.tcl usr/brimbelle/lib/tk8.6/ttk/panedwindow.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/progress.tcl usr/brimbelle/lib/tk8.6/ttk/progress.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/scale.tcl usr/brimbelle/lib/tk8.6/ttk/scale.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/scrollbar.tcl usr/brimbelle/lib/tk8.6/ttk/scrollbar.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/sizegrip.tcl usr/brimbelle/lib/tk8.6/ttk/sizegrip.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/spinbox.tcl usr/brimbelle/lib/tk8.6/ttk/spinbox.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/treeview.tcl usr/brimbelle/lib/tk8.6/ttk/treeview.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/ttk.tcl usr/brimbelle/lib/tk8.6/ttk/ttk.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/utils.tcl usr/brimbelle/lib/tk8.6/ttk/utils.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/vistaTheme.tcl usr/brimbelle/lib/tk8.6/ttk/vistaTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/winTheme.tcl usr/brimbelle/lib/tk8.6/ttk/winTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/ttk/xpTheme.tcl usr/brimbelle/lib/tk8.6/ttk/xpTheme.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/unsupported.tcl usr/brimbelle/lib/tk8.6/unsupported.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib/tk8.6/xmfbox.tcl usr/brimbelle/lib/tk8.6/xmfbox.tcl brim_tk.sw.lib norqs
+f 0755 root sys usr/brimbelle/lib32/libtk8.6.so usr/brimbelle/lib32/libtk8.6.so brim_tk.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libtkstub8.6.a usr/brimbelle/lib32/libtkstub8.6.a brim_tk.sw.hdr nostrip norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/tk.pc usr/brimbelle/lib32/pkgconfig/tk.pc brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/tk8.6/pkgIndex.tcl usr/brimbelle/lib32/tk8.6/pkgIndex.tcl brim_tk.sw.lib norqs
+f 0644 root sys usr/brimbelle/lib32/tkConfig.sh usr/brimbelle/lib32/tkConfig.sh brim_tk.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_tk.txt usr/brimbelle/relnotes/brim_tk.txt brim_tk.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/wish.1 usr/brimbelle/share/man/man1/wish.1 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FindPhoto.3 usr/brimbelle/share/man/man3/FindPhoto.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FontId.3 usr/brimbelle/share/man/man3/FontId.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/MeasureChar.3 usr/brimbelle/share/man/man3/MeasureChar.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_3DBorderColor.3 usr/brimbelle/share/man/man3/Tk_3DBorderColor.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_3DBorderGC.3 usr/brimbelle/share/man/man3/Tk_3DBorderGC.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_3DHorizontalBevel.3 usr/brimbelle/share/man/man3/Tk_3DHorizontalBevel.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_3DVerticalBevel.3 usr/brimbelle/share/man/man3/Tk_3DVerticalBevel.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_AddOption.3 usr/brimbelle/share/man/man3/Tk_AddOption.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_Alloc3DBorderFromObj.3 usr/brimbelle/share/man/man3/Tk_Alloc3DBorderFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_AllocBitmapFromObj.3 usr/brimbelle/share/man/man3/Tk_AllocBitmapFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_AllocColorFromObj.3 usr/brimbelle/share/man/man3/Tk_AllocColorFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_AllocCursorFromObj.3 usr/brimbelle/share/man/man3/Tk_AllocCursorFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_AllocFontFromObj.3 usr/brimbelle/share/man/man3/Tk_AllocFontFromObj.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_AttachHWND.3 usr/brimbelle/share/man/man3/Tk_AttachHWND.3 brim_tk.man.manpages norqs symval(Tk_GetHWND.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Attributes.3 usr/brimbelle/share/man/man3/Tk_Attributes.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_BindEvent.3 usr/brimbelle/share/man/man3/Tk_BindEvent.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasDrawableCoords.3 usr/brimbelle/share/man/man3/Tk_CanvasDrawableCoords.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasEventuallyRedraw.3 usr/brimbelle/share/man/man3/Tk_CanvasEventuallyRedraw.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasGetCoord.3 usr/brimbelle/share/man/man3/Tk_CanvasGetCoord.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsBitmap.3 usr/brimbelle/share/man/man3/Tk_CanvasPsBitmap.3 brim_tk.man.manpages norqs symval(Tk_CanvasPsY.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsColor.3 usr/brimbelle/share/man/man3/Tk_CanvasPsColor.3 brim_tk.man.manpages norqs symval(Tk_CanvasPsY.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsFont.3 usr/brimbelle/share/man/man3/Tk_CanvasPsFont.3 brim_tk.man.manpages norqs symval(Tk_CanvasPsY.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsPath.3 usr/brimbelle/share/man/man3/Tk_CanvasPsPath.3 brim_tk.man.manpages norqs symval(Tk_CanvasPsY.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsStipple.3 usr/brimbelle/share/man/man3/Tk_CanvasPsStipple.3 brim_tk.man.manpages norqs symval(Tk_CanvasPsY.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CanvasPsY.3 usr/brimbelle/share/man/man3/Tk_CanvasPsY.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasSetStippleOrigin.3 usr/brimbelle/share/man/man3/Tk_CanvasSetStippleOrigin.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasTagsOption.3 usr/brimbelle/share/man/man3/Tk_CanvasTagsOption.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CanvasTextInfo.3 usr/brimbelle/share/man/man3/Tk_CanvasTextInfo.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CanvasTkwin.3 usr/brimbelle/share/man/man3/Tk_CanvasTkwin.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CanvasWindowCoords.3 usr/brimbelle/share/man/man3/Tk_CanvasWindowCoords.3 brim_tk.man.manpages norqs symval(Tk_CanvasTkwin.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ChangeWindowAttributes.3 usr/brimbelle/share/man/man3/Tk_ChangeWindowAttributes.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Changes.3 usr/brimbelle/share/man/man3/Tk_Changes.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CharBbox.3 usr/brimbelle/share/man/man3/Tk_CharBbox.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Class.3 usr/brimbelle/share/man/man3/Tk_Class.3 brim_tk.man.manpages norqs symval(Tk_SetClass.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ClearSelection.3 usr/brimbelle/share/man/man3/Tk_ClearSelection.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ClipboardAppend.3 usr/brimbelle/share/man/man3/Tk_ClipboardAppend.3 brim_tk.man.manpages norqs symval(Tk_ClipboardClear.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ClipboardClear.3 usr/brimbelle/share/man/man3/Tk_ClipboardClear.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CollapseMotionEvents.3 usr/brimbelle/share/man/man3/Tk_CollapseMotionEvents.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Colormap.3 usr/brimbelle/share/man/man3/Tk_Colormap.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ComputeTextLayout.3 usr/brimbelle/share/man/man3/Tk_ComputeTextLayout.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ConfigureInfo.3 usr/brimbelle/share/man/man3/Tk_ConfigureInfo.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWidget.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ConfigureValue.3 usr/brimbelle/share/man/man3/Tk_ConfigureValue.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWidget.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ConfigureWidget.3 usr/brimbelle/share/man/man3/Tk_ConfigureWidget.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ConfigureWindow.3 usr/brimbelle/share/man/man3/Tk_ConfigureWindow.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CoordsToWindow.3 usr/brimbelle/share/man/man3/Tk_CoordsToWindow.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CreateBinding.3 usr/brimbelle/share/man/man3/Tk_CreateBinding.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateBindingTable.3 usr/brimbelle/share/man/man3/Tk_CreateBindingTable.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateClientMessageHandler.3 usr/brimbelle/share/man/man3/Tk_CreateClientMessageHandler.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateErrorHandler.3 usr/brimbelle/share/man/man3/Tk_CreateErrorHandler.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateEventHandler.3 usr/brimbelle/share/man/man3/Tk_CreateEventHandler.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateGenericHandler.3 usr/brimbelle/share/man/man3/Tk_CreateGenericHandler.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateImageType.3 usr/brimbelle/share/man/man3/Tk_CreateImageType.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateItemType.3 usr/brimbelle/share/man/man3/Tk_CreateItemType.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateOptionTable.3 usr/brimbelle/share/man/man3/Tk_CreateOptionTable.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreatePhotoImageFormat.3 usr/brimbelle/share/man/man3/Tk_CreatePhotoImageFormat.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateSelHandler.3 usr/brimbelle/share/man/man3/Tk_CreateSelHandler.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_CreateWindow.3 usr/brimbelle/share/man/man3/Tk_CreateWindow.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_CreateWindowFromPath.3 usr/brimbelle/share/man/man3/Tk_CreateWindowFromPath.3 brim_tk.man.manpages norqs symval(Tk_CreateWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DefineBitmap.3 usr/brimbelle/share/man/man3/Tk_DefineBitmap.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DefineCursor.3 usr/brimbelle/share/man/man3/Tk_DefineCursor.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteAllBindings.3 usr/brimbelle/share/man/man3/Tk_DeleteAllBindings.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteBinding.3 usr/brimbelle/share/man/man3/Tk_DeleteBinding.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteBindingTable.3 usr/brimbelle/share/man/man3/Tk_DeleteBindingTable.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteClientMessageHandler.3 usr/brimbelle/share/man/man3/Tk_DeleteClientMessageHandler.3 brim_tk.man.manpages norqs symval(Tk_CreateClientMessageHandler.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteErrorHandler.3 usr/brimbelle/share/man/man3/Tk_DeleteErrorHandler.3 brim_tk.man.manpages norqs symval(Tk_CreateErrorHandler.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteEventHandler.3 usr/brimbelle/share/man/man3/Tk_DeleteEventHandler.3 brim_tk.man.manpages norqs symval(Tk_CreateEventHandler.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteGenericHandler.3 usr/brimbelle/share/man/man3/Tk_DeleteGenericHandler.3 brim_tk.man.manpages norqs symval(Tk_CreateGenericHandler.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_DeleteImage.3 usr/brimbelle/share/man/man3/Tk_DeleteImage.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteOptionTable.3 usr/brimbelle/share/man/man3/Tk_DeleteOptionTable.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DeleteSelHandler.3 usr/brimbelle/share/man/man3/Tk_DeleteSelHandler.3 brim_tk.man.manpages norqs symval(Tk_CreateSelHandler.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Depth.3 usr/brimbelle/share/man/man3/Tk_Depth.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DestroyWindow.3 usr/brimbelle/share/man/man3/Tk_DestroyWindow.3 brim_tk.man.manpages norqs symval(Tk_CreateWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Display.3 usr/brimbelle/share/man/man3/Tk_Display.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DisplayName.3 usr/brimbelle/share/man/man3/Tk_DisplayName.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DistanceToTextLayout.3 usr/brimbelle/share/man/man3/Tk_DistanceToTextLayout.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Draw3DPolygon.3 usr/brimbelle/share/man/man3/Tk_Draw3DPolygon.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Draw3DRectangle.3 usr/brimbelle/share/man/man3/Tk_Draw3DRectangle.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DrawChars.3 usr/brimbelle/share/man/man3/Tk_DrawChars.3 brim_tk.man.manpages norqs symval(MeasureChar.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_DrawFocusHighlight.3 usr/brimbelle/share/man/man3/Tk_DrawFocusHighlight.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_DrawTextLayout.3 usr/brimbelle/share/man/man3/Tk_DrawTextLayout.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Fill3DPolygon.3 usr/brimbelle/share/man/man3/Tk_Fill3DPolygon.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Fill3DRectangle.3 usr/brimbelle/share/man/man3/Tk_Fill3DRectangle.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FindPhoto.3 usr/brimbelle/share/man/man3/Tk_FindPhoto.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FontId.3 usr/brimbelle/share/man/man3/Tk_FontId.3 brim_tk.man.manpages norqs symval(FontId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Free3DBorder.3 usr/brimbelle/share/man/man3/Tk_Free3DBorder.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Free3DBorderFromObj.3 usr/brimbelle/share/man/man3/Tk_Free3DBorderFromObj.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeBitmap.3 usr/brimbelle/share/man/man3/Tk_FreeBitmap.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeBitmapFromObj.3 usr/brimbelle/share/man/man3/Tk_FreeBitmapFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeColor.3 usr/brimbelle/share/man/man3/Tk_FreeColor.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeColorFromObj.3 usr/brimbelle/share/man/man3/Tk_FreeColorFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeColormap.3 usr/brimbelle/share/man/man3/Tk_FreeColormap.3 brim_tk.man.manpages norqs symval(Tk_GetColormap.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeConfigOptions.3 usr/brimbelle/share/man/man3/Tk_FreeConfigOptions.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeCursor.3 usr/brimbelle/share/man/man3/Tk_FreeCursor.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeCursorFromObj.3 usr/brimbelle/share/man/man3/Tk_FreeCursorFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeFont.3 usr/brimbelle/share/man/man3/Tk_FreeFont.3 brim_tk.man.manpages norqs symval(Tk_AllocFontFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeFontFromObj.3 usr/brimbelle/share/man/man3/Tk_FreeFontFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocFontFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeGC.3 usr/brimbelle/share/man/man3/Tk_FreeGC.3 brim_tk.man.manpages norqs symval(Tk_GetGC.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeImage.3 usr/brimbelle/share/man/man3/Tk_FreeImage.3 brim_tk.man.manpages norqs symval(Tk_GetImage.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeOptions.3 usr/brimbelle/share/man/man3/Tk_FreeOptions.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWidget.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreePixmap.3 usr/brimbelle/share/man/man3/Tk_FreePixmap.3 brim_tk.man.manpages norqs symval(Tk_GetPixmap.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeSavedOptions.3 usr/brimbelle/share/man/man3/Tk_FreeSavedOptions.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_FreeTextLayout.3 usr/brimbelle/share/man/man3/Tk_FreeTextLayout.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_FreeXId.3 usr/brimbelle/share/man/man3/Tk_FreeXId.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GeometryRequest.3 usr/brimbelle/share/man/man3/Tk_GeometryRequest.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Get3DBorder.3 usr/brimbelle/share/man/man3/Tk_Get3DBorder.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Get3DBorderFromObj.3 usr/brimbelle/share/man/man3/Tk_Get3DBorderFromObj.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetAllBindings.3 usr/brimbelle/share/man/man3/Tk_GetAllBindings.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetAnchor.3 usr/brimbelle/share/man/man3/Tk_GetAnchor.3 brim_tk.man.manpages norqs symval(Tk_GetAnchorFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetAnchorFromObj.3 usr/brimbelle/share/man/man3/Tk_GetAnchorFromObj.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetAtomName.3 usr/brimbelle/share/man/man3/Tk_GetAtomName.3 brim_tk.man.manpages norqs symval(Tk_InternAtom.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetBinding.3 usr/brimbelle/share/man/man3/Tk_GetBinding.3 brim_tk.man.manpages norqs symval(Tk_CreateBindingTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetBitmap.3 usr/brimbelle/share/man/man3/Tk_GetBitmap.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetBitmapFromObj.3 usr/brimbelle/share/man/man3/Tk_GetBitmapFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetCapStyle.3 usr/brimbelle/share/man/man3/Tk_GetCapStyle.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetColor.3 usr/brimbelle/share/man/man3/Tk_GetColor.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetColorByValue.3 usr/brimbelle/share/man/man3/Tk_GetColorByValue.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetColorFromObj.3 usr/brimbelle/share/man/man3/Tk_GetColorFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetColormap.3 usr/brimbelle/share/man/man3/Tk_GetColormap.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetCursor.3 usr/brimbelle/share/man/man3/Tk_GetCursor.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetCursorFromData.3 usr/brimbelle/share/man/man3/Tk_GetCursorFromData.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetCursorFromObj.3 usr/brimbelle/share/man/man3/Tk_GetCursorFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetDash.3 usr/brimbelle/share/man/man3/Tk_GetDash.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetFont.3 usr/brimbelle/share/man/man3/Tk_GetFont.3 brim_tk.man.manpages norqs symval(Tk_AllocFontFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetFontFromObj.3 usr/brimbelle/share/man/man3/Tk_GetFontFromObj.3 brim_tk.man.manpages norqs symval(Tk_AllocFontFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetFontMetrics.3 usr/brimbelle/share/man/man3/Tk_GetFontMetrics.3 brim_tk.man.manpages norqs symval(FontId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetGC.3 usr/brimbelle/share/man/man3/Tk_GetGC.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetHINSTANCE.3 usr/brimbelle/share/man/man3/Tk_GetHINSTANCE.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetHWND.3 usr/brimbelle/share/man/man3/Tk_GetHWND.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetImage.3 usr/brimbelle/share/man/man3/Tk_GetImage.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetImageMasterData.3 usr/brimbelle/share/man/man3/Tk_GetImageMasterData.3 brim_tk.man.manpages norqs symval(Tk_CreateImageType.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetImageModelData.3 usr/brimbelle/share/man/man3/Tk_GetImageModelData.3 brim_tk.man.manpages norqs symval(Tk_CreateImageType.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetItemTypes.3 usr/brimbelle/share/man/man3/Tk_GetItemTypes.3 brim_tk.man.manpages norqs symval(Tk_CreateItemType.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetJoinStyle.3 usr/brimbelle/share/man/man3/Tk_GetJoinStyle.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetJustify.3 usr/brimbelle/share/man/man3/Tk_GetJustify.3 brim_tk.man.manpages norqs symval(Tk_GetJustifyFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetJustifyFromObj.3 usr/brimbelle/share/man/man3/Tk_GetJustifyFromObj.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetMMFromObj.3 usr/brimbelle/share/man/man3/Tk_GetMMFromObj.3 brim_tk.man.manpages norqs symval(Tk_GetPixelsFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetNumMainWindows.3 usr/brimbelle/share/man/man3/Tk_GetNumMainWindows.3 brim_tk.man.manpages norqs symval(Tk_MainWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetOption.3 usr/brimbelle/share/man/man3/Tk_GetOption.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetOptionInfo.3 usr/brimbelle/share/man/man3/Tk_GetOptionInfo.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetOptionValue.3 usr/brimbelle/share/man/man3/Tk_GetOptionValue.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetPixels.3 usr/brimbelle/share/man/man3/Tk_GetPixels.3 brim_tk.man.manpages norqs symval(Tk_GetPixelsFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetPixelsFromObj.3 usr/brimbelle/share/man/man3/Tk_GetPixelsFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetPixmap.3 usr/brimbelle/share/man/man3/Tk_GetPixmap.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetRelief.3 usr/brimbelle/share/man/man3/Tk_GetRelief.3 brim_tk.man.manpages norqs symval(Tk_GetReliefFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetReliefFromObj.3 usr/brimbelle/share/man/man3/Tk_GetReliefFromObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetRootCoords.3 usr/brimbelle/share/man/man3/Tk_GetRootCoords.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetScreenMM.3 usr/brimbelle/share/man/man3/Tk_GetScreenMM.3 brim_tk.man.manpages norqs symval(Tk_GetPixelsFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_GetScrollInfo.3 usr/brimbelle/share/man/man3/Tk_GetScrollInfo.3 brim_tk.man.manpages norqs symval(Tk_GetScrollInfoObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetScrollInfoObj.3 usr/brimbelle/share/man/man3/Tk_GetScrollInfoObj.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetSelection.3 usr/brimbelle/share/man/man3/Tk_GetSelection.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetUid.3 usr/brimbelle/share/man/man3/Tk_GetUid.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetUserInactiveTime.3 usr/brimbelle/share/man/man3/Tk_GetUserInactiveTime.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetVRootGeometry.3 usr/brimbelle/share/man/man3/Tk_GetVRootGeometry.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_GetVisual.3 usr/brimbelle/share/man/man3/Tk_GetVisual.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_Grab.3 usr/brimbelle/share/man/man3/Tk_Grab.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_HWNDToWindow.3 usr/brimbelle/share/man/man3/Tk_HWNDToWindow.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_HandleEvent.3 usr/brimbelle/share/man/man3/Tk_HandleEvent.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Height.3 usr/brimbelle/share/man/man3/Tk_Height.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_IdToWindow.3 usr/brimbelle/share/man/man3/Tk_IdToWindow.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ImageChanged.3 usr/brimbelle/share/man/man3/Tk_ImageChanged.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_Init.3 usr/brimbelle/share/man/man3/Tk_Init.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_InitConsoleChannels.3 usr/brimbelle/share/man/man3/Tk_InitConsoleChannels.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InitImageArgs.3 usr/brimbelle/share/man/man3/Tk_InitImageArgs.3 brim_tk.man.manpages norqs symval(Tk_CreateImageType.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InitOptions.3 usr/brimbelle/share/man/man3/Tk_InitOptions.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_InitStubs.3 usr/brimbelle/share/man/man3/Tk_InitStubs.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_InternAtom.3 usr/brimbelle/share/man/man3/Tk_InternAtom.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InternalBorderBottom.3 usr/brimbelle/share/man/man3/Tk_InternalBorderBottom.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InternalBorderLeft.3 usr/brimbelle/share/man/man3/Tk_InternalBorderLeft.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InternalBorderRight.3 usr/brimbelle/share/man/man3/Tk_InternalBorderRight.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_InternalBorderTop.3 usr/brimbelle/share/man/man3/Tk_InternalBorderTop.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Interp.3 usr/brimbelle/share/man/man3/Tk_Interp.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_IntersectTextLayout.3 usr/brimbelle/share/man/man3/Tk_IntersectTextLayout.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_IsContainer.3 usr/brimbelle/share/man/man3/Tk_IsContainer.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_IsEmbedded.3 usr/brimbelle/share/man/man3/Tk_IsEmbedded.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_IsMapped.3 usr/brimbelle/share/man/man3/Tk_IsMapped.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_IsTopLevel.3 usr/brimbelle/share/man/man3/Tk_IsTopLevel.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_Main.3 usr/brimbelle/share/man/man3/Tk_Main.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_MainLoop.3 usr/brimbelle/share/man/man3/Tk_MainLoop.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_MainWindow.3 usr/brimbelle/share/man/man3/Tk_MainWindow.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_MaintainGeometry.3 usr/brimbelle/share/man/man3/Tk_MaintainGeometry.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MakeWindowExist.3 usr/brimbelle/share/man/man3/Tk_MakeWindowExist.3 brim_tk.man.manpages norqs symval(Tk_CreateWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ManageGeometry.3 usr/brimbelle/share/man/man3/Tk_ManageGeometry.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_MapWindow.3 usr/brimbelle/share/man/man3/Tk_MapWindow.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MeasureChars.3 usr/brimbelle/share/man/man3/Tk_MeasureChars.3 brim_tk.man.manpages norqs symval(MeasureChar.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MinReqHeight.3 usr/brimbelle/share/man/man3/Tk_MinReqHeight.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MinReqWidth.3 usr/brimbelle/share/man/man3/Tk_MinReqWidth.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MoveResizeWindow.3 usr/brimbelle/share/man/man3/Tk_MoveResizeWindow.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_MoveToplevelWindow.3 usr/brimbelle/share/man/man3/Tk_MoveToplevelWindow.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_MoveWindow.3 usr/brimbelle/share/man/man3/Tk_MoveWindow.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_Name.3 usr/brimbelle/share/man/man3/Tk_Name.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOf3DBorder.3 usr/brimbelle/share/man/man3/Tk_NameOf3DBorder.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfAnchor.3 usr/brimbelle/share/man/man3/Tk_NameOfAnchor.3 brim_tk.man.manpages norqs symval(Tk_GetAnchorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfBitmap.3 usr/brimbelle/share/man/man3/Tk_NameOfBitmap.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfCapStyle.3 usr/brimbelle/share/man/man3/Tk_NameOfCapStyle.3 brim_tk.man.manpages norqs symval(Tk_GetCapStyle.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfColor.3 usr/brimbelle/share/man/man3/Tk_NameOfColor.3 brim_tk.man.manpages norqs symval(Tk_AllocColorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfCursor.3 usr/brimbelle/share/man/man3/Tk_NameOfCursor.3 brim_tk.man.manpages norqs symval(Tk_AllocCursorFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfFont.3 usr/brimbelle/share/man/man3/Tk_NameOfFont.3 brim_tk.man.manpages norqs symval(Tk_AllocFontFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_NameOfImage.3 usr/brimbelle/share/man/man3/Tk_NameOfImage.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfJoinStyle.3 usr/brimbelle/share/man/man3/Tk_NameOfJoinStyle.3 brim_tk.man.manpages norqs symval(Tk_GetJoinStyle.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfJustify.3 usr/brimbelle/share/man/man3/Tk_NameOfJustify.3 brim_tk.man.manpages norqs symval(Tk_GetJustifyFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameOfRelief.3 usr/brimbelle/share/man/man3/Tk_NameOfRelief.3 brim_tk.man.manpages norqs symval(Tk_GetReliefFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_NameToWindow.3 usr/brimbelle/share/man/man3/Tk_NameToWindow.3 brim_tk.man.manpages norqs symval(Tk_Name.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Offset.3 usr/brimbelle/share/man/man3/Tk_Offset.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_OwnSelection.3 usr/brimbelle/share/man/man3/Tk_OwnSelection.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Parent.3 usr/brimbelle/share/man/man3/Tk_Parent.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_ParseArgv.3 usr/brimbelle/share/man/man3/Tk_ParseArgv.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PathName.3 usr/brimbelle/share/man/man3/Tk_PathName.3 brim_tk.man.manpages norqs symval(Tk_Name.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoBlank.3 usr/brimbelle/share/man/man3/Tk_PhotoBlank.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoExpand.3 usr/brimbelle/share/man/man3/Tk_PhotoExpand.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoGetImage.3 usr/brimbelle/share/man/man3/Tk_PhotoGetImage.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoGetSize.3 usr/brimbelle/share/man/man3/Tk_PhotoGetSize.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoPutBlock.3 usr/brimbelle/share/man/man3/Tk_PhotoPutBlock.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoPutZoomedBlock.3 usr/brimbelle/share/man/man3/Tk_PhotoPutZoomedBlock.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PhotoSetSize.3 usr/brimbelle/share/man/man3/Tk_PhotoSetSize.3 brim_tk.man.manpages norqs symval(FindPhoto.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PointToChar.3 usr/brimbelle/share/man/man3/Tk_PointToChar.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PostscriptFontName.3 usr/brimbelle/share/man/man3/Tk_PostscriptFontName.3 brim_tk.man.manpages norqs symval(FontId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_PreserveColormap.3 usr/brimbelle/share/man/man3/Tk_PreserveColormap.3 brim_tk.man.manpages norqs symval(Tk_GetColormap.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_QueueWindowEvent.3 usr/brimbelle/share/man/man3/Tk_QueueWindowEvent.3 brim_tk.man.manpages norqs symval(Tk_CollapseMotionEvents.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_RedrawImage.3 usr/brimbelle/share/man/man3/Tk_RedrawImage.3 brim_tk.man.manpages norqs symval(Tk_GetImage.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ReqHeight.3 usr/brimbelle/share/man/man3/Tk_ReqHeight.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ReqWidth.3 usr/brimbelle/share/man/man3/Tk_ReqWidth.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ResetUserInactiveTime.3 usr/brimbelle/share/man/man3/Tk_ResetUserInactiveTime.3 brim_tk.man.manpages norqs symval(Tk_GetUserInactiveTime.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ResizeWindow.3 usr/brimbelle/share/man/man3/Tk_ResizeWindow.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_RestackWindow.3 usr/brimbelle/share/man/man3/Tk_RestackWindow.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_RestoreSavedOptions.3 usr/brimbelle/share/man/man3/Tk_RestoreSavedOptions.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_RestrictEvents.3 usr/brimbelle/share/man/man3/Tk_RestrictEvents.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SafeInit.3 usr/brimbelle/share/man/man3/Tk_SafeInit.3 brim_tk.man.manpages norqs symval(Tk_Init.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Screen.3 usr/brimbelle/share/man/man3/Tk_Screen.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_ScreenNumber.3 usr/brimbelle/share/man/man3/Tk_ScreenNumber.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetAppName.3 usr/brimbelle/share/man/man3/Tk_SetAppName.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetBackgroundFromBorder.3 usr/brimbelle/share/man/man3/Tk_SetBackgroundFromBorder.3 brim_tk.man.manpages norqs symval(Tk_Alloc3DBorderFromObj.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetCaretPos.3 usr/brimbelle/share/man/man3/Tk_SetCaretPos.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetClass.3 usr/brimbelle/share/man/man3/Tk_SetClass.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetClassProcs.3 usr/brimbelle/share/man/man3/Tk_SetClassProcs.3 brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetGrid.3 usr/brimbelle/share/man/man3/Tk_SetGrid.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetInternalBorder.3 usr/brimbelle/share/man/man3/Tk_SetInternalBorder.3 brim_tk.man.manpages norqs symval(Tk_GeometryRequest.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetInternalBorderEx.3 usr/brimbelle/share/man/man3/Tk_SetInternalBorderEx.3 brim_tk.man.manpages norqs symval(Tk_GeometryRequest.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetMinimumRequestSize.3 usr/brimbelle/share/man/man3/Tk_SetMinimumRequestSize.3 brim_tk.man.manpages norqs symval(Tk_GeometryRequest.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetOptions.3 usr/brimbelle/share/man/man3/Tk_SetOptions.3 brim_tk.man.manpages norqs symval(Tk_CreateOptionTable.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowBackground.3 usr/brimbelle/share/man/man3/Tk_SetWindowBackground.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowBackgroundPixmap.3 usr/brimbelle/share/man/man3/Tk_SetWindowBackgroundPixmap.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowBorder.3 usr/brimbelle/share/man/man3/Tk_SetWindowBorder.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowBorderPixmap.3 usr/brimbelle/share/man/man3/Tk_SetWindowBorderPixmap.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowBorderWidth.3 usr/brimbelle/share/man/man3/Tk_SetWindowBorderWidth.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SetWindowColormap.3 usr/brimbelle/share/man/man3/Tk_SetWindowColormap.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_SetWindowVisual.3 usr/brimbelle/share/man/man3/Tk_SetWindowVisual.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SizeOfBitmap.3 usr/brimbelle/share/man/man3/Tk_SizeOfBitmap.3 brim_tk.man.manpages norqs symval(Tk_AllocBitmapFromObj.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_SizeOfImage.3 usr/brimbelle/share/man/man3/Tk_SizeOfImage.3 brim_tk.man.manpages norqs symval(Tk_GetImage.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_StrictMotif.3 usr/brimbelle/share/man/man3/Tk_StrictMotif.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_TextLayoutToPostscript.3 usr/brimbelle/share/man/man3/Tk_TextLayoutToPostscript.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_TextWidth.3 usr/brimbelle/share/man/man3/Tk_TextWidth.3 brim_tk.man.manpages norqs symval(MeasureChar.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Uid.3 usr/brimbelle/share/man/man3/Tk_Uid.3 brim_tk.man.manpages norqs symval(Tk_GetUid.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UndefineCursor.3 usr/brimbelle/share/man/man3/Tk_UndefineCursor.3 brim_tk.man.manpages norqs symval(Tk_ConfigureWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UnderlineChars.3 usr/brimbelle/share/man/man3/Tk_UnderlineChars.3 brim_tk.man.manpages norqs symval(MeasureChar.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UnderlineTextLayout.3 usr/brimbelle/share/man/man3/Tk_UnderlineTextLayout.3 brim_tk.man.manpages norqs symval(Tk_ComputeTextLayout.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Ungrab.3 usr/brimbelle/share/man/man3/Tk_Ungrab.3 brim_tk.man.manpages norqs symval(Tk_Grab.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UnmaintainGeometry.3 usr/brimbelle/share/man/man3/Tk_UnmaintainGeometry.3 brim_tk.man.manpages norqs symval(Tk_MaintainGeometry.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UnmapWindow.3 usr/brimbelle/share/man/man3/Tk_UnmapWindow.3 brim_tk.man.manpages norqs symval(Tk_MapWindow.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_UnsetGrid.3 usr/brimbelle/share/man/man3/Tk_UnsetGrid.3 brim_tk.man.manpages norqs symval(Tk_SetGrid.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Visual.3 usr/brimbelle/share/man/man3/Tk_Visual.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Width.3 usr/brimbelle/share/man/man3/Tk_Width.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Tk_WindowId.3 usr/brimbelle/share/man/man3/Tk_WindowId.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_X.3 usr/brimbelle/share/man/man3/Tk_X.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Tk_Y.3 usr/brimbelle/share/man/man3/Tk_Y.3 brim_tk.man.manpages norqs symval(Tk_WindowId.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_AddPadding.3 usr/brimbelle/share/man/man3/Ttk_AddPadding.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_BoxContains.3 usr/brimbelle/share/man/man3/Ttk_BoxContains.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Ttk_CreateTheme.3 usr/brimbelle/share/man/man3/Ttk_CreateTheme.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_ExpandBox.3 usr/brimbelle/share/man/man3/Ttk_ExpandBox.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetBorderFromObj.3 usr/brimbelle/share/man/man3/Ttk_GetBorderFromObj.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetCurrentTheme.3 usr/brimbelle/share/man/man3/Ttk_GetCurrentTheme.3 brim_tk.man.manpages norqs symval(Ttk_CreateTheme.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetDefaultTheme.3 usr/brimbelle/share/man/man3/Ttk_GetDefaultTheme.3 brim_tk.man.manpages norqs symval(Ttk_CreateTheme.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetPaddingFromObj.3 usr/brimbelle/share/man/man3/Ttk_GetPaddingFromObj.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetStickyFromObj.3 usr/brimbelle/share/man/man3/Ttk_GetStickyFromObj.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_GetTheme.3 usr/brimbelle/share/man/man3/Ttk_GetTheme.3 brim_tk.man.manpages norqs symval(Ttk_CreateTheme.3)
+f 0644 root sys usr/brimbelle/share/man/man3/Ttk_MakeBox.3 usr/brimbelle/share/man/man3/Ttk_MakeBox.3 brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_MakePadding.3 usr/brimbelle/share/man/man3/Ttk_MakePadding.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_PackBox.3 usr/brimbelle/share/man/man3/Ttk_PackBox.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_PadBox.3 usr/brimbelle/share/man/man3/Ttk_PadBox.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_PlaceBox.3 usr/brimbelle/share/man/man3/Ttk_PlaceBox.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_RelievePadding.3 usr/brimbelle/share/man/man3/Ttk_RelievePadding.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_StickBox.3 usr/brimbelle/share/man/man3/Ttk_StickBox.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+l 0755 root sys usr/brimbelle/share/man/man3/Ttk_UniformPadding.3 usr/brimbelle/share/man/man3/Ttk_UniformPadding.3 brim_tk.man.manpages norqs symval(Ttk_MakeBox.3)
+f 0644 root sys usr/brimbelle/share/man/mann/bell.n usr/brimbelle/share/man/mann/bell.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/bind.n usr/brimbelle/share/man/mann/bind.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/bindtags.n usr/brimbelle/share/man/mann/bindtags.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/bitmap.n usr/brimbelle/share/man/mann/bitmap.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/busy.n usr/brimbelle/share/man/mann/busy.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/button.n usr/brimbelle/share/man/mann/button.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/canvas.n usr/brimbelle/share/man/mann/canvas.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/checkbutton.n usr/brimbelle/share/man/mann/checkbutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/clipboard.n usr/brimbelle/share/man/mann/clipboard.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/colors.n usr/brimbelle/share/man/mann/colors.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/console.n usr/brimbelle/share/man/mann/console.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/cursors.n usr/brimbelle/share/man/mann/cursors.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/destroy.n usr/brimbelle/share/man/mann/destroy.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/entry.n usr/brimbelle/share/man/mann/entry.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/event.n usr/brimbelle/share/man/mann/event.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/focus.n usr/brimbelle/share/man/mann/focus.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/font.n usr/brimbelle/share/man/mann/font.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/fontchooser.n usr/brimbelle/share/man/mann/fontchooser.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/frame.n usr/brimbelle/share/man/mann/frame.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/geometry.n usr/brimbelle/share/man/mann/geometry.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/grab.n usr/brimbelle/share/man/mann/grab.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/grid.n usr/brimbelle/share/man/mann/grid.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/image.n usr/brimbelle/share/man/mann/image.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/keysyms.n usr/brimbelle/share/man/mann/keysyms.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/label.n usr/brimbelle/share/man/mann/label.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/labelframe.n usr/brimbelle/share/man/mann/labelframe.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/listbox.n usr/brimbelle/share/man/mann/listbox.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/lower.n usr/brimbelle/share/man/mann/lower.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/menu.n usr/brimbelle/share/man/mann/menu.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/menubutton.n usr/brimbelle/share/man/mann/menubutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/message.n usr/brimbelle/share/man/mann/message.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/option.n usr/brimbelle/share/man/mann/option.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/options.n usr/brimbelle/share/man/mann/options.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/pack.n usr/brimbelle/share/man/mann/pack.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/pack_old.n usr/brimbelle/share/man/mann/pack_old.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/panedwindow.n usr/brimbelle/share/man/mann/panedwindow.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/photo.n usr/brimbelle/share/man/mann/photo.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/place.n usr/brimbelle/share/man/mann/place.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/radiobutton.n usr/brimbelle/share/man/mann/radiobutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/raise.n usr/brimbelle/share/man/mann/raise.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/safe_loadTk.n usr/brimbelle/share/man/mann/safe_loadTk.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/scale.n usr/brimbelle/share/man/mann/scale.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/scrollbar.n usr/brimbelle/share/man/mann/scrollbar.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/selection.n usr/brimbelle/share/man/mann/selection.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/send.n usr/brimbelle/share/man/mann/send.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/spinbox.n usr/brimbelle/share/man/mann/spinbox.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/text.n usr/brimbelle/share/man/mann/text.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk.n usr/brimbelle/share/man/mann/tk.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_bindForTraversal.n usr/brimbelle/share/man/mann/tk_bindForTraversal.n brim_tk.man.manpages norqs symval(tk_menuBar.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_bisque.n usr/brimbelle/share/man/mann/tk_bisque.n brim_tk.man.manpages norqs symval(tk_setPalette.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_chooseColor.n usr/brimbelle/share/man/mann/tk_chooseColor.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk_chooseDirectory.n usr/brimbelle/share/man/mann/tk_chooseDirectory.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk_dialog.n usr/brimbelle/share/man/mann/tk_dialog.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_focusFollowsMouse.n usr/brimbelle/share/man/mann/tk_focusFollowsMouse.n brim_tk.man.manpages norqs symval(tk_focusNext.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_focusNext.n usr/brimbelle/share/man/mann/tk_focusNext.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_focusPrev.n usr/brimbelle/share/man/mann/tk_focusPrev.n brim_tk.man.manpages norqs symval(tk_focusNext.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_getOpenFile.n usr/brimbelle/share/man/mann/tk_getOpenFile.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_getSaveFile.n usr/brimbelle/share/man/mann/tk_getSaveFile.n brim_tk.man.manpages norqs symval(tk_getOpenFile.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_library.n usr/brimbelle/share/man/mann/tk_library.n brim_tk.man.manpages norqs symval(geometry.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_mac.n usr/brimbelle/share/man/mann/tk_mac.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk_menuBar.n usr/brimbelle/share/man/mann/tk_menuBar.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_menuSetFocus.n usr/brimbelle/share/man/mann/tk_menuSetFocus.n brim_tk.man.manpages norqs symval(menu.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_messageBox.n usr/brimbelle/share/man/mann/tk_messageBox.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk_optionMenu.n usr/brimbelle/share/man/mann/tk_optionMenu.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_patchLevel.n usr/brimbelle/share/man/mann/tk_patchLevel.n brim_tk.man.manpages norqs symval(geometry.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tk_popup.n usr/brimbelle/share/man/mann/tk_popup.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tk_setPalette.n usr/brimbelle/share/man/mann/tk_setPalette.n brim_tk.man.manpages norqs
+l 0755 root sys usr/brimbelle/share/man/mann/tk_strictMotif.n usr/brimbelle/share/man/mann/tk_strictMotif.n brim_tk.man.manpages norqs symval(geometry.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_textCopy.n usr/brimbelle/share/man/mann/tk_textCopy.n brim_tk.man.manpages norqs symval(text.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_textCut.n usr/brimbelle/share/man/mann/tk_textCut.n brim_tk.man.manpages norqs symval(text.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_textPaste.n usr/brimbelle/share/man/mann/tk_textPaste.n brim_tk.man.manpages norqs symval(text.n)
+l 0755 root sys usr/brimbelle/share/man/mann/tk_version.n usr/brimbelle/share/man/mann/tk_version.n brim_tk.man.manpages norqs symval(geometry.n)
+f 0644 root sys usr/brimbelle/share/man/mann/tkerror.n usr/brimbelle/share/man/mann/tkerror.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/tkwait.n usr/brimbelle/share/man/mann/tkwait.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/toplevel.n usr/brimbelle/share/man/mann/toplevel.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_button.n usr/brimbelle/share/man/mann/ttk_button.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_checkbutton.n usr/brimbelle/share/man/mann/ttk_checkbutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_combobox.n usr/brimbelle/share/man/mann/ttk_combobox.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_entry.n usr/brimbelle/share/man/mann/ttk_entry.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_frame.n usr/brimbelle/share/man/mann/ttk_frame.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_image.n usr/brimbelle/share/man/mann/ttk_image.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_intro.n usr/brimbelle/share/man/mann/ttk_intro.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_label.n usr/brimbelle/share/man/mann/ttk_label.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_labelframe.n usr/brimbelle/share/man/mann/ttk_labelframe.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_menubutton.n usr/brimbelle/share/man/mann/ttk_menubutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_notebook.n usr/brimbelle/share/man/mann/ttk_notebook.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_panedwindow.n usr/brimbelle/share/man/mann/ttk_panedwindow.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_progressbar.n usr/brimbelle/share/man/mann/ttk_progressbar.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_radiobutton.n usr/brimbelle/share/man/mann/ttk_radiobutton.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_scale.n usr/brimbelle/share/man/mann/ttk_scale.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_scrollbar.n usr/brimbelle/share/man/mann/ttk_scrollbar.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_separator.n usr/brimbelle/share/man/mann/ttk_separator.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_sizegrip.n usr/brimbelle/share/man/mann/ttk_sizegrip.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_spinbox.n usr/brimbelle/share/man/mann/ttk_spinbox.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_style.n usr/brimbelle/share/man/mann/ttk_style.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_treeview.n usr/brimbelle/share/man/mann/ttk_treeview.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_vsapi.n usr/brimbelle/share/man/mann/ttk_vsapi.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/ttk_widget.n usr/brimbelle/share/man/mann/ttk_widget.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/winfo.n usr/brimbelle/share/man/mann/winfo.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/mann/wm.n usr/brimbelle/share/man/mann/wm.n brim_tk.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_tk/tk-8.6.18-irix.patch usr/brimbelle/src/brim_tk/tk-8.6.18-irix.patch brim_tk.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_tk/tk8.6.18-src.tar.gz usr/brimbelle/src/brim_tk/tk8.6.18-src.tar.gz brim_tk.opt.src norqs
