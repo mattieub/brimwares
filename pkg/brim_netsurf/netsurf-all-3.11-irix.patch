@@ -109,7 +109,21 @@
      }
  
      return 0;
-@@ -500,6 +544,7 @@
+@@ -457,6 +501,13 @@
+     if ((nsfb->bpp != 32) && (nsfb->bpp != 16) && (nsfb->bpp != 8))
+         return -1;
+ 
++    /* SDL2 (sous sdl12-compat) coupe l'economiseur d'ecran et la mise en
++       veille du moniteur tant qu'une fenetre est ouverte (XResetScreenSaver
++       toutes les 30 s), sauf si SDL_VIDEO_ALLOW_SCREENSAVER vaut 1 : NetSurf
++       est un programme de bureau, pas un jeu ni un lecteur video. */
++    if (getenv("SDL_VIDEO_ALLOW_SCREENSAVER") == NULL)
++        putenv("SDL_VIDEO_ALLOW_SCREENSAVER=1");
++
+     /* initialise SDL library */
+     if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_VIDEO) < 0 ) {
+         fprintf(stderr, "Unable to init SDL: %s\n", SDL_GetError());
+@@ -500,6 +551,7 @@
      }
  
      nsfb->surface_priv = sdl_screen;
@@ -117,7 +131,7 @@
  
      if (nsfb->bpp == 8) {
          nsfb_palette_new(&nsfb->palette, nsfb->width);
-@@ -570,10 +615,32 @@
+@@ -570,10 +622,32 @@
  
      event->type = NSFB_EVENT_NONE;
  

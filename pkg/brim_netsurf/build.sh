@@ -154,15 +154,18 @@ if egrep '^GET / \| Mozilla/5\.0 \(IRIX64\) NetSurf/3\.11$' $W/srv.log > /dev/nu
 fi
 
 # the icon of the IRIX desktop (netsurf.ftr, netsurf.fti, made by Mattieu)
-# and its link in the Icon Catalog (Applications page), relative as the
-# others there (the link takes its type from its own name: glob("NetSurf"))
+# and its links in the Icon Catalog (Applications and WebTools pages),
+# relative as the others there (a link takes its type from its own name:
+# glob("NetSurf"))
 mkdir -p $S/usr/lib/filetype/install/iconlib
 cp $K/netsurf.ftr $S/usr/lib/filetype/install/netsurf.ftr
 cp $K/netsurf.fti $S/usr/lib/filetype/install/iconlib/netsurf.fti
 chmod 644 $S/usr/lib/filetype/install/netsurf.ftr $S/usr/lib/filetype/install/iconlib/netsurf.fti
-mkdir -p $S/usr/lib/desktop/iconcatalog/pages/C/Applications
-ln -s ../../../../../../brimbelle/bin/netsurf-fb \
-	$S/usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf
+for p in Applications WebTools; do
+	mkdir -p $S/usr/lib/desktop/iconcatalog/pages/C/$p
+	ln -s ../../../../../../brimbelle/bin/netsurf-fb \
+		$S/usr/lib/desktop/iconcatalog/pages/C/$p/NetSurf
+done
 # the rule compiled as /usr/lib/filetype would, with the icons it includes
 T=$W/ftr
 mkdir -p $T/install/iconlib $T/iconlib

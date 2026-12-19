@@ -1,4 +1,4 @@
-# tardist 3.11-1
+# tardist 3.11-2
 product brim_netsurf
     id "NetSurf 3.11 web browser (framebuffer frontend, SDL)"
     image sw
@@ -16,7 +16,7 @@ product brim_netsurf
                 brim_libpng.sw.lib 2026121702 maxint
                 brim_libressl.sw.lib 2026121611 maxint
                 brim_sdl12compat.sw.lib 2026121819 maxint
-                brim_sdl2.sw.lib 2026121819 maxint
+                brim_sdl2.sw.lib 2026121820 maxint
                 brim_zlib.sw.lib 2026121610 maxint
             )
             exp brim_netsurf.sw.eoe

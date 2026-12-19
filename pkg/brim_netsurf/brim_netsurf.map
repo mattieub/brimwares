@@ -7,7 +7,7 @@
 # the Applications page of the Icon Catalog
 ^usr/lib/filetype/install/netsurf\.ftr$	brim_netsurf.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
 ^usr/lib/filetype/install/iconlib/netsurf\.fti$	brim_netsurf.sw.desktop	norqs
-^usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf$	brim_netsurf.sw.desktop
+^usr/lib/desktop/iconcatalog/pages/C/(Applications|WebTools)/NetSurf$	brim_netsurf.sw.desktop
 ^usr/brimbelle/share/man/	brim_netsurf.man.manpages	norqs
 ^usr/brimbelle/relnotes/	brim_netsurf.opt.relnotes	norqs
 ^usr/brimbelle/src/brim_netsurf/.*\.patch$	brim_netsurf.opt.patches	norqs

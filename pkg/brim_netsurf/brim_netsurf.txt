@@ -7,7 +7,7 @@ brim_netsurf
 SOURCE/VERSION:
 ---------------
 
-netsurf-all-3.11 / 1 (NetSurf 3.11 with its libraries and buildsystem)
+netsurf-all-3.11 / 2 (NetSurf 3.11 with its libraries and buildsystem)
 https://download.netsurf-browser.org/netsurf/releases/source-full/
     netsurf-all-3.11.tar.gz
 SHA-256 4dea880ff3c2f698bfd62c982b259340f9abcd7f67e6c8eb2b32c61f71644b7b
@@ -29,7 +29,8 @@ INSTALLATION:
   /usr/brimbelle/share/netsurf/          (brim_netsurf.sw.eoe)
   /usr/lib/filetype/install/netsurf.ftr,
   /usr/lib/filetype/install/iconlib/netsurf.fti,
-  /usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/NetSurf,
+  /usr/lib/desktop/iconcatalog/pages/C/WebTools/NetSurf
                                          (brim_netsurf.sw.desktop)
   /usr/brimbelle/share/man/man1/netsurf-fb.1
                                          (brim_netsurf.man.manpages)
@@ -40,8 +41,8 @@ framebuffer frontend drawn in an SDL 1.2 window
 (brim_sdl12compat) under X. The libraries of NetSurf (libcss, libdom,
 libhubbub, libnsfb, libsvgtiny...) are linked into netsurf-fb.
 
-From a winterm, or the NetSurf icon of the Applications page of the
-Icon Catalog:
+From a winterm, or the NetSurf icon of the Applications or WebTools
+page of the Icon Catalog:
 
   netsurf-fb [-f sdl] [-w WIDTH] [-h HEIGHT] [-b BPP] [URL]
 
@@ -66,8 +67,8 @@ last one chosen, else ~/Downloads if it exists, else $HOME, else /tmp.
 Stop cancels the downloads in progress.
 
 The icon: the file type rule (netsurf.ftr) and its badge (netsurf.fti,
-the globe of the NetSurf logo) of Mattieu, and a link to netsurf-fb in
-the Applications page of the Icon Catalog; opening it runs
+the globe of the NetSurf logo) of Mattieu, and links to netsurf-fb in
+the Applications and WebTools pages of the Icon Catalog; opening one runs
 netsurf-fb -f sdl. The installation compiles the desktop database again
 (make -u in /usr/lib/filetype, an exitop of netsurf.ftr); the desktop
 shows the new icon after "/usr/lib/desktop/telldesktop quit", or a new
@@ -124,6 +125,11 @@ additions for brimbelle:
         NSFB_BE_BYTE_ORDER; libnsfb sdl.c: the real format of the
         surface read again after SDL_SetVideoMode (red and blue swapped
         after a resize).
+      libnsfb sdl.c: SDL_VIDEO_ALLOW_SCREENSAVER=1 before SDL_Init (unless
+        set): SDL2, under sdl12-compat, kept the screen saver and the
+        power saving of the monitor off while NetSurf ran (it resets
+        the idle time of the X server every 30 s), as for a game or a
+        video player.
     The framebuffer frontend:
       the default surface is any surface, not the RAM one (upstream
         bug: no window, 100% CPU, without -f sdl); the window title is
@@ -221,6 +227,9 @@ brim_sdl2 2.32.8-3, on pages of the same local server:
   smoothly (with brim_sdl12compat 1.2.78-1, every update of the
   window took 125 ms, 22 ms with 1.2.78-2: see its release notes);
   scrolling, resizing the window and uncovering it redraw it right.
+- 3.11-2, checked by Mattieu: with NetSurf open, the screen saver and
+  the power saving of the monitor start after their delay; the icon
+  is in the WebTools page of the Icon Catalog.
 
 
 KNOWN DEPENDENCIES:
@@ -228,8 +237,9 @@ KNOWN DEPENDENCIES:
 
 brim_curl, brim_libressl, brim_zlib, brim_libiconv, brim_expat,
 brim_libpng, brim_libjpeg and brim_sdl12compat 1.2.78-2 (with brim_sdl2
-2.32.8-3, for the dead keys and the euro sign), and X11 of IRIX. No
-Nekoware nor freeware package is needed to install or run it.
+2.32.8-4, for the dead keys, the euro sign and the window titles), and
+X11 of IRIX. No Nekoware nor freeware package is needed to install or
+run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -257,3 +267,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 3.11 / 1     Mattieu (brimbelle)
+3.11 / 2     Mattieu (brimbelle)
