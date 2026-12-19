@@ -1,0 +1,15 @@
+# brim_gawk: file -> subsystem (first match wins)
+# header for writing extensions
+^usr/brimbelle/include/	brim_gawk.sw.hdr	norqs
+# gawk, awk and gawk-5.4.2 (links), gawkbug, grcat and pwcat, the
+# extensions (dynamically loaded) and the awk library
+^usr/brimbelle/bin/	brim_gawk.sw.eoe
+^usr/brimbelle/libexec/awk/	brim_gawk.sw.eoe
+^usr/brimbelle/lib32/gawk/	brim_gawk.sw.eoe
+^usr/brimbelle/share/awk/	brim_gawk.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_gawk.man.manpages	norqs
+^usr/brimbelle/share/info/	brim_gawk.man.info	norqs
+^usr/brimbelle/relnotes/	brim_gawk.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gawk/.*\.patch$	brim_gawk.opt.patches	norqs
+^usr/brimbelle/src/	brim_gawk.opt.src	norqs
+^usr/brimbelle/dist/	brim_gawk.opt.dist	norqs

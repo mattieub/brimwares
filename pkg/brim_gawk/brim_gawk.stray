@@ -1,0 +1,6 @@
+# brim_gawk: files that name /usr/local without depending on it (see mkdist.sh)
+# gawkbug looks for an editor in /usr/local/bin among others
+^usr/brimbelle/bin/gawkbug$
+# the manual shows the upstream defaults (AWKPATH...); the tag table of an
+# info file holds byte offsets, which an edit would shift
+^usr/brimbelle/share/info/gawk\.info$

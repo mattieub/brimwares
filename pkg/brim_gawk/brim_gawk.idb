@@ -1,0 +1,81 @@
+l 0755 root sys usr/brimbelle/bin/awk usr/brimbelle/bin/awk brim_gawk.sw.eoe symval(gawk)
+f 0755 root sys usr/brimbelle/bin/gawk usr/brimbelle/bin/gawk brim_gawk.sw.eoe
+l 0755 root sys usr/brimbelle/bin/gawk-5.4.2 usr/brimbelle/bin/gawk-5.4.2 brim_gawk.sw.eoe symval(gawk)
+f 0755 root sys usr/brimbelle/bin/gawkbug usr/brimbelle/bin/gawkbug brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_gawk.build.sh usr/brimbelle/dist/brim_gawk.build.sh brim_gawk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gawk.idb usr/brimbelle/dist/brim_gawk.idb brim_gawk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gawk.map usr/brimbelle/dist/brim_gawk.map brim_gawk.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gawk.spec usr/brimbelle/dist/brim_gawk.spec brim_gawk.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/gawkapi.h usr/brimbelle/include/gawkapi.h brim_gawk.sw.hdr norqs
+f 0755 root sys usr/brimbelle/lib32/gawk/filefuncs.so usr/brimbelle/lib32/gawk/filefuncs.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/fnmatch.so usr/brimbelle/lib32/gawk/fnmatch.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/fork.so usr/brimbelle/lib32/gawk/fork.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/inplace.so usr/brimbelle/lib32/gawk/inplace.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/intdiv.so usr/brimbelle/lib32/gawk/intdiv.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/ordchr.so usr/brimbelle/lib32/gawk/ordchr.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/readdir.so usr/brimbelle/lib32/gawk/readdir.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/readfile.so usr/brimbelle/lib32/gawk/readfile.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/revoutput.so usr/brimbelle/lib32/gawk/revoutput.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/revtwoway.so usr/brimbelle/lib32/gawk/revtwoway.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/rwarray.so usr/brimbelle/lib32/gawk/rwarray.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/lib32/gawk/time.so usr/brimbelle/lib32/gawk/time.so brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/awk/grcat usr/brimbelle/libexec/awk/grcat brim_gawk.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/awk/pwcat usr/brimbelle/libexec/awk/pwcat brim_gawk.sw.eoe
+f 0644 root sys usr/brimbelle/relnotes/brim_gawk.txt usr/brimbelle/relnotes/brim_gawk.txt brim_gawk.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/awk/assert.awk usr/brimbelle/share/awk/assert.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/bits2str.awk usr/brimbelle/share/awk/bits2str.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/cliff_rand.awk usr/brimbelle/share/awk/cliff_rand.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/ctime.awk usr/brimbelle/share/awk/ctime.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/ftrans.awk usr/brimbelle/share/awk/ftrans.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/gensub2.awk usr/brimbelle/share/awk/gensub2.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/getopt.awk usr/brimbelle/share/awk/getopt.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/gettime.awk usr/brimbelle/share/awk/gettime.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/group.awk usr/brimbelle/share/awk/group.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/have_mpfr.awk usr/brimbelle/share/awk/have_mpfr.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/inplace.awk usr/brimbelle/share/awk/inplace.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/intdiv0.awk usr/brimbelle/share/awk/intdiv0.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/isnumeric.awk usr/brimbelle/share/awk/isnumeric.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/join.awk usr/brimbelle/share/awk/join.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/libintl.awk usr/brimbelle/share/awk/libintl.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/noassign.awk usr/brimbelle/share/awk/noassign.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/ns_passwd.awk usr/brimbelle/share/awk/ns_passwd.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/ord.awk usr/brimbelle/share/awk/ord.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/passwd.awk usr/brimbelle/share/awk/passwd.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/processarray.awk usr/brimbelle/share/awk/processarray.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/quicksort.awk usr/brimbelle/share/awk/quicksort.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/readable.awk usr/brimbelle/share/awk/readable.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/readfile.awk usr/brimbelle/share/awk/readfile.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/rewind.awk usr/brimbelle/share/awk/rewind.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/round.awk usr/brimbelle/share/awk/round.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/shellquote.awk usr/brimbelle/share/awk/shellquote.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/strtonum.awk usr/brimbelle/share/awk/strtonum.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/tocsv.awk usr/brimbelle/share/awk/tocsv.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/walkarray.awk usr/brimbelle/share/awk/walkarray.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/awk/zerofile.awk usr/brimbelle/share/awk/zerofile.awk brim_gawk.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/info/gawk.info usr/brimbelle/share/info/gawk.info brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_api-figure1.png usr/brimbelle/share/info/gawk_api-figure1.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_api-figure2.png usr/brimbelle/share/info/gawk_api-figure2.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_api-figure3.png usr/brimbelle/share/info/gawk_api-figure3.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_array-elements.png usr/brimbelle/share/info/gawk_array-elements.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_general-program.png usr/brimbelle/share/info/gawk_general-program.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_process-flow.png usr/brimbelle/share/info/gawk_process-flow.png brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawk_statist.jpg usr/brimbelle/share/info/gawk_statist.jpg brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawkinet.info usr/brimbelle/share/info/gawkinet.info brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawknotes.info usr/brimbelle/share/info/gawknotes.info brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/info/gawkworkflow.info usr/brimbelle/share/info/gawkworkflow.info brim_gawk.man.info norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gawk.1 usr/brimbelle/share/man/man1/gawk.1 brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gawkbug.1 usr/brimbelle/share/man/man1/gawkbug.1 brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/filefuncs.3am usr/brimbelle/share/man/man3/filefuncs.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/fnmatch.3am usr/brimbelle/share/man/man3/fnmatch.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/fork.3am usr/brimbelle/share/man/man3/fork.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/inplace.3am usr/brimbelle/share/man/man3/inplace.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/intdiv.3am usr/brimbelle/share/man/man3/intdiv.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ordchr.3am usr/brimbelle/share/man/man3/ordchr.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/readdir.3am usr/brimbelle/share/man/man3/readdir.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/readfile.3am usr/brimbelle/share/man/man3/readfile.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/revoutput.3am usr/brimbelle/share/man/man3/revoutput.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/revtwoway.3am usr/brimbelle/share/man/man3/revtwoway.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/rwarray.3am usr/brimbelle/share/man/man3/rwarray.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/time.3am usr/brimbelle/share/man/man3/time.3am brim_gawk.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_gawk/gawk-5.4.2-irix.patch usr/brimbelle/src/brim_gawk/gawk-5.4.2-irix.patch brim_gawk.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_gawk/gawk-5.4.2.tar.xz usr/brimbelle/src/brim_gawk/gawk-5.4.2.tar.xz brim_gawk.opt.src norqs

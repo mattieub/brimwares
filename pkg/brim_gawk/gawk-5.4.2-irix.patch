@@ -1,0 +1,354 @@
+--- a/awk.h
++++ b/awk.h
+@@ -58,6 +58,34 @@
+ #endif
+ 
+ #include <stdarg.h>
++
++#if defined(__sgi) && (! defined(_XOPEN_SOURCE) || _XOPEN_SOURCE < 500)
++/*
++ * IRIX: snprintf() and vsnprintf() predate C99. When the output does not
++ * fit, they return the size of the buffer minus one, not the length of
++ * the whole output, so the buffers of printf.c never grow (printf "%d"
++ * of 2^63 gave 10 digits). libc has the C99 ones under these names, which
++ * <stdio.h> chooses with _XOPEN_SOURCE=500.
++ */
++extern int _xpg5_snprintf(char *, size_t, const char *, ...);
++extern int _xpg5_vsnprintf(char *, size_t, const char *, va_list);
++#undef snprintf
++#undef vsnprintf
++#define snprintf _xpg5_snprintf
++#define vsnprintf _xpg5_vsnprintf
++#endif
++
++/*
++ * NEGATE_NUM --- -x, sign of a NaN included. On MIPS IV (IRIX) neg.d is
++ * an arithmetic operation: for a NaN it gives the default NaN, whose sign
++ * is clear, so "-nan" read as +nan. copysign() only sets the sign bit.
++ */
++#if defined(__sgi)
++#define NEGATE_NUM(x)	(isnan(x) ? copysign((x), signbit(x) ? 1.0 : -1.0) : -(x))
++#else
++#define NEGATE_NUM(x)	(-(x))
++#endif
++
+ #include <signal.h>
+ #include <time.h>
+ #if defined(HAVE_GETTIMEOFDAY)
+@@ -183,6 +211,12 @@
+ extern time_t timegm(struct tm *tm);
+ #endif
+ 
++#if ! defined(HAVE_SETENV) && ! defined(__MINGW32__)
++/* IRIX has neither: missing_d/setenv.c */
++extern int setenv(const char *name, const char *value, int overwrite);
++extern int unsetenv(const char *name);
++#endif
++
+ #if defined(__MINGW32__)
+ #include "nonposix.h"
+ #endif /* defined(__MINGW32__) */
+--- a/builtin.c
++++ b/builtin.c
+@@ -3477,13 +3477,13 @@
+ {
+ 	printf("MB_CUR_MAX = %u\n", (int) MB_CUR_MAX);
+ 	printf("gawk_mb_cur_max = %u\n", (int) gawk_mb_cur_max);
+-	printf("sizeof(int) = %zu\n", sizeof(int));
+-	printf("sizeof(long) = %zu\n", sizeof(long));
++	printf("sizeof(int) = %lu\n", sizeof(int));
++	printf("sizeof(long) = %lu\n", sizeof(long));
+ #ifdef HAVE_LONG_LONG_INT
+-	printf("sizeof(long long) = %zu\n", sizeof(long long));
++	printf("sizeof(long long) = %lu\n", sizeof(long long));
+ #endif
+-	printf("sizeof(void *) = %zu\n", sizeof(void *));
+-	printf("sizeof(NODE) = %zu\n", sizeof(NODE));
++	printf("sizeof(void *) = %lu\n", sizeof(void *));
++	printf("sizeof(NODE) = %lu\n", sizeof(NODE));
+ 	printf("\n");
+ 	fflush(stdout);
+ 
+@@ -3493,61 +3493,61 @@
+ 
+ 	NODE n;
+ 
+-	fprintf(fp, "%zu\tarray_base\t%zu\n", offsetof(NODE, array_base), sizeof(n.array_base));
+-	fprintf(fp, "%zu\tarray_capacity\t%zu\n", offsetof(NODE, array_capacity), sizeof(n.array_capacity));
+-	fprintf(fp, "%zu\tarray_funcs\t%zu\n", offsetof(NODE, array_funcs), sizeof(n.array_funcs));
+-	fprintf(fp, "%zu\tarray_size\t%zu\n", offsetof(NODE, array_size), sizeof(n.array_size));
+-	fprintf(fp, "%zu\tbuckets\t%zu\n", offsetof(NODE, buckets), sizeof(n.buckets));
+-	fprintf(fp, "%zu\tcode_ptr\t%zu\n", offsetof(NODE, code_ptr), sizeof(n.code_ptr));
+-	fprintf(fp, "%zu\tcomment_type\t%zu\n", offsetof(NODE, comment_type), sizeof(n.comment_type));
+-	fprintf(fp, "%zu\tcur_idx\t%zu\n", offsetof(NODE, cur_idx), sizeof(n.cur_idx));
+-	fprintf(fp, "%zu\tdup_ent\t%zu\n", offsetof(NODE, dup_ent), sizeof(n.dup_ent));
+-	fprintf(fp, "%zu\telemnew_parent\t%zu\n", offsetof(NODE, elemnew_parent), sizeof(n.elemnew_parent));
+-	fprintf(fp, "%zu\telemnew_vname\t%zu\n", offsetof(NODE, elemnew_vname), sizeof(n.elemnew_vname));
+-	fprintf(fp, "%zu\tflags\t%zu\n", offsetof(NODE, flags), sizeof(n.flags));
+-	fprintf(fp, "%zu\tfor_array\t%zu\n", offsetof(NODE, for_array), sizeof(n.for_array));
+-	fprintf(fp, "%zu\tfor_list\t%zu\n", offsetof(NODE, for_list), sizeof(n.for_list));
+-	fprintf(fp, "%zu\tfor_list_size\t%zu\n", offsetof(NODE, for_list_size), sizeof(n.for_list_size));
+-	fprintf(fp, "%zu\tfparms\t%zu\n", offsetof(NODE, fparms), sizeof(n.fparms));
+-	fprintf(fp, "%zu\tfunc_node\t%zu\n", offsetof(NODE, func_node), sizeof(n.func_node));
+-	fprintf(fp, "%zu\tlnode\t%zu\n", offsetof(NODE, lnode), sizeof(n.lnode));
++	fprintf(fp, "%lu\tarray_base\t%lu\n", offsetof(NODE, array_base), sizeof(n.array_base));
++	fprintf(fp, "%lu\tarray_capacity\t%lu\n", offsetof(NODE, array_capacity), sizeof(n.array_capacity));
++	fprintf(fp, "%lu\tarray_funcs\t%lu\n", offsetof(NODE, array_funcs), sizeof(n.array_funcs));
++	fprintf(fp, "%lu\tarray_size\t%lu\n", offsetof(NODE, array_size), sizeof(n.array_size));
++	fprintf(fp, "%lu\tbuckets\t%lu\n", offsetof(NODE, buckets), sizeof(n.buckets));
++	fprintf(fp, "%lu\tcode_ptr\t%lu\n", offsetof(NODE, code_ptr), sizeof(n.code_ptr));
++	fprintf(fp, "%lu\tcomment_type\t%lu\n", offsetof(NODE, comment_type), sizeof(n.comment_type));
++	fprintf(fp, "%lu\tcur_idx\t%lu\n", offsetof(NODE, cur_idx), sizeof(n.cur_idx));
++	fprintf(fp, "%lu\tdup_ent\t%lu\n", offsetof(NODE, dup_ent), sizeof(n.dup_ent));
++	fprintf(fp, "%lu\telemnew_parent\t%lu\n", offsetof(NODE, elemnew_parent), sizeof(n.elemnew_parent));
++	fprintf(fp, "%lu\telemnew_vname\t%lu\n", offsetof(NODE, elemnew_vname), sizeof(n.elemnew_vname));
++	fprintf(fp, "%lu\tflags\t%lu\n", offsetof(NODE, flags), sizeof(n.flags));
++	fprintf(fp, "%lu\tfor_array\t%lu\n", offsetof(NODE, for_array), sizeof(n.for_array));
++	fprintf(fp, "%lu\tfor_list\t%lu\n", offsetof(NODE, for_list), sizeof(n.for_list));
++	fprintf(fp, "%lu\tfor_list_size\t%lu\n", offsetof(NODE, for_list_size), sizeof(n.for_list_size));
++	fprintf(fp, "%lu\tfparms\t%lu\n", offsetof(NODE, fparms), sizeof(n.fparms));
++	fprintf(fp, "%lu\tfunc_node\t%lu\n", offsetof(NODE, func_node), sizeof(n.func_node));
++	fprintf(fp, "%lu\tlnode\t%lu\n", offsetof(NODE, lnode), sizeof(n.lnode));
+ #ifdef HAVE_MPFR
+-	fprintf(fp, "%zu\tmpg_i\t%zu\n", offsetof(NODE, mpg_i), sizeof(n.mpg_i));
+-	fprintf(fp, "%zu\tmpg_numbr\t%zu\n", offsetof(NODE, mpg_numbr), sizeof(n.mpg_numbr));
++	fprintf(fp, "%lu\tmpg_i\t%lu\n", offsetof(NODE, mpg_i), sizeof(n.mpg_i));
++	fprintf(fp, "%lu\tmpg_numbr\t%lu\n", offsetof(NODE, mpg_numbr), sizeof(n.mpg_numbr));
+ #endif
+-	fprintf(fp, "%zu\tnodes\t%zu\n", offsetof(NODE, nodes), sizeof(n.nodes));
+-	fprintf(fp, "%zu\tnumbr\t%zu\n", offsetof(NODE, numbr), sizeof(n.numbr));
+-	fprintf(fp, "%zu\torig_array\t%zu\n", offsetof(NODE, orig_array), sizeof(n.orig_array));
+-	fprintf(fp, "%zu\tparam\t%zu\n", offsetof(NODE, param), sizeof(n.param));
+-	fprintf(fp, "%zu\tparam_cnt\t%zu\n", offsetof(NODE, param_cnt), sizeof(n.param_cnt));
+-	fprintf(fp, "%zu\tparent_array\t%zu\n", offsetof(NODE, parent_array), sizeof(n.parent_array));
+-	fprintf(fp, "%zu\tprev_array\t%zu\n", offsetof(NODE, prev_array), sizeof(n.prev_array));
+-	fprintf(fp, "%zu\tprev_frame_size\t%zu\n", offsetof(NODE, prev_frame_size), sizeof(n.prev_frame_size));
+-	fprintf(fp, "%zu\tre_cnt\t%zu\n", offsetof(NODE, re_cnt), sizeof(n.re_cnt));
+-	fprintf(fp, "%zu\tre_exp\t%zu\n", offsetof(NODE, re_exp), sizeof(n.re_exp));
+-	fprintf(fp, "%zu\tre_flags\t%zu\n", offsetof(NODE, re_flags), sizeof(n.re_flags));
+-	fprintf(fp, "%zu\tre_reg\t%zu\n", offsetof(NODE, re_reg), sizeof(n.re_reg));
+-	fprintf(fp, "%zu\tre_text\t%zu\n", offsetof(NODE, re_text), sizeof(n.re_text));
+-	fprintf(fp, "%zu\treti\t%zu\n", offsetof(NODE, reti), sizeof(n.reti));
+-	fprintf(fp, "%zu\trnode\t%zu\n", offsetof(NODE, rnode), sizeof(n.rnode));
+-	fprintf(fp, "%zu\tstack\t%zu\n", offsetof(NODE, stack), sizeof(n.stack));
+-	fprintf(fp, "%zu\tstfmt\t%zu\n", offsetof(NODE, stfmt), sizeof(n.stfmt));
+-	fprintf(fp, "%zu\tstlen\t%zu\n", offsetof(NODE, stlen), sizeof(n.stlen));
+-	fprintf(fp, "%zu\tstptr\t%zu\n", offsetof(NODE, stptr), sizeof(n.stptr));
++	fprintf(fp, "%lu\tnodes\t%lu\n", offsetof(NODE, nodes), sizeof(n.nodes));
++	fprintf(fp, "%lu\tnumbr\t%lu\n", offsetof(NODE, numbr), sizeof(n.numbr));
++	fprintf(fp, "%lu\torig_array\t%lu\n", offsetof(NODE, orig_array), sizeof(n.orig_array));
++	fprintf(fp, "%lu\tparam\t%lu\n", offsetof(NODE, param), sizeof(n.param));
++	fprintf(fp, "%lu\tparam_cnt\t%lu\n", offsetof(NODE, param_cnt), sizeof(n.param_cnt));
++	fprintf(fp, "%lu\tparent_array\t%lu\n", offsetof(NODE, parent_array), sizeof(n.parent_array));
++	fprintf(fp, "%lu\tprev_array\t%lu\n", offsetof(NODE, prev_array), sizeof(n.prev_array));
++	fprintf(fp, "%lu\tprev_frame_size\t%lu\n", offsetof(NODE, prev_frame_size), sizeof(n.prev_frame_size));
++	fprintf(fp, "%lu\tre_cnt\t%lu\n", offsetof(NODE, re_cnt), sizeof(n.re_cnt));
++	fprintf(fp, "%lu\tre_exp\t%lu\n", offsetof(NODE, re_exp), sizeof(n.re_exp));
++	fprintf(fp, "%lu\tre_flags\t%lu\n", offsetof(NODE, re_flags), sizeof(n.re_flags));
++	fprintf(fp, "%lu\tre_reg\t%lu\n", offsetof(NODE, re_reg), sizeof(n.re_reg));
++	fprintf(fp, "%lu\tre_text\t%lu\n", offsetof(NODE, re_text), sizeof(n.re_text));
++	fprintf(fp, "%lu\treti\t%lu\n", offsetof(NODE, reti), sizeof(n.reti));
++	fprintf(fp, "%lu\trnode\t%lu\n", offsetof(NODE, rnode), sizeof(n.rnode));
++	fprintf(fp, "%lu\tstack\t%lu\n", offsetof(NODE, stack), sizeof(n.stack));
++	fprintf(fp, "%lu\tstfmt\t%lu\n", offsetof(NODE, stfmt), sizeof(n.stfmt));
++	fprintf(fp, "%lu\tstlen\t%lu\n", offsetof(NODE, stlen), sizeof(n.stlen));
++	fprintf(fp, "%lu\tstptr\t%lu\n", offsetof(NODE, stptr), sizeof(n.stptr));
+ #ifdef HAVE_MPFR
+-	fprintf(fp, "%zu\tstrndmode\t%zu\n", offsetof(NODE, strndmode), sizeof(n.strndmode));
++	fprintf(fp, "%lu\tstrndmode\t%lu\n", offsetof(NODE, strndmode), sizeof(n.strndmode));
+ #endif
+-	fprintf(fp, "%zu\ttable_size\t%zu\n", offsetof(NODE, table_size), sizeof(n.table_size));
+-	fprintf(fp, "%zu\ttype\t%zu\n", offsetof(NODE, type), sizeof(n.type));
+-	fprintf(fp, "%zu\ttyped_re\t%zu\n", offsetof(NODE, typed_re), sizeof(n.typed_re));
+-	fprintf(fp, "%zu\tvalref\t%zu\n", offsetof(NODE, valref), sizeof(n.valref));
+-	fprintf(fp, "%zu\tvar_assign\t%zu\n", offsetof(NODE, var_assign), sizeof(n.var_assign));
+-	fprintf(fp, "%zu\tvar_update\t%zu\n", offsetof(NODE, var_update), sizeof(n.var_update));
+-	fprintf(fp, "%zu\tvar_value\t%zu\n", offsetof(NODE, var_value), sizeof(n.var_value));
+-	fprintf(fp, "%zu\tvname\t%zu\n", offsetof(NODE, vname), sizeof(n.vname));
+-	fprintf(fp, "%zu\twstlen\t%zu\n", offsetof(NODE, wstlen), sizeof(n.wstlen));
+-	fprintf(fp, "%zu\twstptr\t%zu\n", offsetof(NODE, wstptr), sizeof(n.wstptr));
+-	fprintf(fp, "%zu\txarray\t%zu\n", offsetof(NODE, xarray), sizeof(n.xarray));
++	fprintf(fp, "%lu\ttable_size\t%lu\n", offsetof(NODE, table_size), sizeof(n.table_size));
++	fprintf(fp, "%lu\ttype\t%lu\n", offsetof(NODE, type), sizeof(n.type));
++	fprintf(fp, "%lu\ttyped_re\t%lu\n", offsetof(NODE, typed_re), sizeof(n.typed_re));
++	fprintf(fp, "%lu\tvalref\t%lu\n", offsetof(NODE, valref), sizeof(n.valref));
++	fprintf(fp, "%lu\tvar_assign\t%lu\n", offsetof(NODE, var_assign), sizeof(n.var_assign));
++	fprintf(fp, "%lu\tvar_update\t%lu\n", offsetof(NODE, var_update), sizeof(n.var_update));
++	fprintf(fp, "%lu\tvar_value\t%lu\n", offsetof(NODE, var_value), sizeof(n.var_value));
++	fprintf(fp, "%lu\tvname\t%lu\n", offsetof(NODE, vname), sizeof(n.vname));
++	fprintf(fp, "%lu\twstlen\t%lu\n", offsetof(NODE, wstlen), sizeof(n.wstlen));
++	fprintf(fp, "%lu\twstptr\t%lu\n", offsetof(NODE, wstptr), sizeof(n.wstptr));
++	fprintf(fp, "%lu\txarray\t%lu\n", offsetof(NODE, xarray), sizeof(n.xarray));
+ 
+ 	pclose(fp);
+ 
+--- a/interpret.h
++++ b/interpret.h
+@@ -754,7 +754,7 @@
+ 
+ 		case Op_unary_minus:
+ 			t1 = force_number(TOP());
+-			r = make_number(-t1->numbr);
++			r = make_number(NEGATE_NUM(t1->numbr));
+ 			DEREF(t1);
+ 			REPLACE(r);
+ 			break;
+--- a/io.c
++++ b/io.c
+@@ -2040,11 +2040,14 @@
+ 	int slave;
+ 	int save_errno;
+ 
+-#if defined _AIX || defined __hpux
++#if defined _AIX || defined __hpux || defined __sgi
+ 	/*
+ 	 * We specifically open the slave only in the child. This allows
+ 	 * AIX and HP0UX to work.  The open is specifically without O_NOCTTY
+ 	 * in order to make the slave become the controlling terminal.
++	 * IRIX too: it has no TIOCSCTTY, and a pty opened before setsid()
++	 * does not become the controlling terminal (/dev/tty failed in
++	 * the command).
+ 	 */
+ 
+ 	switch (*pid = fork()) {
+--- a/node.c
++++ b/node.c
+@@ -171,7 +171,7 @@
+ 
+ goodnum:
+ 	if (isnan(n->numbr) && *cp == '-' && signbit(n->numbr) == 0)
+-		n->numbr = -(n->numbr);
++		n->numbr = NEGATE_NUM(n->numbr);
+ 
+ 	if ((n->flags & USER_INPUT) != 0) {
+ 		/* leave USER_INPUT enabled to indicate that this is a strnum */
+@@ -1129,7 +1129,7 @@
+ 
+ 		v = ((val[1] == 'i' || val[1] == 'I') ? inf : nan);
+ 		if (val[0] == '-')
+-			v = -v;
++			v = NEGATE_NUM(v);
+ 	}
+ 
+ 	return v;
+--- a/replace.c
++++ b/replace.c
+@@ -48,6 +48,10 @@
+ #include "missing_d/timegm.c"
+ #endif /* HAVE_TIMEGM */
+ 
++#if ! defined(HAVE_SETENV) && ! defined(__MINGW32__)
++#include "missing_d/setenv.c"
++#endif /* HAVE_SETENV */
++
+ #if defined(HAVE_SOCKETS) && ! defined(HAVE_GETADDRINFO)
+ #include "missing_d/getaddrinfo.c"
+ #endif
+--- a/support/charset.c
++++ b/support/charset.c
+@@ -9531,12 +9531,12 @@
+ 		fprintf(fp, "finalized = %s\n", boolval[!! set->finalized]);
+ 		fprintf(fp, "is_utf8 = %s\n", boolval[!! set->is_utf8]);
+ 		fprintf(fp, "locale_is_8bit = %d\n", set->locale_is_8bit);
+-		fprintf(fp, "nchars_inuse = %zu\n", set->nchars_inuse);
+-		fprintf(fp, "nelems = %zu\n", set->nelems);
+-		fprintf(fp, "nelems8bit = %zu\n", set->nelems8bit);
++		fprintf(fp, "nchars_inuse = %lu\n", set->nchars_inuse);
++		fprintf(fp, "nelems = %lu\n", set->nelems);
++		fprintf(fp, "nelems8bit = %lu\n", set->nelems8bit);
+ 		
+ 		for (size_t i = 0; i < set->nelems; i++) {
+-			fprintf(fp, "%3zd. RANGE: start = L'%lc' (%d), end = L'%lc' (%d)\n",
++			fprintf(fp, "%3ld. RANGE: start = L'%lc' (%d), end = L'%lc' (%d)\n",
+ 				i, items[i].start, items[i].start, items[i].end, items[i].end);
+ 		}
+ 	}
+--- a/support/dfa.c
++++ b/support/dfa.c
+@@ -32,6 +32,13 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <limits.h>
++#if defined __sgi
++/* IRIX <limits.h> sets RE_DUP_MAX to 255, the POSIX minimum, after
++   "dfa.h" included "regex.h", which sets the 0x7fff of the regex
++   matcher: a{300} was "invalid contents of {}".  */
++# undef RE_DUP_MAX
++# define RE_DUP_MAX (0x7fff)
++#endif
+ #include <string.h>
+ #include <wchar.h>
+ 
+--- a/support/minrx.c
++++ b/support/minrx.c
+@@ -64,6 +64,11 @@
+ #endif /* ! HAVE_GETTEXT_H */
+ #define N_(msgid) msgid
+ 
++#if defined __sgi
++/* IRIX <limits.h> sets RE_DUP_MAX to 255, the POSIX minimum: a{300}
++   was "invalid contents of {}". Use the 32767 of the other systems. */
++#undef RE_DUP_MAX
++#endif
+ #ifndef RE_DUP_MAX
+ #define RE_DUP_MAX 32767
+ #endif
+--- /dev/null
++++ b/missing_d/setenv.c
+@@ -0,0 +1,56 @@
++/*
++ * setenv.c --- setenv() and unsetenv() for systems that have only
++ * putenv() (IRIX 6.5; brimbelle). Included by replace.c, which
++ * includes awk.h (stdlib.h, string.h, errno.h) first.
++ *
++ * Placed in the public domain.
++ */
++
++extern char **environ;
++
++/* setenv --- set name to value; keep an existing value unless overwrite */
++
++int
++setenv(const char *name, const char *value, int overwrite)
++{
++	char *s;
++	size_t n;
++
++	if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
++		errno = EINVAL;
++		return -1;
++	}
++	if (! overwrite && getenv(name) != NULL)
++		return 0;
++	n = strlen(name) + strlen(value) + 2;
++	if ((s = malloc(n)) == NULL)
++		return -1;
++	strcpy(s, name);
++	strcat(s, "=");
++	strcat(s, value);
++	/* putenv() keeps s in the environment: it is never freed */
++	return putenv(s);
++}
++
++/* unsetenv --- remove every entry for name from the environment */
++
++int
++unsetenv(const char *name)
++{
++	char **ep, **dp;
++	size_t len;
++
++	if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
++		errno = EINVAL;
++		return -1;
++	}
++	len = strlen(name);
++	for (ep = environ; ep != NULL && *ep != NULL; ) {
++		if (strncmp(*ep, name, len) == 0 && (*ep)[len] == '=') {
++			for (dp = ep; (dp[0] = dp[1]) != NULL; dp++)
++				continue;
++		} else
++			ep++;
++	}
++	return 0;
++}

@@ -1,0 +1,195 @@
+PACKAGE NAME:
+-------------
+
+brim_gawk
+
+
+SOURCE/VERSION:
+---------------
+
+gawk-5.4.2 / 1
+https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz
+SHA-256 b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/gawk                (brim_gawk.sw.eoe)
+  /usr/brimbelle/bin/awk, gawk-5.4.2     (links to gawk)
+  /usr/brimbelle/bin/gawkbug
+  /usr/brimbelle/libexec/awk/grcat, pwcat
+  /usr/brimbelle/lib32/gawk/*.so         (12 extensions)
+  /usr/brimbelle/share/awk/*.awk         (awk library)
+  /usr/brimbelle/include/gawkapi.h       (brim_gawk.sw.hdr)
+  /usr/brimbelle/share/man/man1/gawk.1 ...  (brim_gawk.man.manpages)
+  /usr/brimbelle/share/info/gawk.info ...   (brim_gawk.man.info)
+
+awk is a link to gawk, as GNU installs it: with /usr/brimbelle/bin
+before /usr/bin in PATH, scripts that run awk get gawk instead of the
+IRIX awk (nawk). gawk runs POSIX awk programs; gawk --posix turns off
+the GNU extensions. /usr/bin/awk stays the IRIX awk.
+
+The extensions (filefuncs, fnmatch, fork, inplace, intdiv, ordchr,
+readdir, readfile, revoutput, revtwoway, rwarray, time; see their pages
+in man3, filefuncs.3am...) are loaded with @load "name" or gawk -l name,
+from AWKLIBPATH, by default /usr/brimbelle/lib32/gawk. @include and -f
+look in AWKPATH, by default .:/usr/brimbelle/share/awk (getopt.awk,
+join.awk...). gawk -i inplace edits files in place. gawkapi.h
+(brim_gawk.sw.hdr, not installed by default) is for writing extensions.
+
+The manuals (brim_gawk.man.info, not installed by default) are GNU info
+files: brimbelle has no info reader, but they are text and read with
+less, for example less /usr/brimbelle/share/info/gawk.info.
+
+gawk works in single-byte locales (C, en_US, fr...): IRIX has no UTF-8
+locale, and a character is a byte.
+
+Not in this build: arbitrary precision (-M: gawk says MPFR/GMP support
+is not compiled in; brimbelle has no MPFR), line editing in the
+debugger (gawk -D works, without readline), messages in other languages
+than English (no gettext), persistent memory (pm-gawk; configure leaves
+it out on IRIX: pm-gawk.1 and pm-gawk.info are not installed).
+
+The etc/profile.d/gawk.sh and gawk.csh that gawk installs, which only
+define shell functions to change AWKPATH and AWKLIBPATH, are not
+installed: gawk needs no setting.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gawk.build.sh (brim_gawk.opt.dist).
+Patch in /usr/brimbelle/src/brim_gawk (brim_gawk.opt.patches):
+gawk-5.4.2-irix.patch.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  CC=c99
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS=-I/usr/brimbelle/include
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --disable-nls --without-readline --without-mpfr
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+gawk links with libm and libc only. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle program (the build script checks
+it with tools/errnocheck.sh). gawk-5.4.2 is made a symbolic link to
+gawk (the Makefile makes a hard link: inst would ship two copies).
+The build script makes gawk.1 give the default AWKPATH and AWKLIBPATH
+of this build, and ns_passwd.awk of the awk library run pwcat from
+/usr/brimbelle/libexec/awk: gawk writes that path in passwd.awk and
+group.awk, not in ns_passwd.awk, which named /usr/local/libexec/awk.
+
+The patch:
+
+  - awk.h: the IRIX snprintf and vsnprintf predate C99: when the output
+    does not fit, they return the size of the buffer minus one, not the
+    length of the whole output, so the buffers of printf.c never grew:
+    printf "%d" of 2^63 gave 10 digits (9223372036) and printf "%.0f" of
+    10^10 9 digits. Under __sgi, awk.h makes snprintf and vsnprintf the
+    C99 ones of IRIX libc, _xpg5_snprintf and _xpg5_vsnprintf, which
+    <stdio.h> chooses only with _XOPEN_SOURCE=500.
+  - awk.h, interpret.h, node.c: on MIPS IV, neg.d is an arithmetic
+    operation, and for a NaN it gives the default NaN, whose sign bit is
+    clear: "-nan"+0 and -x of a NaN were +nan. A new NEGATE_NUM sets the
+    sign with copysign() for a NaN, under __sgi.
+  - awk.h, replace.c, missing_d/setenv.c (new): IRIX 6.5 has putenv but
+    neither setenv nor unsetenv, which gawk calls without checking for
+    them (debug.c did not compile). They are written on putenv and
+    environ. gawk uses them for ENVIRON: an element set or deleted is
+    seen by the commands that gawk runs.
+  - io.c: IRIX has no TIOCSCTTY, and a pty opened before setsid() does
+    not become the controlling terminal: with PROCINFO[cmd, "pty"], the
+    command could not open /dev/tty. The slave pty is opened in the
+    child, after setsid(), as on AIX and HP-UX.
+  - support/dfa.c, support/minrx.c: the IRIX <limits.h> sets RE_DUP_MAX
+    to 255, the POSIX minimum, after regex.h set 0x7fff (dfa.c), or
+    before minrx.c checks for it: a{300} was "invalid contents of {}".
+    Both use the 32767 of the other systems again.
+  - builtin.c, support/charset.c: the IRIX printf family knows no z
+    modifier: 59 %zu and %zd become %lu and %ld (size_t is as wide as
+    long in n32 and n64), in the dump functions for developers.
+
+The compiler gives 263 warnings, all known as harmless: an enum mixed
+with an int (82); WCHAR_MIN and WCHAR_MAX defined differently by two
+IRIX headers (50, <stdint.h> and <wchar.h>), RE_DUP_MAX (1, see the
+patch); a 64-bit integer converted to a narrower one (42: overflow checks
+of gnulib, character codes, a file size already compared to the buffer
+size); an expression with no effect (41, assertions compiled out); a
+#pragma for GCC (30); smaller ones (17: an unsigned integer compared to
+zero, a jump over an initialization, a variable set but not used...).
+Checked before the build with brimbelle tools/mipspro and tools/libc:
+the C99 designated initializers are a GCC range (regcomp.c, under
+__GNUC__) and an array of int indexed by constants (minrx.c): MIPSpro
+gets wrong only arrays of aggregates; no "!" on a (bool) cast, no
+automatic char array initialized with a string that begins with NUL, no
+restrict structure copy; the z and t modifiers are those of the patch
+and some under DEBUG.
+
+
+TESTS:
+------
+
+gmake check: 635 tests, 10 failed. The failures:
+
+  - case-check, greek-equiv, greek-utf, gsubnulli18n, unicode1 need the
+    en_US.UTF-8 locale, which IRIX does not have.
+  - double1, double2, negexp2: the IRIX printf writes 17 significant
+    digits at most, then zeros: 2^63 is printed 9223372036854775800,
+    not 9223372036854775808. 17 digits give back the same double.
+  - negtime: the IRIX mktime does not take a date before 1970 (it gives
+    -1 for 1959-12-15).
+  - sigpipe1 runs yes, which IRIX does not have; it passes with a yes
+    in PATH.
+  - clos1way2 and clos1way6 (not in the 10) compare the order of two
+    lines on stderr, which depends on scheduling: each failed now and
+    then, and passed when run again.
+Without the patch, gawk does not build (setenv); the other parts of the
+patch made double1, double2, negexp2, intformat, ofmtbig (snprintf),
+posix-inf, inf-nan-torture, printf-corners (sign of NaN) and pty1 fail,
+and a{300} too (no test has it).
+
+Checked by hand on the staged gawk: printf "%d" of 2^53 and -2^31,
+-"+nan" (-nan), an ENVIRON element set and one deleted, as seen by
+system("echo ..."), a{300} matched and a{32768} refused, @load "time".
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None: gawk uses libm and libc of IRIX. No Nekoware nor freeware package
+is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+gawk is (C) the Free Software Foundation, GNU GPL version 3 or later:
+see COPYING in the source, in brim_gawk.opt.src.
+
+printf of an integer above 2^53 shows 17 significant digits, then
+zeros; dates before 1970 cannot be made with mktime (see TESTS).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+5.4.2 / 1    Mattieu (brimbelle)
