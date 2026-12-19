@@ -25,8 +25,10 @@ cd xterm-$V
 # main.c: XFILESEARCHPATH for the resources of brimbelle (see below)
 GIT_CEILING_DIRECTORIES=$D/build git apply -p1 $K/xterm-$V-irix.patch
 
-# The X server of IRIX has no RENDER extension: no Xft (FreeType) fonts,
-# xterm uses the core X fonts. Not setuid: no utmp entries (who does not
+# Xft (FreeType) fonts with -fa or the resource faceName, by brim_libxft;
+# the X server of IRIX has no RENDER extension: libXft draws through the
+# core protocol. Without them, xterm uses the core X fonts, as before.
+# Not setuid: no utmp entries (who does not
 # list the xterm windows), as for any program installed without root.
 # cf_cv_lib_part_tgetent: the termcap functions of brim_ncurses and its
 # terminfo; else configure takes libtermcap.so of IRIX, a link to its old
@@ -36,18 +38,32 @@ CC=c99 \
 CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE -diag_error 1035,1196" \
 CPPFLAGS="-I$B/include/ncursesw -I$B/include" \
 cf_cv_lib_part_tgetent=-lncursesw \
+PKG_CONFIG_PATH=$B/lib32/pkgconfig \
 LDFLAGS="-n32 -L$B/lib32 -rpath $B/lib32" \
 bash ./configure --prefix=$B --x-includes=/usr/include \
 	--x-libraries=/usr/lib32 --with-app-defaults=$B/lib/X11/app-defaults \
-	--disable-freetype --disable-setuid --disable-setgid \
+	--enable-freetype --disable-setuid --disable-setgid \
 	--disable-desktop --without-xinerama --without-pcre2 --disable-luit \
 	--enable-builtin-xpms \
 	> $W/configure.log 2>&1 || { tail -30 $W/configure.log >&2; exit 1; }
 if egrep 'usr/local|nekoware' Makefile > /dev/null; then
 	echo "build.sh: Makefile names /usr/local or Nekoware" >&2; exit 1
 fi
+# configure puts -L/usr/lib32 (--x-libraries) before -L$B/lib32 in
+# LDFLAGS: -lfreetype would take the libfreetype.so.7 of IRIX (the
+# FreeType 2.1.5 of xpdf, the same name). ld32 searches /usr/lib32 for
+# n32 anyway: out of the Makefile
+sed 's| -L/usr/lib32||g' Makefile > Makefile.new
+mv Makefile.new Makefile
+if egrep -e '-L/usr/lib32' Makefile > /dev/null; then
+	echo "build.sh: -L/usr/lib32 still in the Makefile" >&2; exit 1
+fi
 gmake > $W/make.log 2>&1 || { tail -30 $W/make.log >&2; exit 1; }
 ./xterm -version
+if elfdump -L xterm | egrep 'NEEDED.*libXft' > /dev/null; then :; else
+	echo "build.sh: xterm is not linked with libXft" >&2; exit 1
+fi
+egrep 'freetype|Xft|xft' $W/configure.log || true
 
 rm -rf $S
 gmake install DESTDIR=$S > $W/install.log 2>&1 || {
@@ -90,6 +106,7 @@ for p in DesktopTools Applications; do
 done
 # the rule compiled as /usr/lib/filetype would, with the icons it includes
 T=$W/ftr
+rm -rf $T
 mkdir -p $T/install/iconlib $T/iconlib
 cp /usr/lib/filetype/iconlib/generic.exec.open.fti /usr/lib/filetype/iconlib/generic.exec.closed.fti $T/iconlib/
 cp $K/xterm.ftr $T/install/

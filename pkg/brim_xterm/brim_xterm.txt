@@ -7,7 +7,7 @@ brim_xterm
 SOURCE/VERSION:
 ---------------
 
-xterm 414 (Thomas Dickey) / 3
+xterm 414 (Thomas Dickey) / 4
 https://invisible-island.net/archives/xterm/xterm-414.tgz
 SHA-256 1c51b31fa05e07cc4d9f18d72b1ceb5cb7bebb6575118f99e6fe2539467ad2b4
 
@@ -38,9 +38,18 @@ of IRIX (/usr/bin/X11/xterm) or the aterm of Nekoware: 256 colors
 and direct (24-bit) colors, the mouse modes of current programs (SGR),
 bracketed paste, the selection over OSC 52, sixel graphics, double-size
 characters, and the full VT220/VT420 emulation that terminfo entries of
-today expect. It uses the core X fonts of the X server of IRIX (which
-has no RENDER extension, so no Xft fonts) and the X libraries of IRIX
-(Xaw, Xmu, Xt, Xext, Xpm, X11).
+today expect. It uses the core X fonts of the X server of IRIX, and Xft
+fonts (FreeType, antialiased) when asked, by brim_libxft; and the X
+libraries of IRIX (Xaw, Xmu, Xt, Xext, Xpm, X11).
+
+Xft fonts: "xterm -fa monospace -fs 12" (DejaVu Sans Mono 12 with
+brim_dejavu), or the resources XTerm*faceName: monospace and
+XTerm*faceSize: 12 (in ~/.Xdefaults). Without them, xterm uses the core
+X fonts, as 414-3. The X server of IRIX has no RENDER extension: libXft
+draws through the core protocol, and for antialiased text reads back
+the pixels under it; slower than the core fonts (see the release notes
+of brim_libxft). -fa "monospace:antialias=false" is about four times
+faster.
 
 The resources: the Xt of IRIX looks for the resources of an application
 in /usr/lib/X11/app-defaults only, where IRIX has those of its own
@@ -81,8 +90,8 @@ icon after "/usr/lib/desktop/telldesktop quit", or a new login.
 
 Not in this build: setuid (no utmp entry: who and finger do not list
 the xterm windows; the ptys come from _getpty() and the setuid mkpts of
-IRIX), Xft fonts, luit (no IRIX locale needs it), koi8rxterm (it needs
-luit and a KOI8-R locale), the freedesktop icon files and desktop files.
+IRIX), luit (no IRIX locale needs it), koi8rxterm (it needs luit and a
+KOI8-R locale), the freedesktop icon files and desktop files.
 
 
 BUILD:
@@ -107,23 +116,32 @@ used to build it.
       -diag_error 1035,1196"
   CPPFLAGS="-I/usr/brimbelle/include/ncursesw -I/usr/brimbelle/include"
   cf_cv_lib_part_tgetent=-lncursesw
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
   LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
   bash ./configure --prefix=/usr/brimbelle --x-includes=/usr/include
       --x-libraries=/usr/lib32
       --with-app-defaults=/usr/brimbelle/lib/X11/app-defaults
-      --disable-freetype --disable-setuid --disable-setgid
+      --enable-freetype --disable-setuid --disable-setgid
       --disable-desktop --without-xinerama --without-pcre2
       --disable-luit --enable-builtin-xpms
   gmake
 
 cf_cv_lib_part_tgetent makes xterm and resize use the termcap functions
 of brim_ncurses (and its terminfo); configure would take libtermcap.so
-of IRIX, a link to its old libcurses. -D_SGI_MP_SOURCE makes errno
+of IRIX, a link to its old libcurses. configure finds FreeType with
+"pkg-config freetype2"; its check "usable Xft/fontconfig package" fails
+without -lfontconfig, and it adds -lfontconfig itself (xterm is linked
+with libXft and libfontconfig). The build script takes -L/usr/lib32
+out of the Makefile: configure puts it before -L/usr/brimbelle/lib32,
+and -lfreetype would take the libfreetype.so.7 of IRIX (the FreeType
+2.1.5 of xpdf, the same name). -D_SGI_MP_SOURCE makes errno
 (*__oserror()), as in every brimbelle program (the build script checks
-it with tools/errnocheck.sh).
+it with tools/errnocheck.sh): libfontconfig brings libpthread into
+xterm, and brim_ncurses 6.6-2 or later is needed (6.6-1 used the
+global errno).
 
-The compiler gives 385 warnings: conversions of pointers to integers of
-the same size (376, the XtPointer arguments of Xt callbacks), enums
+The compiler gives 396 warnings: conversions of pointers to integers of
+the same size (387, the XtPointer arguments of Xt callbacks), enums
 mixed with ints (7), variables set but not used (2).
 
 
@@ -134,8 +152,9 @@ xterm has no test suite. Checked on the display of the Octane (V6): an
 xterm window opens, TERM=xterm, the resources of brimbelle are loaded
 (appres XTerm lists those of xterm 414), the window is 80x24 with
 intr ^C (from the resources), erase ^H and susp ^Z; xterm -u8 -class
-UXTerm opens with "fixed" (see above). On the desktop: the badge shows in
-the Desktop Tools and Applications pages of the Icon Catalog, its mat
+UXTerm opens with "fixed" (see above); xterm -fa monospace -fs 12 opens
+with DejaVu Sans Mono 12, antialiased. On the desktop: the badge shows
+in the Desktop Tools and Applications pages of the Icon Catalog, its mat
 rises while the xterm started from it runs, a directory dropped on it
 opens xterm in that directory, and 4Dwm shows the icon of xterm for a
 minimized window.
@@ -144,9 +163,11 @@ minimized window.
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_ncurses (libncursesw and its terminfo), the X11 libraries of IRIX
-(x_eoe). No Nekoware nor freeware package is needed to install or run
-it.
+brim_ncurses 6.6-2 or later (libncursesw and its terminfo), brim_libxft
+(with brim_fontconfig, brim_freetype and brim_libxrender), the X11
+libraries of IRIX (x_eoe). For Xft fonts, a TrueType font package such
+as brim_dejavu. No Nekoware nor freeware package is needed to install or
+run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -164,3 +185,4 @@ VER          PORTER
 414 / 1      Mattieu (brimbelle)
 414 / 2      Mattieu (brimbelle)
 414 / 3      Mattieu (brimbelle)
+414 / 4      Mattieu (brimbelle)

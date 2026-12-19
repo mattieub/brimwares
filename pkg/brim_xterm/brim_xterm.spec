@@ -1,4 +1,4 @@
-# tardist 414-3
+# tardist 414-4
 product brim_xterm
     id "xterm 414 terminal emulator for X"
     image sw
@@ -9,8 +9,9 @@ product brim_xterm
             id "xterm, uxterm and resize"
             replaces self
             prereq (
-                brim_ncurses.sw.lib 1 maxint
+                brim_ncurses.sw.lib 2026121921 maxint
                 brim_ncurses.sw.terminfo 1 maxint
+                brim_libxft.sw.lib 2026121921 maxint
             )
             exp brim_xterm.sw.eoe
         endsubsys
