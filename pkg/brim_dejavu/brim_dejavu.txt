@@ -1,0 +1,97 @@
+PACKAGE NAME:
+-------------
+
+brim_dejavu
+
+
+SOURCE/VERSION:
+---------------
+
+DejaVu fonts 2.37 / 1 (TrueType)
+https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2
+SHA-512 (as in pkgsrc) checked by the build of brim_freetype
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30; no program: fonts and their fontconfig rules, as released
+by the DejaVu project (built from their FontForge sources by it).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/fonts/dejavu/*.ttf   (brim_dejavu.sw.fonts)
+  /usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-*.conf,
+      20-unhint-small-dejavu-*.conf
+  /usr/brimbelle/etc/fonts/conf.d/57-dejavu-*.conf (links)
+
+The DejaVu fonts, from Bitstream Vera, with many more characters
+(Latin, Greek, Cyrillic, Armenian, Georgian, Hebrew and Arabic in Sans,
+and more): DejaVu Sans, Sans Mono and Serif, in regular, bold, oblique
+and bold oblique, the condensed Sans and Serif, Sans ExtraLight, and
+DejaVu Math TeX Gyre. 22 fonts, 10 MB.
+
+With brim_fontconfig, they are the generic families: monospace is
+DejaVu Sans Mono, sans-serif DejaVu Sans, serif DejaVu Serif; the rules
+57-dejavu-*.conf also give them for Bitstream Vera. The rules
+20-unhint-small-dejavu-*.conf (no hinting under 8 points) stay in
+conf.avail: link them in /usr/brimbelle/etc/fonts/conf.d to use them.
+
+An exitop runs "fc-cache -s" at the end of the installation: the fonts
+are in the font cache of the system at once.
+
+For xterm built with Xft: xterm -fa monospace -fs 12, or the resources
+XTerm*faceName: DejaVu Sans Mono and XTerm*faceSize: 12.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_dejavu.build.sh (brim_dejavu.opt.dist).
+Nothing is built: the build script copies the TrueType fonts and the
+fontconfig rules of the release, and makes the links of conf.d.
+
+
+TESTS:
+------
+
+The build script reads the staged fonts with brim_fontconfig: the 22
+fonts are listed (fc-list), and fc-match gives
+
+  monospace                 DejaVu Sans Mono Book
+  sans-serif                DejaVu Sans Book
+  serif                     DejaVu Serif Book
+  Bitstream Vera Sans Mono  DejaVu Sans Mono Book
+  DejaVu Sans:bold:oblique  DejaVu Sans Bold Oblique
+  DejaVu Sans:condensed     DejaVu Sans Condensed
+  DejaVu Sans:light         DejaVu Sans ExtraLight
+
+fontconfig finds DejaVu fonts for French, German, Greek, Russian,
+Hebrew (Sans) and Arabic (Sans, Sans Mono). With brim_libxft, DejaVu
+Sans Mono 12 draws on the display of the Octane (see the release notes
+of brim_libxft).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_fontconfig (its conf.d, and fc-cache for the exitop). No Nekoware
+nor freeware package is needed.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The DejaVu fonts are under the license of Bitstream Vera (changes:
+public domain), and DejaVu Math TeX Gyre under the GUST Font License:
+see LICENSE in the release, in brim_dejavu.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.37 / 1     Mattieu (brimbelle)

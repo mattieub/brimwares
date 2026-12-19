@@ -1,0 +1,37 @@
+f 0755 root sys usr/brimbelle/dist/brim_dejavu.build.sh usr/brimbelle/dist/brim_dejavu.build.sh brim_dejavu.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_dejavu.idb usr/brimbelle/dist/brim_dejavu.idb brim_dejavu.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_dejavu.map usr/brimbelle/dist/brim_dejavu.map brim_dejavu.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_dejavu.spec usr/brimbelle/dist/brim_dejavu.spec brim_dejavu.opt.dist norqs
+l 0755 root sys usr/brimbelle/etc/fonts/conf.d/57-dejavu-sans-mono.conf usr/brimbelle/etc/fonts/conf.d/57-dejavu-sans-mono.conf brim_dejavu.sw.fonts norqs symval(../../../share/fontconfig/conf.avail/57-dejavu-sans-mono.conf)
+l 0755 root sys usr/brimbelle/etc/fonts/conf.d/57-dejavu-sans.conf usr/brimbelle/etc/fonts/conf.d/57-dejavu-sans.conf brim_dejavu.sw.fonts norqs symval(../../../share/fontconfig/conf.avail/57-dejavu-sans.conf)
+l 0755 root sys usr/brimbelle/etc/fonts/conf.d/57-dejavu-serif.conf usr/brimbelle/etc/fonts/conf.d/57-dejavu-serif.conf brim_dejavu.sw.fonts norqs symval(../../../share/fontconfig/conf.avail/57-dejavu-serif.conf)
+f 0644 root sys usr/brimbelle/relnotes/brim_dejavu.txt usr/brimbelle/relnotes/brim_dejavu.txt brim_dejavu.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-sans-mono.conf usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-sans-mono.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-sans.conf usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-sans.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-serif.conf usr/brimbelle/share/fontconfig/conf.avail/20-unhint-small-dejavu-serif.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-sans-mono.conf usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-sans-mono.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-sans.conf usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-sans.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-serif.conf usr/brimbelle/share/fontconfig/conf.avail/57-dejavu-serif.conf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuMathTeXGyre.ttf usr/brimbelle/share/fonts/dejavu/DejaVuMathTeXGyre.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSans-Bold.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSans-Bold.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSans-BoldOblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSans-BoldOblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSans-ExtraLight.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSans-ExtraLight.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSans-Oblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSans-Oblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSans.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSans.ttf brim_dejavu.sw.fonts norqs exitop("if test -x $rbase/usr/brimbelle/bin/fc-cache; then chroot $rbase /usr/brimbelle/bin/fc-cache -s > /dev/null 2>&1; fi; true")
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-Bold.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-Bold.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-BoldOblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-BoldOblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-Oblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed-Oblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansCondensed.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-Bold.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-Bold.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-BoldOblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-BoldOblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-Oblique.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansMono-Oblique.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSansMono.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSansMono.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerif-Bold.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerif-Bold.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerif-BoldItalic.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerif-BoldItalic.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerif-Italic.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerif-Italic.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerif.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerif.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-Bold.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-Bold.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-BoldItalic.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-BoldItalic.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-Italic.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed-Italic.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed.ttf usr/brimbelle/share/fonts/dejavu/DejaVuSerifCondensed.ttf brim_dejavu.sw.fonts norqs
+f 0644 root sys usr/brimbelle/src/brim_dejavu/dejavu-fonts-ttf-2.37.tar.bz2 usr/brimbelle/src/brim_dejavu/dejavu-fonts-ttf-2.37.tar.bz2 brim_dejavu.opt.src norqs

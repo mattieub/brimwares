@@ -1,0 +1,10 @@
+# brim_dejavu: file -> subsystem (first match wins)
+# the fonts and their fontconfig rules; at the end of the installation,
+# fc-cache adds them to the font cache of the system
+^usr/brimbelle/share/fonts/dejavu/DejaVuSans\.ttf$	brim_dejavu.sw.fonts	norqs exitop("if test -x $rbase/usr/brimbelle/bin/fc-cache; then chroot $rbase /usr/brimbelle/bin/fc-cache -s > /dev/null 2>&1; fi; true")
+^usr/brimbelle/share/fonts/	brim_dejavu.sw.fonts	norqs
+^usr/brimbelle/share/fontconfig/	brim_dejavu.sw.fonts	norqs
+^usr/brimbelle/etc/fonts/	brim_dejavu.sw.fonts	norqs
+^usr/brimbelle/relnotes/	brim_dejavu.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_dejavu.opt.src	norqs
+^usr/brimbelle/dist/	brim_dejavu.opt.dist	norqs
