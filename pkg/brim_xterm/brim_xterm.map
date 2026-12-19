@@ -1,0 +1,10 @@
+# brim_xterm: file -> subsystem (first match wins)
+# xterm (a script that sets XFILESEARCHPATH), the program in
+# libexec/xterm, uxterm, resize and the resources (app-defaults)
+^usr/brimbelle/bin/	brim_xterm.sw.eoe
+^usr/brimbelle/libexec/xterm/	brim_xterm.sw.eoe
+^usr/brimbelle/lib/X11/app-defaults/	brim_xterm.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_xterm.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_xterm.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_xterm.opt.src	norqs
+^usr/brimbelle/dist/	brim_xterm.opt.dist	norqs

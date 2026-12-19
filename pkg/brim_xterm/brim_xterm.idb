@@ -1,0 +1,17 @@
+f 0755 root sys usr/brimbelle/bin/resize usr/brimbelle/bin/resize brim_xterm.sw.eoe
+f 0755 root sys usr/brimbelle/bin/uxterm usr/brimbelle/bin/uxterm brim_xterm.sw.eoe
+f 0755 root sys usr/brimbelle/bin/xterm usr/brimbelle/bin/xterm brim_xterm.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_xterm.build.sh usr/brimbelle/dist/brim_xterm.build.sh brim_xterm.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xterm.idb usr/brimbelle/dist/brim_xterm.idb brim_xterm.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xterm.map usr/brimbelle/dist/brim_xterm.map brim_xterm.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_xterm.spec usr/brimbelle/dist/brim_xterm.spec brim_xterm.opt.dist norqs
+f 0644 root sys usr/brimbelle/lib/X11/app-defaults/UXTerm usr/brimbelle/lib/X11/app-defaults/UXTerm brim_xterm.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib/X11/app-defaults/UXTerm-color usr/brimbelle/lib/X11/app-defaults/UXTerm-color brim_xterm.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib/X11/app-defaults/XTerm usr/brimbelle/lib/X11/app-defaults/XTerm brim_xterm.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib/X11/app-defaults/XTerm-color usr/brimbelle/lib/X11/app-defaults/XTerm-color brim_xterm.sw.eoe norqs
+f 0755 root sys usr/brimbelle/libexec/xterm/xterm usr/brimbelle/libexec/xterm/xterm brim_xterm.sw.eoe
+f 0644 root sys usr/brimbelle/relnotes/brim_xterm.txt usr/brimbelle/relnotes/brim_xterm.txt brim_xterm.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/resize.1 usr/brimbelle/share/man/man1/resize.1 brim_xterm.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/uxterm.1 usr/brimbelle/share/man/man1/uxterm.1 brim_xterm.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/xterm.1 usr/brimbelle/share/man/man1/xterm.1 brim_xterm.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_xterm/xterm-414.tgz usr/brimbelle/src/brim_xterm/xterm-414.tgz brim_xterm.opt.src norqs

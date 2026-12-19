@@ -1,0 +1,139 @@
+PACKAGE NAME:
+-------------
+
+brim_xterm
+
+
+SOURCE/VERSION:
+---------------
+
+xterm 414 (Thomas Dickey) / 1
+https://invisible-island.net/archives/xterm/xterm-414.tgz
+SHA-256 1c51b31fa05e07cc4d9f18d72b1ceb5cb7bebb6575118f99e6fe2539467ad2b4
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/xterm               (brim_xterm.sw.eoe)
+  /usr/brimbelle/libexec/xterm/xterm     (the program)
+  /usr/brimbelle/bin/uxterm, resize
+  /usr/brimbelle/lib/X11/app-defaults/XTerm, XTerm-color, UXTerm,
+      UXTerm-color
+  /usr/brimbelle/share/man/man1/xterm.1 ...  (brim_xterm.man.manpages)
+
+The current xterm, maintained by Thomas Dickey, in place of the old xterm
+of IRIX (/usr/bin/X11/xterm) or the aterm of Nekoware: 256 colors
+and direct (24-bit) colors, the mouse modes of current programs (SGR),
+bracketed paste, the selection over OSC 52, sixel graphics, double-size
+characters, and the full VT220/VT420 emulation that terminfo entries of
+today expect. It uses the core X fonts of the X server of IRIX (which
+has no RENDER extension, so no Xft fonts) and the X libraries of IRIX
+(Xaw, Xmu, Xt, Xext, Xpm, X11).
+
+/usr/brimbelle/bin/xterm is a script: the Xt of IRIX looks for the
+resources of an application in /usr/lib/X11/app-defaults only, where
+IRIX has those of its own xterm. The script puts
+/usr/brimbelle/lib/X11/%T/%N%C%S and %T/%N%S first in XFILESEARCHPATH,
+then the path of IRIX, and runs /usr/brimbelle/libexec/xterm/xterm.
+The shell in xterm gets this XFILESEARCHPATH (the script does not add
+it twice); other programs still find their resources in /usr/lib/X11.
+
+xterm sets TERM=xterm: the terminfo of IRIX has an xterm entry (8
+colors), and that of brim_ncurses has the entry of the current xterm.
+For 256 colors in the programs of brimbelle (vim for example), set
+TERM=xterm-256color: brim_ncurses has it, IRIX has not (vi and the
+programs of IRIX would refuse it).
+
+Ctrl-C interrupts: the pty of IRIX starts with intr = DEL, and IRIX sets
+^C in the .profile of login shells only (/etc/stdprofile). The XTerm
+resources of brimbelle add "*ttyModes: intr ^c".
+
+uxterm starts xterm in UTF-8 mode (-u8). IRIX has neither UTF-8
+locales (the programs in uxterm do not work in UTF-8) nor fonts in ISO
+10646: xterm says it cannot load -misc-fixed-...-iso10646-1 and uses
+"fixed" (Latin-1), so only the Latin-1 characters show. xterm in the
+Latin-1 locales of IRIX (en_US, fr, de...) is the better choice.
+
+Not in this build: setuid (no utmp entry: who and finger do not list
+the xterm windows; the ptys come from _getpty() and the setuid mkpts of
+IRIX), Xft fonts, luit (no IRIX locale needs it), koi8rxterm (it needs
+luit and a KOI8-R locale), the freedesktop icons and desktop files.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_xterm.build.sh (brim_xterm.opt.dist). No
+patch: xterm builds with MIPSpro as it is.
+
+Built with MIPSpro and brim_gmake: nothing of Nekoware or freeware is
+used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+      :/usr/bin/X11
+  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  CC=c99
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
+      -diag_error 1035,1196"
+  CPPFLAGS="-I/usr/brimbelle/include/ncursesw -I/usr/brimbelle/include"
+  cf_cv_lib_part_tgetent=-lncursesw
+  LDFLAGS="-n32 -L/usr/brimbelle/lib32 -rpath /usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --x-includes=/usr/include
+      --x-libraries=/usr/lib32
+      --with-app-defaults=/usr/brimbelle/lib/X11/app-defaults
+      --disable-freetype --disable-setuid --disable-setgid
+      --disable-desktop --without-xinerama --without-pcre2
+      --disable-luit
+  gmake
+
+cf_cv_lib_part_tgetent makes xterm and resize use the termcap functions
+of brim_ncurses (and its terminfo); configure would take libtermcap.so
+of IRIX, a link to its old libcurses. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle program (the build script checks
+it with tools/errnocheck.sh).
+
+The compiler gives 385 warnings: conversions of pointers to integers of
+the same size (376, the XtPointer arguments of Xt callbacks), enums
+mixed with ints (7), variables set but not used (2).
+
+
+TESTS:
+------
+
+xterm has no test suite. Checked on the display of the Octane (V6): an
+xterm window opens, TERM=xterm, the resources of brimbelle are loaded
+(appres XTerm lists those of xterm 414), the window is 80x24 with
+intr ^C (from the resources), erase ^H and susp ^Z; xterm -u8 -class
+UXTerm opens with "fixed" (see above).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses (libncursesw and its terminfo), the X11 libraries of IRIX
+(x_eoe). No Nekoware nor freeware package is needed to install or run
+it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+xterm is (C) Thomas E. Dickey and others, under the X11 (MIT) license:
+see COPYING in the source, in brim_xterm.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+414 / 1      Mattieu (brimbelle)
