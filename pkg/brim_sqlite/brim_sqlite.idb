@@ -1,0 +1,16 @@
+f 0755 root sys usr/brimbelle/bin/sqlite3 usr/brimbelle/bin/sqlite3 brim_sqlite.sw.eoe
+f 0755 root sys usr/brimbelle/dist/brim_sqlite.build.sh usr/brimbelle/dist/brim_sqlite.build.sh brim_sqlite.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_sqlite.idb usr/brimbelle/dist/brim_sqlite.idb brim_sqlite.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_sqlite.map usr/brimbelle/dist/brim_sqlite.map brim_sqlite.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_sqlite.spec usr/brimbelle/dist/brim_sqlite.spec brim_sqlite.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/sqlite3.h usr/brimbelle/include/sqlite3.h brim_sqlite.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/sqlite3ext.h usr/brimbelle/include/sqlite3ext.h brim_sqlite.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libsqlite3.so usr/brimbelle/lib32/libsqlite3.so brim_sqlite.sw.hdr symval(libsqlite3.so.3.55.0)
+l 0755 root sys usr/brimbelle/lib32/libsqlite3.so.0 usr/brimbelle/lib32/libsqlite3.so.0 brim_sqlite.sw.lib stripdso symval(libsqlite3.so.3.55.0)
+f 0755 root sys usr/brimbelle/lib32/libsqlite3.so.3.55.0 usr/brimbelle/lib32/libsqlite3.so.3.55.0 brim_sqlite.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/sqlite3.pc usr/brimbelle/lib32/pkgconfig/sqlite3.pc brim_sqlite.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_sqlite.txt usr/brimbelle/relnotes/brim_sqlite.txt brim_sqlite.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sqlite3.1 usr/brimbelle/share/man/man1/sqlite3.1 brim_sqlite.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_sqlite/sqlite-3.55.0-irix.patch usr/brimbelle/src/brim_sqlite/sqlite-3.55.0-irix.patch brim_sqlite.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_sqlite/sqlite-autoconf-3550000.tar.gz usr/brimbelle/src/brim_sqlite/sqlite-autoconf-3550000.tar.gz brim_sqlite.opt.src norqs
+f 0755 root sys usr/brimbelle/src/brim_sqlite/test.sh usr/brimbelle/src/brim_sqlite/test.sh brim_sqlite.opt.src norqs

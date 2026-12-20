@@ -1,0 +1,14 @@
+# brim_sqlite: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libsqlite3\.so\.[0-9.]+$	brim_sqlite.sw.lib	stripdso
+# development: headers, link-time name, pkg-config
+^usr/brimbelle/lib32/libsqlite3\.so$	brim_sqlite.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_sqlite.sw.hdr	norqs
+^usr/brimbelle/include/	brim_sqlite.sw.hdr	norqs
+# the sqlite3 shell
+^usr/brimbelle/bin/	brim_sqlite.sw.eoe
+^usr/brimbelle/share/man/	brim_sqlite.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_sqlite.opt.relnotes	norqs
+^usr/brimbelle/src/brim_sqlite/.*\.patch$	brim_sqlite.opt.patches	norqs
+^usr/brimbelle/src/	brim_sqlite.opt.src	norqs
+^usr/brimbelle/dist/	brim_sqlite.opt.dist	norqs

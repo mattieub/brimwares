@@ -1,0 +1,76 @@
+--- a/shell.c
++++ b/shell.c
+@@ -26685,6 +26685,35 @@
+   return zLine;
+ }
+ 
++#if defined(__sgi)
++/*
++** brimbelle: IRIX 6.5 has neither setenv() nor unsetenv(), which the
++** .prompt command uses.  unsetenv() takes the variable out of environ,
++** as NO_COLOR counts when it exists, even empty.
++*/
++extern char **environ;
++static int brim_unsetenv(const char *zName){
++  size_t n = strlen(zName);
++  char **pSrc, **pDst;
++  for(pSrc=pDst=environ; *pSrc; pSrc++){
++    if( strncmp(*pSrc, zName, n)==0 && (*pSrc)[n]=='=' ) continue;
++    *pDst++ = *pSrc;
++  }
++  *pDst = 0;
++  return 0;
++}
++static int brim_setenv(const char *zName, const char *zValue, int bOver){
++  char *z;
++  if( !bOver && getenv(zName)!=0 ) return 0;
++  z = malloc(strlen(zName)+strlen(zValue)+2);
++  if( z==0 ) return -1;
++  sprintf(z, "%s=%s", zName, zValue);
++  return putenv(z);
++}
++#define unsetenv brim_unsetenv
++#define setenv brim_setenv
++#endif
++
+ /*
+ ** Return true if either the SQLITE_NO_COLOR compile-time option is used
+ ** or if the NO_COLOR environment variable exists
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -265662,12 +265662,16 @@
+     apOut = (Fts5Data**)sqlite3Fts5MallocZero(&p->rc, sizeof(Fts5Data*) * nOut);
+     szPage = 8 + nSlot*szKey;
+     for(ii=0; ii<nOut; ii++){
++      /* brimbelle: p aligned on 8 bytes, as in fts5DataRead(), for the
++      ** u64 keys at p[8]: with 32-bit pointers (IRIX n32) sizeof(Fts5Data)
++      ** is 12, and a load of a misaligned u64 is a bus error on MIPS.  */
++      i64 szData = (sizeof(Fts5Data) + 7) & ~7;
+       Fts5Data *pNew = (Fts5Data*)sqlite3Fts5MallocZero(&p->rc,
+-          sizeof(Fts5Data)+szPage
++          szData+szPage
+       );
+       if( pNew ){
+         pNew->nn = szPage;
+-        pNew->p = (u8*)&pNew[1];
++        pNew->p = (u8*)pNew + szData;
+         apOut[ii] = pNew;
+       }
+     }
+--- a/ext/misc/csv.c
++++ b/ext/misc/csv.c
+@@ -719,8 +719,12 @@
+   pCur = sqlite3_malloc64( nByte );
+   if( pCur==0 ) return SQLITE_NOMEM;
+   memset(pCur, 0, nByte);
+-  pCur->azVal = (char**)&pCur[1];
+-  pCur->aLen = (i64*)&pCur->azVal[pTab->nCol];
++  /* brimbelle: the i64 lengths first, then the pointers: with 4-byte
++  ** pointers (IRIX n32) and an odd number of columns, aLen[] after azVal[]
++  ** was misaligned (bus error on MIPS).  CsvCursor has an i64 member, so
++  ** &pCur[1] is aligned on 8 bytes.  */
++  pCur->aLen = (i64*)&pCur[1];
++  pCur->azVal = (char**)&pCur->aLen[pTab->nCol];
+   if( csv_reader_open(&pCur->rdr, pTab->zFilename, pTab->zData) ){
+     csv_xfer_error(pTab, &pCur->rdr);
+     sqlite3_free(pCur);

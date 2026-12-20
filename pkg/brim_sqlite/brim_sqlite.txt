@@ -1,0 +1,159 @@
+PACKAGE NAME:
+-------------
+
+brim_sqlite
+
+
+SOURCE/VERSION:
+---------------
+
+SQLite 3.55.0 / 1
+https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz
+SHA-256 1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8
+(SHA3-256 as on sqlite.org/download.html, SHA-512 as in pkgsrc)
+The test suite: https://sqlite.org/2026/sqlite-src-3550000.zip
+SHA-256 253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f
+(SHA3-256 as on sqlite.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libsqlite3.so.0         (brim_sqlite.sw.lib)
+  /usr/brimbelle/bin/sqlite3                   (brim_sqlite.sw.eoe)
+  /usr/brimbelle/include/sqlite3.h, sqlite3ext.h, lib32/libsqlite3.so,
+  lib32/pkgconfig/sqlite3.pc                   (brim_sqlite.sw.hdr)
+  /usr/brimbelle/share/man/man1/sqlite3.1      (brim_sqlite.man.manpages)
+
+The SQL database engine, for the sqlite3 module of python3 and other
+programs; the sqlite3 shell edits its lines with brim_readline.
+
+Built with FTS4 and FTS5 (full-text search), R*Tree, Geopoly, sessions,
+dbpage, dbstat, carray, JSON and the math functions (configure --all);
+thread-safe (SQLITE_THREADSAFE=1, libpthread).
+
+No static library: built by gcc, it would need libgcc (__clzdi2) in
+every program linked with MIPSpro. Link with -lsqlite3 (pkg-config
+sqlite3), with -rpath /usr/brimbelle/lib32 (MIPSpro) or
+-Wl,-rpath,/usr/brimbelle/lib32 (gcc).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_sqlite.build.sh (brim_sqlite.opt.dist).
+In /usr/brimbelle/src/brim_sqlite (brim_sqlite.opt.patches):
+sqlite-3.55.0-irix.patch.
+
+Built with brim_gcc 4.7.4, brim_bash and brim_gmake, from the
+amalgamation (one sqlite3.c): nothing of Nekoware or freeware is used
+to build it.
+
+  CC=/usr/brimbelle/gcc-4.7/bin/gcc
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -O2 -std=gnu99 -D_SGI_MP_SOURCE
+      -Werror=implicit-function-declaration"
+  CPPFLAGS=-D_SGI_SOURCE
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32
+      -Wl,-rpath,/usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --mandir=/usr/brimbelle/share/man --all --disable-static
+      --disable-static-shell --with-readline-cflags=-I/usr/brimbelle/include
+      --with-readline-ldflags="-L/usr/brimbelle/lib32 -lreadline"
+  gmake LDFLAGS.pthread=-lpthread \
+      LDFLAGS.libsqlite3.soname=-Wl,-soname,libsqlite3.so.0
+  gmake install DESTDIR=... INSTALL=<a BSD install>
+
+Why gcc and not MIPSpro: at -O2, MIPSpro does not optimize
+sqlite3VdbeExec, the bytecode engine (it exceeds Olimit), and the
+library it gives dies of a bus error in speedtest1 at the first INSERT
+(not reduced); with -OPT:Olimit=0, ld32 stops ("compact relocation
+buffer overflows"). gcc builds the whole amalgamation at -O2 without a
+warning. brim_gcc is configured --disable-shared: libgcc is linked
+statically into libsqlite3.
+
+-std=gnu99: the <math.h> of IRIX gives INFINITY, trunc and log2 only to
+C99. -D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+LDFLAGS.pthread: configure finds pthread_create in the libc of IRIX (a
+stub) and leaves it empty, though the mutexes need libpthread.
+LDFLAGS.libsqlite3.soname: configure --soname=legacy tests -soname on a
+program, which ld32 refuses. INSTALL: configure finds /sbin/install of
+IRIX, which takes other arguments than the BSD install the Makefile
+expects (it put sqlite3.h in include/usr/people/...); the build script
+writes a small BSD install. libsqlite3 needs libz.so.1 (brim_zlib),
+which configure adds though only the shell uses it.
+
+The patch:
+
+  - sqlite3.c (FTS5): the tombstone pages that FTS5 rebuilds (tables
+    with contentless_delete=1) are aligned on 8 bytes, as the pages it
+    reads already are. With 32-bit pointers, sizeof(Fts5Data) is 12:
+    the 8-byte keys of the pages, used when a rowid does not fit in 32
+    bits (a negative rowid, for example), were misaligned, and a load of
+    a misaligned 64-bit value is a bus error on MIPS. The test suite
+    found it (fts5contentless-7.2); 64-bit systems do not show it.
+  - shell.c: setenv and unsetenv for the .prompt command, which IRIX
+    lacks (unsetenv takes the variable out of environ).
+  - ext/misc/csv.c, only in the full source tree (the CSV virtual table
+    of the test suite, not in libsqlite3 nor in the shell): the same
+    kind of misalignment (64-bit lengths after an array of pointers),
+    a bus error with an odd number of columns (csv01-1.7).
+
+The other 64-bit loads of the sources (fts5, shathree, the vec1
+extension) were checked: their buffers are aligned, or the code tests
+the alignment, or the extension is not built.
+
+
+TESTS:
+------
+
+The build script runs the sqlite3 shell with the staged library: SQL,
+FTS5, JSON, math functions, and the FTS5 case of the patch.
+
+The test suite of SQLite runs from the full source tree (sqlite-src)
+with /usr/brimbelle/src/brim_sqlite/test.sh (brim_sqlite.opt.src): it
+builds testfixture with the same compiler, flags and options, over
+brim_tcl, without sqlite_cfg.h (the amalgamation of the package does not
+use it either), and runs test/veryquick.test: in 2 h on a 400 MHz
+R12000, 401528 tests, 2 errors:
+
+  - fpconv1-2.0 compares the 24-digit conversions of SQLite with those
+    of the printf of the C library, which on IRIX gives only 17 exact
+    significant digits and then zeros (0.1 gives
+    1.000000000000000000000000e-01, not 1.000000000000000055511151e-01).
+    The conversions of SQLite are right: fpconv1-3.0, the round trip
+    of a million random doubles through text, passes.
+  - pcacheleak-2.0 reads a corrupted page past its end: the four
+    connections read the same value, which is what the test checks
+    (nothing that depends on a memory address), but 1 where it expects
+    0; the bytes after the page buffer differ with 32-bit pointers.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib; brim_readline 8.3 for the shell. No Nekoware nor freeware
+package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+SQLite is in the public domain: see the header of sqlite3.c in the
+sources, in brim_sqlite.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.55.0 / 1   Mattieu (brimbelle)
