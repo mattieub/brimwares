@@ -1,0 +1,13 @@
+--- a/include/ffi.h.in
++++ b/include/ffi.h.in
+@@ -402,7 +402,9 @@
+ 		      void *user_data,
+ 		      void *codeloc);
+ 
+-#ifdef __sgi
++#if defined(__sgi) && !defined(__GNUC__)
++/* brimbelle: the pragma of MIPSpro, as above (gcc does not know it: a
++   warning in every file that includes ffi.h) */
+ # pragma pack 8
+ #endif
+ typedef struct {

@@ -1,0 +1,19 @@
+f 0755 root sys usr/brimbelle/dist/brim_libffi.build.sh usr/brimbelle/dist/brim_libffi.build.sh brim_libffi.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libffi.idb usr/brimbelle/dist/brim_libffi.idb brim_libffi.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libffi.map usr/brimbelle/dist/brim_libffi.map brim_libffi.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libffi.spec usr/brimbelle/dist/brim_libffi.spec brim_libffi.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/ffi.h usr/brimbelle/include/ffi.h brim_libffi.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/ffitarget.h usr/brimbelle/include/ffitarget.h brim_libffi.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libffi.a usr/brimbelle/lib32/libffi.a brim_libffi.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libffi.so usr/brimbelle/lib32/libffi.so brim_libffi.sw.hdr symval(libffi.so.9.3)
+l 0755 root sys usr/brimbelle/lib32/libffi.so.9 usr/brimbelle/lib32/libffi.so.9 brim_libffi.sw.lib stripdso symval(libffi.so.9.3)
+f 0755 root sys usr/brimbelle/lib32/libffi.so.9.3 usr/brimbelle/lib32/libffi.so.9.3 brim_libffi.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libffi.pc usr/brimbelle/lib32/pkgconfig/libffi.pc brim_libffi.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libffi.txt usr/brimbelle/relnotes/brim_libffi.txt brim_libffi.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/info/libffi.info usr/brimbelle/share/info/libffi.info brim_libffi.man.info norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ffi.3 usr/brimbelle/share/man/man3/ffi.3 brim_libffi.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ffi_call.3 usr/brimbelle/share/man/man3/ffi_call.3 brim_libffi.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ffi_prep_cif.3 usr/brimbelle/share/man/man3/ffi_prep_cif.3 brim_libffi.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ffi_prep_cif_var.3 usr/brimbelle/share/man/man3/ffi_prep_cif_var.3 brim_libffi.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libffi/libffi-3.8.3-irix.patch usr/brimbelle/src/brim_libffi/libffi-3.8.3-irix.patch brim_libffi.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libffi/libffi-3.8.3.tar.gz usr/brimbelle/src/brim_libffi/libffi-3.8.3.tar.gz brim_libffi.opt.src norqs

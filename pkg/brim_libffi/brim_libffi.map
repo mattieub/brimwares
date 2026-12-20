@@ -1,0 +1,14 @@
+# brim_libffi: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libffi\.so\.[0-9.]+$	brim_libffi.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libffi\.so$	brim_libffi.sw.hdr
+^usr/brimbelle/lib32/libffi\.a$	brim_libffi.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libffi.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libffi.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_libffi.man.manpages	norqs
+^usr/brimbelle/share/info/	brim_libffi.man.info	norqs
+^usr/brimbelle/relnotes/	brim_libffi.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libffi/.*\.patch$	brim_libffi.opt.patches	norqs
+^usr/brimbelle/src/	brim_libffi.opt.src	norqs
+^usr/brimbelle/dist/	brim_libffi.opt.dist	norqs

@@ -1,0 +1,130 @@
+PACKAGE NAME:
+-------------
+
+brim_libffi
+
+
+SOURCE/VERSION:
+---------------
+
+libffi 3.8.3 / 1
+https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz
+SHA-256 ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2
+(SHA-512 as in pkgsrc)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libffi.so.9             (brim_libffi.sw.lib)
+  /usr/brimbelle/include/ffi.h, ffitarget.h, lib32/libffi.a,
+  lib32/libffi.so, lib32/pkgconfig/libffi.pc   (brim_libffi.sw.hdr)
+  /usr/brimbelle/share/man/man3/ffi*.3         (brim_libffi.man.manpages)
+  /usr/brimbelle/share/info/libffi.info        (brim_libffi.man.info)
+
+The foreign function interface: calls to C functions, and closures
+callable from C, whose signature is only known at run time. For the
+ctypes module of python3 (and its _ctypes).
+
+The MIPS n32 calling convention (src/mips/ffi.c and n32.S): arguments
+in the 8 integer and 8 floating-point registers, then the stack;
+closures through trampolines in memory made executable. In n32, long
+and pointers are 32 bits but ffi_arg is 64 bits: the result of a
+function that returns an integer smaller than ffi_arg (int, long, a
+pointer) must be given room for an ffi_arg, as the libffi manual says,
+and a closure must write such a result as an ffi_arg.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libffi.build.sh (brim_libffi.opt.dist).
+In /usr/brimbelle/src/brim_libffi (brim_libffi.opt.patches):
+libffi-3.8.3-irix.patch.
+
+Built with brim_gcc 4.7.4, brim_bash and brim_gmake: nothing of
+Nekoware or freeware is used to build it. gcc and not MIPSpro:
+src/mips/n32.S is written for the GNU assembler, which brim_gcc uses.
+
+  CC=/usr/brimbelle/gcc-4.7/bin/gcc
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE
+      -Werror=implicit-function-declaration"
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32
+      -Wl,-rpath,/usr/brimbelle/lib32"
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --mandir=/usr/brimbelle/share/man --infodir=/usr/brimbelle/share/info
+      --disable-multi-os-directory --disable-symvers
+  gmake
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--disable-multi-os-directory puts the library in lib32;
+--disable-symvers: ld32 has no version scripts (and ignores options it
+does not know, so the configure test would pass). brim_gcc is
+configured --disable-shared; libffi uses no function of libgcc.
+
+The patch: include/ffi.h.in gives the closures "#pragma pack 8" for
+MIPSpro only, as libffi already does for the first of its two pragmas:
+gcc does not know that pragma and warned of it in every file that
+includes ffi.h. The layout is the same with both compilers (no member
+is aligned on more than 8 bytes).
+
+gcc warnings: 5, none of them a bug: 4 uses of the deprecated Java raw
+API inside libffi, and a cast of the 32-bit result pointer to the
+64-bit ffi_arg in src/mips/ffi.c (sign-extended, as n32 wants).
+
+
+TESTS:
+------
+
+gmake check (DejaGnu: brim_dejagnu, brim_expect), in 54 min on a 400
+MHz R12000: every test at -O0 and -O2, 848 execution tests, 844 passed.
+DejaGnu also counts as a failure every line the compiler prints ("test
+for excess errors": gcc 4.7 warns of a -Wno- option and of a macro of
+the tests, ld32 of an unused libm), which gives its summary of 852
+"unexpected failures": the build script judges by the execution tests.
+The test suite gives gcc -fno-diagnostics-color, which gcc 4.7 does not
+know (4.9): the build script takes it out of testsuite/lib/libffi.exp.
+
+The 4 failures, 2 tests at -O0 and -O2, are bugs of the tests in n32,
+where long and pointers are smaller than ffi_arg:
+
+  - libffi.call/plan.c gets a pointer result in a 4-byte void *; libffi
+    writes an ffi_arg there, as documented, which is a bus error (the
+    address is not aligned on 8 bytes).
+  - libffi.closures/cls_ulong_va.c writes the unsigned long result of
+    its closure as an unsigned long, not as an ffi_arg: on a big-endian
+    system the value lands in the high half (the caller got 262446624
+    for 67). The other closure tests write an ffi_arg.
+
+libffi.threads/tsan.c needs -fsanitize=thread (unresolved); 4 tests
+expected to fail on MIPS pass (cls_double_va and cls_longdouble_va).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None. No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libffi is under the MIT license: see LICENSE in the sources, in
+brim_libffi.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.8.3 / 1    Mattieu (brimbelle)
