@@ -57,6 +57,12 @@ bash ./configure --prefix=$B --libdir=$B/lib32 \
 	--without-docbook --without-examples --with-dev-urandom
 egrep '^#define (XML_DEV_URANDOM|HAVE_ARC4RANDOM|HAVE_GETRANDOM|HAVE_GETENTROPY|HAVE_SYSCALL_GETRANDOM)' \
 	expat_config.h
+# lib/xmltok.c at -O1: MIPSpro -O2 miscompiles XmlInitUnknownEncoding(), which
+# crashes (SIGSEGV) on the table of an encoding such as mac-roman given by
+# an unknown encoding handler (python3: test_pyexpat, test_xml_etree).
+# The tests of expat do not reach it. brimbelle tools/mipspro, bug 3.
+gmake -C lib xmltok.lo \
+	CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O1 -D_SGI_MP_SOURCE -diag_error 1035,1196"
 gmake
 
 if [ -n "$CHECK" ]; then

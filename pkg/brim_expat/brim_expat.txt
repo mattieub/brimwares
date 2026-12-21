@@ -7,7 +7,7 @@ brim_expat
 SOURCE/VERSION:
 ---------------
 
-expat-2.11.0 / 1
+expat-2.11.0 / 2
 https://github.com/libexpat/libexpat/releases/download/R_2_11_0/
     expat-2.11.0.tar.gz
 SHA-256 b3e3fcbb629e4d357a9cc0af5b146b85959bcf1cefe87e529d2c0a9234be737f
@@ -79,6 +79,7 @@ freeware is used to build it.
   bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
       --disable-dependency-tracking --enable-shared --enable-static \
       --without-docbook --without-examples --with-dev-urandom
+  gmake -C lib xmltok.lo CFLAGS="... -O1 ..."   (the same flags, -O1)
   gmake
   gmake install DESTDIR=...
   (xmlwf linked again against the staged library)
@@ -102,6 +103,12 @@ Checked before the build: no C99 designated initializers in arrays of
 aggregates, no "!" on a (bool) cast, and no automatic char array
 initialized by a string that begins with NUL in libexpat nor xmlwf
 (brimbelle tools/mipspro, bugs 1, 2 and 5).
+lib/xmltok.c is compiled at -O1 (2.11.0-2): at -O2, MIPSpro miscompiles
+XmlInitUnknownEncoding(), which then crashes (segmentation fault) on
+the table of a single-byte encoding such as mac-roman, given by an
+unknown encoding handler as the pyexpat module of python3 does. Right
+at -O1 and -O0, and with gcc at -O2; the tests of expat do not reach
+this function (tools/mipspro, bug 3).
 
 
 TESTS:
@@ -123,6 +130,11 @@ document, reports the broken one ("mismatched tag"), and takes its
 hash salt from /dev/urandom.
 The W3C XML test suite (tests/xmltest.sh) is not in the tarball, and
 was not run.
+For 2.11.0-2: those tests do not use lib/xmltok.lo (lib/libtestpat
+compiles the sources again), and none reaches XmlInitUnknownEncoding().
+The library was checked on a document in mac-roman given by an unknown
+encoding handler, in C and through the pyexpat module of python3 3.15.3
+(xml.parsers.expat, xml.etree): parsed, where 2.11.0-1 crashed.
 
 
 
@@ -146,3 +158,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 2.11.0 / 1   Mattieu (brimbelle)
+2.11.0 / 2   Mattieu (brimbelle)

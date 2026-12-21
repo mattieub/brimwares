@@ -50,6 +50,12 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
    missed it: its tests did not use the fast mode). At -O1 the four are
    right: brim_xz compiles them at -O1 and the rest at -O2. The cause
    was not reduced further.
+
+   expat 2.11.0: lib/xmltok.c at -O2 makes XmlInitUnknownEncoding()
+   crash (SIGSEGV) on the table of a single-byte encoding such as
+   mac-roman, given by an unknown encoding handler (the pyexpat module
+   of python3); the tests of expat do not reach it. brim_expat compiles
+   xmltok.c at -O1 (2.11.0-2). Found by the test suite of python3.
    Method, for a package whose tests fail at -O2 but pass at -O0: keep
    the .libs/*.o of both builds and relink the library from a mix (the
    link line is in the libtool output), running the failing tests
