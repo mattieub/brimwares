@@ -82,7 +82,7 @@ diff -ru a/mesonbuild/linkers/detect.py b/mesonbuild/linkers/detect.py
              compiler, env, for_machine, comp_class.LINKER_OPTION_STYLE, override,
 diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
 --- a/mesonbuild/linkers/linkers.py	2026-12-22 14:23:40.255170114 +0000
-+++ b/mesonbuild/linkers/linkers.py	2026-12-22 14:23:40.790647519 +0000
++++ b/mesonbuild/linkers/linkers.py	2026-12-22 20:32:29.082583979 +0000
 @@ -443,10 +443,12 @@
          # on Mac OS X, Solaris, or illumos, so don't build them on those OSes.
          # OS X ld rejects with: "file built for unknown-unsupported file format"
@@ -97,7 +97,7 @@ diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
              return self.std_thin_args
          else:
              return self.std_args
-@@ -1717,6 +1719,70 @@
+@@ -1717,6 +1719,78 @@
              paths = [p for p in target.build_rpath.split(':')
                       if self.environment.can_run_binaries(self.for_machine) or not path_has_root(p)]
              all_paths.update(paths)
@@ -136,6 +136,14 @@ diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
 +    """
 +
 +    id = 'ld.irix'
++
++    def thread_flags(self) -> T.List[str]:
++        # the base class gives no flag: a program of dependency('threads')
++        # did not link (pthread_join unresolved). -lpthread, not -pthread:
++        # gcc gives ld32 -lpthread for -pthread only for a program, not for
++        # a shared library (LIB_SPEC: %{!shared:... %{pthread:-lpthread}}),
++        # and a library of dependency('threads') would not need libpthread
++        return ['-lpthread']
 +
 +    def get_link_whole_for(self, args: T.List[str]) -> T.List[str]:
 +        if not args:
