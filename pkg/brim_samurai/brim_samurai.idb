@@ -1,0 +1,11 @@
+l 0755 root sys usr/brimbelle/bin/ninja usr/brimbelle/bin/ninja brim_samurai.sw.eoe symval(samu)
+f 0755 root sys usr/brimbelle/bin/samu usr/brimbelle/bin/samu brim_samurai.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_samurai.build.sh usr/brimbelle/dist/brim_samurai.build.sh brim_samurai.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_samurai.check.sh usr/brimbelle/dist/brim_samurai.check.sh brim_samurai.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_samurai.idb usr/brimbelle/dist/brim_samurai.idb brim_samurai.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_samurai.map usr/brimbelle/dist/brim_samurai.map brim_samurai.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_samurai.spec usr/brimbelle/dist/brim_samurai.spec brim_samurai.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_samurai.txt usr/brimbelle/relnotes/brim_samurai.txt brim_samurai.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/samu.1 usr/brimbelle/share/man/man1/samu.1 brim_samurai.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_samurai/samurai-1.3-irix.patch usr/brimbelle/src/brim_samurai/samurai-1.3-irix.patch brim_samurai.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_samurai/samurai-1.3.tar.gz usr/brimbelle/src/brim_samurai/samurai-1.3.tar.gz brim_samurai.opt.src norqs

@@ -1,0 +1,7 @@
+# brim_samurai: file -> subsystem (first match wins)
+^usr/brimbelle/bin/	brim_samurai.sw.eoe
+^usr/brimbelle/share/man/	brim_samurai.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_samurai.opt.relnotes	norqs
+^usr/brimbelle/src/brim_samurai/.*\.patch$	brim_samurai.opt.patches	norqs
+^usr/brimbelle/src/	brim_samurai.opt.src	norqs
+^usr/brimbelle/dist/	brim_samurai.opt.dist	norqs

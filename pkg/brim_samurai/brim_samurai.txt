@@ -1,0 +1,125 @@
+PACKAGE NAME:
+-------------
+
+brim_samurai
+
+
+SOURCE/VERSION:
+---------------
+
+samurai-1.3 / 1
+https://github.com/michaelforney/samurai/releases/download/1.3/samurai-1.3.tar.gz
+SHA-256 1bc020a9e133432df51911ac71cc34322f828934d9a2282ba2916d88c15976af
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m (c99), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/samu                          (brim_samurai.sw.eoe)
+  /usr/brimbelle/bin/ninja -> samu
+  /usr/brimbelle/share/man/man1/samu.1         (brim_samurai.man.manpages)
+
+samurai is a build tool compatible with ninja, written in C99: it reads
+the build.ninja files of the ninja language up to version 1.9 (samu
+--version prints 1.9.0), and keeps .ninja_log and .ninja_deps in the
+formats of ninja. It is the ninja of brimbelle, for meson (brim_meson):
+ninja itself is C++, and MIPSpro has no C++11.
+
+ninja is a link to samu: meson looks for ninja, ninja-build, then samu;
+CMake and other tools run ninja. Only the options of samu work (samu
+-h, man samu): its -t tools are clean, commands, compdb, graph, query and
+targets (ninja has more, such as browse, deps and restat), and it has no
+"deps = msvc".
+
+Differences from ninja (from the README of samurai): the last scheduled
+job runs first, which may show missing dependencies in a build; the
+output of the jobs is not changed (meson makes gcc print colors with
+-fdiagnostics-color=always: give meson -Db_colorout=auto to keep logs
+without escape sequences); the options must precede the targets.
+
+The number of parallel jobs is the number of processors plus 2, and 2
+on a single processor system: samu -j 1 runs one job at a time.
+NINJA_STATUS sets the status line, as in ninja.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_samurai.build.sh (brim_samurai.opt.dist).
+The patch is /usr/brimbelle/src/brim_samurai/samurai-1.3-irix.patch
+(brim_samurai.opt.patches), for IRIX only (#ifdef __sgi):
+
+  build.c
+      IRIX has no posix_spawn(): the jobs are started by fork() and
+      execve(), with the same redirections (only async-signal-safe calls
+      in the child). CLOCK_SGI_CYCLE stands in for CLOCK_MONOTONIC
+      (elapsed time in NINJA_STATUS). IRIX has no strsignal(): the
+      names of the 4 signals samu catches. The counters of NINJA_STATUS
+      are printed with %lu: the IRIX printf crashes on %zu.
+      _POSIX_C_SOURCE is not defined on IRIX: it hides the interfaces of
+      SGI.
+  util.h, util.c
+      The snprintf() and vsnprintf() of IRIX are not those of C99
+      without _XOPEN_SOURCE 500, and the C99 ones (_xpg5_snprintf,
+      _xpg5_vsnprintf) still return -1 for a NULL buffer of size 0,
+      which samurai gives them to learn a length: samurai gets the C99
+      functions, given a buffer of one byte in that case.
+  os-posix.c
+      The number of processors: _SC_NPROC_ONLN.
+
+  gmake CC=c99 ALL_CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 \
+      -D_SGI_SOURCE -diag_error 1035,1196" LDFLAGS=-n32 LDLIBS=
+  gmake install DESTDIR=... PREFIX=/usr/brimbelle
+
+(the Makefile gives gcc options in ALL_CFLAGS, and links with -lrt;
+clock_gettime() is in the IRIX libc)
+
+Checked before the build: none of the known MIPSpro 7.4.4m
+miscompilations, with the finders of the brimbelle tools. MIPSpro warns
+about three 64-bit to 32-bit conversions (deps.c, htab.c), which mask
+the value on purpose, and an enumerated type mixed with an int (graph.c).
+
+
+TESTS:
+------
+
+samurai has no test suite. build.sh with CHECK=1 runs check.sh of the
+package (/usr/brimbelle/dist/brim_samurai.check.sh), 15 checks in a
+scratch directory, all passed: the jobs, their output on stdout and
+stderr and their exit status (a failing job: "job failed with status
+3"); a gcc depfile read into .ninja_deps (deps = gcc) then removed, and
+the rebuild when the header it lists changes; nothing to do the second
+time; restat; rspfile; -n; -t clean; -j 4; NINJA_STATUS with all the
+counters.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+IRIX libc only.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+samurai is (C) Michael Forney, ISC license; parts were written from the
+ninja source code (Apache License 2.0, Google), and the argument parser
+comes from Myrddin (MIT license): see LICENSE in the source archive of
+brim_samurai.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER                PORTER
+-------------------------------------
+1.3 / 1            Mattieu (brimbelle)
