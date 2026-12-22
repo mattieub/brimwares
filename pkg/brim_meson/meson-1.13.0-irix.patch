@@ -1,3 +1,32 @@
+diff -ru a/mesonbuild/backend/ninjabackend.py b/mesonbuild/backend/ninjabackend.py
+--- a/mesonbuild/backend/ninjabackend.py	2026-12-22 14:23:40.248980265 +0000
++++ b/mesonbuild/backend/ninjabackend.py	2026-12-22 20:57:41.424102053 +0000
+@@ -3851,6 +3851,15 @@
+         # Once all the linker options have been passed, we will start passing
+         # libraries and library paths from internal and external sources.
+         commands = linker.compiler_args()
++        # brimbelle: the run-time linker of IRIX looks in DT_RPATH before
++        # LD_LIBRARY_PATH, in the order of the -rpath options: the run paths
++        # into the build directory go first, before those of LDFLAGS, or a
++        # program of the build would load the installed library of the same
++        # soname (fontconfig 2.18.4 tested the installed 2.15.0)
++        from ..linkers.linkers import IrixDynamicLinker
++        irix_rpath = isinstance(getattr(linker, 'linker', None), IrixDynamicLinker)
++        if irix_rpath:
++            commands += self.get_build_rpath_args(target, linker)
+         # First, the trivial ones that are impossible to override.
+         #
+         # Add linker args for linking this target derived from 'base' build
+@@ -3893,7 +3902,8 @@
+ 
+         # Set runtime-paths so we can run executables without needing to set
+         # LD_LIBRARY_PATH, etc in the environment. Doesn't work on Windows.
+-        commands += self.get_build_rpath_args(target, linker)
++        if not irix_rpath:
++            commands += self.get_build_rpath_args(target, linker)
+ 
+         # Add link args to link to all internal libraries (link_with:) and
+         # internal dependencies needed by this target.
 diff -ru a/mesonbuild/compilers/detect.py b/mesonbuild/compilers/detect.py
 --- a/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.251345909 +0000
 +++ b/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.786893724 +0000

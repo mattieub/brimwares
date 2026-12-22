@@ -7,7 +7,7 @@ brim_meson
 SOURCE/VERSION:
 ---------------
 
-meson-1.13.0 / 2
+meson-1.13.0 / 3
 https://github.com/mesonbuild/meson/releases/download/1.13.0/meson-1.13.0.tar.gz
 SHA-256 9c689a80a73bd51d98868f463f3554a64e4def838a609c2bfd223f048b0c2d02
 
@@ -60,7 +60,11 @@ program installed in /usr/brimbelle finds the libraries of
 
   LDFLAGS=-Wl,-rpath,/usr/brimbelle/lib32 meson setup ...
 
-(Meson keeps at install the run paths given in LDFLAGS.)
+(Meson keeps at install the run paths given in LDFLAGS.) In the build
+directory, its run paths come first, before those of LDFLAGS
+(1.13.0-3): rld looks in the run paths before LD_LIBRARY_PATH, in their
+order, and a program of the build, a test, would otherwise load the
+installed library of the same soname.
 
 Speed: on an Octane R12000 400 MHz, meson --version takes about 8
 seconds once the Python bytecode of brim_python3 is valid (see
@@ -112,6 +116,13 @@ The patch is /usr/brimbelle/src/brim_meson/meson-1.13.0-irix.patch
       the last one, so that circular dependencies between static
       libraries, and static libraries that need a shared library given
       before them, are resolved.
+  mesonbuild/backend/ninjabackend.py
+      On IRIX, the run paths into the build directory are the first
+      link arguments (1.13.0-3). They came after LDFLAGS: with
+      LDFLAGS=-Wl,-rpath,/usr/brimbelle/lib32, the tests of fontconfig
+      2.18.4 ran with the installed libfontconfig.so.2 of fontconfig
+      2.15.0, and one of them failed (the others passed against the old
+      library).
 
 
 TESTS:
@@ -142,8 +153,16 @@ Skipped: common/221 zlib, for macOS, the BSDs, Windows and Android only.
 
 1.13.0-2: common/94 threads (a program and a shared library of
 dependency('threads')), run alone, passed; it is now in the list of
-CHECK. The other results are those of 1.13.0-1: 1.13.0-2 changes only
-the link flag of the threads.
+CHECK.
+
+1.13.0-3: common/4 shared, common/6 linkshared, common/39 library chain,
+common/94 threads, platform-linux/8 subproject library install and
+platform-linux/11 runpath rpath ldlibrarypath, run alone: 6 passed. The
+tests of fontconfig 2.18.4 are linked with the run path of the build
+directory first.
+
+The other results are those of 1.13.0-1: 1.13.0-2 and 1.13.0-3 change
+only the link flag of the threads and the order of the run paths.
 
 
 
@@ -176,3 +195,4 @@ VER                PORTER
 -------------------------------------
 1.13.0 / 1         Mattieu (brimbelle)
 1.13.0 / 2         Mattieu (brimbelle)
+1.13.0 / 3         Mattieu (brimbelle)
