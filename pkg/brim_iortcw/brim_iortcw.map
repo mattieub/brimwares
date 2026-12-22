@@ -1,0 +1,11 @@
+# brim_iortcw: file -> subsystem (first match wins)
+^usr/brimbelle/bin/iowolfsp$	brim_iortcw.sw.eoe
+^usr/lib/desktop/iconcatalog/pages/C/Games/iowolfsp$	brim_iortcw.sw.eoe
+^usr/brimbelle/share/iortcw/	brim_iortcw.sw.game
+# desktop icon; inst rebuilds the file types of the desktop at exit
+^usr/lib/filetype/install/brim_iortcw\.ftr$	brim_iortcw.sw.desktop	exitop("if test -f $rbase/usr/lib/filetype/Makefile; then chroot $rbase /bin/sh -c 'cd /usr/lib/filetype && make -u > /dev/null 2>&1'; fi")
+^usr/lib/filetype/install/iconlib/brim_	brim_iortcw.sw.desktop
+^usr/brimbelle/relnotes/	brim_iortcw.opt.relnotes	norqs
+^usr/brimbelle/src/brim_iortcw/.*\.patch$	brim_iortcw.opt.patches	norqs
+^usr/brimbelle/src/	brim_iortcw.opt.src	norqs
+^usr/brimbelle/dist/	brim_iortcw.opt.dist	norqs

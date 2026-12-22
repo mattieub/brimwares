@@ -1,0 +1,20 @@
+# brim_iortcw: desktop icon for iowolfsp, the single player iortcw
+# (Return to Castle Wolfenstein) of /usr/brimbelle. The file is matched by
+# name and ELF header (no tag in the binary). The badge is drawn from the
+# iortcw logo (SP/misc/iortcw.svg) by mkfti.pl of brim_iortcw.
+
+TYPE BrimIowolfspExecutable
+    MATCH       glob("iowolfsp") && long(0) == 0x7f454c46;
+    LEGEND      Return to Castle Wolfenstein
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER
+    CMD ALTOPEN $LEADER
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/brim_iortcw.fti");
+    }

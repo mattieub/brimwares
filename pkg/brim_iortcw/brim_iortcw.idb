@@ -1,0 +1,15 @@
+f 0755 root sys usr/brimbelle/bin/iowolfsp usr/brimbelle/bin/iowolfsp brim_iortcw.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_iortcw.build.sh usr/brimbelle/dist/brim_iortcw.build.sh brim_iortcw.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_iortcw.idb usr/brimbelle/dist/brim_iortcw.idb brim_iortcw.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_iortcw.map usr/brimbelle/dist/brim_iortcw.map brim_iortcw.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_iortcw.mkfti.pl usr/brimbelle/dist/brim_iortcw.mkfti.pl brim_iortcw.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_iortcw.spec usr/brimbelle/dist/brim_iortcw.spec brim_iortcw.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_iortcw.txt usr/brimbelle/relnotes/brim_iortcw.txt brim_iortcw.opt.relnotes norqs
+f 0755 root sys usr/brimbelle/share/iortcw/main/cgame.sp.mips.so usr/brimbelle/share/iortcw/main/cgame.sp.mips.so brim_iortcw.sw.game
+f 0755 root sys usr/brimbelle/share/iortcw/main/qagame.sp.mips.so usr/brimbelle/share/iortcw/main/qagame.sp.mips.so brim_iortcw.sw.game
+f 0755 root sys usr/brimbelle/share/iortcw/main/ui.sp.mips.so usr/brimbelle/share/iortcw/main/ui.sp.mips.so brim_iortcw.sw.game
+f 0644 root sys usr/brimbelle/src/brim_iortcw/iortcw-438e7d4-irix.patch usr/brimbelle/src/brim_iortcw/iortcw-438e7d4-irix.patch brim_iortcw.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_iortcw/iortcw-438e7d4.tar.gz usr/brimbelle/src/brim_iortcw/iortcw-438e7d4.tar.gz brim_iortcw.opt.src norqs
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/Games/iowolfsp usr/lib/desktop/iconcatalog/pages/C/Games/iowolfsp brim_iortcw.sw.eoe symval(../../../../../../brimbelle/bin/iowolfsp)
+f 0644 root sys usr/lib/filetype/install/brim_iortcw.ftr usr/lib/filetype/install/brim_iortcw.ftr brim_iortcw.sw.desktop exitop("if test -f $rbase/usr/lib/filetype/Makefile; then chroot $rbase /bin/sh -c 'cd /usr/lib/filetype && make -u > /dev/null 2>&1'; fi")
+f 0644 root sys usr/lib/filetype/install/iconlib/brim_iortcw.fti usr/lib/filetype/install/iconlib/brim_iortcw.fti brim_iortcw.sw.desktop

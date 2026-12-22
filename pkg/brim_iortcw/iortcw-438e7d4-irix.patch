@@ -1,0 +1,1255 @@
+diff --git a/SP/Makefile.irix b/SP/Makefile.irix
+new file mode 100644
+index 0000000..a632228
+--- /dev/null
++++ b/SP/Makefile.irix
+@@ -0,0 +1,267 @@
++# Makefile.irix -- build the single player iortcw on IRIX 6.5 with MIPSpro
++# 7.4.4m. Stands in for the IRIX section of the Makefile, which hands gcc
++# options to c99. Source lists taken from the Makefile (upstream 438e7d4).
++# Same choices as the Makefile.irix of our ioquake3.
++#
++# Needs SDL2, zlib and libjpeg in $(PREFIX) (default /usr/brimbelle: the
++# brim_sdl2, brim_zlib and brim_libjpeg packages), GNU make (gmake),
++# MIPSpro c99 and CC (the splines are C++).
++#
++# Usage (from SP/ of the source tree):
++#   gmake -f Makefile.irix client      -> build/iowolfsp
++#   gmake -f Makefile.irix gamelibs    -> build/main/{qagame,cgame,ui}.sp.mips.so
++#   gmake -f Makefile.irix all         -> both
++#   gmake -f Makefile.irix server      -> build/iowolfspded (tests without a
++#                                         display; not installed)
++#   gmake -f Makefile.irix install DESTDIR=...
++#           -> $(PREFIX)/bin/iowolfsp, $(DATADIR)/main/*.so
++#   gmake -f Makefile.irix check PK3DIR=dir
++#           -> reads every file of the pk3 files of dir through unzip.c
++#              and ioapi.c, and checks the CRCs
++#   gmake -f Makefile.irix clean
++#
++# The game data (main/pak0.pk3, sp_pak1.pk3 ... sp_pak4.pk3) is looked for
++# in $(DATADIR) (fs_basepath) and in ~/.wolf (fs_homepath).
++#
++# Options: OPT=... (default -O2). No -O3: MIPSpro miscompiles zlib.
++# Changing this file rebuilds everything; there are no header dependencies:
++# after changing a .h, remove the objects that use it (or clean).
++
++SHELL    = /bin/sh
++CC       = c99
++CXX      = CC
++BUILDDIR = build
++SD       = code
++
++PREFIX   = /usr/brimbelle
++DATADIR  = $(PREFIX)/share/iortcw
++DESTDIR  =
++
++PRODUCT_VERSION = 1.51d_irix
++
++# n32 ABI, R12000 (Octane) scheduling, MIPS IV code: runs on any MIPS IV CPU.
++# -D_SGI_SOURCE: c99 hides the SGI/BSD APIs otherwise.
++# -D_SGI_MP_SOURCE: errno is the errno of the thread, (*__oserror()), in
++# every file: the client has libpthread (through SDL), where the global
++# errno is a second variable.
++ABI      = -n32 -mips4 -r12000
++OPT      = -O2 -OPT:Olimit=0
++DEFS     = -D_SGI_SOURCE -D_SGI_MP_SOURCE -DNDEBUG -DPRODUCT_VERSION=\"$(PRODUCT_VERSION)\" \
++	-DDEFAULT_BASEDIR=\"$(DATADIR)\" -DNO_VM_COMPILED -Dstricmp=strcasecmp
++# Silenced MIPSpro warnings: 1174 unused variable, 1552 set but not used,
++# 3970 conversion between pointer and integer of the same size.
++# -diag_error 1035: MIPSpro only warns on #error.
++# -diag_error 1196: an implicitly declared function (int assumed) is an
++#                   error, also in third-party code built with -w.
++WARN     = -woff 1174,1552,3970 -diag_error 1035,1196
++CFLAGS   = $(ABI) $(OPT) $(WARN) $(DEFS)
++CXXFLAGS = $(ABI) $(OPT) -woff 1174,1552,3970 $(DEFS)
++LDFLAGS  = $(ABI) $(LDOPT)
++LIBS     = -lgen -lm
++
++#--------------------------------------------------------------- sources ---
++
++COMMON_SRCS = \
++	qcommon/cm_load.c qcommon/cm_patch.c qcommon/cm_polylib.c \
++	qcommon/cm_test.c qcommon/cm_trace.c qcommon/cmd.c qcommon/common.c \
++	qcommon/cvar.c qcommon/files.c qcommon/huffman.c qcommon/md4.c \
++	qcommon/md5.c qcommon/msg.c qcommon/net_chan.c qcommon/net_ip.c \
++	qcommon/puff.c qcommon/q_math.c qcommon/q_shared.c qcommon/vm.c \
++	qcommon/vm_interpreted.c zlib-1.2.11/ioapi.c zlib-1.2.11/unzip.c
++
++SYSTEM_SRCS = sys/con_log.c sys/con_tty.c sys/sys_main.c sys/sys_unix.c
++
++SERVER_SRCS = \
++	server/sv_bot.c server/sv_ccmds.c server/sv_client.c server/sv_game.c \
++	server/sv_init.c server/sv_main.c server/sv_net_chan.c \
++	server/sv_snapshot.c server/sv_world.c
++
++BOTLIB_SRCS = $(addprefix botlib/,be_aas_bspq3.c be_aas_cluster.c \
++	be_aas_debug.c be_aas_entity.c be_aas_file.c be_aas_main.c \
++	be_aas_move.c be_aas_optimize.c be_aas_reach.c be_aas_route.c \
++	be_aas_routealt.c be_aas_routetable.c be_aas_sample.c be_ai_char.c \
++	be_ai_chat.c be_ai_gen.c be_ai_goal.c be_ai_move.c be_ai_weap.c \
++	be_ai_weight.c be_ea.c be_interface.c l_crc.c l_libvar.c l_log.c \
++	l_memory.c l_precomp.c l_script.c l_struct.c)
++
++#----------------------------------------------------------------- client ---
++# GL1 renderer linked in (no USE_RENDERER_DLOPEN, no rend2: GLSL). No
++# OpenAL, Mumble, VoIP, curl, Ogg Vorbis nor Opus (the game data has only
++# WAV sounds); sound through SDL (irix audio driver of brim_sdl2). The
++# fonts of the game data are images: no FreeType.
++
++SDL2_INC  = -I$(PREFIX)/include/SDL2 -D_REENTRANT
++SDL2_LIBS = -L$(PREFIX)/lib32 -rpath $(PREFIX)/lib32 -lSDL2 -lpthread
++EXT_LIBS  = -ljpeg -lz
++
++CLIENT_SRCS = $(addprefix client/,cl_avi.c cl_cgame.c cl_cin.c \
++	cl_console.c cl_curl.c cl_input.c cl_keys.c cl_main.c cl_net_chan.c \
++	cl_parse.c cl_scrn.c cl_ui.c qal.c snd_adpcm.c snd_altivec.c \
++	snd_codec.c snd_codec_ogg.c snd_codec_opus.c snd_codec_wav.c \
++	snd_dma.c snd_main.c snd_mem.c snd_mix.c snd_openal.c snd_wavelet.c) \
++	sdl/sdl_input.c sdl/sdl_snd.c
++
++RENDERER_SRCS = $(addprefix renderer/,tr_altivec.c tr_animation.c \
++	tr_backend.c tr_bloom.c tr_bsp.c tr_cmds.c tr_cmesh.c tr_curve.c \
++	tr_flares.c tr_font.c tr_image.c tr_image_bmp.c tr_image_jpg.c \
++	tr_image_pcx.c tr_image_png.c tr_image_tga.c tr_init.c tr_light.c \
++	tr_main.c tr_marks.c tr_mesh.c tr_model.c tr_model_iqm.c tr_noise.c \
++	tr_scene.c tr_shade.c tr_shade_calc.c tr_shader.c tr_shadows.c \
++	tr_sky.c tr_surface.c tr_world.c) sdl/sdl_gamma.c sdl/sdl_glimp.c
++
++SPLINE_SRCS = $(addprefix splines/,math_angles.cpp math_matrix.cpp \
++	math_quaternion.cpp math_vector.cpp q_parse.cpp splines.cpp util_str.cpp)
++
++CLIENT_DEFS = -DUSE_BLOOM -I$(PREFIX)/include $(SDL2_INC)
++
++CLIENT_ALL  = $(SERVER_SRCS) $(CLIENT_SRCS) $(COMMON_SRCS) $(SYSTEM_SRCS) \
++	$(RENDERER_SRCS)
++CLIENT_OBJS = $(addprefix $(BUILDDIR)/cl/,$(CLIENT_ALL:.c=.o)) \
++	$(addprefix $(BUILDDIR)/cl/,$(BOTLIB_SRCS:.c=.o)) \
++	$(addprefix $(BUILDDIR)/cl/,$(SPLINE_SRCS:.cpp=.o))
++
++#----------------------------------------------------------------- server ---
++# The dedicated server, for tests without a display: the client does not
++# honour dedicated 1 (its renderer starts anyway).
++
++NULL_SRCS   = null/null_client.c null/null_input.c null/null_snddma.c
++SERVER_DEFS = -DDEDICATED -DBOTLIB -I$(PREFIX)/include
++SERVER_ALL  = $(SERVER_SRCS) $(NULL_SRCS) $(filter-out qcommon/puff.c,$(COMMON_SRCS)) \
++	$(BOTLIB_SRCS) $(SYSTEM_SRCS)
++SERVER_OBJS = $(addprefix $(BUILDDIR)/ded/,$(SERVER_ALL:.c=.o))
++
++.PHONY: server
++server: $(BUILDDIR)/iowolfspded
++
++$(BUILDDIR)/iowolfspded: $(SERVER_OBJS)
++	$(CC) $(LDFLAGS) -o $@ $(SERVER_OBJS) -L$(PREFIX)/lib32 -rpath $(PREFIX)/lib32 \
++		-lz $(LIBS)
++
++$(SERVER_OBJS): Makefile.irix
++
++$(BUILDDIR)/ded/%.o: $(SD)/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) $(SERVER_DEFS) -c $< -o $@
++
++#--------------------------------------------------- native game modules ---
++# The single player game has no QVM: qagame, cgame and ui are always
++# native modules, loaded from a main directory of the search path.
++
++GAME_SHARED = qcommon/q_math.c qcommon/q_shared.c
++BG_SRCS = $(addprefix game/,bg_animation.c bg_lib.c bg_misc.c bg_pmove.c \
++	bg_slidemove.c)
++
++QAGAME_SRCS = $(addprefix game/,ai_cast.c ai_cast_characters.c \
++	ai_cast_debug.c ai_cast_events.c ai_cast_fight.c ai_cast_func_attack.c \
++	ai_cast_func_boss1.c ai_cast_funcs.c ai_cast_script.c \
++	ai_cast_script_actions.c ai_cast_script_ents.c ai_cast_sight.c \
++	ai_cast_think.c ai_chat.c ai_cmd.c ai_dmnet.c ai_dmq3.c ai_main.c \
++	ai_team.c g_active.c g_alarm.c g_bot.c g_client.c g_cmds.c g_combat.c \
++	g_items.c g_main.c g_mem.c g_misc.c g_missile.c g_mover.c g_props.c \
++	g_save.c g_script.c g_script_actions.c g_session.c g_spawn.c \
++	g_svcmds.c g_syscalls.c g_target.c g_team.c g_tramcar.c g_trigger.c \
++	g_utils.c g_weapon.c) $(BG_SRCS) $(GAME_SHARED)
++
++CGAME_SRCS = $(addprefix cgame/,cg_consolecmds.c cg_draw.c cg_drawtools.c \
++	cg_effects.c cg_ents.c cg_event.c cg_flamethrower.c cg_info.c \
++	cg_localents.c cg_main.c cg_marks.c cg_newdraw.c cg_particles.c \
++	cg_players.c cg_playerstate.c cg_predict.c cg_scoreboard.c \
++	cg_servercmds.c cg_snapshot.c cg_sound.c cg_syscalls.c cg_trails.c \
++	cg_view.c cg_weapons.c) $(BG_SRCS) $(GAME_SHARED)
++
++UI_SRCS = $(addprefix ui/,ui_atoms.c ui_gameinfo.c ui_main.c ui_players.c \
++	ui_shared.c ui_syscalls.c) game/bg_lib.c game/bg_misc.c $(GAME_SHARED)
++
++QAGAME_OBJS = $(addprefix $(BUILDDIR)/qagame/,$(QAGAME_SRCS:.c=.o))
++# as upstream, cgame links the ui_shared.o of ui (built with -DUI)
++CGAME_OBJS  = $(addprefix $(BUILDDIR)/cgame/,$(CGAME_SRCS:.c=.o)) \
++	$(BUILDDIR)/ui/ui/ui_shared.o
++UI_OBJS     = $(addprefix $(BUILDDIR)/ui/,$(UI_SRCS:.c=.o))
++GAME_LIBS   = $(addprefix $(BUILDDIR)/main/,qagame.sp.mips.so \
++	cgame.sp.mips.so ui.sp.mips.so)
++
++.PHONY: gamelibs
++gamelibs: $(GAME_LIBS)
++
++$(QAGAME_OBJS) $(CGAME_OBJS) $(UI_OBJS): Makefile.irix
++
++# ld32 -shared does not report unresolved symbols: -no_unresolved.
++# On IRIX the executable exports all its global symbols and rld prefers them
++# to the .so's own (in our ioquake3, g_gametype of the game was bound to the
++# engine's and overwrote its neighbours). Only the two entry points are
++# exported; the rest of the module is bound internally.
++$(BUILDDIR)/main/qagame.sp.mips.so: $(QAGAME_OBJS)
++$(BUILDDIR)/main/cgame.sp.mips.so: $(CGAME_OBJS)
++$(BUILDDIR)/main/ui.sp.mips.so: $(UI_OBJS)
++$(GAME_LIBS):
++	@mkdir -p $(@D)
++	$(CC) $(LDFLAGS) -shared -no_unresolved \
++		-exported_symbol vmMain,dllEntry -o $@ $^ -lm -lc
++
++$(BUILDDIR)/qagame/%.o: $(SD)/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) -DGAMEDLL -DQAGAME -c $< -o $@
++
++$(BUILDDIR)/cgame/%.o: $(SD)/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) -DCGAMEDLL -DCGAME -c $< -o $@
++
++$(BUILDDIR)/ui/%.o: $(SD)/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) -DUI -c $< -o $@
++
++#--------------------------------------------------------------- install ---
++
++.PHONY: install install-gamelibs
++install: all
++	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/main
++	cp $(BUILDDIR)/iowolfsp $(DESTDIR)$(PREFIX)/bin/
++	cp $(GAME_LIBS) $(DESTDIR)$(DATADIR)/main/
++	chmod 755 $(DESTDIR)$(PREFIX)/bin/iowolfsp $(addprefix \
++		$(DESTDIR)$(DATADIR)/main/,qagame.sp.mips.so cgame.sp.mips.so \
++		ui.sp.mips.so)
++
++# For development: the modules in a main of fs_homepath (~/.wolf).
++WOLFHOME ?= $(HOME)/.wolf
++install-gamelibs: $(GAME_LIBS)
++	@mkdir -p $(WOLFHOME)/main
++	cp $(GAME_LIBS) $(WOLFHOME)/main/
++
++# Reads every pk3 entry with the unzip.c and ioapi.c of the game (ioapi.c
++# has its own buffer on IRIX) and checks the CRCs.
++PK3DIR ?= $(DATADIR)/main
++PK3CHECK_SRCS = zlib-1.2.11/unzip.c zlib-1.2.11/ioapi.c
++.PHONY: check
++check: $(BUILDDIR)/pk3check
++	$(BUILDDIR)/pk3check $(PK3DIR)/*.pk3
++
++$(BUILDDIR)/pk3check: misc/irix/pk3check.c $(addprefix $(BUILDDIR)/ded/,$(PK3CHECK_SRCS:.c=.o))
++	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ -L$(PREFIX)/lib32 -rpath $(PREFIX)/lib32 -lz
++
++#---------------------------------------------------------------- targets ---
++
++.PHONY: all client clean
++all: client gamelibs
++client: $(BUILDDIR)/iowolfsp
++
++# CC links: the splines are C++ (static constructors, libC)
++$(BUILDDIR)/iowolfsp: $(CLIENT_OBJS)
++	$(CXX) $(LDFLAGS) -o $@ $(CLIENT_OBJS) $(SDL2_LIBS) -L$(PREFIX)/lib32 \
++		$(EXT_LIBS) $(LIBS)
++
++$(CLIENT_OBJS): Makefile.irix
++
++$(BUILDDIR)/cl/botlib/%.o: $(SD)/botlib/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) -DBOTLIB -c $< -o $@
++
++$(BUILDDIR)/cl/%.o: $(SD)/%.cpp
++	@mkdir -p $(@D)
++	$(CXX) $(CXXFLAGS) $(CLIENT_DEFS) -c $< -o $@
++
++$(BUILDDIR)/cl/%.o: $(SD)/%.c
++	@mkdir -p $(@D)
++	$(CC) $(CFLAGS) $(CLIENT_DEFS) -c $< -o $@
++
++clean:
++	rm -rf $(BUILDDIR)
+diff --git a/SP/code/botlib/be_aas_bspq3.c b/SP/code/botlib/be_aas_bspq3.c
+index 2227331..8a12611 100644
+--- a/SP/code/botlib/be_aas_bspq3.c
++++ b/SP/code/botlib/be_aas_bspq3.c
+@@ -414,7 +414,8 @@ void AAS_ParseBSPEntities( void ) {
+ 			if ( !strcmp( token.string, "}" ) ) {
+ 				break;
+ 			}
+-			bufsize += sizeof( bsp_epair_t );
++			// room to align the epair after the strings of the previous one
++			bufsize += sizeof( bsp_epair_t ) + sizeof( void * ) - 1;
+ 			if ( token.type != TT_STRING ) {
+ 				ScriptError( script, "invalid %s", token.string );
+ 				AAS_FreeBSPEntities();
+@@ -462,6 +463,9 @@ void AAS_ParseBSPEntities( void ) {
+ 			if ( !strcmp( token.string, "}" ) ) {
+ 				break;
+ 			}
++			// the epairs hold pointers and follow strings of any length: align
++			// them (MIPS raises SIGBUS on a misaligned pointer)
++			buftrav = (byte *) PADP( buftrav, sizeof( void * ) );
+ 			epair = (bsp_epair_t *) buftrav; buftrav += sizeof( bsp_epair_t );
+ 			epair->next = ent->epairs;
+ 			ent->epairs = epair;
+diff --git a/SP/code/qcommon/msg.c b/SP/code/qcommon/msg.c
+index 9fc27dd..62e38b7 100644
+--- a/SP/code/qcommon/msg.c
++++ b/SP/code/qcommon/msg.c
+@@ -2178,17 +2178,58 @@ int msg_hData[256] = {
+ 	13504,      // 255
+ };
+ 
++/*
++Copy a Huffman tree into another huff_t. Every pointer in a huff_t points
++inside the huff_t itself (nodeList and nodePtrs), so the copy is the source
++shifted by the distance between the two structures.
++*/
++static void MSG_CopyHuffTree( huff_t *dst, const huff_t *src ) {
++	const intptr_t delta = (const char *)dst - (const char *)src;
++	node_t *ltail = dst->ltail;
++	int i;
++
++#define HUFF_RELOC( type, p ) ( (p) ? (type)( (char *)(p) + delta ) : NULL )
++	Com_Memcpy( dst, src, sizeof( *dst ) );
++	dst->tree = HUFF_RELOC( node_t *, src->tree );
++	dst->lhead = HUFF_RELOC( node_t *, src->lhead );
++	// ltail is never read; Huff_Init only sets the decompressor's: keep it
++	dst->ltail = ltail;
++	dst->freelist = HUFF_RELOC( node_t **, src->freelist );
++	for ( i = 0; i < ARRAY_LEN( src->loc ); i++ ) {
++		dst->loc[i] = HUFF_RELOC( node_t *, src->loc[i] );
++	}
++	for ( i = 0; i < ARRAY_LEN( src->nodeList ); i++ ) {
++		const node_t *s = &src->nodeList[i];
++		node_t *d = &dst->nodeList[i];
++
++		d->left = HUFF_RELOC( node_t *, s->left );
++		d->right = HUFF_RELOC( node_t *, s->right );
++		d->parent = HUFF_RELOC( node_t *, s->parent );
++		d->next = HUFF_RELOC( node_t *, s->next );
++		d->prev = HUFF_RELOC( node_t *, s->prev );
++		d->head = HUFF_RELOC( node_t **, s->head );
++	}
++	// in use: a node_t *; on the free list: the next free entry
++	for ( i = 0; i < ARRAY_LEN( src->nodePtrs ); i++ ) {
++		dst->nodePtrs[i] = HUFF_RELOC( node_t *, src->nodePtrs[i] );
++	}
++#undef HUFF_RELOC
++}
++
+ void MSG_initHuffman( void ) {
+ 	int i,j;
+ 
+ 	msgInit = qtrue;
+ 	Huff_Init( &msgHuff );
++	// The compressor and decompressor get the same updates in the same
++	// order, so they end up identical: build one, copy it. Over a million
++	// updates, this halves the startup cost (1.7 s on a 400 MHz R12000).
+ 	for ( i = 0; i < 256; i++ ) {
+ 		for ( j = 0; j < msg_hData[i]; j++ ) {
+ 			Huff_addRef( &msgHuff.compressor,    (byte)i );           /* Do update */
+-			Huff_addRef( &msgHuff.decompressor,  (byte)i );           /* Do update */
+ 		}
+ 	}
++	MSG_CopyHuffTree( &msgHuff.decompressor, &msgHuff.compressor );
+ }
+ 
+ /*
+diff --git a/SP/code/renderer/qgl.h b/SP/code/renderer/qgl.h
+index 27a5d6d..663a41e 100644
+--- a/SP/code/renderer/qgl.h
++++ b/SP/code/renderer/qgl.h
+@@ -218,7 +218,6 @@ extern void (APIENTRYP qglPNTrianglesfATI)(GLenum pname, GLfloat param);
+ 	GLE(void, Color4ub, GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha) /*Added*/ \
+ 	GLE(void, Fogf, GLenum pname, GLfloat param) /*Added*/ \
+ 	GLE(void, Fogfv, GLenum pname, const GLfloat *params) /*Added*/ \
+-	GLE(void, MultiTexCoord4f, GLenum target, GLfloat s, GLfloat t, GLfloat r, GLfloat q) /*Added*/ \
+ 	GLE(void, NormalPointer, GLenum type, GLsizei stride, const GLvoid *ptr) /*Added*/ \
+ 
+ // OpenGL 1.0/1.1 and 3.2 core profile but not OpenGL ES 1.x
+@@ -253,7 +252,10 @@ extern void (APIENTRYP qglPNTrianglesfATI)(GLenum pname, GLfloat param);
+ 	GLE(void, DepthRangef, GLclampf near_val, GLclampf far_val) \
+ 
+ // OpenGL ES 1.1 but not OpenGL ES 2.0 or desktop OpenGL 1.x
++// (MultiTexCoord4f: only for myglMultiTexCoord2f, with USE_OPENGLES; it is
++// OpenGL 1.3, which the 1.1 and 1.2 drivers, as SGI VPro on IRIX, lack)
+ #define QGL_ES_1_1_FIXED_FUNCTION_PROCS \
++	GLE(void, MultiTexCoord4f, GLenum target, GLfloat s, GLfloat t, GLfloat r, GLfloat q) /*Added*/ \
+ 	GLE(void, ClipPlanef, GLenum plane, const GLfloat *equation) \
+ 	GLE(void, Frustumf, GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat near_val, GLfloat far_val) \
+ 	GLE(void, Orthof, GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat near_val, GLfloat far_val) \
+diff --git a/SP/code/renderer/tr_backend.c b/SP/code/renderer/tr_backend.c
+index 8cabb8d..d22f2a3 100644
+--- a/SP/code/renderer/tr_backend.c
++++ b/SP/code/renderer/tr_backend.c
+@@ -520,6 +520,10 @@ void RB_BeginDrawingView( void ) {
+ 	if ( clearBits ) {
+ 		qglClear( clearBits );
+ 	}
++#ifdef __sgi
++	if ( !( backEnd.refdef.rdflags & RDF_NOWORLDMODEL ) )
++		glimpWorldDrawn = qtrue;
++#endif
+ 
+ //----(SA)	done
+ 
+@@ -1669,7 +1673,7 @@ void RB_ExecuteRenderCommands( const void *data ) {
+ 	t1 = ri.Milliseconds();
+ 
+ 	while ( 1 ) {
+-		data = PADP(data, sizeof(void *));
++		data = PADP(data, RENDER_COMMAND_ALIGN);
+ 
+ 		switch ( *(const int *)data ) {
+ 		case RC_SET_COLOR:
+diff --git a/SP/code/renderer/tr_cmds.c b/SP/code/renderer/tr_cmds.c
+index deb3e6b..3c1a8aa 100644
+--- a/SP/code/renderer/tr_cmds.c
++++ b/SP/code/renderer/tr_cmds.c
+@@ -130,7 +130,7 @@ void *R_GetCommandBufferReserved( int bytes, int reservedBytes ) {
+ 	renderCommandList_t *cmdList;
+ 
+ 	cmdList = &backEndData->commands;
+-	bytes = PAD(bytes, sizeof(void *));
++	bytes = PAD(bytes, RENDER_COMMAND_ALIGN);
+ 
+ 	// always leave room for the end of list command
+ 	if ( cmdList->used + bytes + sizeof( int ) + reservedBytes > MAX_RENDER_COMMANDS ) {
+@@ -155,7 +155,7 @@ returns NULL if there is not enough space for important commands
+ =============
+ */
+ void *R_GetCommandBuffer( int bytes ) {
+-	return R_GetCommandBufferReserved( bytes, PAD( sizeof( swapBuffersCommand_t ), sizeof(void *) ) );
++	return R_GetCommandBufferReserved( bytes, PAD( sizeof( swapBuffersCommand_t ), RENDER_COMMAND_ALIGN ) );
+ }
+ 
+ 
+diff --git a/SP/code/renderer/tr_local.h b/SP/code/renderer/tr_local.h
+index f1ce04e..54455d8 100644
+--- a/SP/code/renderer/tr_local.h
++++ b/SP/code/renderer/tr_local.h
+@@ -1134,6 +1134,11 @@ typedef struct {
+ extern backEndState_t backEnd;
+ extern trGlobals_t tr;
+ extern glconfig_t glConfig;         // outside of TR since it shouldn't be cleared during ref re-init
++#ifdef __sgi
++// set by the renderer when a frame draws a world view, which covers the
++// whole picture: GLimp_EndFrame then need not clear it (sdl_glimp.c)
++extern qboolean glimpWorldDrawn;
++#endif
+ extern glstate_t glState;           // outside of TR since it shouldn't be cleared during ref re-init
+ 
+ // These two variables should live inside glConfig but can't because of compatibility issues to the original ID vms.
+@@ -1774,7 +1779,13 @@ RENDERER BACK END COMMAND QUEUE
+ 
+ #define MAX_RENDER_COMMANDS 0x40000
+ 
++// Commands are aligned for their widest member: drawSurfsCommand_t holds
++// doubles, which must be 8-byte aligned where pointers are only 4 bytes
++// (IRIX n32 raises SIGBUS otherwise).
++#define RENDER_COMMAND_ALIGN	( sizeof( double ) > sizeof( void * ) ? sizeof( double ) : sizeof( void * ) )
++
+ typedef struct {
++	double align;		// keeps cmds aligned to RENDER_COMMAND_ALIGN
+ 	byte cmds[MAX_RENDER_COMMANDS];
+ 	int used;
+ } renderCommandList_t;
+diff --git a/SP/code/renderer/tr_sky.c b/SP/code/renderer/tr_sky.c
+index d5955a2..26e58b4 100644
+--- a/SP/code/renderer/tr_sky.c
++++ b/SP/code/renderer/tr_sky.c
+@@ -29,6 +29,17 @@ If you have questions concerning this license or the applicable additional terms
+ // tr_sky.c
+ #include "tr_local.h"
+ 
++// Sky and sun are drawn at the far end of the depth range, and must pass the
++// GL_LEQUAL test against a depth buffer cleared to 1.0. SGI VPro graphics
++// (IRIX) reject them in about half the frames at exactly 1.0, which leaves
++// the previous frames in the sky ("hall of mirrors"): keep them a few depth
++// steps (24 bits) in front of it there.
++#ifdef __sgi
++#define SKY_DEPTH	0.9999995
++#else
++#define SKY_DEPTH	1.0
++#endif
++
+ #define SKY_SUBDIVISIONS        8
+ #define HALF_SKY_SUBDIVISIONS   ( SKY_SUBDIVISIONS / 2 )
+ 
+@@ -957,7 +968,7 @@ void RB_DrawSun( float scale, shader_t *shader ) {
+ 	VectorScale( vec2, size, vec2 );
+ 
+ 	// farthest depth range
+-	qglDepthRange( 1.0, 1.0 );
++	qglDepthRange( SKY_DEPTH, SKY_DEPTH );
+ 
+ 	// (SA) simpler sun drawing
+ 	RB_BeginSurface( shader, 0 );
+@@ -1046,7 +1057,7 @@ void RB_StageIteratorSky( void ) {
+ 	if ( r_showsky->integer ) {
+ 		qglDepthRange( 0.0, 0.0 );
+ 	} else {
+-		qglDepthRange( 1.0, 1.0 );
++		qglDepthRange( SKY_DEPTH, SKY_DEPTH );
+ 	}
+ 
+ 	// draw the outer skybox
+diff --git a/SP/code/sdl/sdl_glimp.c b/SP/code/sdl/sdl_glimp.c
+index 94d1d87..b3a5f29 100644
+--- a/SP/code/sdl/sdl_glimp.c
++++ b/SP/code/sdl/sdl_glimp.c
+@@ -167,6 +167,23 @@ static void GLimp_DetectAvailableModes(void)
+ 	int numModes = 0;
+ 
+ 	SDL_DisplayMode windowMode;
++#ifdef __sgi
++	// the X server cannot switch modes, but fullscreen is scaled to the
++	// screen (GLimp_ZoomToScreen): offer the usual 4:3, 5:4, 16:9 and 16:10 sizes that fit in it
++	// (the menu takes at most 32)
++	static const SDL_Rect scaledModes[] = {
++		{ 0, 0, 512, 384 }, { 0, 0, 640, 480 }, { 0, 0, 800, 600 }, { 0, 0, 960, 720 },
++		{ 0, 0, 1024, 768 }, { 0, 0, 1152, 864 }, { 0, 0, 1280, 960 }, { 0, 0, 1280, 1024 },
++		{ 0, 0, 1600, 1200 },
++		// 16:9
++		{ 0, 0, 848, 480 }, { 0, 0, 960, 540 }, { 0, 0, 1024, 576 }, { 0, 0, 1280, 720 },
++		{ 0, 0, 1366, 768 }, { 0, 0, 1600, 900 }, { 0, 0, 1920, 1080 },
++		// 16:10
++		{ 0, 0, 1280, 800 }, { 0, 0, 1440, 900 }, { 0, 0, 1680, 1050 }, { 0, 0, 1920, 1200 }
++	};
++#else
++	static const SDL_Rect scaledModes[1];
++#endif
+ 	int display = SDL_GetWindowDisplayIndex( SDL_window );
+ 	if( display < 0 )
+ 	{
+@@ -181,7 +198,7 @@ static void GLimp_DetectAvailableModes(void)
+ 		return;
+ 	}
+ 
+-	modes = SDL_calloc( (size_t)numSDLModes, sizeof( SDL_Rect ) );
++	modes = SDL_calloc( (size_t)numSDLModes + ARRAY_LEN( scaledModes ), sizeof( SDL_Rect ) );
+ 	if ( !modes )
+ 	{
+ 		ri.Error( ERR_FATAL, "Out of memory" );
+@@ -220,6 +237,21 @@ static void GLimp_DetectAvailableModes(void)
+ 		numModes++;
+ 	}
+ 
++#ifdef __sgi
++	for( i = 0; i < (int)ARRAY_LEN( scaledModes ); i++ )
++	{
++		if( scaledModes[ i ].w > windowMode.w || scaledModes[ i ].h > windowMode.h )
++			continue;
++		for( j = 0; j < numModes; j++ )
++		{
++			if( scaledModes[ i ].w == modes[ j ].w && scaledModes[ i ].h == modes[ j ].h )
++				break;
++		}
++		if( j == numModes )
++			modes[ numModes++ ] = scaledModes[ i ];
++	}
++#endif
++
+ 	if( numModes > 1 )
+ 		qsort( modes, numModes, sizeof( SDL_Rect ), GLimp_CompareModes );
+ 
+@@ -458,6 +490,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 	SDL_DisplayMode desktopMode;
+ 	int display = 0;
+ 	int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
++	int windowWidth, windowHeight;
+ 
+ 	ri.Printf( PRINT_ALL, "Initializing OpenGL display\n");
+ 
+@@ -553,9 +586,26 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 		SDL_window = NULL;
+ 	}
+ 
++	windowWidth = glConfig.vidWidth;
++	windowHeight = glConfig.vidHeight;
++
+ 	if( fullscreen )
+ 	{
++#ifdef __sgi
++		// Xsgi cannot switch modes and 4Dwm ignores the EWMH fullscreen
++		// request (the window kept its frame and ran off the screen).
++		// Cover the screen with a borderless window instead; the frame is
++		// zoomed to it in GLimp_ZoomToScreen.
++		flags |= SDL_WINDOW_BORDERLESS;
++		x = y = 0;
++		if( desktopMode.w > 0 && desktopMode.h > 0 )
++		{
++			windowWidth = desktopMode.w;
++			windowHeight = desktopMode.h;
++		}
++#else
+ 		flags |= SDL_WINDOW_FULLSCREEN;
++#endif
+ 		glConfig.isFullscreen = qtrue;
+ 	}
+ 	else
+@@ -643,8 +693,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 			perChannelColorBits = 4;
+ 
+ #ifdef __sgi /* Fix for SGIs grabbing too many bits of color */
++		/* 0 means "smallest available" to GLX: on an Octane VPro, whose
++		 * only double-buffered visuals with depth are 12-bit (4/4/4/4) and
++		 * 15-bit (5/5/5/1), it gave 12-bit and heavy dithering. Ask for
++		 * 5 bits per channel first, and fall back to 0 in the later
++		 * passes for hardware that only has 12-bit. */
+ 		if (perChannelColorBits == 4)
+-			perChannelColorBits = 0; /* Use minimum size for 16-bit color */
++			perChannelColorBits = (i < 8) ? 5 : 0;
+ 
+ 		/* Need alpha or else SGIs choose 36+ bit RGB mode */
+ 		SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, 1);
+@@ -683,13 +738,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ #endif
+ 
+ 		if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
+-				glConfig.vidWidth, glConfig.vidHeight, flags ) ) == NULL )
++				windowWidth, windowHeight, flags ) ) == NULL )
+ 		{
+ 			ri.Printf( PRINT_DEVELOPER, "SDL_CreateWindow failed: %s\n", SDL_GetError( ) );
+ 			continue;
+ 		}
+ 
+-		if( fullscreen )
++		if( flags & SDL_WINDOW_FULLSCREEN )
+ 		{
+ 			SDL_DisplayMode mode;
+ 
+@@ -829,6 +884,12 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+ 	}
+ 
+ 	GLimp_DetectAvailableModes();
++#ifdef __sgi
++	// 15-bit color is dithered, which shows as a grid of dots; without it,
++	// smooth gradients turn into bands. Let the player choose.
++	if ( !ri.Cvar_Get( "r_dither", "1", CVAR_ARCHIVE | CVAR_LATCH )->integer )
++		qglDisable( GL_DITHER );
++#endif
+ 
+ 	glstring = (char *) qglGetString (GL_RENDERER);
+ 	ri.Printf( PRINT_ALL, "GL_RENDERER: %s\n", glstring );
+@@ -1206,6 +1267,240 @@ success:
+ }
+ 
+ 
++#ifdef __sgi
++/*
++===============
++GLimp_ZoomToScreen
++
++The IRIX X server cannot change the video mode, so a fullscreen window
++always covers the whole screen while the renderer only draws r_mode's
++width x height in its lower left corner, leaving the rest unpainted.
++Scale that image to the screen, keeping the aspect ratio, and clear the
++borders.
++
++glPixelZoom + glCopyPixels would do it in one call, but costs about 20 ms
++a frame at 640x480 -> 1280x960 on VPro: copying the image into textures
++and drawing them as quads is several times faster. Textures are at most
++512 wide there, and must be powers of two, so the image is cut in tiles.
++Tiles overlap by one texel and the outer row and column are duplicated,
++so that linear filtering (used when the scale is not a whole number)
++leaves no seams.
++
++The GL state is saved and restored around it, so the renderer's cached
++state stays true.
++===============
++*/
++#ifndef GL_CLAMP_TO_EDGE
++#define GL_CLAMP_TO_EDGE 0x812F
++#endif
++#define ZOOM_TILE		256
++#define ZOOM_STEP		( ZOOM_TILE - 2 )
++#define ZOOM_MAX_TILES	64
++
++static void (APIENTRY *pPushAttrib)( GLbitfield );
++static void (APIENTRY *pPopAttrib)( void );
++qboolean glimpWorldDrawn;
++
++static qboolean GLimp_LoadAttribFuncs( void )
++{
++	static qboolean loaded;
++
++	if ( !loaded ) {
++		loaded = qtrue;
++		pPushAttrib = SDL_GL_GetProcAddress( "glPushAttrib" );
++		pPopAttrib = SDL_GL_GetProcAddress( "glPopAttrib" );
++	}
++	return pPushAttrib && pPopAttrib;
++}
++
++static void GLimp_ZoomToScreen( void )
++{
++	static SDL_GLContext tilesContext;
++	static int tilesW, tilesH;
++	static GLenum tilesFilter;
++	static GLuint tiles[ZOOM_MAX_TILES];
++	int winW, winH, w = glConfig.vidWidth, h = glConfig.vidHeight;
++	int nx, ny, i, j, zw, zh, ox, oy;
++	GLint oldTexture = 0;
++	GLenum filter;
++	float scale;
++
++	if ( !glConfig.isFullscreen )
++		return;
++	SDL_GL_GetDrawableSize( SDL_window, &winW, &winH );
++	if ( w > winW || h > winH || ( w == winW && h == winH ) )
++		return;
++
++	nx = ( w + ZOOM_STEP - 1 ) / ZOOM_STEP;
++	ny = ( h + ZOOM_STEP - 1 ) / ZOOM_STEP;
++	if ( nx * ny > ZOOM_MAX_TILES || glConfig.maxTextureSize < ZOOM_TILE )
++		return;
++
++	if ( !GLimp_LoadAttribFuncs() )
++		return;
++
++	scale = MIN( (float)winW / w, (float)winH / h );
++	zw = (int)( w * scale );
++	zh = (int)( h * scale );
++	ox = ( winW - zw ) / 2;
++	oy = ( winH - zh ) / 2;
++	// a whole-number scale only repeats pixels: keep them sharp
++	filter = ( scale == (float)(int)scale ) ? GL_NEAREST : GL_LINEAR;
++
++	qglGetIntegerv( GL_TEXTURE_BINDING_2D, &oldTexture );
++	pPushAttrib( GL_ALL_ATTRIB_BITS );
++
++	// a vid_restart makes a new context, and the old textures went with it
++	if ( tilesContext != SDL_GL_GetCurrentContext() || tilesW != w || tilesH != h
++		|| tilesFilter != filter ) {
++		if ( tilesContext == SDL_GL_GetCurrentContext() && tilesW )
++			qglDeleteTextures( ZOOM_MAX_TILES, tiles );
++		qglGenTextures( nx * ny, tiles );
++		for ( i = 0; i < nx * ny; i++ ) {
++			qglBindTexture( GL_TEXTURE_2D, tiles[i] );
++			qglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter );
++			qglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter );
++			qglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE );
++			qglTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
++			qglTexImage2D( GL_TEXTURE_2D, 0, glConfig.colorBits <= 16 ? GL_RGB5_A1 : GL_RGB8,
++				ZOOM_TILE, ZOOM_TILE, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL );
++		}
++		for ( ; i < ZOOM_MAX_TILES; i++ )
++			tiles[i] = 0;
++		tilesContext = SDL_GL_GetCurrentContext();
++		tilesW = w;
++		tilesH = h;
++		tilesFilter = filter;
++		ri.Printf( PRINT_ALL, "Fullscreen %dx%d scaled to %dx%d (%d textures, %s)\n",
++			w, h, zw, zh, nx * ny, filter == GL_LINEAR ? "linear" : "nearest" );
++	}
++
++	// grab every tile before drawing any: the quads cover the source
++	for ( j = 0; j < ny; j++ ) {
++		for ( i = 0; i < nx; i++ ) {
++			int x0 = i * ZOOM_STEP, y0 = j * ZOOM_STEP;
++			int x1 = MIN( x0 + ZOOM_STEP, w ), y1 = MIN( y0 + ZOOM_STEP, h );
++			int cx = MAX( x0 - 1, 0 ), cy = MAX( y0 - 1, 0 );
++			int cw = MIN( x1 + 1, w ) - cx, ch = MIN( y1 + 1, h ) - cy;
++
++			qglBindTexture( GL_TEXTURE_2D, tiles[j * nx + i] );
++			qglCopyTexSubImage2D( GL_TEXTURE_2D, 0, 0, 0, cx, cy, cw, ch );
++			// the filter reaches one texel past the image's last row and column
++			if ( x1 == w )
++				qglCopyTexSubImage2D( GL_TEXTURE_2D, 0, cw, 0, w - 1, cy, 1, ch );
++			if ( y1 == h )
++				qglCopyTexSubImage2D( GL_TEXTURE_2D, 0, 0, ch, cx, h - 1, cw, 1 );
++			if ( x1 == w && y1 == h )
++				qglCopyTexSubImage2D( GL_TEXTURE_2D, 0, cw, ch, w - 1, h - 1, 1, 1 );
++		}
++	}
++
++	qglMatrixMode( GL_PROJECTION );
++	qglPushMatrix();
++	qglLoadIdentity();
++	qglOrtho( 0, winW, 0, winH, -1, 1 );
++	qglMatrixMode( GL_MODELVIEW );
++	qglPushMatrix();
++	qglLoadIdentity();
++
++	qglDisable( GL_CULL_FACE );
++	qglDisable( GL_DEPTH_TEST );
++	qglDisable( GL_ALPHA_TEST );
++	qglDisable( GL_BLEND );
++	qglDisable( GL_FOG );
++	qglDisable( GL_STENCIL_TEST );
++	qglDisable( GL_SCISSOR_TEST );
++	qglDisable( GL_CLIP_PLANE0 );
++	if ( qglActiveTextureARB ) {
++		qglActiveTextureARB( GL_TEXTURE1_ARB );
++		qglDisable( GL_TEXTURE_2D );
++		qglActiveTextureARB( GL_TEXTURE0_ARB );
++	}
++	qglEnable( GL_TEXTURE_2D );
++	qglTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE );
++	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
++	qglColor4f( 1, 1, 1, 1 );
++	qglViewport( 0, 0, winW, winH );
++
++	for ( j = 0; j < ny; j++ ) {
++		for ( i = 0; i < nx; i++ ) {
++			int x0 = i * ZOOM_STEP, y0 = j * ZOOM_STEP;
++			int x1 = MIN( x0 + ZOOM_STEP, w ), y1 = MIN( y0 + ZOOM_STEP, h );
++			int cx = MAX( x0 - 1, 0 ), cy = MAX( y0 - 1, 0 );
++			float s0 = (float)( x0 - cx ) / ZOOM_TILE, s1 = (float)( x1 - cx ) / ZOOM_TILE;
++			float t0 = (float)( y0 - cy ) / ZOOM_TILE, t1 = (float)( y1 - cy ) / ZOOM_TILE;
++			float X0 = ox + x0 * scale, X1 = ox + x1 * scale;
++			float Y0 = oy + y0 * scale, Y1 = oy + y1 * scale;
++
++			qglBindTexture( GL_TEXTURE_2D, tiles[j * nx + i] );
++			qglBegin( GL_QUADS );
++			qglTexCoord2f( s0, t0 ); qglVertex2f( X0, Y0 );
++			qglTexCoord2f( s1, t0 ); qglVertex2f( X1, Y0 );
++			qglTexCoord2f( s1, t1 ); qglVertex2f( X1, Y1 );
++			qglTexCoord2f( s0, t1 ); qglVertex2f( X0, Y1 );
++			qglEnd();
++		}
++	}
++
++	// borders, including what is left of the unscaled image
++	qglEnable( GL_SCISSOR_TEST );
++	qglClearColor( 0, 0, 0, 1 );
++	if ( oy > 0 ) {
++		qglScissor( 0, 0, winW, oy );
++		qglClear( GL_COLOR_BUFFER_BIT );
++	}
++	if ( oy + zh < winH ) {
++		qglScissor( 0, oy + zh, winW, winH - oy - zh );
++		qglClear( GL_COLOR_BUFFER_BIT );
++	}
++	if ( ox > 0 ) {
++		qglScissor( 0, 0, ox, winH );
++		qglClear( GL_COLOR_BUFFER_BIT );
++	}
++	if ( ox + zw < winW ) {
++		qglScissor( ox + zw, 0, winW - ox - zw, winH );
++		qglClear( GL_COLOR_BUFFER_BIT );
++	}
++
++	qglMatrixMode( GL_MODELVIEW );
++	qglPopMatrix();
++	qglMatrixMode( GL_PROJECTION );
++	qglPopMatrix();
++	pPopAttrib();
++	qglBindTexture( GL_TEXTURE_2D, oldTexture );
++}
++
++/*
++===============
++GLimp_ClearStaleFrame
++
++Nothing clears the color buffer before the menus are drawn. In a scaled
++fullscreen, the menus leave the sides unpainted in widescreen sizes,
++and what was there is zoomed again and again. On VPro, a fullscreen
++window created over the 30-bit desktop clock may also keep a frozen
++image of the clock where it was, even at 1280x1024 where the menus
++cover the whole screen: their drawing does not replace it, but a clear
++does. Clear the image once it is shown, when no world view was drawn: a
++world view hides both, and clearing every frame costs 3 ms on VPro.
++===============
++*/
++static void GLimp_ClearStaleFrame( void )
++{
++	qboolean worldDrawn = glimpWorldDrawn;
++
++	glimpWorldDrawn = qfalse;
++	if ( worldDrawn || !GLimp_LoadAttribFuncs() )
++		return;
++	pPushAttrib( GL_COLOR_BUFFER_BIT | GL_SCISSOR_BIT );
++	qglEnable( GL_SCISSOR_TEST );
++	qglScissor( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
++	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
++	qglClearColor( 0, 0, 0, 1 );
++	qglClear( GL_COLOR_BUFFER_BIT );
++	pPopAttrib();
++}
++#endif
++
+ /*
+ ===============
+ GLimp_EndFrame
+@@ -1218,7 +1513,13 @@ void GLimp_EndFrame( void )
+ 	// don't flip if drawing to front buffer
+ 	if ( Q_stricmp( r_drawBuffer->string, "GL_FRONT" ) != 0 )
+ 	{
++#ifdef __sgi
++		GLimp_ZoomToScreen();
++#endif
+ 		SDL_GL_SwapWindow( SDL_window );
++#ifdef __sgi
++		GLimp_ClearStaleFrame();
++#endif
+ 	}
+ 
+ 	if( r_fullscreen->modified )
+@@ -1227,7 +1528,11 @@ void GLimp_EndFrame( void )
+ 		qboolean    needToToggle;
+ 
+ 		// Find out the current state
++#ifdef __sgi
++		fullscreen = glConfig.isFullscreen;
++#else
+ 		fullscreen = !!( SDL_GetWindowFlags( SDL_window ) & SDL_WINDOW_FULLSCREEN );
++#endif
+ 
+ 		if( r_fullscreen->integer && ri.Cvar_VariableIntegerValue( "in_nograb" ) )
+ 		{
+diff --git a/SP/code/splines/util_str.h b/SP/code/splines/util_str.h
+index 9cc00a0..63dd89d 100644
+--- a/SP/code/splines/util_str.h
++++ b/SP/code/splines/util_str.h
+@@ -35,6 +35,13 @@ If you have questions concerning this license or the applicable additional terms
+ #include <string.h>
+ #include <stdio.h>
+ 
++// Ignore __attribute__ on non-gcc compilers (MIPSpro CC), as q_shared.h does
++#ifndef __GNUC__
++#ifndef __attribute__
++#define __attribute__(x)
++#endif
++#endif
++
+ #ifdef _MSC_VER
+ #pragma warning(disable : 4710) // function 'blah' not inlined
+ #endif
+diff --git a/SP/code/sys/sys_unix.c b/SP/code/sys/sys_unix.c
+index e315f56..d594bb7 100644
+--- a/SP/code/sys/sys_unix.c
++++ b/SP/code/sys/sys_unix.c
+@@ -937,10 +937,23 @@ set/unset environment variables (empty value removes it)
+ 
+ void Sys_SetEnv(const char *name, const char *value)
+ {
++#ifdef __sgi
++	// IRIX 6.5 has neither setenv nor unsetenv: putenv keeps the string
++	// it is given, so it must stay allocated (a small, deliberate leak).
++	// An empty value stands for removal.
++	size_t len = strlen(name) + 1 + (value ? strlen(value) : 0) + 1;
++	char *s = malloc(len);
++
++	if(!s)
++		return;
++	Com_sprintf(s, len, "%s=%s", name, value ? value : "");
++	putenv(s);
++#else
+ 	if(value && *value)
+ 		setenv(name, value, 1);
+ 	else
+ 		unsetenv(name);
++#endif
+ }
+ 
+ /*
+diff --git a/SP/code/zlib-1.2.11/ioapi.c b/SP/code/zlib-1.2.11/ioapi.c
+index 7f5c191..34baafa 100644
+--- a/SP/code/zlib-1.2.11/ioapi.c
++++ b/SP/code/zlib-1.2.11/ioapi.c
+@@ -84,6 +84,30 @@ void fill_zlib_filefunc64_32_def_from_filefunc32(zlib_filefunc64_32_def* p_filef
+ 
+ 
+ 
++/* Buffered stream (as in our ioquake3 for IRIX).
++ *
++ * unzip.c seeks before nearly every read: once per central directory entry
++ * when a pk3 is opened, with a few dozen bytes read in between, one byte at
++ * a time. Some C libraries (IRIX) drop the stdio buffer on every fseek(), so
++ * each entry cost a full buffer refill through read(2). This layer keeps
++ * its own buffer and only refills it when the position leaves it. The
++ * FILE is unbuffered; reads at least as big as the buffer go straight to
++ * the destination.
++ */
++
++#include <string.h>
++
++#define IOAPI_BUFSIZE 16384
++
++typedef struct {
++    FILE *file;
++    ZPOS64_T pos;       /* logical position */
++    ZPOS64_T bufstart;  /* file offset of buf[0] */
++    uLong buflen;       /* valid bytes in buf */
++    int error;
++    unsigned char buf[IOAPI_BUFSIZE];
++} ioapi_stream;
++
+ static voidpf  ZCALLBACK fopen_file_func OF((voidpf opaque, const char* filename, int mode));
+ static uLong   ZCALLBACK fread_file_func OF((voidpf opaque, voidpf stream, void* buf, uLong size));
+ static uLong   ZCALLBACK fwrite_file_func OF((voidpf opaque, voidpf stream, const void* buf,uLong size));
+@@ -92,6 +116,26 @@ static long    ZCALLBACK fseek64_file_func OF((voidpf opaque, voidpf stream, ZPO
+ static int     ZCALLBACK fclose_file_func OF((voidpf opaque, voidpf stream));
+ static int     ZCALLBACK ferror_file_func OF((voidpf opaque, voidpf stream));
+ 
++static voidpf stream_open (FILE* file)
++{
++    ioapi_stream* s;
++
++    if (file == NULL)
++        return NULL;
++    s = (ioapi_stream*)malloc(sizeof(*s));
++    if (s == NULL) {
++        fclose(file);
++        return NULL;
++    }
++    setvbuf(file, NULL, _IONBF, 0);
++    s->file = file;
++    s->pos = 0;
++    s->bufstart = 0;
++    s->buflen = 0;
++    s->error = 0;
++    return s;
++}
++
+ static voidpf ZCALLBACK fopen_file_func (voidpf opaque, const char* filename, int mode)
+ {
+     FILE* file = NULL;
+@@ -107,7 +151,7 @@ static voidpf ZCALLBACK fopen_file_func (voidpf opaque, const char* filename, in
+ 
+     if ((filename!=NULL) && (mode_fopen != NULL))
+         file = fopen(filename, mode_fopen);
+-    return file;
++    return stream_open(file);
+ }
+ 
+ static voidpf ZCALLBACK fopen64_file_func (voidpf opaque, const void* filename, int mode)
+@@ -125,100 +169,135 @@ static voidpf ZCALLBACK fopen64_file_func (voidpf opaque, const void* filename,
+ 
+     if ((filename!=NULL) && (mode_fopen != NULL))
+         file = FOPEN_FUNC((const char*)filename, mode_fopen);
+-    return file;
++    return stream_open(file);
+ }
+ 
+ 
+ static uLong ZCALLBACK fread_file_func (voidpf opaque, voidpf stream, void* buf, uLong size)
+ {
+-    uLong ret;
+-    ret = (uLong)fread(buf, 1, (size_t)size, (FILE *)stream);
+-    return ret;
++    ioapi_stream* s = (ioapi_stream*)stream;
++    unsigned char* out = (unsigned char*)buf;
++    uLong done = 0;
++
++    while (done < size) {
++        uLong left = size - done;
++
++        if (s->pos >= s->bufstart && s->pos < s->bufstart + s->buflen) {
++            uLong avail = (uLong)(s->bufstart + s->buflen - s->pos);
++            uLong n = avail < left ? avail : left;
++            memcpy(out + done, s->buf + (s->pos - s->bufstart), n);
++            s->pos += n;
++            done += n;
++            continue;
++        }
++        if (FSEEKO_FUNC(s->file, s->pos, SEEK_SET) != 0) {
++            s->error = 1;
++            break;
++        }
++        if (left >= IOAPI_BUFSIZE) {
++            uLong n = (uLong)fread(out + done, 1, (size_t)left, s->file);
++            s->pos += n;
++            done += n;
++            if (n < left && ferror(s->file))
++                s->error = 1;
++            break;
++        }
++        s->bufstart = s->pos;
++        s->buflen = (uLong)fread(s->buf, 1, IOAPI_BUFSIZE, s->file);
++        if (s->buflen == 0) {
++            if (ferror(s->file))
++                s->error = 1;
++            break;
++        }
++    }
++    return done;
+ }
+ 
+ static uLong ZCALLBACK fwrite_file_func (voidpf opaque, voidpf stream, const void* buf, uLong size)
+ {
++    ioapi_stream* s = (ioapi_stream*)stream;
+     uLong ret;
+-    ret = (uLong)fwrite(buf, 1, (size_t)size, (FILE *)stream);
++
++    s->buflen = 0;
++    if (FSEEKO_FUNC(s->file, s->pos, SEEK_SET) != 0) {
++        s->error = 1;
++        return 0;
++    }
++    ret = (uLong)fwrite(buf, 1, (size_t)size, s->file);
++    s->pos += ret;
++    if (ret < size)
++        s->error = 1;
+     return ret;
+ }
+ 
+ static long ZCALLBACK ftell_file_func (voidpf opaque, voidpf stream)
+ {
+-    long ret;
+-    ret = ftell((FILE *)stream);
+-    return ret;
++    return (long)((ioapi_stream*)stream)->pos;
+ }
+ 
+ 
+ static ZPOS64_T ZCALLBACK ftell64_file_func (voidpf opaque, voidpf stream)
+ {
+-    ZPOS64_T ret;
+-    ret = FTELLO_FUNC((FILE *)stream);
+-    return ret;
++    return ((ioapi_stream*)stream)->pos;
+ }
+ 
+ static long ZCALLBACK fseek_file_func (voidpf  opaque, voidpf stream, uLong offset, int origin)
+ {
+-    int fseek_origin=0;
+-    long ret;
++    ioapi_stream* s = (ioapi_stream*)stream;
++
+     switch (origin)
+     {
+     case ZLIB_FILEFUNC_SEEK_CUR :
+-        fseek_origin = SEEK_CUR;
++        s->pos += (long)offset;
+         break;
+     case ZLIB_FILEFUNC_SEEK_END :
+-        fseek_origin = SEEK_END;
++        if (FSEEKO_FUNC(s->file, 0, SEEK_END) != 0)
++            return -1;
++        s->pos = FTELLO_FUNC(s->file) + (long)offset;
+         break;
+     case ZLIB_FILEFUNC_SEEK_SET :
+-        fseek_origin = SEEK_SET;
++        s->pos = offset;
+         break;
+     default: return -1;
+     }
+-    ret = 0;
+-    if (fseek((FILE *)stream, offset, fseek_origin) != 0)
+-        ret = -1;
+-    return ret;
++    return 0;
+ }
+ 
+ static long ZCALLBACK fseek64_file_func (voidpf  opaque, voidpf stream, ZPOS64_T offset, int origin)
+ {
+-    int fseek_origin=0;
+-    long ret;
++    ioapi_stream* s = (ioapi_stream*)stream;
++
+     switch (origin)
+     {
+     case ZLIB_FILEFUNC_SEEK_CUR :
+-        fseek_origin = SEEK_CUR;
++        s->pos += offset;
+         break;
+     case ZLIB_FILEFUNC_SEEK_END :
+-        fseek_origin = SEEK_END;
++        if (FSEEKO_FUNC(s->file, 0, SEEK_END) != 0)
++            return -1;
++        s->pos = FTELLO_FUNC(s->file) + offset;
+         break;
+     case ZLIB_FILEFUNC_SEEK_SET :
+-        fseek_origin = SEEK_SET;
++        s->pos = offset;
+         break;
+     default: return -1;
+     }
+-    ret = 0;
+-
+-    if(FSEEKO_FUNC((FILE *)stream, offset, fseek_origin) != 0)
+-                        ret = -1;
+-
+-    return ret;
++    return 0;
+ }
+ 
+ 
+ static int ZCALLBACK fclose_file_func (voidpf opaque, voidpf stream)
+ {
+-    int ret;
+-    ret = fclose((FILE *)stream);
++    ioapi_stream* s = (ioapi_stream*)stream;
++    int ret = fclose(s->file);
++    free(s);
+     return ret;
+ }
+ 
+ static int ZCALLBACK ferror_file_func (voidpf opaque, voidpf stream)
+ {
+-    int ret;
+-    ret = ferror((FILE *)stream);
+-    return ret;
++    ioapi_stream* s = (ioapi_stream*)stream;
++    return s->error || ferror(s->file);
+ }
+ 
+ void fill_fopen_filefunc (pzlib_filefunc_def)
+diff --git a/SP/misc/irix/pk3check.c b/SP/misc/irix/pk3check.c
+new file mode 100644
+index 0000000..d8953d1
+--- /dev/null
++++ b/SP/misc/irix/pk3check.c
+@@ -0,0 +1,55 @@
++/* pk3check: reads every entry of the given pk3 files through unzip.c and
++ * ioapi.c, in small pieces as the game does, and checks each one against
++ * the CRC-32 stored in the archive (unzCloseCurrentFile). Catches a broken
++ * stream layer in ioapi.c (buffered on IRIX) or a miscompiled zlib.
++ * usage: pk3check file.pk3...   exit status 0 = every entry OK */
++#include <stdio.h>
++#include <stdlib.h>
++#include "../../code/qcommon/q_shared.h"
++#include "../../code/qcommon/qcommon.h"
++#include "../../code/zlib-1.2.11/unzip.h"
++
++/* the allocator of unzip.c, from common.c */
++void *Z_Malloc( int size ) { return calloc( size, 1 ); }
++void Z_Free( void *ptr ) { free( ptr ); }
++
++int main( int argc, char **argv )
++{
++	static char buf[1000];
++	long nentries = 0, nbad = 0;
++	int i;
++
++	for ( i = 1; i < argc; i++ ) {
++		unzFile uf = unzOpen( argv[i] );
++		int err;
++
++		if ( !uf ) {
++			fprintf( stderr, "%s: cannot open\n", argv[i] );
++			return 2;
++		}
++		for ( err = unzGoToFirstFile( uf ); err == UNZ_OK; err = unzGoToNextFile( uf ) ) {
++			char name[256];
++			int n, bad = 0;
++
++			unzGetCurrentFileInfo( uf, NULL, name, sizeof( name ), NULL, 0, NULL, 0 );
++			if ( unzOpenCurrentFile( uf ) != UNZ_OK ) {
++				bad = 1;
++			} else {
++				while ( ( n = unzReadCurrentFile( uf, buf, sizeof( buf ) ) ) > 0 )
++					;
++				if ( n < 0 || unzCloseCurrentFile( uf ) != UNZ_OK )
++					bad = 1;
++			}
++			if ( bad && ++nbad <= 10 )
++				printf( "BAD %s: %s\n", argv[i], name );
++			nentries++;
++		}
++		if ( err != UNZ_END_OF_LIST_OF_FILE ) {
++			fprintf( stderr, "%s: central directory error %d\n", argv[i], err );
++			return 2;
++		}
++		unzClose( uf );
++	}
++	printf( "%ld entries, %ld bad\n", nentries, nbad );
++	return nbad ? 1 : 0;
++}
