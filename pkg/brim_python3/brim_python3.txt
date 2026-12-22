@@ -7,7 +7,7 @@ brim_python3
 SOURCE/VERSION:
 ---------------
 
-Python 3.15.3 / 1
+Python 3.15.3 / 2
 https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz
 SHA-256 56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8
 
@@ -371,6 +371,20 @@ them (mp-*, psm_*).
 
 Python is under the PSF License Agreement (Python Software Foundation
 License Version 2): see LICENSE in the sources, in brim_python3.opt.src,
+.pyc files (3.15.3-2): the .pyc of the standard library and of pip are
+made with --invalidation-mode checked-hash (build.sh sets
+SOURCE_DATE_EPOCH for the install): Python checks them by a hash of the
+.py file, not by its time. In 3.15.3-1 they held the time of the build,
+and inst gives the installed files the time of the installation: Python
+found every .pyc stale, and compiled the modules of the standard library
+again at every start, without being able to save them (meson --version:
+34 s instead of 8 s on an Octane R12000 400 MHz). Run as root, it wrote
+new .pyc into /usr/brimbelle.
+3.15.3-2 was not built again: its programs, libraries and modules are
+those of 3.15.3-1, and so are the results of TESTS; only its .pyc were
+compiled again, by py_compile in checked-hash mode, each at its own
+optimization level.
+
 and lib/python3.15/LICENSE.txt. The fma() of musl in the patch is (C)
 2005-2020 Rich Felker et al., MIT license.
 
@@ -381,3 +395,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 3.15.3 / 1   Mattieu (brimbelle)
+3.15.3 / 2   Mattieu (brimbelle)

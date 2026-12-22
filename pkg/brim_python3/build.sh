@@ -93,9 +93,19 @@ if [ -n "$CHECK" ]; then
 	tail -40 $W/test.log
 fi
 
+# SOURCE_DATE_EPOCH: compileall and pip (ensurepip) then make the .pyc
+# with --invalidation-mode checked-hash, a hash of the .py instead of its
+# time: inst gives the installed .py files the time of the installation,
+# which made the timestamp .pyc of 3.15.3-1 stale, and Python compiled the
+# modules of the standard library again at every start (3.15.3-2)
+SOURCE_DATE_EPOCH=`perl -e 'print time'`
+export SOURCE_DATE_EPOCH
 rm -rf $S
 gmake install DESTDIR=$S > $W/install.log 2>&1 || {
 	tail -30 $W/install.log >&2; exit 1; }
+# no timestamp .pyc left (the flags of their header are 0; checked-hash: 3)
+n=`find $S$B/lib/python$VV -name '*.pyc' -print | perl -ne 'chomp; open F, $_ or die; read F, $h, 8; $n++ if unpack("V", substr($h, 4, 4)) != 3; END { print $n + 0 }'`
+if [ "$n" != 0 ]; then echo "build.sh: $n .pyc not checked-hash" >&2; exit 1; fi
 cd $S$B
 sh $D/tools/errnocheck.sh $S > $W/errno.list
 if [ -s $W/errno.list ]; then
