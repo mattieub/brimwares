@@ -54,7 +54,9 @@ walk() {
 	done
 }
 
-for f in `find "$S" -type f -print`; do
+# only the ELF files (one perl reads the magic numbers): "file" for each
+# file of the stage took minutes for brim_python3
+for f in `find "$S" -type f -print | perl -ne 'chomp; open(F, $_) || next; print "$_\n" if read(F, $m, 4) == 4 && $m eq "\177ELF"; close(F)'`; do
 	t=`file "$f"`
 	case "$t" in *ELF*) ;; *) continue ;; esac
 	case "$t" in

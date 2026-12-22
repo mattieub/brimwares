@@ -35,10 +35,11 @@ A=$D/build/mkdist.ok.$$
 if [ -f $K/$P.stray ]; then sed 's/[ 	]*#.*//; /^[ 	]*$/d' $K/$P.stray > $A; fi
 R=$S/usr
 [ -d $S/etc ] && R="$S/usr $S/etc"
-for f in `find $R -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/'`; do
-	if [ -s $A ] && echo $f | sed "s|^$S/||" | egrep -f $A > /dev/null; then continue; fi
-	strings -a $f | egrep -v '^ld32::' | egrep -l '/usr/nekoware|/usr/local' > /dev/null && echo $f >> $T
-done
+# one perl for all the files (tools/strayscan.pl): the loop of the shell
+# ran six programs a file, 40 minutes for the 10146 files of brim_python3
+find $R -type f -print | egrep -v '/usr/brimbelle/(relnotes|dist|src)/' |
+	perl $D/tools/strayscan.pl $S $A > $T ||
+	{ rm -f $T $A; echo "mkdist: the check of /usr/local failed" >&2; exit 1; }
 rm -f $A
 if [ -s $T ]; then
 	echo "mkdist: files that mention /usr/nekoware or /usr/local:" >&2
