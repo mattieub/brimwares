@@ -1,0 +1,27 @@
+# brim_python3: files that name /usr/local without depending on it (see
+# mkdist.sh); a module of the standard library with its compiled forms
+# (__pycache__/MODULE.cpython-315[.opt-N].pyc)
+# Makefile: the system include directories that the coverage report
+# (lcov) leaves out
+^usr/brimbelle/lib/python3\.15/config-3\.15/Makefile$
+# Setup: commented-out examples of module definitions
+^usr/brimbelle/lib/python3\.15/config-3\.15/Setup$
+# site.py and trace.py: comments
+^usr/brimbelle/lib/python3\.15/(__pycache__/)?(site|trace)[.]
+# mimetypes: reads the mime.types files that exist, among those of Apache
+# and Netscape; none is needed
+^usr/brimbelle/lib/python3\.15/(__pycache__/)?mimetypes[.]
+# the default search paths of the dyld of macOS
+^usr/brimbelle/lib/python3\.15/ctypes/macholib/(__pycache__/)?dyld[.]
+# the documentation of pydoc (the default prefix, PYTHONHOME)
+^usr/brimbelle/lib/python3\.15/pydoc_data/(__pycache__/)?topics[.]
+# a terminfo directory among others, after that of brim_ncurses
+^usr/brimbelle/lib/python3\.15/_pyrepl/(__pycache__/)?terminfo[.]
+# pip: comments, the bin directory of a macOS framework build, and the
+# XDG default of XDG_DATA_DIRS (pip takes no data from there)
+^usr/brimbelle/lib/python3\.15/site-packages/pip/_internal/locations/(__pycache__/)?(__init__|_sysconfig|_distutils)[.]
+^usr/brimbelle/lib/python3\.15/site-packages/pip/_vendor/platformdirs/(__pycache__/)?(unix|macos)[.]
+# the test suite (sw.test): paths in the data of the tests
+^usr/brimbelle/lib/python3\.15/test/(test_ctypes/)?(__pycache__/)?test_(macholib|getpath|posixpath|subprocess)[.]
+# the man page shows the default prefix of upstream
+^usr/brimbelle/share/man/man1/python3\.15\.1$

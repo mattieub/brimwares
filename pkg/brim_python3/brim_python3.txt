@@ -1,0 +1,383 @@
+PACKAGE NAME:
+-------------
+
+brim_python3
+
+
+SOURCE/VERSION:
+---------------
+
+Python 3.15.3 / 1
+https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz
+SHA-256 56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/python3, python3.15, pip3, pip3.15, pydoc3,
+  pydoc3.15, lib32/libpython3.15.so.1.0, lib32/libpython3.so,
+  lib/python3.15/ (the standard library, its extension modules in
+  lib-dynload, pip 26.3 in site-packages)    (brim_python3.sw.base)
+  /usr/brimbelle/bin/idle3, idle3.15, lib/python3.15/tkinter/,
+  idlelib/, turtledemo/, turtle.py, lib-dynload/_tkinter*.so
+                                               (brim_python3.sw.tk)
+  /usr/brimbelle/include/python3.15/, bin/python3-config,
+  python3.15-config, lib32/libpython3.15.so, lib32/pkgconfig/*.pc,
+  lib/python3.15/config-3.15*/                 (brim_python3.sw.hdr)
+  /usr/brimbelle/lib/python3.15/test/ and the modules of the tests
+  (lib-dynload/_test*.so, xx*.so, _ctypes_test*.so): 180 MB, not
+  installed by default                         (brim_python3.sw.test)
+  /usr/brimbelle/share/man/man1/python3.1, python3.15.1
+                                               (brim_python3.man.manpages)
+
+The Python programming language: the CPython interpreter, its standard
+library (about 90 MB without the tests), and pip, installed by
+ensurepip. The extension modules use the libraries of brimbelle: ssl
+(brim_libressl), sqlite3 (brim_sqlite), ctypes (brim_libffi), readline
+(brim_readline), curses (brim_ncurses), lzma (brim_xz), bz2
+(brim_bzip2), zlib (brim_zlib), pyexpat and xml.etree (brim_expat),
+and tkinter (brim_tk and brim_tcl, in sw.tk); decimal has the libmpdec
+of CPython.
+
+Not built, the 4 modules that the build reports missing:
+  - _hashlib: configure wants EVP_PBE_scrypt(), which LibreSSL lacks.
+    hashlib then has the algorithms of CPython itself (HACL*: MD5,
+    SHA-1, SHA-2, SHA-3, SHAKE, BLAKE2), but neither pbkdf2_hmac()
+    nor scrypt(), which only _hashlib gives. ssl is built.
+  - _gdbm (dbm.gnu): no GDBM in brimbelle; dbm has dbm.sqlite3 and
+    dbm.dumb.
+  - _uuid: no libuuid; the uuid module works without it.
+  - _zstd (compression.zstd): no zstd library in brimbelle.
+
+/usr/brimbelle belongs to root: install the packages of PyPI with
+"pip3 install --user" (in ~/.local) or in a virtual environment
+("python3 -m venv DIR"). pip compiles the C extensions with
+brim_gcc and the flags of this build (sysconfig: gcc -std=gnu11);
+checked with a module built from its source by pip and setuptools in a
+virtual environment.
+
+Read the limits of the threads under ERRORS/MISCELLANEOUS.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_python3.build.sh (brim_python3.opt.dist).
+In /usr/brimbelle/src/brim_python3 (brim_python3.opt.patches):
+python-3.15.3-irix.patch.
+
+Built with brim_gcc 4.7.4, brim_bash and brim_gmake, over the
+libraries of brimbelle: nothing of Nekoware or freeware is used to
+build it. gcc and not MIPSpro: CPython needs C11 and the __atomic
+builtins of gcc (gcc 4.7 has them, though not stdatomic.h).
+
+  CC=/usr/brimbelle/gcc-4.7/bin/gcc LDSHARED='$(CC) -shared'
+  OPT="-DNDEBUG -fwrapv -O2 -Wall"
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE"
+  CPPFLAGS="-D_SGI_SOURCE -I/usr/brimbelle/include"
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32
+      -Wl,-rpath,/usr/brimbelle/lib32"
+  ax_cv_c_float_words_bigendian=yes ac_cv_enable_visibility=no
+  ac_cv_buggy_getaddrinfo=no ac_cv_header_sys_devpoll_h=no
+  ac_cv_posix_semaphores_enabled=yes
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
+      --mandir=/usr/brimbelle/share/man --enable-shared
+      --without-static-libpython --without-system-libmpdec
+      --with-system-expat --with-ensurepip=install
+  gmake
+  gmake install DESTDIR=...
+
+-O2: CPython takes -O3 by default, and gcc 4.7 is old; no -g.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library and threaded program (the build script checks it with
+tools/errnocheck.sh). -D_SGI_SOURCE: the interfaces of IRIX beside
+POSIX, which the -std=c11 of the core would hide.
+The cache variables: configure cannot read the order of the words of a
+double from an object of IRIX (MIPS is big-endian); gcc ignores
+-fvisibility on IRIX, which has no symbol visibility; getaddrinfo() of
+IRIX is right, but its test fails because getnameinfo() does not give
+the numeric form of "::" (EAI_NONAME), and the other choice would be
+--disable-ipv6; no select.devpoll, as for brim_libevent: the /dev/poll
+of IRIX never reports a pipe or a pty ready, and asyncio would choose
+it (it takes select.poll); the test of the POSIX semaphores makes
+"/autoconf", a file in the root directory on IRIX (EACCES), while the
+patch puts the semaphores of multiprocessing in $TMPDIR.
+LDSHARED: configure knows IRIX no more, and would take a bare ld.
+--libdir puts libpython in lib32; the standard library stays in
+lib/python3.15 (platlibdir "lib"), as the scripts of Tcl.
+gmake prints "/bin/sh: test: argument expected" three times: the rule
+of dsymutil (macOS) tests an empty variable, "[ ! -z ]", which the sh
+of IRIX refuses; the outcome is the same.
+
+The patch: every change is marked "brimbelle" in a comment.
+
+For the build:
+  - configure: no _XOPEN_SOURCE nor _POSIX_C_SOURCE on IRIX, which
+    knows no _XOPEN_SOURCE beyond 500 and hides the rest of its
+    interfaces (select, inet_ntop, seteuid...) as soon as one is
+    defined; a shared libpython as on Linux (RUNSHARED with
+    LD_LIBRARYN32_PATH); the modules linked with libpython, so that
+    ld32 reports a symbol that a module needs and IRIX lacks, rather
+    than rld at import time.
+  - Include/cpython/pyatomic.h: the __atomic builtins from gcc 4.7
+    (CPython asks for 4.8).
+  - Include/pyport.h: gcc before 4.9 has no _Thread_local: __thread
+    (which gcc emulates on IRIX, with pthread keys).
+  - Include/exports.h: no visibility attributes on IRIX (gcc warns of
+    each and ignores it).
+  - Include/pymath.h: INFINITY and NAN of the IRIX <math.h> are
+    variables, not constant expressions: the builtins of gcc.
+  - Include/internal/pycore_time.h, Modules/_testinternalcapi/pytime.c:
+    struct timeval, from <sys/time.h>.
+  - Modules/_hacl/Hacl_Hash_SHA3.c: <ctype.h> of IRIX defines _C, the
+    name of an array there.
+  - Python/initconfig.c: wcstok_r(), the wcstok() of C99 (the wcstok()
+    of IRIX takes 3 arguments only with _XOPEN_SOURCE 500).
+
+For the libc of IRIX:
+  - Include/pyport.h, Python/mysnprintf.c: the printf() of IRIX 6.5
+    crashes on the size modifiers z, t and j of C99: the core calls a
+    printf family that rewrites them (z and t into l, j into ll)
+    before it calls libc. Without _XOPEN_SOURCE 500, vsnprintf() is
+    not that of C99 (it returns what it wrote, and -1 for a NULL
+    buffer): _xpg5_vsnprintf() is.
+  - Include/pyport.h, Python/pylifecycle.c: setenv() and unsetenv(),
+    which IRIX 6.5 lacks, over putenv().
+  - Python/pylifecycle.c: IRIX starts a process with the FPU flushing
+    subnormal results to zero (the FS bit of the FPCSR): Python clears
+    it at start, for the gradual underflow of IEEE 754 (5e-324,
+    math.nextafter(), sys.float_info.min / 2). The kernel then
+    emulates the operations on subnormal numbers: right, but slow.
+    The threads inherit it, and so do the C extensions.
+  - Python/thread_pthread.h: 4 MiB of stack for a thread. IRIX gives
+    128 KiB, while the recursion guards of Python assume 4 MB: a deep
+    recursion in a thread crashed instead of raising RecursionError.
+    And pthread_setconcurrency(3) at start: see the threads, under
+    ERRORS/MISCELLANEOUS.
+  - Python/pytime.c: IRIX has no CLOCK_MONOTONIC: time.monotonic() and
+    time.perf_counter() read CLOCK_SGI_CYCLE, the free running hardware
+    counter, where it has 64 bits (an Octane: 80 ns), else
+    CLOCK_REALTIME (not monotonic: time.get_clock_info() says so).
+  - Python/fileutils.c: os.set_blocking() with fcntl(), as on some
+    other systems: the FIONBIO ioctl of IRIX does nothing to a pipe.
+  - Python/sysmodule.c: no perf map (sys.activate_stack_trampoline()):
+    IRIX has no O_NOFOLLOW to open its predictable name in /tmp
+    safely (nor perf).
+  - Modules/faulthandler.c: sigaltstack() of IRIX takes the top of the
+    stack (see its man page): given the start, the handler of
+    faulthandler wrote below its block, in the heap.
+  - Modules/_multiprocessing/semaphore.c: a named semaphore of IRIX is
+    a file, and its name a path (sem_open(3C)): "/mp-xxxxxxxx" would
+    be in the root directory. Such names go to $TMPDIR, else /tmp.
+  - Modules/_multiprocessing/posixshmem.c: so does a shared memory
+    object (shm_open(2)): multiprocessing.shared_memory failed with
+    EACCES on "/psm_xxxxxxxx". Its names go to $TMPDIR, else /tmp.
+  - Modules/cmathmodule.c: the atan2() of IRIX sets errno to EDOM for
+    two zeros and for a NaN (as SVID wants), though it returns the
+    right value: cmath.phase(0) raised ValueError.
+  - Modules/posixmodule.c: os.openpty() opens the slave with O_NOCTTY
+    (else a session leader gets it as its controlling terminal, and
+    a SIGHUP when the master is closed); os.login_tty() and pty.fork()
+    without TIOCSCTTY (IRIX, as System V, gives a session leader the
+    first terminal it opens); os.get_terminal_size() raises ENOTTY
+    (isatty() of IRIX returns 0 without setting errno, and Python
+    raised an OSError of errno 0); os.cpu_count() from
+    sysconf(_SC_NPROC_ONLN).
+  - Modules/socketmodule.c: with _SGI_SOURCE, the struct msghdr of
+    IRIX is that of 4.3BSD, without ancillary data. socket.sendmsg()
+    and recvmsg() use the XPG5 one, with _xpg5_sendmsg() and
+    _xpg5_recvmsg() of libc, and SCM_RIGHTS (the passing of
+    descriptors, for the forkserver of multiprocessing). sendmsg()
+    refuses an SCM_RIGHTS item that holds no whole descriptor
+    (EINVAL): it makes the kernel panic (see ERRORS/MISCELLANEOUS).
+  - Modules/mathmodule.c: math.fma() with the fma() of musl
+    (src/math/fma.c, MIT license, in the patch): that of the libm of
+    IRIX gives wrong results, and prints "__round_d: bad mantissa".
+    fmod() of IRIX gives -0.0 for an exact multiple (fmod(10, 1)),
+    where C99 wants the sign of x: math.fmod() and math.remainder()
+    get it back. atan2() of IRIX sets errno to EDOM for two zeros (as
+    SVID wants, though it returns the right value), and erf() and
+    erfc() for a NaN: math.atan2(0, 0) and math.erf(nan) raised
+    ValueError.
+
+A bug of CPython, not of IRIX:
+  - Modules/_hacl/include/krml/lowstar_endianness.h: on a big-endian
+    system without <endian.h> (the generic code of that header), the
+    64-bit little-endian swap only exchanged the two 32-bit halves:
+    MD5, SHA-3, SHAKE and BLAKE2 gave wrong digests, and so did hmac,
+    uuid.uuid3() and the CRAM-MD5 login of imaplib.
+
+In Python:
+  - Lib/_pyrepl/terminfo.py: the REPL reads the terminfo database of
+    brim_ncurses (/usr/brimbelle/share/terminfo), as curses does.
+  - Lib/test/test_c_locale_coercion.py, test_utf8_mode.py: the C
+    locale of IRIX is ISO 8859-1, as on AIX.
+  - Tools/peg_generator/pegen/build.py (for test_peg_generator):
+    -D_SGI_SOURCE with the -std=c11 of the core, and the -all and
+    -notall of ld32 in place of --whole-archive, which ld32 ignores
+    (as every option that it does not know): the parser modules were
+    linked without their init function. And -B symbolic: IRIX has no
+    symbol visibility, and libpython exports the functions of its own
+    parser (_PyPegen_parse...), to which rld bound the calls of the
+    test parsers.
+
+gcc warnings: 340, none of them a bug: functions defined but not used
+(122), missing braces in initializers (59), comparisons of signed and
+unsigned (44), casts of a 32-bit pointer to a 64-bit integer (13),
+"'noreturn' function does return" (pthread_exit() is not declared
+noreturn by IRIX), %x of an unsigned long (32 bits in n32), and the
+like.
+
+
+TESTS:
+------
+
+The test suite of CPython, as the build script runs it with CHECK=1
+(python -m test -j1 -u all,-network,-urlfetch,-gui --timeout 1800),
+on the final build: 10 h 10 min on a 400 MHz R12000. 561 test files:
+422 passed, 43 failed, 88 skipped (79 of them as expected: Windows,
+macOS, gdb...), 8 for want of a resource (network, display, 64-bit
+zip files); 50257 tests, 151 failed. The failures of the files that
+had not failed before were looked at again in verbose mode. Three
+were fixed after that run (see the patch), and their tests rerun: the
+shared memory of multiprocessing (its 17 tests now pass), cmath.phase()
+(test_cmath passes), and fmod(), remainder(), atan2(), erf() and erfc()
+of math (test_math passes but for its stress test, below; so do
+test_statistics, test_fractions and test_float).
+
+The other failures, by cause:
+
+The libc and kernel of IRIX:
+  - test_socket (13 errors, 38 failures): the IPv6 ancillary data of
+    RFC 3542, which IRIX lacks, its CMSG_SPACE(), and the formats of
+    inet_ntop() and the scope ids of getnameinfo().
+  - test_filecmp (15), test_pathlib (8), test_shutil (2): os.utime()
+    sets the times to the microsecond only (IRIX has utimes(), not
+    utimensat()), and the tests compare them to the nanosecond; the
+    paths longer than PATH_MAX (1024 on IRIX); shutil.chown() without
+    dir_fd.
+  - test_tarfile: paths longer than PATH_MAX; the test then cannot
+    remove its own directory, and its worker ends in error.
+  - test_time (4): time_t is 32 bits in n32, and the functions of
+    time raise OverflowError past 2038-01-19 03:14:07 UTC;
+    time.mktime() of time.localtime(-2) gives -1.
+  - test_strftime, test_strptime, test_support, test_email,
+    test_locale (5): the strftime() of IRIX (%x with a two-digit year,
+    not the extensions the tests look for), its time zone names, and
+    the grouping of its locales.
+  - test_termios, test_ioctl: tcflush(TCIFLUSH) leaves the input of
+    a pty; test_fcntl (lockf() in a child), test_mmap (an advice that
+    madvise() refuses, EINVAL), test_wait3 (wait3() leaves the
+    rusage at zero), test_signal (pthread_sigmask(), sigpending()),
+    test_subprocess (1: test_close_fds_when_max_fd_is_lowered).
+  - test_c_stack_unwind: no C stack trace on IRIX (faulthandler
+    prints none either).
+
+The threads and processes (see ERRORS/MISCELLANEOUS):
+  - test_threadsignals (2): a signal does not interrupt a lock wait
+    within 3 s; test_memoryview (a race between threads).
+  - test_multiprocessing_forkserver and _spawn, test_processes: the
+    worker timed out (30 min) in test_args_argument and
+    test_parent_process_attributes.
+  - test_multiprocessing_fork.test_processes (63 errors): after many
+    tests in the same process, fork() fails with EAGAIN (alone, the
+    same tests pass, and the swap and the number of processes were
+    far from their limits: the cause was not found).
+  - test_multiprocessing_*.test_misc (1 error, 6 failures each): the
+    resource tracker, shared memory names with colons, a large pool.
+  - test_concurrent_futures.test_process_pool (1),
+    test_asyncio.test_events (6: Unix sockets and FIFOs with the
+    subprocesses of asyncio).
+  In an earlier run, test_asyncio.test_events and test_subprocess
+  each hung once, waiting for an event of a subprocess that had
+  exited; not in the final run, and not reproduced (the same tests
+  passed 150 times in a row, alone).
+
+Too slow for the 30 minutes of a test file at 400 MHz: test_math
+(test_sumprod_stress), test_statistics (test_kde_random; in the full
+run its worker died of SIGTRAP, once), and test_pdb (a REPL in a pty).
+
+The compiler, the tools and LibreSSL:
+  - test_cext (16): the test builds an extension with -Werror,
+    -pedantic-errors and each -std: gcc 4.7 takes C90 when the test
+    takes -std out of CC, and knows not every option of "#pragma GCC
+    diagnostic". pip builds extensions with gcc -std=gnu11: checked.
+  - test_ssl (3 errors, 16 failures): LibreSSL 4.4, which CPython does
+    not support (it wants OpenSSL 1.1.1 or later): the post-handshake
+    authentication and session tickets of TLS 1.3, the default
+    options, the date format of a CRL, the version string. TLS itself
+    works (pip over https).
+  - test_tools (2): freeze calls make, which is not GNU make on IRIX.
+  - test_sysconfig (6): python-config, the shell script, with prefixes
+    that hold spaces, "#", "&" or backslashes.
+  - test_venv (1): pip in a new virtual environment prints a warning
+    that the test does not expect.
+  - test_sqlite3 (1): the completion of its shell (readline in a pty).
+  - test_faulthandler (1: test_dump_traceback_later_cancel, the child
+    dies of SIGSEGV), test_cmd_line_script, test_import and
+    test_interpreters (1 each: sys.path[0]): not looked at further.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libressl, brim_sqlite, brim_libffi, brim_readline, brim_ncurses,
+brim_xz, brim_bzip2, brim_zlib, and brim_expat 2.11.0-2 or later
+(2.11.0-1, miscompiled, crashes on the unknown encodings that pyexpat
+gives it) for sw.base; brim_tk and brim_tcl for sw.tk. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Threads. The pthreads of IRIX are M:N: by default, all the threads of
+a process run on one kernel entity, which IRIX preempts in time slices
+of about 200 ms. In Python one thread at a time runs Python code (the
+GIL): with two threads or more that compute in Python, another thread
+may wait for the GIL for seconds, or for ever, and so may Ctrl-C
+(measured: a third thread never ran). Python asks IRIX for 3 kernel
+entities at start (pthread_setconcurrency(3)): with two computing
+threads, the third one then ran within 0.5 s; with four, it still
+hung at times. A larger switch interval, sys.setswitchinterval(0.05),
+avoided the hang in those measures (14 s and 25 s). Programs with one
+thread, or whose threads mostly wait (files, sockets, subprocess,
+asyncio), are not concerned. To compute in parallel, use processes
+(multiprocessing, concurrent.futures.ProcessPoolExecutor), which IRIX
+schedules itself.
+
+The kernel of IRIX 6.5.30 panics ("kernel heap allocator free routine
+got a NULL pointer", in unp_internalize()) when sendmsg() on a Unix
+socket gets an SCM_RIGHTS item of ancillary data that holds no whole
+descriptor (fewer than 4 bytes), as test_socket sends: any user can do
+it. socket.sendmsg() refuses such an item (the patch); C code, or
+ctypes, can still panic the system that way.
+
+time_t is 32 bits in n32: the time functions raise OverflowError past
+2038-01-19 03:14:07 UTC. os.utime() sets the times to the microsecond.
+
+multiprocessing keeps its named semaphores and shared memory objects
+as files in $TMPDIR, else /tmp: a program killed before its end leaves
+them (mp-*, psm_*).
+
+Python is under the PSF License Agreement (Python Software Foundation
+License Version 2): see LICENSE in the sources, in brim_python3.opt.src,
+and lib/python3.15/LICENSE.txt. The fma() of musl in the patch is (C)
+2005-2020 Rich Felker et al., MIT license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.15.3 / 1   Mattieu (brimbelle)

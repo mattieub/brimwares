@@ -1,0 +1,1199 @@
+--- a/Include/cpython/pyatomic.h
++++ b/Include/cpython/pyatomic.h
+@@ -572,7 +572,8 @@
+ 
+ 
+ #ifndef _Py_USE_GCC_BUILTIN_ATOMICS
+-#  if defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 8))
++/* brimbelle: gcc 4.7 has the __atomic builtins (and no stdatomic.h) */
++#  if defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 7))
+ #    define _Py_USE_GCC_BUILTIN_ATOMICS 1
+ #  elif defined(__clang__)
+ #    if __has_builtin(__atomic_load)
+--- a/Include/exports.h
++++ b/Include/exports.h
+@@ -48,8 +48,11 @@
+  * we may still need to support gcc >= 4, as some Ubuntu LTS and Centos versions
+  * have 4 < gcc < 5.
+  */
+-    #if (defined(__GNUC__) && (__GNUC__ >= 4)) ||\
+-        (defined(__clang__) && _Py__has_attribute(visibility))
++/* brimbelle: not on IRIX, where gcc has no symbol visibility (it warns
++   of every attribute and ignores it) */
++    #if ((defined(__GNUC__) && (__GNUC__ >= 4)) ||\
++        (defined(__clang__) && _Py__has_attribute(visibility))) &&\
++        !defined(__sgi)
+         #define Py_IMPORTED_SYMBOL __attribute__ ((visibility ("default")))
+         #define Py_EXPORTED_SYMBOL __attribute__ ((visibility ("default")))
+         #define Py_LOCAL_SYMBOL  __attribute__ ((visibility ("hidden")))
+--- a/Include/internal/pycore_time.h
++++ b/Include/internal/pycore_time.h
+@@ -59,7 +59,8 @@
+ 
+ #include "pycore_runtime_structs.h" // _PyTimeFraction
+ 
+-#ifdef __clang__
++/* brimbelle: also for gcc on IRIX, where <sys/time.h> comes later */
++#if defined(__clang__) || defined(__sgi)
+ struct timeval;
+ #endif
+ 
+--- a/Include/pymath.h
++++ b/Include/pymath.h
+@@ -44,6 +44,16 @@
+ // Soft deprecated since Python 3.14, use isfinite() instead.
+ #define Py_IS_FINITE(X) isfinite(X)
+ 
++/* brimbelle: INFINITY and NAN of IRIX <math.h> are variables (__infinityf,
++   _nanf_val), not the constant expressions of C99: no static initializer
++   can use them.  gcc has the constants. */
++#if defined(__sgi) && defined(__GNUC__)
++#  undef INFINITY
++#  define INFINITY (__builtin_inff())
++#  undef NAN
++#  define NAN (__builtin_nanf(""))
++#endif
++
+ // Py_INFINITY: Value that evaluates to a positive double infinity.
+ // Soft deprecated since Python 3.15, use INFINITY instead.
+ #ifndef Py_INFINITY
+--- a/Include/pyport.h
++++ b/Include/pyport.h
+@@ -498,7 +498,11 @@
+ #ifdef WITH_THREAD
+ #  ifdef thread_local
+ #    define _Py_thread_local thread_local
+-#  elif defined(_Py_STDC_VERSION) && _Py_STDC_VERSION >= 201112L && !defined(__STDC_NO_THREADS__)
++/* brimbelle: gcc before 4.9 has no _Thread_local, even in C11 mode; its
++   __thread is below (emulated on IRIX, through pthread keys) */
++#  elif defined(_Py_STDC_VERSION) && _Py_STDC_VERSION >= 201112L && !defined(__STDC_NO_THREADS__) \
++      && !(defined(__GNUC__) && !defined(__clang__) \
++           && (__GNUC__ < 4 || (__GNUC__ == 4 && __GNUC_MINOR__ < 9)))
+ #    define _Py_thread_local _Thread_local
+ #  elif defined(_MSC_VER)  /* AKA NT_THREADS */
+ #    define _Py_thread_local __declspec(thread)
+@@ -694,4 +698,37 @@
+ #endif
+ 
+ 
++/* brimbelle: IRIX 6.5 has putenv() but neither setenv() nor unsetenv()
++   (POSIX 2001); Python/pylifecycle.c defines them for the core. */
++#if defined(__sgi) && defined(Py_BUILD_CORE)
++extern int _Py_irix_setenv(const char *, const char *, int);
++extern int _Py_irix_unsetenv(const char *);
++#  define setenv _Py_irix_setenv
++#  define unsetenv _Py_irix_unsetenv
++#endif
++
++/* brimbelle: the printf() of IRIX 6.5 crashes on the size modifiers z, t
++   and j of C99; Python/mysnprintf.c defines this printf family, which
++   rewrites them, for the core.  Macros with arguments, so that the
++   attributes format(printf, ...) keep their meaning. */
++#if defined(__sgi) && defined(Py_BUILD_CORE)
++#include <stdarg.h>
++#include <stdio.h>
++extern int _Py_irix_printf(const char *, ...);
++extern int _Py_irix_fprintf(FILE *, const char *, ...);
++extern int _Py_irix_sprintf(char *, const char *, ...);
++extern int _Py_irix_snprintf(char *, size_t, const char *, ...);
++extern int _Py_irix_vfprintf(FILE *, const char *, va_list);
++extern int _Py_irix_vsprintf(char *, const char *, va_list);
++extern int _Py_irix_vsnprintf(char *, size_t, const char *, va_list);
++#  define printf(...) _Py_irix_printf(__VA_ARGS__)
++#  define fprintf(...) _Py_irix_fprintf(__VA_ARGS__)
++#  define sprintf(...) _Py_irix_sprintf(__VA_ARGS__)
++#  define snprintf(...) _Py_irix_snprintf(__VA_ARGS__)
++#  define vfprintf(...) _Py_irix_vfprintf(__VA_ARGS__)
++#  define vsprintf(...) _Py_irix_vsprintf(__VA_ARGS__)
++#  define vsnprintf(...) _Py_irix_vsnprintf(__VA_ARGS__)
++#endif
++
++
+ #endif /* Py_PYPORT_H */
+--- a/Lib/_pyrepl/terminfo.py
++++ b/Lib/_pyrepl/terminfo.py
+@@ -101,6 +101,9 @@
+ 
+     dirs.extend(
+         [
++            # brimbelle: the terminfo database of brim_ncurses, which the
++            # curses module reads first
++            "/usr/brimbelle/share/terminfo",
+             "/etc/terminfo",
+             "/lib/terminfo",
+             "/usr/lib/terminfo",
+--- a/Lib/test/test_c_locale_coercion.py
++++ b/Lib/test/test_c_locale_coercion.py
+@@ -39,8 +39,9 @@
+     DEFAULT_LOCALE_IS_C = False
+     DEFAULT_ENCODING = 'utf-8'
+     EXPECT_COERCION_IN_DEFAULT_LOCALE = False
+-elif sys.platform.startswith("aix"):
++elif sys.platform.startswith(("aix", "irix")):
+     # AIX uses iso8859-1 in the C locale, other *nix platforms use ASCII
++    # brimbelle: so does IRIX
+     EXPECTED_C_LOCALE_STREAM_ENCODING = "iso8859-1"
+     EXPECTED_C_LOCALE_FS_ENCODING = "iso8859-1"
+ elif sys.platform == "darwin":
+--- a/Lib/test/test_utf8_mode.py
++++ b/Lib/test/test_utf8_mode.py
+@@ -228,7 +228,8 @@
+ 
+         if sys.platform == 'darwin' or support.is_android or VXWORKS:
+             c_arg = arg_utf8
+-        elif sys.platform.startswith("aix"):
++        elif sys.platform.startswith(("aix", "irix")):
++            # brimbelle: so does IRIX, whose C locale is ISO 8859-1
+             c_arg = arg.decode('iso-8859-1')
+         else:
+             c_arg = arg_ascii
+--- a/Modules/_hacl/Hacl_Hash_SHA3.c
++++ b/Modules/_hacl/Hacl_Hash_SHA3.c
+@@ -28,6 +28,12 @@
+ #include "Hacl_Streaming_Types.h"
+ #include "internal/Hacl_Streaming_Types.h"
+ 
++/* brimbelle: <ctype.h> of IRIX defines _C (a character class), the name
++   of an array below */
++#ifdef _C
++#undef _C
++#endif
++
+ const
+ uint32_t
+ Hacl_Hash_SHA3_keccak_rotc[24U] =
+--- a/Modules/_hacl/include/krml/lowstar_endianness.h
++++ b/Modules/_hacl/include/krml/lowstar_endianness.h
+@@ -115,11 +115,13 @@
+ 
+ #  define htobe64(x) (x)
+ #  define be64toh(x) (x)
++/* brimbelle: htole32, not htobe32 (the identity here): the 64-bit swap
++   only exchanged the two halves (wrong MD5, SHA-3 and BLAKE2 digests). */
+ #  define htole64(x)                                                           \
+     (__extension__({                                                           \
+       uint64_t __temp = (x);                                                   \
+-      uint32_t __low = htobe32((uint32_t)__temp);                              \
+-      uint32_t __high = htobe32((uint32_t)(__temp >> 32));                     \
++      uint32_t __low = htole32((uint32_t)__temp);                              \
++      uint32_t __high = htole32((uint32_t)(__temp >> 32));                     \
+       (((uint64_t)__low) << 32) | __high;                                      \
+     }))
+ #  define le64toh(x) (htole64((x)))
+--- a/Modules/_multiprocessing/posixshmem.c
++++ b/Modules/_multiprocessing/posixshmem.c
+@@ -16,6 +16,49 @@
+ #  include <sys/mman.h>           // shm_open(), shm_unlink()
+ #endif
+ 
++#ifdef __sgi
++/* brimbelle: as a named semaphore (see semaphore.c), a shared memory
++   object of IRIX is a file, and its name a path (see shm_open(2)):
++   "/psm_xxxxxxxx" would be a file in the root directory.  Put such names
++   in $TMPDIR, or /tmp. */
++#include <stdlib.h>               // getenv()
++
++static const char *
++irix_shm_path(const char *name, char *buf, size_t size)
++{
++    const char *dir = getenv("TMPDIR");
++
++    if (name[0] != '/' || strchr(name + 1, '/') != NULL)
++        return name;
++    if (dir == NULL || dir[0] != '/')
++        dir = "/tmp";
++    if (strlen(dir) + strlen(name) >= size)
++        return name;
++    strcpy(buf, dir);
++    strcat(buf, name);
++    return buf;
++}
++
++static int
++irix_shm_open(const char *name, int oflag, mode_t mode)
++{
++    char buf[1024];
++
++    return shm_open(irix_shm_path(name, buf, sizeof(buf)), oflag, mode);
++}
++
++static int
++irix_shm_unlink(const char *name)
++{
++    char buf[1024];
++
++    return shm_unlink(irix_shm_path(name, buf, sizeof(buf)));
++}
++
++#define shm_open irix_shm_open
++#define shm_unlink irix_shm_unlink
++#endif
++
+ 
+ /*[clinic input]
+ module _posixshmem
+--- a/Modules/_multiprocessing/semaphore.c
++++ b/Modules/_multiprocessing/semaphore.c
+@@ -239,6 +239,58 @@
+ #  define sem_unlink(name) 0
+ #endif
+ 
++#ifdef __sgi
++/* brimbelle: a named semaphore of IRIX is a file, and its name a path
++   (see sem_open(3C)): "/mp-xxxxxxxx" would be a file in the root
++   directory.  Put such names in $TMPDIR, or /tmp. */
++static const char *
++irix_sem_path(const char *name, char *buf, size_t size)
++{
++    const char *dir = getenv("TMPDIR");
++
++    if (name[0] != '/' || strchr(name + 1, '/') != NULL)
++        return name;
++    if (dir == NULL || dir[0] != '/')
++        dir = "/tmp";
++    if (strlen(dir) + strlen(name) >= size)
++        return name;
++    strcpy(buf, dir);
++    strcat(buf, name);
++    return buf;
++}
++
++static sem_t *
++irix_sem_open(const char *name, int oflag, ...)
++{
++    char buf[1024];
++    const char *path = irix_sem_path(name, buf, sizeof(buf));
++
++    if (oflag & O_CREAT) {
++        va_list ap;
++        mode_t mode;
++        unsigned int value;
++
++        va_start(ap, oflag);
++        mode = (mode_t)va_arg(ap, int);
++        value = va_arg(ap, unsigned int);
++        va_end(ap);
++        return sem_open(path, oflag, mode, value);
++    }
++    return sem_open(path, oflag);
++}
++
++static int
++irix_sem_unlink(const char *name)
++{
++    char buf[1024];
++
++    return sem_unlink(irix_sem_path(name, buf, sizeof(buf)));
++}
++
++#define sem_open irix_sem_open
++#define sem_unlink irix_sem_unlink
++#endif
++
+ #ifndef HAVE_SEM_TIMEDWAIT
+ #  define sem_timedwait(sem,deadline) sem_timedwait_save(sem,deadline,_save)
+ 
+--- a/Modules/_testinternalcapi/pytime.c
++++ b/Modules/_testinternalcapi/pytime.c
+@@ -7,6 +7,9 @@
+ #ifdef MS_WINDOWS
+ #  include <winsock2.h>           // struct timeval
+ #endif
++#ifdef HAVE_SYS_TIME_H
++#  include <sys/time.h>           // struct timeval (brimbelle: IRIX)
++#endif
+ 
+ 
+ static PyObject *
+--- a/Modules/cmathmodule.c
++++ b/Modules/cmathmodule.c
+@@ -1006,6 +1006,12 @@
+ 
+     errno = 0;
+     phi = atan2(z.imag, z.real); /* should not cause any exception */
++#ifdef __sgi
++    /* brimbelle: the atan2() of IRIX sets errno to EDOM for two zeros and
++       for a NaN (as SVID wants), though it returns the right value; in C99
++       atan2() has no domain error */
++    errno = 0;
++#endif
+     if (errno != 0)
+         return math_error();
+     else
+--- a/Modules/faulthandler.c
++++ b/Modules/faulthandler.c
+@@ -503,6 +503,17 @@
+ 
+ 
+ #ifdef FAULTHANDLER_USE_ALT_STACK
++/* brimbelle: sigaltstack() of IRIX takes in ss_sp the top of the stack,
++   which grows down from there (see its man page): given the start of the
++   block, a signal handler wrote below it, in the heap.  stack.ss_sp keeps
++   the start, for PyMem_Free(). */
++#ifdef __sgi
++#  define ALT_STACK_SP(st) \
++    ((void *)(((uintptr_t)(st).ss_sp + (st).ss_size - 1) & ~(uintptr_t)15))
++#else
++#  define ALT_STACK_SP(st) ((st).ss_sp)
++#endif
++
+ static int
+ faulthandler_allocate_stack(void)
+ {
+@@ -517,7 +528,9 @@
+         return -1;
+     }
+ 
+-    int err = sigaltstack(&stack, &old_stack);
++    stack_t alt_stack = stack;
++    alt_stack.ss_sp = ALT_STACK_SP(stack);
++    int err = sigaltstack(&alt_stack, &old_stack);
+     if (err) {
+         PyErr_SetFromErrno(PyExc_OSError);
+         /* Release the stack to retry sigaltstack() next time */
+@@ -1537,7 +1550,7 @@
+         stack_t current_stack;
+         memset(&current_stack, 0, sizeof(current_stack));
+         if (sigaltstack(NULL, &current_stack) == 0) {
+-            if (current_stack.ss_sp == stack.ss_sp) {
++            if (current_stack.ss_sp == ALT_STACK_SP(stack)) {
+                 /* The current alt stack is the one that we installed.
+                  It is safe to restore the old stack that we found when
+                  we installed ours */
+--- a/Modules/mathmodule.c
++++ b/Modules/mathmodule.c
+@@ -71,6 +71,237 @@
+ #include "_math.h"
+ #include <stdbool.h>
+ 
++#ifdef __sgi
++/* brimbelle: the fma() of the libm of IRIX 6.5 is wrong ("__round_d: bad
++   mantissa" on stderr, fma(0.1, 10.0, -1.0) == 0.0), and Python needs an
++   exact one (math.fma(), hypot(), sumprod(), log()).  This one is the fma()
++   of musl (src/math/fma.c), with integer arithmetic only:
++
++   Copyright (c) 2005-2020 Rich Felker, et al.  MIT license:
++   Permission is hereby granted, free of charge, to any person obtaining a
++   copy of this software and associated documentation files (the
++   "Software"), to deal in the Software without restriction, including
++   without limitation the rights to use, copy, modify, merge, publish,
++   distribute, sublicense, and/or sell copies of the Software, and to
++   permit persons to whom the Software is furnished to do so, subject to
++   the following conditions: The above copyright notice and this
++   permission notice shall be included in all copies or substantial
++   portions of the Software.  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
++   WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
++
++   Changes: a_clz_64() is __builtin_clzll(), double_t is double. */
++
++#define IRIX_ASUINT64(x) ((union {double f; uint64_t i;}){x}).i
++#define IRIX_ZEROINFNAN (0x7ff-0x3ff-52-1)
++
++struct irix_num { uint64_t m; int e; int sign; };
++
++static struct irix_num
++irix_normalize(double x)
++{
++    uint64_t ix = IRIX_ASUINT64(x);
++    int e = ix>>52;
++    int sign = e & 0x800;
++    e &= 0x7ff;
++    if (!e) {
++        ix = IRIX_ASUINT64(x*0x1p63);
++        e = ix>>52 & 0x7ff;
++        e = e ? e-63 : 0x800;
++    }
++    ix &= (1ull<<52)-1;
++    ix |= 1ull<<52;
++    ix <<= 1;
++    e -= 0x3ff + 52 + 1;
++    return (struct irix_num){ix,e,sign};
++}
++
++static void
++irix_mul(uint64_t *hi, uint64_t *lo, uint64_t x, uint64_t y)
++{
++    uint64_t t1,t2,t3;
++    uint64_t xlo = (uint32_t)x, xhi = x>>32;
++    uint64_t ylo = (uint32_t)y, yhi = y>>32;
++
++    t1 = xlo*ylo;
++    t2 = xlo*yhi + xhi*ylo;
++    t3 = xhi*yhi;
++    *lo = t1 + (t2<<32);
++    *hi = t3 + (t2>>32) + (t1 > *lo);
++}
++
++static double
++_Py_irix_fma(double x, double y, double z)
++{
++    /* normalize so top 10bits and last bit are 0 */
++    struct irix_num nx, ny, nz;
++    nx = irix_normalize(x);
++    ny = irix_normalize(y);
++    nz = irix_normalize(z);
++
++    if (nx.e >= IRIX_ZEROINFNAN || ny.e >= IRIX_ZEROINFNAN)
++        return x*y + z;
++    if (nz.e >= IRIX_ZEROINFNAN) {
++        if (nz.e > IRIX_ZEROINFNAN) /* z==0 */
++            return x*y;
++        return z;
++    }
++
++    /* mul: r = x*y */
++    uint64_t rhi, rlo, zhi, zlo;
++    irix_mul(&rhi, &rlo, nx.m, ny.m);
++    /* either top 20 or 21 bits of rhi and last 2 bits of rlo are 0 */
++
++    /* align exponents */
++    int e = nx.e + ny.e;
++    int d = nz.e - e;
++    /* shift bits z<<=kz, r>>=kr, so kz+kr == d, set e = e+kr (== ez-kz) */
++    if (d > 0) {
++        if (d < 64) {
++            zlo = nz.m<<d;
++            zhi = nz.m>>(64-d);
++        } else {
++            zlo = 0;
++            zhi = nz.m;
++            e = nz.e - 64;
++            d -= 64;
++            if (d == 0) {
++            } else if (d < 64) {
++                rlo = rhi<<(64-d) | rlo>>d | !!(rlo<<(64-d));
++                rhi = rhi>>d;
++            } else {
++                rlo = 1;
++                rhi = 0;
++            }
++        }
++    } else {
++        zhi = 0;
++        d = -d;
++        if (d == 0) {
++            zlo = nz.m;
++        } else if (d < 64) {
++            zlo = nz.m>>d | !!(nz.m<<(64-d));
++        } else {
++            zlo = 1;
++        }
++    }
++
++    /* add */
++    int sign = nx.sign^ny.sign;
++    int samesign = !(sign^nz.sign);
++    int nonzero = 1;
++    if (samesign) {
++        /* r += z */
++        rlo += zlo;
++        rhi += zhi + (rlo < zlo);
++    } else {
++        /* r -= z */
++        uint64_t t = rlo;
++        rlo -= zlo;
++        rhi = rhi - zhi - (t < rlo);
++        if (rhi>>63) {
++            rlo = -rlo;
++            rhi = -rhi-!!rlo;
++            sign = !sign;
++        }
++        nonzero = !!rhi;
++    }
++
++    /* set rhi to top 63bit of the result (last bit is sticky) */
++    if (nonzero) {
++        e += 64;
++        d = __builtin_clzll(rhi)-1;
++        /* note: d > 0 */
++        rhi = rhi<<d | rlo>>(64-d) | !!(rlo<<d);
++    } else if (rlo) {
++        d = __builtin_clzll(rlo)-1;
++        if (d < 0)
++            rhi = rlo>>1 | (rlo&1);
++        else
++            rhi = rlo<<d;
++    } else {
++        /* exact +-0 */
++        return x*y + z;
++    }
++    e -= d;
++
++    /* convert to double */
++    int64_t i = rhi; /* i is in [1<<62,(1<<63)-1] */
++    if (sign)
++        i = -i;
++    double r = i; /* |r| is in [0x1p62,0x1p63] */
++
++    if (e < -1022-62) {
++        /* result is subnormal before rounding */
++        if (e == -1022-63) {
++            double c = 0x1p63;
++            if (sign)
++                c = -c;
++            if (r == c) {
++                /* min normal after rounding, underflow depends
++                   on arch behaviour which can be imitated by
++                   a double to float conversion */
++                float fltmin = 0x0.ffffff8p-63*FLT_MIN * r;
++                return DBL_MIN/FLT_MIN * fltmin;
++            }
++            /* one bit is lost when scaled, add another top bit to
++               only round once at conversion if it is inexact */
++            if (rhi << 53) {
++                i = rhi>>1 | (rhi&1) | 1ull<<62;
++                if (sign)
++                    i = -i;
++                r = i;
++                r = 2*r - c; /* remove top bit */
++
++                /* raise underflow portably, such that it
++                   cannot be optimized away */
++                {
++                    volatile double tiny = DBL_MIN/FLT_MIN * r;
++                    r += (double)(tiny*tiny) * (r-r);
++                }
++            }
++        } else {
++            /* only round once when scaled */
++            d = 10;
++            i = ( rhi>>d | !!(rhi<<(64-d)) ) << d;
++            if (sign)
++                i = -i;
++            r = i;
++        }
++    }
++    return scalbn(r, e);
++}
++
++#define fma _Py_irix_fma
++
++/* brimbelle: the fmod() of IRIX gives -0.0 for an exact multiple, as
++   fmod(10, 1), where C99 wants the sign of x (math.fmod(), and
++   math.remainder() through m_remainder()) */
++static double
++_Py_irix_fmod(double x, double y)
++{
++    double r = fmod(x, y);
++
++    if (r == 0.0 && y != 0.0)
++        r = copysign(0.0, x);
++    return r;
++}
++#define fmod _Py_irix_fmod
++
++/* brimbelle: the atan2() of IRIX sets errno to EDOM for two zeros (as
++   SVID wants), though it returns the right value; in C99 atan2() has no
++   domain error */
++static double
++_Py_irix_atan2(double y, double x)
++{
++    int saved = errno;
++    double r = atan2(y, x);
++
++    errno = saved;
++    return r;
++}
++#define atan2 _Py_irix_atan2
++#endif /* __sgi */
++
+ #include "clinic/mathmodule.c.h"
+ 
+ /*[clinic input]
+@@ -837,6 +1068,12 @@
+         return NULL;
+     errno = 0;
+     r = (*func)(x);
++#ifdef __sgi
++    /* brimbelle: the libm of IRIX sets errno to EDOM for a NaN argument
++       (as SVID wants): a NaN for a NaN is no error (erf(), erfc()) */
++    if (isnan(x))
++        errno = 0;
++#endif
+     if (errno && is_error(r, err_msg ? 0 : 1)) {
+         if (err_msg && errno == EDOM) {
+             assert(!PyErr_Occurred()); /* exception is not set by is_error() */
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -9434,7 +9434,10 @@
+     if (_Py_set_inheritable(master_fd, 0, NULL) < 0)
+         goto error;
+ 
+-    slave_fd = _Py_open(slave_name, O_RDWR);
++    /* brimbelle: O_NOCTTY, as below: on IRIX a session leader that opens
++       a terminal without it gets it as its controlling terminal, and the
++       SIGHUP of its hangup when the master is closed. */
++    slave_fd = _Py_open(slave_name, O_RDWR | O_NOCTTY);
+     if (slave_fd < 0)
+         goto error;
+ 
+@@ -9518,6 +9521,10 @@
+ 
+ #if defined(HAVE_SETSID) && defined(TIOCSCTTY)
+ #define HAVE_FALLBACK_LOGIN_TTY 1
++#elif defined(HAVE_SETSID) && defined(__sgi)
++/* brimbelle: no TIOCSCTTY on IRIX, where, as in System V, a session leader
++   acquires a controlling tty by opening it.  pty.fork() needs login_tty(). */
++#define HAVE_FALLBACK_LOGIN_TTY 1
+ #endif /* defined(HAVE_SETSID) && defined(TIOCSCTTY) */
+ 
+ #if defined(HAVE_LOGIN_TTY) || defined(HAVE_FALLBACK_LOGIN_TTY)
+@@ -9550,9 +9557,21 @@
+     }
+ 
+     /* The tty becomes the controlling terminal. */
++#ifdef TIOCSCTTY
+     if (ioctl(fd, TIOCSCTTY, (char *)NULL) == -1) {
+         return posix_error();
+     }
++#else
++    {
++        const char *name = ttyname(fd);
++        int ctty;
++
++        if (name == NULL || (ctty = open(name, O_RDWR)) == -1) {
++            return posix_error();
++        }
++        close(ctty);
++    }
++#endif
+ 
+     /* The tty becomes stdin/stdout/stderr */
+     if (dup2(fd, 0) == -1 || dup2(fd, 1) == -1 || dup2(fd, 2) == -1) {
+@@ -16028,8 +16047,17 @@
+         // on an invalid file descriptor causes a log message "avc:  denied  {
+         // ioctl }". Some common tools such as pytest call get_terminal_size
+         // very often, so check it's a TTY first to avoid cluttering the log.
+-        if (!isatty(fd))
++#ifdef __sgi
++        /* brimbelle: isatty() of IRIX returns 0 without setting errno. */
++        errno = 0;
++#endif
++        if (!isatty(fd)) {
++#ifdef __sgi
++            if (errno == 0)
++                errno = ENOTTY;
++#endif
+             return PyErr_SetFromErrno(PyExc_OSError);
++        }
+ 
+         struct winsize w;
+         if (ioctl(fd, TIOCGWINSZ, &w))
+@@ -16111,6 +16139,10 @@
+ #elif defined(HAVE_SYSCONF) && defined(_SC_NPROCESSORS_ONLN)
+     ncpu = sysconf(_SC_NPROCESSORS_ONLN);
+ 
++#elif defined(HAVE_SYSCONF) && defined(_SC_NPROC_ONLN)
++    /* brimbelle: the name of IRIX */
++    ncpu = sysconf(_SC_NPROC_ONLN);
++
+ #elif defined(__VXWORKS__)
+     ncpu = _Py_popcount32(vxCpuEnabledGet());
+ 
+--- a/Modules/socketmodule.c
++++ b/Modules/socketmodule.c
+@@ -265,6 +265,27 @@
+ #define PySocket_BUILDING_SOCKET
+ #include "socketmodule.h"
+ 
++/* brimbelle: with _SGI_SOURCE, the struct msghdr of IRIX is that of 4.3BSD
++   (access rights, no msg_flags; <sys/socket.h> makes msg_control a name
++   of msg_accrights).  The XPG5 one has ancillary data and flags, with its
++   own sendmsg() and recvmsg() in libc: use it. */
++#if defined(__sgi) && defined(msg_control)
++#  undef msg_control
++#  undef msg_controllen
++#  define msghdr xpg5_msghdr
++#  define msg_control msg_ctrl
++#  define msg_controllen msg_ctrllen
++#  define sendmsg _xpg5_sendmsg
++#  define recvmsg _xpg5_recvmsg
++extern ssize_t _xpg5_sendmsg(int, const struct msghdr *, int);
++extern ssize_t _xpg5_recvmsg(int, struct msghdr *, int);
++/* brimbelle: SCM_RIGHTS is hidden without _XOPEN_SOURCE, but passing
++   descriptors works with the XPG5 calls (multiprocessing forkserver). */
++#  ifndef SCM_RIGHTS
++#    define SCM_RIGHTS 0x01
++#  endif
++#endif
++
+ /* Addressing includes */
+ 
+ #ifndef MS_WINDOWS
+@@ -5036,6 +5057,18 @@
+                          &cmsgs[ncmsgbufs].data))
+             goto finally;
+         bufsize = cmsgs[ncmsgbufs++].data.len;
++#if defined(__sgi) && defined(SCM_RIGHTS)
++        /* brimbelle: the kernel of IRIX 6.5.30 panics (kern_free() of a NULL
++           pointer in unp_internalize()) when an SCM_RIGHTS item holds no
++           whole descriptor. */
++        if (cmsgs[ncmsgbufs - 1].level == SOL_SOCKET
++            && cmsgs[ncmsgbufs - 1].type == SCM_RIGHTS
++            && bufsize < sizeof(int)) {
++            errno = EINVAL;
++            PyErr_SetFromErrno(PyExc_OSError);
++            goto finally;
++        }
++#endif
+ 
+ #ifdef CMSG_SPACE
+         if (!get_CMSG_SPACE(bufsize, &space)) {
+--- a/Python/fileutils.c
++++ b/Python/fileutils.c
+@@ -2777,8 +2777,10 @@
+ _Py_set_blocking(int fd, int blocking)
+ {
+ /* bpo-41462: On VxWorks, ioctl(FIONBIO) only works on sockets.
+-   Use fcntl() instead. */
+-#if defined(HAVE_SYS_IOCTL_H) && defined(FIONBIO) && !defined(__VXWORKS__)
++   Use fcntl() instead.  brimbelle: so on IRIX, where it does nothing to a
++   pipe. */
++#if defined(HAVE_SYS_IOCTL_H) && defined(FIONBIO) && !defined(__VXWORKS__) \
++    && !defined(__sgi)
+     int arg = !blocking;
+     if (ioctl(fd, FIONBIO, &arg) < 0)
+         goto error;
+--- a/Python/initconfig.c
++++ b/Python/initconfig.c
+@@ -3334,6 +3334,10 @@
+ 
+ #ifdef MS_WINDOWS
+ #  define WCSTOK wcstok_s
++#elif defined(__sgi)
++   /* brimbelle: wcstok() of IRIX takes 3 arguments only with
++      _XOPEN_SOURCE 500; wcstok_r() is that one */
++#  define WCSTOK wcstok_r
+ #else
+ #  define WCSTOK wcstok
+ #endif
+--- a/Python/mysnprintf.c
++++ b/Python/mysnprintf.c
+@@ -78,3 +78,168 @@
+     }
+     return len;
+ }
++
++#ifdef __sgi
++/* brimbelle: the printf() of IRIX 6.5 knows none of the size modifiers z,
++   t and j of C99, and crashes on them.  The core calls these functions in
++   place of the printf family (see Include/pyport.h): they rewrite the
++   format, z and t into l (size_t and ptrdiff_t have the size of long, in
++   n32 as in n64), j into ll (intmax_t is long long), and call libc.
++   Without _XOPEN_SOURCE 500, the vsnprintf() of IRIX is not that of C99:
++   it returns what it wrote, and -1 for a NULL buffer; _xpg5_vsnprintf()
++   is the one of C99. */
++extern int _xpg5_vsnprintf(char *, size_t, const char *, va_list);
++#undef printf
++#undef fprintf
++#undef sprintf
++#undef snprintf
++#undef vfprintf
++#undef vsprintf
++#undef vsnprintf
++
++/* Write fmt with its modifiers rewritten into out (NULL: only measure);
++   return the size of the result with its NUL; *found = 1 if there was a
++   modifier to rewrite. */
++static size_t
++irix_rewrite(const char *fmt, char *out, int *found)
++{
++    const char *p = fmt;
++    size_t n = 0;
++
++#define PUT(c) do { if (out != NULL) { out[n] = (c); } n++; } while (0)
++    while (*p != '\0') {
++        if (*p != '%') {
++            PUT(*p);
++            p++;
++            continue;
++        }
++        PUT(*p);
++        p++;
++        if (*p == '%') {
++            PUT(*p);
++            p++;
++            continue;
++        }
++        /* flags, argument number, width, precision */
++        while (*p != '\0' && strchr("-+ #0'$.*0123456789", *p) != NULL) {
++            PUT(*p);
++            p++;
++        }
++        if (*p == 'z' || *p == 't') {
++            PUT('l');
++            p++;
++            *found = 1;
++        }
++        else if (*p == 'j') {
++            PUT('l');
++            PUT('l');
++            p++;
++            *found = 1;
++        }
++        /* the conversion, or another modifier, is copied as text */
++    }
++    PUT('\0');
++#undef PUT
++    return n;
++}
++
++/* fmt itself if it needs no change, else the rewritten format: in stack
++   if it fits, else in *heap (malloc), which the caller frees */
++static const char *
++irix_format(const char *fmt, char *stack, size_t size, char **heap)
++{
++    int found = 0;
++    size_t n = irix_rewrite(fmt, NULL, &found);
++    char *out = stack;
++
++    *heap = NULL;
++    if (!found) {
++        return fmt;
++    }
++    if (n > size) {
++        out = malloc(n);
++        if (out == NULL) {
++            return fmt;
++        }
++        *heap = out;
++    }
++    irix_rewrite(fmt, out, &found);
++    return out;
++}
++
++int
++_Py_irix_vfprintf(FILE *fp, const char *fmt, va_list ap)
++{
++    char stack[256], *heap;
++    int r = vfprintf(fp, irix_format(fmt, stack, sizeof(stack), &heap), ap);
++    free(heap);
++    return r;
++}
++
++int
++_Py_irix_vsprintf(char *str, const char *fmt, va_list ap)
++{
++    char stack[256], *heap;
++    int r = vsprintf(str, irix_format(fmt, stack, sizeof(stack), &heap), ap);
++    free(heap);
++    return r;
++}
++
++int
++_Py_irix_vsnprintf(char *str, size_t size, const char *fmt, va_list ap)
++{
++    char stack[256], *heap;
++    int r = _xpg5_vsnprintf(str, size,
++                            irix_format(fmt, stack, sizeof(stack), &heap), ap);
++    free(heap);
++    return r;
++}
++
++int
++_Py_irix_printf(const char *fmt, ...)
++{
++    va_list ap;
++    int r;
++
++    va_start(ap, fmt);
++    r = _Py_irix_vfprintf(stdout, fmt, ap);
++    va_end(ap);
++    return r;
++}
++
++int
++_Py_irix_fprintf(FILE *fp, const char *fmt, ...)
++{
++    va_list ap;
++    int r;
++
++    va_start(ap, fmt);
++    r = _Py_irix_vfprintf(fp, fmt, ap);
++    va_end(ap);
++    return r;
++}
++
++int
++_Py_irix_sprintf(char *str, const char *fmt, ...)
++{
++    va_list ap;
++    int r;
++
++    va_start(ap, fmt);
++    r = _Py_irix_vsprintf(str, fmt, ap);
++    va_end(ap);
++    return r;
++}
++
++int
++_Py_irix_snprintf(char *str, size_t size, const char *fmt, ...)
++{
++    va_list ap;
++    int r;
++
++    va_start(ap, fmt);
++    r = _Py_irix_vsnprintf(str, size, fmt, ap);
++    va_end(ap);
++    return r;
++}
++#endif /* __sgi */
+--- a/Python/pylifecycle.c
++++ b/Python/pylifecycle.c
+@@ -51,6 +51,66 @@
+ #  include <unistd.h>             // isatty()
+ #endif
+ 
++#ifdef __sgi
++#include <sys/fpu.h>               // get_fpc_csr(), FPCSR_FLUSH_ZERO
++
++/* brimbelle: setenv() and unsetenv() for IRIX 6.5, which has putenv()
++   only (see Include/pyport.h).  A string given to putenv() becomes part
++   of the environment: it is never freed, as in gnulib. */
++extern char **environ;
++
++int
++_Py_irix_setenv(const char *name, const char *value, int overwrite)
++{
++    size_t n, m;
++    char *s;
++
++    if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
++        errno = EINVAL;
++        return -1;
++    }
++    if (!overwrite && getenv(name) != NULL) {
++        return 0;
++    }
++    n = strlen(name);
++    m = strlen(value);
++    s = malloc(n + m + 2);
++    if (s == NULL) {
++        errno = ENOMEM;
++        return -1;
++    }
++    memcpy(s, name, n);
++    s[n] = '=';
++    memcpy(s + n + 1, value, m + 1);
++    if (putenv(s) != 0) {
++        free(s);
++        return -1;
++    }
++    return 0;
++}
++
++int
++_Py_irix_unsetenv(const char *name)
++{
++    size_t n;
++    char **src, **dst;
++
++    if (name == NULL || *name == '\0' || strchr(name, '=') != NULL) {
++        errno = EINVAL;
++        return -1;
++    }
++    n = strlen(name);
++    for (src = dst = environ; *src != NULL; src++) {
++        if (strncmp(*src, name, n) == 0 && (*src)[n] == '=') {
++            continue;
++        }
++        *dst++ = *src;
++    }
++    *dst = NULL;
++    return 0;
++}
++#endif
++
+ #if defined(__APPLE__)
+ #  include <AvailabilityMacros.h>
+ #  include <TargetConditionals.h>
+@@ -139,6 +199,15 @@
+     }
+     runtime_initialized = 1;
+ 
++#ifdef __sgi
++    /* brimbelle: IRIX starts a process with the FPU flushing subnormal
++       results to zero (FS bit of the FPCSR); Python wants the gradual
++       underflow of IEEE 754 (5e-324, math.nextafter()...).  The kernel
++       emulates the operations on subnormals.  A thread inherits the FPCSR
++       of the thread that creates it. */
++    set_fpc_csr(get_fpc_csr() & ~FPCSR_FLUSH_ZERO);
++#endif
++
+     return _PyRuntimeState_Init(&_PyRuntime);
+ }
+ 
+--- a/Python/pytime.c
++++ b/Python/pytime.c
+@@ -8,6 +8,9 @@
+ #ifdef HAVE_SYS_TIME_H
+ #  include <sys/time.h>           // gettimeofday()
+ #endif
++#ifdef __sgi
++#  include <sys/syssgi.h>         // syssgi(SGI_CYCLECNTR_SIZE)
++#endif
+ #ifdef MS_WINDOWS
+ #  include <winsock2.h>           // struct timeval
+ #endif
+@@ -1239,6 +1242,19 @@
+ #ifdef CLOCK_HIGHRES
+     const clockid_t clk_id = CLOCK_HIGHRES;
+     const char *implementation = "clock_gettime(CLOCK_HIGHRES)";
++#elif defined(__sgi) && !defined(CLOCK_MONOTONIC)
++    /* brimbelle: IRIX has no CLOCK_MONOTONIC.  CLOCK_SGI_CYCLE reads the
++       free running hardware counter, which counts from the boot: monotonic
++       where it has 64 bits (an Octane: 80 ns).  A smaller counter wraps:
++       there, CLOCK_REALTIME, which is not monotonic. */
++    static int cycle_bits = -1;
++    if (cycle_bits < 0) {
++        cycle_bits = (int)syssgi(SGI_CYCLECNTR_SIZE);
++    }
++    const int monotonic = (cycle_bits >= 64);
++    const clockid_t clk_id = monotonic ? CLOCK_SGI_CYCLE : CLOCK_REALTIME;
++    const char *implementation = monotonic
++        ? "clock_gettime(CLOCK_SGI_CYCLE)" : "clock_gettime(CLOCK_REALTIME)";
+ #else
+     const clockid_t clk_id = CLOCK_MONOTONIC;
+     const char *implementation = "clock_gettime(CLOCK_MONOTONIC)";
+@@ -1261,6 +1277,10 @@
+         info->monotonic = 1;
+         info->implementation = implementation;
+         info->adjustable = 0;
++#if defined(__sgi) && !defined(CLOCK_MONOTONIC)
++        info->monotonic = monotonic;
++        info->adjustable = !monotonic;
++#endif
+         struct timespec res;
+         if (clock_getres(clk_id, &res) != 0) {
+             PyErr_SetFromErrno(PyExc_OSError);
+--- a/Python/sysmodule.c
++++ b/Python/sysmodule.c
+@@ -2685,7 +2685,13 @@
+ #endif
+ 
+ PyAPI_FUNC(int) PyUnstable_PerfMapState_Init(void) {
+-#ifndef MS_WINDOWS
++#if !defined(MS_WINDOWS) && !defined(O_NOFOLLOW)
++    /* brimbelle: IRIX has no O_NOFOLLOW, which keeps the open of this
++       predictable name in /tmp from following a symlink: no perf map
++       (there is no perf on IRIX). */
++    errno = ENOSYS;
++    return -1;
++#elif !defined(MS_WINDOWS)
+     char filename[100];
+     pid_t pid = getpid();
+     // Use nofollow flag to prevent symlink attacks.
+--- a/Python/thread_pthread.h
++++ b/Python/thread_pthread.h
+@@ -60,6 +60,15 @@
+ #undef  THREAD_STACK_SIZE
+ #define THREAD_STACK_SIZE       0x200000
+ #endif
++/* brimbelle: a thread of IRIX has 128 KiB of stack by default, while
++   Python, which cannot ask IRIX where the stack of a thread ends,
++   assumes Py_C_STACK_SIZE (4000000 bytes) for its recursion guards: deep
++   recursion in a thread would overflow the stack instead of raising
++   RecursionError. */
++#if defined(__sgi) && defined(THREAD_STACK_SIZE) && THREAD_STACK_SIZE == 0
++#undef  THREAD_STACK_SIZE
++#define THREAD_STACK_SIZE       0x400000
++#endif
+ /* bpo-38852: test_threading.test_recursion_limit() checks that 1000 recursive
+    Python calls (default recursion limit) doesn't crash, but raise a regular
+    RecursionError exception. In debug mode, Python function calls allocates
+@@ -204,6 +213,14 @@
+         extern void pthread_init(void);
+         pthread_init();
+ #endif
++#ifdef __sgi
++        /* brimbelle: the threads of IRIX are M:N, all on one kernel entity
++           by default, with time slices of about 200 ms: when two threads
++           compute, the GIL goes from one to the other and a third thread may
++           wait for it a long time, or for ever.  Three entities make that
++           rarer (measured); they do not cure it, see the relnotes. */
++        pthread_setconcurrency(3);
++#endif
+     }
+     init_condattr();
+ }
+--- a/Tools/peg_generator/pegen/build.py
++++ b/Tools/peg_generator/pegen/build.py
+@@ -107,9 +107,18 @@
+     extra_compile_args.append("-DPy_BUILD_CORE_MODULE")
+     # Define _Py_TEST_PEGEN to not call PyAST_Validate() in Parser/pegen.c
+     extra_compile_args.append("-D_Py_TEST_PEGEN")
++    if sys.platform.startswith("irix"):
++        # brimbelle: the -std=c11 of PY_CFLAGS_NODIST hides the interfaces
++        # of IRIX beside ISO C; the core has -D_SGI_SOURCE in its CPPFLAGS
++        extra_compile_args.append("-D_SGI_SOURCE")
+     if sys.platform == "win32" and sysconfig.get_config_var("Py_GIL_DISABLED"):
+         extra_compile_args.append("-DPy_GIL_DISABLED")
+     extra_link_args = get_extra_flags("LDFLAGS", "PY_LDFLAGS_NODIST")
++    if sys.platform.startswith("irix"):
++        # brimbelle: IRIX has no symbol visibility, and libpython exports
++        # the functions of its own parser (_PyPegen_parse...), to which rld
++        # would bind the calls of the module: DT_SYMBOLIC, its own first
++        extra_link_args.append("-Wl,-B,symbolic")
+     if keep_asserts:
+         extra_compile_args.append("-UNDEBUG")
+     if disable_optimization:
+@@ -206,6 +215,16 @@
+                     library_filename,
+                 ]
+             )
++        elif sys.platform.startswith("irix"):
++            # brimbelle: ld32 ignores --whole-archive (an option it does
++            # not know); -all and -notall are its own
++            compiler.set_link_objects(
++                [
++                    "-Wl,-all",
++                    library_filename,
++                    "-Wl,-notall",
++                ]
++            )
+         else:
+             compiler.set_link_objects(
+                 [
+--- a/configure
++++ b/configure
+@@ -4726,6 +4726,11 @@
+ # wildcard, and that the wildcard does not include future systems
+ # (which may remove their limitations).
+ case $ac_sys_system/$ac_sys_release in
++  # brimbelle: IRIX knows no _XOPEN_SOURCE beyond 500, and hides the rest
++  # of its interfaces (select, u_char, inet_ntop, seteuid...) as soon as
++  # one of these macros is defined: leave them out, with _SGI_SOURCE.
++  IRIX*/*)
++    define_xopen_source=no;;
+   # On OpenBSD, select(2) is not available if _XOPEN_SOURCE is defined,
+   # even though select is a POSIX function. Reported by J. Ribbens.
+   # Reconfirmed for OpenBSD 3.3 by Zachary Hamm, for 3.4 by Jason Ish.
+@@ -7836,6 +7841,17 @@
+         PY3LIBRARY=libpython3.so
+       fi
+       ;;
++    IRIX*)
++      # brimbelle: as Linux, with the run-time library path of n32
++      LDLIBRARY='libpython$(LDVERSION).so'
++      BLDLIBRARY='-L. -lpython$(LDVERSION)'
++      RUNSHARED=LD_LIBRARYN32_PATH=`pwd`${LD_LIBRARYN32_PATH:+:${LD_LIBRARYN32_PATH}}
++      INSTSONAME="$LDLIBRARY".$SOVERSION
++      if test "$with_pydebug" != yes
++      then
++        PY3LIBRARY=libpython3.so
++      fi
++      ;;
+     Linux*|GNU*|NetBSD*|FreeBSD*|DragonFly*|OpenBSD*|VxWorks*)
+       LDLIBRARY='libpython$(LDVERSION).so'
+       BLDLIBRARY='-L. -lpython$(LDVERSION)'
+@@ -27948,7 +27964,9 @@
+ # LIBPYTHON is used by python-config, python3.pc, the commands for building the
+ # stdlib's own extension modules, and external package build systems via
+ # sysconfig, so its value must be suitable for all those contexts.
+-if test "$PY_ENABLE_SHARED" = "1" && ( test -n "$ANDROID_API_LEVEL" || test "$MACHDEP" = "cygwin"); then
++# brimbelle: on IRIX too, so that ld32 reports a symbol that a module
++# needs and IRIX lacks, rather than rld at import time.
++if test "$PY_ENABLE_SHARED" = "1" && ( test -n "$ANDROID_API_LEVEL" || test "$MACHDEP" = "cygwin" || expr "$ac_sys_system" : 'IRIX' > /dev/null); then
+   MODULE_DEPS_SHARED="$MODULE_DEPS_SHARED \$(LDLIBRARY)"
+   LIBPYTHON="-lpython${VERSION}${ABIFLAGS}"
+ fi

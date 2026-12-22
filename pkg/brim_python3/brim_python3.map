@@ -1,0 +1,27 @@
+# brim_python3: file -> subsystem (first match wins)
+# the test suite and the extension modules made for it (_testcapi and
+# the like): not installed by default
+^usr/brimbelle/lib/python3\.15/test/	brim_python3.sw.test	norqs
+^usr/brimbelle/lib/python3\.15/lib-dynload/(_test|_xxtestfuzz|xx|_ctypes_test)[^/]*\.so$	brim_python3.sw.test	stripdso
+# Tk: tkinter (_tkinter needs brim_tk), IDLE, turtle
+^usr/brimbelle/lib/python3\.15/lib-dynload/_tkinter[^/]*\.so$	brim_python3.sw.tk	stripdso
+^usr/brimbelle/lib/python3\.15/(tkinter|idlelib|turtledemo)/	brim_python3.sw.tk	norqs
+^usr/brimbelle/lib/python3\.15/(__pycache__/)?turtle\.	brim_python3.sw.tk	norqs
+^usr/brimbelle/bin/idle3	brim_python3.sw.tk	norqs
+# development: headers, python3-config, pkg-config, the config directory
+# (Makefile, Setup, python.o) and the link-time name of libpython
+^usr/brimbelle/include/	brim_python3.sw.hdr	norqs
+^usr/brimbelle/lib32/libpython3\.15\.so$	brim_python3.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_python3.sw.hdr	norqs
+^usr/brimbelle/lib/python3\.15/config-3\.15[^/]*/	brim_python3.sw.hdr	norqs
+^usr/brimbelle/bin/python3(\.15)?-config$	brim_python3.sw.hdr	norqs
+# run time: the interpreter, libpython, the standard library, pip
+^usr/brimbelle/lib32/libpython3(\.15)?\.so[.0-9]*$	brim_python3.sw.base	stripdso
+^usr/brimbelle/lib/python3\.15/lib-dynload/	brim_python3.sw.base	stripdso
+^usr/brimbelle/lib/python3\.15/	brim_python3.sw.base	norqs
+^usr/brimbelle/bin/	brim_python3.sw.base
+^usr/brimbelle/share/man/	brim_python3.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_python3.opt.relnotes	norqs
+^usr/brimbelle/src/brim_python3/.*\.patch$	brim_python3.opt.patches	norqs
+^usr/brimbelle/src/	brim_python3.opt.src	norqs
+^usr/brimbelle/dist/	brim_python3.opt.dist	norqs
