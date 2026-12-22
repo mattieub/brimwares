@@ -1,0 +1,9 @@
+# brim_meson: file -> subsystem (first match wins)
+^usr/brimbelle/bin/	brim_meson.sw.eoe
+^usr/brimbelle/lib/python3\.15/site-packages/	brim_meson.sw.eoe
+^usr/brimbelle/share/zsh/	brim_meson.sw.eoe
+^usr/brimbelle/share/man/	brim_meson.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_meson.opt.relnotes	norqs
+^usr/brimbelle/src/brim_meson/.*\.patch$	brim_meson.opt.patches	norqs
+^usr/brimbelle/src/	brim_meson.opt.src	norqs
+^usr/brimbelle/dist/	brim_meson.opt.dist	norqs

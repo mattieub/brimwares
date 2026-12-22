@@ -1,0 +1,9 @@
+# brim_meson: files that name /usr/local without depending on it (see
+# mkdist.sh); a module of mesonbuild with its compiled form
+# (__pycache__/MODULE.cpython-315.pyc)
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/utils/(__pycache__/)?universal[.]	# the default prefix of Meson, /usr/local (give --prefix)
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/(__pycache__/)?options[.]	# localstatedir and sharedstatedir of the prefixes /usr and /usr/local
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/(__pycache__/)?(coredata|mdevenv)[.]	# the XDG default of XDG_DATA_DIRS, /usr/local/share:/usr/share
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/dependencies/(__pycache__/)?(boost|cuda|qt|misc)[.]	# search directories of Boost, CUDA, Qt and Homebrew
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/compilers/mixins/(__pycache__/)?apple[.]	# libomp of Homebrew, for macOS only
+^usr/brimbelle/lib/python3\.15/site-packages/mesonbuild/scripts/(__pycache__/)?python_info[.]	# a comment on the install schemes of Debian

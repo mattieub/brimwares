@@ -1,0 +1,195 @@
+diff -ru a/mesonbuild/compilers/detect.py b/mesonbuild/compilers/detect.py
+--- a/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.251345909 +0000
++++ b/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.786893724 +0000
+@@ -60,6 +60,12 @@
+         defaults['cpp'] = ['c++', 'g++', 'l++', 'clang++']
+         defaults['objc'] = ['clang']
+         defaults['objcpp'] = ['clang++']
++    elif platform.system().lower().startswith('irix'):
++        # meson does not know the SGI MIPSpro compilers (cc, CC): gcc first
++        defaults['c'] = ['gcc', 'cc', 'clang']
++        defaults['cpp'] = ['g++', 'c++', 'clang++']
++        defaults['objc'] = ['gcc', 'clang']
++        defaults['objcpp'] = ['g++', 'clang++']
+     elif platform.system().lower() == 'qnx':
+         defaults['c'] = ['cc', 'gcc', 'clang', 'qcc']
+         defaults['cpp'] = ['c++', 'g++', 'clang++', 'q++']
+diff -ru a/mesonbuild/compilers/mixins/clike.py b/mesonbuild/compilers/mixins/clike.py
+--- a/mesonbuild/compilers/mixins/clike.py	2026-12-22 14:23:40.251749987 +0000
++++ b/mesonbuild/compilers/mixins/clike.py	2026-12-22 17:18:58.476184514 +0000
+@@ -24,7 +24,7 @@
+ from ... import arglist
+ from ... import mesonlib
+ from ... import mlog
+-from ...linkers.linkers import GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker
++from ...linkers.linkers import GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker, IrixDynamicLinker
+ from ...mesonlib import as_posix, LibType
+ from .. import compilers
+ from ..compilers import CompileCheckMode
+@@ -96,6 +96,23 @@
+                 # Last occurrence of a library
+                 new.insert(group_end + 1, '-Wl,--end-group')
+                 new.insert(group_start, '-Wl,--start-group')
++        elif isinstance(self.compiler.linker, IrixDynamicLinker):
++            # The ld of IRIX reads each archive once, in order, and has no
++            # --start-group: list the libraries of the link (static and
++            # shared: a static library may need a shared one given before
++            # it) twice more after the last one. Three passes resolve
++            # circular dependencies a few levels deep (a GNU group rescans
++            # until nothing changes).
++            group_end = -1
++            libs: T.List[str] = []
++            for i, each in enumerate(new):
++                if not GROUP_FLAGS.search(each):
++                    continue
++                group_end = i
++                libs.append(each)
++            if len(libs) > 1:
++                for each in reversed(libs + libs):
++                    new.insert(group_end + 1, each)
+         # Remove system/default include paths added with -isystem
+         default_dirs = self.compiler.get_default_include_dirs()
+         if default_dirs:
+diff -ru a/mesonbuild/envconfig.py b/mesonbuild/envconfig.py
+--- a/mesonbuild/envconfig.py	2026-12-22 14:23:40.253799423 +0000
++++ b/mesonbuild/envconfig.py	2026-12-22 14:23:40.785025856 +0000
+@@ -679,7 +679,8 @@
+             trial = 'mips'
+         else:
+             trial = 'mips64'
+-    elif trial in {'ip30', 'ip35'}:
++    elif trial in {'ip30', 'ip35'} or (trial.startswith('ip') and trial[2:].isdigit()):
++        # the SGI systems of IRIX (IP27 Origin, IP30 Octane, IP32 O2...)
+         trial = 'mips64'
+ 
+     # On Linux (and maybe others) there can be any mixture of 32/64 bit code in
+diff -ru a/mesonbuild/linkers/detect.py b/mesonbuild/linkers/detect.py
+--- a/mesonbuild/linkers/detect.py	2026-12-22 14:23:40.255131944 +0000
++++ b/mesonbuild/linkers/detect.py	2026-12-22 14:23:40.788793891 +0000
+@@ -252,6 +252,13 @@
+         linker = linkers.OS2AoutDynamicLinker(
+             compiler, env, for_machine, comp_class.LINKER_OPTION_STYLE, override,
+             version='none')
++    elif 'ld32:' in e or 'ld32:' in o:
++        # the SGI linker of IRIX, ld32 for n32 (gcc runs it): it ignores
++        # --version, then fails for want of main; -V prints its version
++        _, _, ve = Popen_safe(compiler + comp_class.LINKER_OPTION_STYLE.wrap(['-V']) + extra_args)
++        linker = linkers.IrixDynamicLinker(
++            compiler, env, for_machine, comp_class.LINKER_OPTION_STYLE, override,
++            version=search_version(ve))
+     elif 'emxomfld: invalid option' in e:
+         linker = linkers.OS2OmfDynamicLinker(
+             compiler, env, for_machine, comp_class.LINKER_OPTION_STYLE, override,
+diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
+--- a/mesonbuild/linkers/linkers.py	2026-12-22 14:23:40.255170114 +0000
++++ b/mesonbuild/linkers/linkers.py	2026-12-22 14:23:40.790647519 +0000
+@@ -443,10 +443,12 @@
+         # on Mac OS X, Solaris, or illumos, so don't build them on those OSes.
+         # OS X ld rejects with: "file built for unknown-unsupported file format"
+         # illumos/Solaris ld rejects with: "unknown file type"
++        # IRIX ld rejects them too
+         # OS/2 ld rejects with: "malformed input file (not rel or archive)"
+         if is_thin and not env.machines[self.for_machine].is_darwin() \
+           and not env.machines[self.for_machine].is_sunos() \
+-          and not env.machines[self.for_machine].is_os2():
++          and not env.machines[self.for_machine].is_os2() \
++          and not env.machines[self.for_machine].is_irix():
+             return self.std_thin_args
+         else:
+             return self.std_args
+@@ -1717,6 +1719,70 @@
+             paths = [p for p in target.build_rpath.split(':')
+                      if self.environment.can_run_binaries(self.for_machine) or not path_has_root(p)]
+             all_paths.update(paths)
++            rpath_dirs_to_remove.update(p.encode('utf8') for p in paths)
++        if extra_paths:
++            all_paths.update(extra_paths)
++
++        # In order to avoid relinking for RPATH removal, the binary needs to contain just
++        # enough space in the ELF header to hold the final installation RPATH.
++        paths = ':'.join(all_paths)
++        paths_length = len(paths.encode('utf-8'))
++        install_rpath_length = len(target.install_rpath.encode('utf-8'))
++        if paths_length < install_rpath_length:
++            padding = 'X' * (install_rpath_length - paths_length)
++            if not paths:
++                paths = padding
++            else:
++                paths = paths + ':' + padding
++        return (self._apply_prefix(['-rpath', paths]), rpath_dirs_to_remove)
++
++    def get_soname_args(self, prefix: str, shlib_name: str, suffix: str,
++                        soversion: str, darwin_versions: T.Tuple[str, str]
++                        ) -> T.List[str]:
++        sostr = '' if soversion is None else '.' + soversion
++        return self._apply_prefix(['-soname', f'{prefix}{shlib_name}.{suffix}{sostr}'])
++
++
++class IrixDynamicLinker(PosixDynamicLinkerMixin, DynamicLinker):
++
++    """The SGI linker of IRIX (ld32 for n32), as gcc runs it.
++
++    It ignores the options it does not know (those of GNU ld among them),
++    and the run-time linker of IRIX, rld, has no $ORIGIN: the rpaths into
++    the build directory are absolute, and removed at install as the
++    relative ones are elsewhere. ld concatenates the -rpath options.
++    """
++
++    id = 'ld.irix'
++
++    def get_link_whole_for(self, args: T.List[str]) -> T.List[str]:
++        if not args:
++            return args
++        return self._apply_prefix('-all') + args + self._apply_prefix('-notall')
++
++    def get_allow_undefined_args(self) -> T.List[str]:
++        # ld -shared allows them; gcc -shared does not link libc, so its
++        # -no_unresolved cannot be used for no_undefined_args() either
++        return []
++
++    def build_rpath_args(self, build_dir: str, from_dir: str, target: BuildTarget,
++                         extra_paths: T.Optional[T.List[str]] = None
++                         ) -> T.Tuple[T.List[str], T.Set[bytes]]:
++        rpath_paths = target.determine_rpath_dirs()
++        if not rpath_paths and not target.install_rpath and not target.build_rpath and not extra_paths:
++            return ([], set())
++        processed_rpaths = self.prepare_rpaths(rpath_paths, build_dir, from_dir)
++        # prepare_rpaths gives the paths into the build directory relative
++        # to from_dir: make them absolute (the others are)
++        all_paths = mesonlib.OrderedSet([os.path.normpath(os.path.join(build_dir, from_dir, p))
++                                         for p in processed_rpaths])
++        rpath_dirs_to_remove: T.Set[bytes] = set()
++        for p in all_paths:
++            rpath_dirs_to_remove.add(p.encode('utf8'))
++        if target.build_rpath != '':
++            paths = [p for p in target.build_rpath.split(':')
++                     if self.environment.can_run_binaries(self.for_machine) or not path_has_root(p)]
++            all_paths.update(paths)
+             rpath_dirs_to_remove.update(p.encode('utf8') for p in paths)
+         if extra_paths:
+             all_paths.update(extra_paths)
+diff -ru a/mesonbuild/utils/universal.py b/mesonbuild/utils/universal.py
+--- a/mesonbuild/utils/universal.py	2026-12-22 14:23:40.259274676 +0000
++++ b/mesonbuild/utils/universal.py	2026-12-22 14:23:40.783034570 +0000
+@@ -785,7 +785,8 @@
+     return _PLATFORM_SYSTEM_LOWER == 'freebsd'
+ 
+ def is_irix() -> bool:
+-    return _PLATFORM_SYSTEM_LOWER == 'irix'
++    # platform.system() is IRIX64 on the 64-bit kernels (Octane, Origin...)
++    return _PLATFORM_SYSTEM_LOWER.startswith('irix')
+ 
+ def is_hurd() -> bool:
+     return platform.system().lower() == 'gnu'
+@@ -1258,7 +1259,10 @@
+                 return 'lib/' + archpath
+         except Exception:
+             pass
+-    if is_freebsd() or is_irix():
++    if is_irix():
++        # IRIX keeps the n32 libraries in lib32 (o32 in lib, 64-bit in lib64)
++        return 'lib32'
++    if is_freebsd():
+         return 'lib'
+     if os.path.isdir('/usr/lib64') and not os.path.islink('/usr/lib64'):
+         return 'lib64'

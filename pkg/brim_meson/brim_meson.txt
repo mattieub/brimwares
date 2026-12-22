@@ -1,0 +1,167 @@
+PACKAGE NAME:
+-------------
+
+brim_meson
+
+
+SOURCE/VERSION:
+---------------
+
+meson-1.13.0 / 1
+https://github.com/mesonbuild/meson/releases/download/1.13.0/meson-1.13.0.tar.gz
+SHA-256 9c689a80a73bd51d98868f463f3554a64e4def838a609c2bfd223f048b0c2d02
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / Python 3.15.3 of brim_python3 (Meson is pure Python:
+nothing is compiled, any MIPS system that runs brim_python3)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/meson                           (brim_meson.sw.eoe)
+  /usr/brimbelle/lib/python3.15/site-packages/mesonbuild/,
+      meson-1.13.0.dist-info/
+  /usr/brimbelle/share/zsh/site-functions/_meson     (zsh completion)
+  /usr/brimbelle/share/man/man1/meson.1          (brim_meson.man.manpages)
+
+Meson runs its builds with ninja: brim_samurai (samu, and ninja as a
+link to it) is a prerequisite.
+
+The compilers: Meson does not know the MIPSpro compilers of SGI (cc,
+c99, CC). On IRIX the patched Meson looks for gcc and g++ first (then
+cc, which it rejects): install brim_gcc (gcc 4.7.4) and put its
+directory in PATH, or name it:
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:$PATH meson setup build
+  CC=gcc CXX=g++ meson setup build
+
+gcc 4.7 knows C11 and C++11 at most (c_std up to gnu11, cpp_std up to
+c++11). On IRIX, gcc has no visibility attribute (gnu_symbol_visibility
+is ignored, with a warning), no constructor priorities, and -pthread
+(dependency('threads')) also defines _SGI_MP_SOURCE: a library or
+program built for brimbelle adds -D_SGI_MP_SOURCE to its c_args anyway,
+so that it uses the errno of the thread wherever libpthread may be.
+
+The default libdir is lib32: Meson installs libraries and pkg-config
+files in $prefix/lib32 and $prefix/lib32/pkgconfig, as brimbelle does.
+The default prefix stays /usr/local, as elsewhere: a package of
+brimbelle gives --prefix=/usr/brimbelle.
+
+Run paths: the run-time linker of IRIX has no $ORIGIN. Meson links the
+programs of the build directory with absolute run paths into it, and
+removes them at install, as it removes its $ORIGIN paths elsewhere. A
+program installed in /usr/brimbelle finds the libraries of
+/usr/brimbelle/lib32 only with a run path of its own, given at setup:
+
+  LDFLAGS=-Wl,-rpath,/usr/brimbelle/lib32 meson setup ...
+
+(Meson keeps at install the run paths given in LDFLAGS.)
+
+Speed: on an Octane R12000 400 MHz, meson --version takes about 8
+seconds once the Python bytecode of brim_python3 is valid (see
+ERRORS/MISCELLANEOUS), and a setup some tens of seconds. samu runs 2
+jobs at a time on a single processor system: meson compile -j 1 (or
+samu -j 1) runs one.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_meson.build.sh (brim_meson.opt.dist). Meson
+is installed as pip would install it, without pip nor setuptools (not
+in brim_python3): mesonbuild is copied into site-packages with the
+metadata of a dist-info (no RECORD: pip does not remove it), compiled
+to .pyc with --invalidation-mode checked-hash (the .pyc stay valid
+whatever file times inst gives to the .py files), and
+/usr/brimbelle/bin/meson is the console script of setup.cfg.
+
+The patch is /usr/brimbelle/src/brim_meson/meson-1.13.0-irix.patch
+(brim_meson.opt.patches):
+
+  mesonbuild/utils/universal.py
+      is_irix() also for IRIX64 (platform.system() of the 64-bit
+      kernels, such as the Octane's): it was false there. The default
+      libdir on IRIX is lib32 (the n32 libraries), not lib64 (Meson took
+      it because /usr/lib64 exists).
+  mesonbuild/envconfig.py
+      The CPU family is mips64 for every IPnn system (IP27, IP32...),
+      not only IP30 and IP35.
+  mesonbuild/compilers/detect.py
+      On IRIX, gcc and g++ before cc and c++.
+  mesonbuild/linkers/detect.py, mesonbuild/linkers/linkers.py
+      The linker of IRIX (ld32, which gcc runs) was not recognized:
+      Meson stopped with "Unable to detect linker". The new
+      IrixDynamicLinker: -soname, -rpath with absolute paths (no
+      $ORIGIN, see above; ld32 joins several -rpath options), -all and
+      -notall for link_whole, no option to allow or forbid undefined
+      symbols (gcc -shared does not link libc, so ld32's -no_unresolved
+      would fail every shared library).
+      No thin archives on IRIX (ar T, of GNU ar): ld32 rejects them.
+  mesonbuild/compilers/mixins/clike.py
+      ld32 reads each archive once, in order, and has no --start-group:
+      when a link has several libraries, they are listed twice more after
+      the last one, so that circular dependencies between static
+      libraries, and static libraries that need a shared library given
+      before them, are resolved.
+
+
+TESTS:
+------
+
+CHECK=1 of the build script: run_project_tests.py --only with 38 of the
+project tests of Meson (common and platform-linux: the ones that need
+nothing brimbelle does not have, Java, Rust, Vala, Qt, CMake, glib or
+the Linux kernel), with gcc and g++ 4.7.4 of brim_gcc and the ninja
+backend (samu): 41 runs (some tests run in two modes), 35 passed, 1
+skipped, 5 failed, in 25 minutes (setup 265 s, build 1166 s, tests
+55 s). common/145 recursive linking passes with the link groups of the
+patch.
+
+The failures do not come from Meson on IRIX:
+
+  - common/44 pkgconfig-gen: "pkg-config --validate" of a generated .pc
+    that requires glib-2.0, which brimbelle does not have.
+  - common/197 function attributes (mode parallel and single): gcc 4.7
+    on IRIX has no constructor priorities and no visibility attribute.
+  - platform-linux/6 subdir include order: needs glib-2.0.
+  - platform-linux/14 static dynamic linkage: the program is linked
+    with /usr/lib32/libz.a, but the test checks it with "nm" of its
+    symbol table, which the programs of IRIX do not have ("nm -D" shows
+    their symbols).
+
+Skipped: common/221 zlib, for macOS, the BSDs, Windows and Android only.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_python3.sw.base (Python 3.15), brim_samurai.sw.eoe (ninja).
+To build C and C++: brim_gcc (gcc and g++ 4.7.4). For dependency():
+brim_pkgconf (pkg-config).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+brim_python3 3.15.3-1 installs .pyc files that inst makes stale: inst
+gives the .py files the time of the installation, and Python then
+compiles the modules of the standard library again at every start (it
+cannot write the result into /usr/brimbelle). meson --version takes 34
+seconds instead of 8. brim_python3 3.15.3-2 fixes it.
+
+Meson is (C) the Meson development team, Apache License 2.0 (COPYING in
+the source archive of brim_meson.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER                PORTER
+-------------------------------------
+1.13.0 / 1         Mattieu (brimbelle)
