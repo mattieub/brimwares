@@ -1,0 +1,219 @@
+PACKAGE NAME:
+-------------
+
+brim_gettext
+
+
+SOURCE/VERSION:
+---------------
+
+gettext-1.0 / 1
+https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz
+SHA-256 71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7
+(the tar file in it is the one of gettext-1.0.tar.gz, whose SHA-256
+85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a is the
+one of the Homebrew formula; the GPG signature was not checked: no gpg
+on the build systems)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc 4.7.4-3), n32, MIPS IV (any R5000,
+R8000, R10000, R12000, R14000 or R16000 system), scheduled for the
+R12000 (-mtune=r12000)
+
+gcc, not MIPSpro: xgettext includes tree-sitter parsers for Rust, Go, D,
+TypeScript and OCaml (80 MB of generated C). Their tables
+(ts_field_map_slices, ts_alias_sequences) give C99 designated
+initializers after a gap in the indices, in arrays of structures and of
+arrays, which MIPSpro 7.4.4m puts at the wrong index without any
+diagnostic (bug 1 of tools/mipspro/README): xgettext would read those
+languages wrong. The gcc used is static only (libgcc is linked into
+each library and program), so nothing from gcc is needed at run time.
+The headers are plain C: MIPSpro programs use libintl.h, textstyle.h
+and gettext-po.h and link with the libraries (tried with c99).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libintl.so.9.6, libintl.so.9, libtextstyle.so.1.7,
+  libtextstyle.so.1, libgettextpo.so.1.0, libgettextpo.so.1
+                                              (brim_gettext.sw.lib)
+  /usr/brimbelle/bin/gettext, ngettext, printf_gettext, printf_ngettext,
+  envsubst, gettext.sh, msgfmt, msgunfmt, msgmerge, msgcat, msgconv,
+  msgattrib, msgcmp, msgcomm, msgen, msgexec, msgfilter, msggrep,
+  msginit, msguniq, msgpre, spit, xgettext, recode-sr-latin, autopoint,
+  gettextize, po-fetch
+  /usr/brimbelle/lib32/libgettextlib-1.0.so, libgettextsrc-1.0.so (the
+  private libraries of the tools)
+  /usr/brimbelle/libexec/gettext/, share/gettext/, share/gettext-1.0/
+  /usr/brimbelle/share/locale/ (the messages of gettext in 42 languages)
+                                              (brim_gettext.sw.eoe)
+  /usr/brimbelle/include/libintl.h, textstyle.h, textstyle/,
+  gettext-po.h, lib32/*.a, lib32/*.so, share/aclocal/nls.m4
+                                              (brim_gettext.sw.hdr)
+  /usr/brimbelle/share/man/                   (brim_gettext.man.manpages)
+
+GNU gettext translates the messages of programs: libintl looks the
+messages up in the catalogs (.mo files) of the locale, and the tools
+extract the messages from the sources (xgettext), merge and compile the
+catalogs (msgmerge, msgfmt). IRIX has no libintl: glib, GTK and most GNU
+programs need this one for their translations.
+
+Important for the programs built against it:
+  - /usr/brimbelle/include/libintl.h renames gettext, dgettext,
+    bindtextdomain... to libintl_gettext..., as GNU libintl does outside
+    glibc: a program compiled with -I/usr/brimbelle/include must be
+    linked with -L/usr/brimbelle/lib32 -lintl (and -liconv for a static
+    link); configure scripts find it so.
+  - The catalogs are looked up in /usr/brimbelle/share/locale by
+    default (bindtextdomain changes it).
+  - libintl converts the messages to the character set of the locale
+    with GNU libiconv (brim_libiconv): IRIX has no UTF-8 locale, so the
+    messages come out in ISO-8859-1 or -15 in fr, fr_FR.ISO8859-15...
+    and in UTF-8 for programs that call bind_textdomain_codeset (GTK).
+  - libintl is thread-safe (--enable-threads=posix) and needs
+    libpthread: a program linked with it loads libpthread, and must be
+    built with -D_SGI_MP_SOURCE to read the errno of its thread, as
+    every brimbelle program is.
+  - Programs linked with the shared libraries need -rpath
+    /usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+    (gcc), or LD_LIBRARYN32_PATH.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gettext.build.sh (brim_gettext.opt.dist)
+and /usr/brimbelle/src/brim_gettext/gettext-1.0-irix.patch
+(brim_gettext.opt.patches).
+
+Built with brim_gcc, brim_bash, brim_gmake and GNU sed: nothing of
+Nekoware or freeware is used to build it.
+
+  CC=/usr/brimbelle/gcc-4.7/bin/gcc \
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE \
+      -Werror=implicit-function-declaration" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --enable-shared --enable-static --enable-threads=posix \
+      --disable-c++ --disable-java --disable-csharp --disable-d \
+      --disable-modula2 --disable-openmp --disable-acl --disable-xattr \
+      --without-git --without-cvs --without-emacs \
+      --with-libiconv-prefix=/usr/brimbelle \
+      --with-libncurses-prefix=/usr/brimbelle
+  gmake && gmake install DESTDIR=...
+
+The run path in LDFLAGS matters: the test programs of configure must
+find libiconv.so.3 when they run, or "checking for working iconv" fails
+and gettext is built without iconv (msgfmt then converts no catalog, and
+libintl gives the messages in the charset of the catalog). build.sh
+stops when a part of gettext is configured without iconv.
+
+The patch changes gnulib, in each of its copies in gettext:
+  - getprogname.c: gnulib no longer knows IRIX ("#error ... not ported
+    to this OS"). The IRIX code gnulib had before it dropped IRIX (the
+    process name from /proc/pinfo) is put back, as in brim_m4.
+  - wchar.in.h: the IRIX <wchar.h> includes <wctype.h> before it defines
+    mbstate_t; the gnulib <wchar.h> met inside it only includes the
+    system one (as in brim_m4).
+  - wctype.in.h: wctype ("blank") fails on IRIX, so gnulib replaces
+    wctype_t, also in the copies where it replaces neither wctype nor
+    iswctype; the IRIX <wchar.h> declares iswctype again after
+    <wctype.h>, then with the other type (libgettextpo did not build).
+    wctype_t is now replaced only with them.
+  - sys_select.in.h (gettext-tools): the IRIX <sys/types.h> includes
+    <sys/bsd_types.h>, which includes <sys/select.h>, also from
+    <sys/timespec.h> before it defines timespec_t, which the <signal.h>
+    of the gnulib <sys/select.h> needs. The nested one only includes the
+    system one, as gnulib does for Solaris.
+
+build.sh also:
+  - leaves gettext-tools/gnulib-tests out of SUBDIRS: the tests of the
+    gnulib replacement functions are not run (as in brim_m4), and their
+    library does not build on IRIX (the IRIX <sys/endian.h> wants
+    <standards.h> first);
+  - links the programs again after "gmake install": libtool cannot
+    relink programs against libraries in DESTDIR on IRIX
+    (inherit_rpath) and installed its wrapper scripts. Each wrapper holds
+    the relink command, with /usr/brimbelle/lib32 as the only run path;
+    build.sh runs it against the staged libraries (as brim_curl and
+    brim_libjpeg do);
+  - checks that no object of the stage uses the global errno.
+
+Not built:
+  - libasprintf (C++): brim_gcc has a static libstdc++ only, and a
+    shared libasprintf would carry a copy of it; MIPSpro C++ programs
+    could not use it anyway.
+  - The Java, C#, D and Modula-2 runtimes (no such compiler on IRIX),
+    the PO mode of Emacs.
+  - OpenMP (msgmerge works on one processor) and the copy of ACLs and
+    extended attributes, which gnulib no longer knows on IRIX.
+
+The build shows 4 compiler warnings: scandir with a select function
+taking a const struct dirent * (csharpcomp.c, csharpexec.c; the same
+code), and two "#pragma GCC diagnostic" options gcc 4.7 does not know
+(the libxml2 subset). Configure and build took about 2 hours on an
+Octane R12000 400 MHz, the tests 1 hour.
+
+
+TESTS:
+------
+
+gmake check in libtextstyle (4 tests) and gettext-tools/tests: 672
+tests, 626 pass, 46 skipped, none fails. gettext-runtime/tests has no
+test (its TESTS list is empty in 1.0).
+
+The 46 skipped tests need what IRIX or brimbelle lacks: the compilers
+and interpreters of the other languages (C++, Java, C#, D, Modula-2,
+Go, Rust's cargo, OCaml's opam, Ruby, Perl modules, PHP, Lua, Guile,
+CLISP, Smalltalk, Pascal, Vala, Objective C, JavaScript, librep, a bash
+and a gawk with i18n), autoconf (autopoint), UTF-8 and EUC-JP locales,
+per-thread locales, glibc. msgfilter-1, -3 and -5 are skipped: the
+IRIX fold adds a newline at the end.
+
+On the staged files: msgfmt -c compiles a French catalog in UTF-8 with
+plural forms, msgunfmt gives it back; gettext and ngettext in
+fr_FR.ISO8859-15 give the message converted to ISO-8859-15 and the
+French plural; xgettext extracts the messages of C, Go and Rust sources
+(the tree-sitter parsers); msgcat --color=test prints its color table
+(libtextstyle with brim_ncurses). A MIPSpro program built with libintl.h,
+textstyle.h and gettext-po.h finds its message in ISO-8859-15, and in
+UTF-8 after bind_textdomain_codeset.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libiconv (libiconv.so.3) and brim_ncurses (libncursesw.so.6, for
+libtextstyle): the prerequisites of brim_gettext.sw.lib.
+
+autopoint unpacks its archive with xz (brim_xz) and copies the files
+for autoconf and automake, which brimbelle does not have yet. spit (the
+machine translation of msgpre) is a python3 script that needs the
+"requests" module and a local language model server: brim_python3 has
+no "requests". po-fetch uses GNU wget (brim_wget).
+
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The libintl of 1.0 is libintl.so.9: there was no libintl in brimbelle
+before.
+
+GNU gettext is (C) the Free Software Foundation: libintl, libasprintf,
+libtextstyle and libgettextpo are under the LGPL 2.1 or later, the
+programs under the GPL 3 or later (see the COPYING files in the source
+archive of brim_gettext.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.0 / 1      Mattieu (brimbelle)

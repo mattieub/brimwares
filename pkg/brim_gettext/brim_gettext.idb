@@ -1,0 +1,239 @@
+f 0755 root sys usr/brimbelle/bin/autopoint usr/brimbelle/bin/autopoint brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/bin/envsubst usr/brimbelle/bin/envsubst brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gettext usr/brimbelle/bin/gettext brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gettext.sh usr/brimbelle/bin/gettext.sh brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/bin/gettextize usr/brimbelle/bin/gettextize brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/bin/msgattrib usr/brimbelle/bin/msgattrib brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgcat usr/brimbelle/bin/msgcat brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgcmp usr/brimbelle/bin/msgcmp brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgcomm usr/brimbelle/bin/msgcomm brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgconv usr/brimbelle/bin/msgconv brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgen usr/brimbelle/bin/msgen brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgexec usr/brimbelle/bin/msgexec brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgfilter usr/brimbelle/bin/msgfilter brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgfmt usr/brimbelle/bin/msgfmt brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msggrep usr/brimbelle/bin/msggrep brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msginit usr/brimbelle/bin/msginit brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgmerge usr/brimbelle/bin/msgmerge brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgpre usr/brimbelle/bin/msgpre brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msgunfmt usr/brimbelle/bin/msgunfmt brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/msguniq usr/brimbelle/bin/msguniq brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/ngettext usr/brimbelle/bin/ngettext brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/po-fetch usr/brimbelle/bin/po-fetch brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/bin/printf_gettext usr/brimbelle/bin/printf_gettext brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/printf_ngettext usr/brimbelle/bin/printf_ngettext brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/recode-sr-latin usr/brimbelle/bin/recode-sr-latin brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/bin/spit usr/brimbelle/bin/spit brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/bin/xgettext usr/brimbelle/bin/xgettext brim_gettext.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_gettext.build.sh usr/brimbelle/dist/brim_gettext.build.sh brim_gettext.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gettext.idb usr/brimbelle/dist/brim_gettext.idb brim_gettext.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gettext.map usr/brimbelle/dist/brim_gettext.map brim_gettext.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gettext.spec usr/brimbelle/dist/brim_gettext.spec brim_gettext.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/gettext-po.h usr/brimbelle/include/gettext-po.h brim_gettext.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libintl.h usr/brimbelle/include/libintl.h brim_gettext.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/textstyle.h usr/brimbelle/include/textstyle.h brim_gettext.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/textstyle/version.h usr/brimbelle/include/textstyle/version.h brim_gettext.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/textstyle/woe32dll.h usr/brimbelle/include/textstyle/woe32dll.h brim_gettext.sw.hdr norqs
+f 0755 root sys usr/brimbelle/lib32/libgettextlib-1.0.so usr/brimbelle/lib32/libgettextlib-1.0.so brim_gettext.sw.eoe stripdso
+f 0644 root sys usr/brimbelle/lib32/libgettextlib.a usr/brimbelle/lib32/libgettextlib.a brim_gettext.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libgettextlib.so usr/brimbelle/lib32/libgettextlib.so brim_gettext.sw.hdr symval(libgettextlib-1.0.so)
+f 0644 root sys usr/brimbelle/lib32/libgettextpo.a usr/brimbelle/lib32/libgettextpo.a brim_gettext.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libgettextpo.so usr/brimbelle/lib32/libgettextpo.so brim_gettext.sw.hdr symval(libgettextpo.so.1.0)
+l 0755 root sys usr/brimbelle/lib32/libgettextpo.so.1 usr/brimbelle/lib32/libgettextpo.so.1 brim_gettext.sw.lib stripdso symval(libgettextpo.so.1.0)
+f 0755 root sys usr/brimbelle/lib32/libgettextpo.so.1.0 usr/brimbelle/lib32/libgettextpo.so.1.0 brim_gettext.sw.lib stripdso
+f 0755 root sys usr/brimbelle/lib32/libgettextsrc-1.0.so usr/brimbelle/lib32/libgettextsrc-1.0.so brim_gettext.sw.eoe stripdso
+f 0644 root sys usr/brimbelle/lib32/libgettextsrc.a usr/brimbelle/lib32/libgettextsrc.a brim_gettext.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libgettextsrc.so usr/brimbelle/lib32/libgettextsrc.so brim_gettext.sw.hdr symval(libgettextsrc-1.0.so)
+f 0644 root sys usr/brimbelle/lib32/libintl.a usr/brimbelle/lib32/libintl.a brim_gettext.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libintl.so usr/brimbelle/lib32/libintl.so brim_gettext.sw.hdr symval(libintl.so.9.6)
+l 0755 root sys usr/brimbelle/lib32/libintl.so.9 usr/brimbelle/lib32/libintl.so.9 brim_gettext.sw.lib stripdso symval(libintl.so.9.6)
+f 0755 root sys usr/brimbelle/lib32/libintl.so.9.6 usr/brimbelle/lib32/libintl.so.9.6 brim_gettext.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libtextstyle.a usr/brimbelle/lib32/libtextstyle.a brim_gettext.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libtextstyle.so usr/brimbelle/lib32/libtextstyle.so brim_gettext.sw.hdr symval(libtextstyle.so.1.7)
+l 0755 root sys usr/brimbelle/lib32/libtextstyle.so.1 usr/brimbelle/lib32/libtextstyle.so.1 brim_gettext.sw.lib stripdso symval(libtextstyle.so.1.7)
+f 0755 root sys usr/brimbelle/lib32/libtextstyle.so.1.7 usr/brimbelle/lib32/libtextstyle.so.1.7 brim_gettext.sw.lib stripdso
+f 0755 root sys usr/brimbelle/libexec/gettext/cldr-plurals usr/brimbelle/libexec/gettext/cldr-plurals brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gettext/hostname usr/brimbelle/libexec/gettext/hostname brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gettext/project-id usr/brimbelle/libexec/gettext/project-id brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/libexec/gettext/urlget usr/brimbelle/libexec/gettext/urlget brim_gettext.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gettext/user-email usr/brimbelle/libexec/gettext/user-email brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_gettext.txt usr/brimbelle/relnotes/brim_gettext.txt brim_gettext.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/nls.m4 usr/brimbelle/share/aclocal/nls.m4 brim_gettext.sw.hdr norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/docbook.loc usr/brimbelle/share/gettext-1.0/its/docbook.loc brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/docbook4.its usr/brimbelle/share/gettext-1.0/its/docbook4.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/docbook5.its usr/brimbelle/share/gettext-1.0/its/docbook5.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/glade.loc usr/brimbelle/share/gettext-1.0/its/glade.loc brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/glade1.its usr/brimbelle/share/gettext-1.0/its/glade1.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/glade2.its usr/brimbelle/share/gettext-1.0/its/glade2.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/gsettings.its usr/brimbelle/share/gettext-1.0/its/gsettings.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/gsettings.loc usr/brimbelle/share/gettext-1.0/its/gsettings.loc brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/gtkbuilder.its usr/brimbelle/share/gettext-1.0/its/gtkbuilder.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/metainfo.its usr/brimbelle/share/gettext-1.0/its/metainfo.its brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext-1.0/its/metainfo.loc usr/brimbelle/share/gettext-1.0/its/metainfo.loc brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/ABOUT-NLS usr/brimbelle/share/gettext/ABOUT-NLS brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/archive.dir.tar.xz usr/brimbelle/share/gettext/archive.dir.tar.xz brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/config.rpath usr/brimbelle/share/gettext/config.rpath brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/disclaim-translations.txt usr/brimbelle/share/gettext/disclaim-translations.txt brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/gettext.h usr/brimbelle/share/gettext/gettext.h brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/javaversion.class usr/brimbelle/share/gettext/javaversion.class brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/build-to-host.m4 usr/brimbelle/share/gettext/m4/build-to-host.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/gettext.m4 usr/brimbelle/share/gettext/m4/gettext.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/host-cpu-c-abi.m4 usr/brimbelle/share/gettext/m4/host-cpu-c-abi.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/iconv.m4 usr/brimbelle/share/gettext/m4/iconv.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/intlmacosx.m4 usr/brimbelle/share/gettext/m4/intlmacosx.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/lib-ld.m4 usr/brimbelle/share/gettext/m4/lib-ld.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/lib-link.m4 usr/brimbelle/share/gettext/m4/lib-link.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/lib-prefix.m4 usr/brimbelle/share/gettext/m4/lib-prefix.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/nls.m4 usr/brimbelle/share/gettext/m4/nls.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/po.m4 usr/brimbelle/share/gettext/m4/po.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/m4/progtest.m4 usr/brimbelle/share/gettext/m4/progtest.m4 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/msgunfmt.tcl usr/brimbelle/share/gettext/msgunfmt.tcl brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/Makefile.in.in usr/brimbelle/share/gettext/po/Makefile.in.in brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/Makevars.template usr/brimbelle/share/gettext/po/Makevars.template brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/Rules-quot usr/brimbelle/share/gettext/po/Rules-quot brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/boldquot.sed usr/brimbelle/share/gettext/po/boldquot.sed brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/en@boldquot.header usr/brimbelle/share/gettext/po/en@boldquot.header brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/en@quot.header usr/brimbelle/share/gettext/po/en@quot.header brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/po/fetch-po usr/brimbelle/share/gettext/po/fetch-po brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/insert-header.sed usr/brimbelle/share/gettext/po/insert-header.sed brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/quot.sed usr/brimbelle/share/gettext/po/quot.sed brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/po/remove-potcdate.sed usr/brimbelle/share/gettext/po/remove-potcdate.sed brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/GNOME/team-address usr/brimbelle/share/gettext/projects/GNOME/team-address brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/GNOME/teams.html usr/brimbelle/share/gettext/projects/GNOME/teams.html brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/GNOME/teams.url usr/brimbelle/share/gettext/projects/GNOME/teams.url brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/GNOME/trigger usr/brimbelle/share/gettext/projects/GNOME/trigger brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/KDE/team-address usr/brimbelle/share/gettext/projects/KDE/team-address brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/KDE/teams.html usr/brimbelle/share/gettext/projects/KDE/teams.html brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/KDE/teams.url usr/brimbelle/share/gettext/projects/KDE/teams.url brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/KDE/trigger usr/brimbelle/share/gettext/projects/KDE/trigger brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/TP/team-address usr/brimbelle/share/gettext/projects/TP/team-address brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/TP/teams.html usr/brimbelle/share/gettext/projects/TP/teams.html brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/TP/teams.url usr/brimbelle/share/gettext/projects/TP/teams.url brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/TP/trigger usr/brimbelle/share/gettext/projects/TP/trigger brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/projects/index usr/brimbelle/share/gettext/projects/index brim_gettext.sw.eoe norqs
+f 0755 root sys usr/brimbelle/share/gettext/projects/team-address usr/brimbelle/share/gettext/projects/team-address brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/schema/its-extensions.xsd usr/brimbelle/share/gettext/schema/its-extensions.xsd brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/schema/its.xsd10 usr/brimbelle/share/gettext/schema/its.xsd10 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/schema/its.xsd11 usr/brimbelle/share/gettext/schema/its.xsd11 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/schema/locating-rules.xsd10 usr/brimbelle/share/gettext/schema/locating-rules.xsd10 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/schema/locating-rules.xsd11 usr/brimbelle/share/gettext/schema/locating-rules.xsd11 brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-default.css usr/brimbelle/share/gettext/styles/po-default.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-emacs-x.css usr/brimbelle/share/gettext/styles/po-emacs-x.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-emacs-xterm.css usr/brimbelle/share/gettext/styles/po-emacs-xterm.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-emacs-xterm16.css usr/brimbelle/share/gettext/styles/po-emacs-xterm16.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-emacs-xterm256.css usr/brimbelle/share/gettext/styles/po-emacs-xterm256.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gettext/styles/po-vim.css usr/brimbelle/share/gettext/styles/po-vim.css brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ast/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ast/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/be/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/be/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/be/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/be/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/bg/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/bg/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/bg/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/bg/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ca/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ca/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ca/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ca/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/cs/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/cs/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/cs/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/cs/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/da/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/da/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/da/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/da/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/de/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/de/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/de/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/de/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/el/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/el/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/el/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/el/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/eo/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/eo/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/es/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/es/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/es/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/es/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/et/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/et/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/et/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/et/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/eu/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/eu/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fi/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/fi/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fi/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/fi/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fr/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/fr/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fr/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/fr/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ga/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ga/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/gl/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/gl/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/gl/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/gl/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/hr/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/hr/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/hr/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/hr/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/hu/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/hu/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/id/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/id/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/id/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/id/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/it/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/it/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/it/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/it/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ja/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ja/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ja/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ja/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ka/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ka/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ka/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ka/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ko/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ko/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ko/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ko/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nb/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/nb/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nb/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/nb/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nl/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/nl/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nl/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/nl/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nn/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/nn/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nn/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/nn/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pa/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/pa/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pl/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/pl/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pl/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/pl/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pt/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/pt/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pt/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/pt/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pt_BR/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/pt_BR/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pt_BR/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/pt_BR/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ro/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ro/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ro/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ro/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ru/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/ru/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ru/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/ru/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sk/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/sk/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sk/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/sk/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sl/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/sl/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sl/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/sl/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sr/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/sr/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sr/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/sr/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sv/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/sv/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sv/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/sv/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/tr/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/tr/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/tr/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/tr/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/uk/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/uk/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/uk/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/uk/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/vi/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/vi/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/vi/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/vi/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_HK/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/zh_HK/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gettext-runtime.mo usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gettext-runtime.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gettext-tools.mo usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gettext-tools.mo brim_gettext.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/man/man1/autopoint.1 usr/brimbelle/share/man/man1/autopoint.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/envsubst.1 usr/brimbelle/share/man/man1/envsubst.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gettext.1 usr/brimbelle/share/man/man1/gettext.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gettextize.1 usr/brimbelle/share/man/man1/gettextize.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgattrib.1 usr/brimbelle/share/man/man1/msgattrib.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgcat.1 usr/brimbelle/share/man/man1/msgcat.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgcmp.1 usr/brimbelle/share/man/man1/msgcmp.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgcomm.1 usr/brimbelle/share/man/man1/msgcomm.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgconv.1 usr/brimbelle/share/man/man1/msgconv.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgen.1 usr/brimbelle/share/man/man1/msgen.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgexec.1 usr/brimbelle/share/man/man1/msgexec.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgfilter.1 usr/brimbelle/share/man/man1/msgfilter.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgfmt.1 usr/brimbelle/share/man/man1/msgfmt.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msggrep.1 usr/brimbelle/share/man/man1/msggrep.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msginit.1 usr/brimbelle/share/man/man1/msginit.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgmerge.1 usr/brimbelle/share/man/man1/msgmerge.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgpre.1 usr/brimbelle/share/man/man1/msgpre.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msgunfmt.1 usr/brimbelle/share/man/man1/msgunfmt.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/msguniq.1 usr/brimbelle/share/man/man1/msguniq.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/ngettext.1 usr/brimbelle/share/man/man1/ngettext.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/po-fetch.1 usr/brimbelle/share/man/man1/po-fetch.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/printf_gettext.1 usr/brimbelle/share/man/man1/printf_gettext.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/printf_ngettext.1 usr/brimbelle/share/man/man1/printf_ngettext.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/recode-sr-latin.1 usr/brimbelle/share/man/man1/recode-sr-latin.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/spit.1 usr/brimbelle/share/man/man1/spit.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/xgettext.1 usr/brimbelle/share/man/man1/xgettext.1 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/bind_textdomain_codeset.3 usr/brimbelle/share/man/man3/bind_textdomain_codeset.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/bindtextdomain.3 usr/brimbelle/share/man/man3/bindtextdomain.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/dcgettext.3 usr/brimbelle/share/man/man3/dcgettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/dcngettext.3 usr/brimbelle/share/man/man3/dcngettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/dgettext.3 usr/brimbelle/share/man/man3/dgettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/dngettext.3 usr/brimbelle/share/man/man3/dngettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/gettext.3 usr/brimbelle/share/man/man3/gettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/ngettext.3 usr/brimbelle/share/man/man3/ngettext.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/textdomain.3 usr/brimbelle/share/man/man3/textdomain.3 brim_gettext.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_gettext/gettext-1.0-irix.patch usr/brimbelle/src/brim_gettext/gettext-1.0-irix.patch brim_gettext.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_gettext/gettext-1.0.tar.xz usr/brimbelle/src/brim_gettext/gettext-1.0.tar.xz brim_gettext.opt.src norqs

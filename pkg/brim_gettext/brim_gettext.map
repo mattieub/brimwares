@@ -1,0 +1,21 @@
+# brim_gettext: file -> subsystem (first match wins)
+# run time: the public shared libraries and their soname links
+^usr/brimbelle/lib32/lib(intl|textstyle|gettextpo)\.so\.[0-9.]+$	brim_gettext.sw.lib	stripdso
+# the private libraries of the tools
+^usr/brimbelle/lib32/libgettext(lib|src)-[0-9.]+\.so$	brim_gettext.sw.eoe	stripdso
+# development: headers, static libraries, link-time names, the nls.m4 macro
+^usr/brimbelle/lib32/lib[a-z]+\.so$	brim_gettext.sw.hdr
+^usr/brimbelle/lib32/lib[a-z]+\.a$	brim_gettext.sw.hdr	nostrip norqs
+^usr/brimbelle/include/	brim_gettext.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_gettext.sw.hdr	norqs
+# the programs, their helpers, data and messages
+^usr/brimbelle/bin/(gettext\.sh|autopoint|gettextize|po-fetch|spit)$	brim_gettext.sw.eoe	norqs
+^usr/brimbelle/bin/	brim_gettext.sw.eoe
+^usr/brimbelle/libexec/gettext/(project-id|user-email)$	brim_gettext.sw.eoe	norqs
+^usr/brimbelle/libexec/gettext/	brim_gettext.sw.eoe
+^usr/brimbelle/share/(gettext|gettext-[0-9.]+|locale)/	brim_gettext.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_gettext.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_gettext.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gettext/.*\.patch$	brim_gettext.opt.patches	norqs
+^usr/brimbelle/src/	brim_gettext.opt.src	norqs
+^usr/brimbelle/dist/	brim_gettext.opt.dist	norqs

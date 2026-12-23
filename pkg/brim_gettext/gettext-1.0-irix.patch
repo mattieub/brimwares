@@ -1,0 +1,499 @@
+--- a/gettext-runtime/gnulib-lib/getprogname.c
++++ b/gettext-runtime/gnulib-lib/getprogname.c
+@@ -47,6 +47,16 @@
+ # include <string.h>
+ #endif
+ 
++#ifdef __sgi
++# include <stdio.h>
++# include <string.h>
++# include <fcntl.h>
++# include <unistd.h>
++# include <sys/ioctl.h>
++# include <sys/procfs.h>
++#endif
++
++
+ #include "basename-lgpl.h"
+ 
+ #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+@@ -251,6 +261,35 @@
+       close (fd);
+     }
+   return "?";
++# elif defined __sgi                                        /* IRIX */
++  /* the IRIX code that gnulib had before it dropped IRIX support */
++  char filename[50];
++  int fd;
++
++  sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++  fd = open (filename, O_RDONLY);
++  if (0 <= fd)
++    {
++      prpsinfo_t buf;
++      int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++      close (fd);
++      if (ioctl_ok)
++        {
++          char *name = buf.pr_fname;
++          size_t namesize = sizeof buf.pr_fname;
++          /* It may not be NUL-terminated.  */
++          char *namenul = memchr (name, '\0', namesize);
++          size_t namelen = namenul ? namenul - name : namesize;
++          char *namecopy = malloc (namelen + 1);
++          if (namecopy)
++            {
++              namecopy[namelen] = '\0';
++              return memcpy (namecopy, name, namelen);
++            }
++        }
++    }
++  return "?";
++
+ # else
+ #  error "getprogname module not ported to this OS"
+ # endif
+--- a/gettext-runtime/gnulib-lib/wchar.in.h
++++ b/gettext-runtime/gnulib-lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-runtime/gnulib-lib/wctype.in.h
++++ b/gettext-runtime/gnulib-lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/gettext-runtime/intl/gnulib-lib/wchar.in.h
++++ b/gettext-runtime/intl/gnulib-lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-runtime/intl/gnulib-lib/wctype.in.h
++++ b/gettext-runtime/intl/gnulib-lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/gettext-runtime/libasprintf/gnulib-lib/wchar.in.h
++++ b/gettext-runtime/libasprintf/gnulib-lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-runtime/libasprintf/gnulib-lib/wctype.in.h
++++ b/gettext-runtime/libasprintf/gnulib-lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/gettext-tools/gnulib-lib/getprogname.c
++++ b/gettext-tools/gnulib-lib/getprogname.c
+@@ -47,6 +47,16 @@
+ # include <string.h>
+ #endif
+ 
++#ifdef __sgi
++# include <stdio.h>
++# include <string.h>
++# include <fcntl.h>
++# include <unistd.h>
++# include <sys/ioctl.h>
++# include <sys/procfs.h>
++#endif
++
++
+ #include "basename-lgpl.h"
+ 
+ #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+@@ -251,6 +261,35 @@
+       close (fd);
+     }
+   return "?";
++# elif defined __sgi                                        /* IRIX */
++  /* the IRIX code that gnulib had before it dropped IRIX support */
++  char filename[50];
++  int fd;
++
++  sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++  fd = open (filename, O_RDONLY);
++  if (0 <= fd)
++    {
++      prpsinfo_t buf;
++      int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++      close (fd);
++      if (ioctl_ok)
++        {
++          char *name = buf.pr_fname;
++          size_t namesize = sizeof buf.pr_fname;
++          /* It may not be NUL-terminated.  */
++          char *namenul = memchr (name, '\0', namesize);
++          size_t namelen = namenul ? namenul - name : namesize;
++          char *namecopy = malloc (namelen + 1);
++          if (namecopy)
++            {
++              namecopy[namelen] = '\0';
++              return memcpy (namecopy, name, namelen);
++            }
++        }
++    }
++  return "?";
++
+ # else
+ #  error "getprogname module not ported to this OS"
+ # endif
+--- a/gettext-tools/gnulib-lib/sys_select.in.h
++++ b/gettext-tools/gnulib-lib/sys_select.in.h
+@@ -38,6 +38,17 @@
+ # define _GL_SYS_SELECT_H_REDIRECT_FROM_SYS_TYPES_H
+ # @INCLUDE_NEXT@ @NEXT_SYS_SELECT_H@
+ 
++/* On IRIX 6.5, <sys/types.h> includes <sys/bsd_types.h>, which includes
++   <sys/select.h>, also from <sys/timespec.h> before it defines
++   timespec_t, which <signal.h> needs.  Simply delegate to the system's
++   header in this case.  */
++#elif (@HAVE_SYS_SELECT_H@                                              \
++       && !defined _GL_SYS_SELECT_H_REDIRECT_FROM_SYS_TYPES_H           \
++       && defined __sgi && defined _SYS_BSD_TYPES_H)
++
++# define _GL_SYS_SELECT_H_REDIRECT_FROM_SYS_TYPES_H
++# @INCLUDE_NEXT@ @NEXT_SYS_SELECT_H@
++
+ #elif (@HAVE_SYS_SELECT_H@                                              \
+        && (defined _CYGWIN_SYS_TIME_H                                   \
+            || (!defined _GL_SYS_SELECT_H_REDIRECT_FROM_SYS_TIME_H       \
+--- a/gettext-tools/gnulib-lib/wchar.in.h
++++ b/gettext-tools/gnulib-lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-tools/gnulib-lib/wctype.in.h
++++ b/gettext-tools/gnulib-lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/gettext-tools/libgettextpo/getprogname.c
++++ b/gettext-tools/libgettextpo/getprogname.c
+@@ -47,6 +47,16 @@
+ # include <string.h>
+ #endif
+ 
++#ifdef __sgi
++# include <stdio.h>
++# include <string.h>
++# include <fcntl.h>
++# include <unistd.h>
++# include <sys/ioctl.h>
++# include <sys/procfs.h>
++#endif
++
++
+ #include "basename-lgpl.h"
+ 
+ #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+@@ -251,6 +261,35 @@
+       close (fd);
+     }
+   return "?";
++# elif defined __sgi                                        /* IRIX */
++  /* the IRIX code that gnulib had before it dropped IRIX support */
++  char filename[50];
++  int fd;
++
++  sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++  fd = open (filename, O_RDONLY);
++  if (0 <= fd)
++    {
++      prpsinfo_t buf;
++      int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++      close (fd);
++      if (ioctl_ok)
++        {
++          char *name = buf.pr_fname;
++          size_t namesize = sizeof buf.pr_fname;
++          /* It may not be NUL-terminated.  */
++          char *namenul = memchr (name, '\0', namesize);
++          size_t namelen = namenul ? namenul - name : namesize;
++          char *namecopy = malloc (namelen + 1);
++          if (namecopy)
++            {
++              namecopy[namelen] = '\0';
++              return memcpy (namecopy, name, namelen);
++            }
++        }
++    }
++  return "?";
++
+ # else
+ #  error "getprogname module not ported to this OS"
+ # endif
+--- a/gettext-tools/libgettextpo/wchar.in.h
++++ b/gettext-tools/libgettextpo/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-tools/libgettextpo/wctype.in.h
++++ b/gettext-tools/libgettextpo/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/gettext-tools/libgrep/gnulib-lib/wchar.in.h
++++ b/gettext-tools/libgrep/gnulib-lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/gettext-tools/libgrep/gnulib-lib/wctype.in.h
++++ b/gettext-tools/libgrep/gnulib-lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
+--- a/libtextstyle/lib/getprogname.c
++++ b/libtextstyle/lib/getprogname.c
+@@ -47,6 +47,16 @@
+ # include <string.h>
+ #endif
+ 
++#ifdef __sgi
++# include <stdio.h>
++# include <string.h>
++# include <fcntl.h>
++# include <unistd.h>
++# include <sys/ioctl.h>
++# include <sys/procfs.h>
++#endif
++
++
+ #include "basename-lgpl.h"
+ 
+ #ifndef HAVE_GETPROGNAME  /* not Mac OS X, FreeBSD, NetBSD, OpenBSD >= 5.4, Solaris >= 11, Cygwin, Android API level >= 21 */
+@@ -251,6 +261,35 @@
+       close (fd);
+     }
+   return "?";
++# elif defined __sgi                                        /* IRIX */
++  /* the IRIX code that gnulib had before it dropped IRIX support */
++  char filename[50];
++  int fd;
++
++  sprintf (filename, "/proc/pinfo/%d", (int) getpid ());
++  fd = open (filename, O_RDONLY);
++  if (0 <= fd)
++    {
++      prpsinfo_t buf;
++      int ioctl_ok = 0 <= ioctl (fd, PIOCPSINFO, &buf);
++      close (fd);
++      if (ioctl_ok)
++        {
++          char *name = buf.pr_fname;
++          size_t namesize = sizeof buf.pr_fname;
++          /* It may not be NUL-terminated.  */
++          char *namenul = memchr (name, '\0', namesize);
++          size_t namelen = namenul ? namenul - name : namesize;
++          char *namecopy = malloc (namelen + 1);
++          if (namecopy)
++            {
++              namecopy[namelen] = '\0';
++              return memcpy (namecopy, name, namelen);
++            }
++        }
++    }
++  return "?";
++
+ # else
+ #  error "getprogname module not ported to this OS"
+ # endif
+--- a/libtextstyle/lib/wchar.in.h
++++ b/libtextstyle/lib/wchar.in.h
+@@ -36,7 +36,8 @@
+          && ((defined _INTTYPES_INCLUDED                                \
+               && !defined _GL_FINISHED_INCLUDING_SYSTEM_INTTYPES_H)     \
+              || defined _GL_JUST_INCLUDE_SYSTEM_WCHAR_H))               \
+-     || (defined __MINGW32__ && defined __STRING_H_SOURCED__))
++     || (defined __MINGW32__ && defined __STRING_H_SOURCED__)           \
++     || (defined __sgi && defined _WCHAR_H && !defined _MBSTATE_T))
+ /* Special invocation convention:
+    - Inside glibc and uClibc header files, but not MinGW.
+    - On HP-UX 11.00 we have a sequence of nested includes
+@@ -46,7 +47,9 @@
+      therefore we cannot provide the function overrides; instead include only
+      the system's <wchar.h>.
+    - With MinGW 3.22, when <string.h> includes <wchar.h>, only some part of
+-     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.  */
++     <wchar.h> is actually processed, and that doesn't include 'mbstate_t'.
++   - On IRIX 6.5, <wchar.h> includes <wctype.h> before it defines
++     mbstate_t, so the nested <wchar.h> may only include the system one.  */
+ 
+ #@INCLUDE_NEXT@ @NEXT_WCHAR_H@
+ /* The glibc 2.5 /usr/include/wchar.h defines __need_wint_t but never undefines
+--- a/libtextstyle/lib/wctype.in.h
++++ b/libtextstyle/lib/wctype.in.h
+@@ -623,7 +623,10 @@
+ typedef void * wctype_t;
+ #  define GNULIB_defined_wctype_t 1
+ # endif
+-#elif @REPLACE_WCTYPE@
++/* Only where wctype or iswctype is replaced: the system <wchar.h> of IRIX
++   declares iswctype again after it includes <wctype.h>, with the system
++   wctype_t.  */
++#elif @REPLACE_WCTYPE@ && (@GNULIB_WCTYPE@ || @GNULIB_ISWCTYPE@)
+ # if !GNULIB_defined_wctype_t
+ typedef void *rpl_wctype_t;
+ #  undef wctype_t
