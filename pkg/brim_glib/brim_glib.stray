@@ -1,0 +1,2 @@
+/lib32/libgio-2\.0\.(so\.0\.9000\.3|a)$	# /usr/local is one of the system paths of gunixmounts-private.h (a mount there is a system one)
+/src/brim_glib/glib-2\.90\.3-irix\.patch$	# the patch replaces /usr/local/share (XDG default) in glib/gutils.c and gio/xdgmime/xdgmime.c

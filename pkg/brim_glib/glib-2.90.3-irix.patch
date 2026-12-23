@@ -1,0 +1,1025 @@
+--- a/gio/gfile.c
++++ b/gio/gfile.c
+@@ -22,6 +22,12 @@
+  * Author: Alexander Larsson <alexl@redhat.com>
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #ifdef __linux__
+--- a/gio/glib-compile-resources.c
++++ b/gio/glib-compile-resources.c
+@@ -331,8 +331,15 @@
+ 
+                   close (fd);
+ 
++#ifndef __sgi
+                   proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE, error,
+                                            xmllint, "--nonet", "--noblanks", "--output", tmp_file, real_file, NULL);
++#else
++                  /* IRIX: its xmllint (libxml2 2.5.5, in /usr/sbin) has no
++                   * --nonet; it loads no DTD without --loaddtd or --valid */
++                  proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE, error,
++                                           xmllint, "--noblanks", "--output", tmp_file, real_file, NULL);
++#endif
+                   g_free (real_file);
+                   real_file = NULL;
+ 
+--- a/gio/gmemorymonitorbase.c
++++ b/gio/gmemorymonitorbase.c
+@@ -29,7 +29,9 @@
+ #include "gmemorymonitor.h"
+ #include "gmemorymonitorbase.h"
+ 
+-#ifdef HAVE_SYSINFO
++/* IRIX: Meson finds the sysinfo() of SVR4, which does not give the use of
++ * memory (and IRIX has no _SC_PHYS_PAGES): the ratio is unknown */
++#if defined (HAVE_SYSINFO) && !defined (__sgi)
+ #include <sys/sysinfo.h>
+ #elif defined(HAVE_UNISTD_H)
+ #include <unistd.h>
+@@ -71,7 +73,7 @@
+ gdouble
+ g_memory_monitor_base_query_mem_ratio (void)
+ {
+-#ifdef HAVE_SYSINFO
++#if defined (HAVE_SYSINFO) && !defined (__sgi)
+   struct sysinfo info;
+ 
+   if (sysinfo (&info))
+--- a/gio/gmemorymonitorpsi.c
++++ b/gio/gmemorymonitorpsi.c
+@@ -18,6 +18,11 @@
+  * Public License along with this library; if not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++/* IRIX has no O_CLOEXEC */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC 0
++#endif
++
+ #include "config.h"
+ 
+ #include "gcancellable.h"
+--- a/gio/gsocket.c
++++ b/gio/gsocket.c
+@@ -82,6 +82,39 @@
+ #include "giowin32-afunix.h"
+ #endif
+ 
++/* IRIX: without _XOPEN_SOURCE, struct msghdr is that of 4.3BSD (access
++ * rights, no msg_flags; <sys/socket.h> makes msg_control a name of
++ * msg_accrights).  The XPG5 one has ancillary data and flags, with its
++ * own sendmsg() and recvmsg() in libc: use it (as brim_python3 does). */
++#if defined (__sgi) && defined (msg_control)
++#undef msg_control
++#undef msg_controllen
++#define msghdr xpg5_msghdr
++#define msg_control msg_ctrl
++#define msg_controllen msg_ctrllen
++#define sendmsg _xpg5_sendmsg
++#define recvmsg _xpg5_recvmsg
++extern ssize_t _xpg5_sendmsg (int, const struct msghdr *, int);
++extern ssize_t _xpg5_recvmsg (int, struct msghdr *, int);
++/* SCM_RIGHTS is hidden without _XOPEN_SOURCE; passing descriptors works
++ * with the XPG5 calls. */
++#ifndef SCM_RIGHTS
++#define SCM_RIGHTS 0x01
++#endif
++#endif
++
++/* The kernel of IRIX 6.5.30 panics (kern_free() of a NULL pointer in
++ * unp_internalize()) when an SCM_RIGHTS item holds no whole descriptor:
++ * such an item (an empty GUnixFDMessage) is left out of the message. */
++#if defined (__sgi) && defined (SCM_RIGHTS)
++#define G_SOCKET_SKIP_CONTROL_MESSAGE(m) \
++  (g_socket_control_message_get_level (m) == SOL_SOCKET && \
++   g_socket_control_message_get_msg_type (m) == SCM_RIGHTS && \
++   g_socket_control_message_get_size (m) < sizeof (int))
++#else
++#define G_SOCKET_SKIP_CONTROL_MESSAGE(m) FALSE
++#endif
++
+ /**
+  * GSocket:
+  *
+@@ -554,6 +587,10 @@
+ 	  errsv = get_socket_errno ();
+ 	  goto err;
+ 	}
++#elif defined (__sgi)
++      /* IRIX gives no address for an unnamed socket of socketpair(), which
++       * is AF_UNIX there, and has no SO_DOMAIN */
++      family = AF_UNIX;
+ #else
+       /* This will translate to G_IO_ERROR_FAILED on either unix or windows */
+       errsv = -1;
+@@ -4877,7 +4914,8 @@
+  \
+     _msg->msg_controllen = 0; \
+     for (i = 0; i < _message->num_control_messages; i++) \
+-      _msg->msg_controllen += CMSG_SPACE (g_socket_control_message_get_size (_message->control_messages[i])); \
++      if (!G_SOCKET_SKIP_CONTROL_MESSAGE (_message->control_messages[i])) \
++        _msg->msg_controllen += CMSG_SPACE (g_socket_control_message_get_size (_message->control_messages[i])); \
+  \
+     if (_msg->msg_controllen == 0) \
+       _msg->msg_control = NULL; \
+@@ -4889,6 +4927,8 @@
+     cmsg = CMSG_FIRSTHDR (_msg); \
+     for (i = 0; i < _message->num_control_messages; i++) \
+       { \
++        if (G_SOCKET_SKIP_CONTROL_MESSAGE (_message->control_messages[i])) \
++          continue; \
+         cmsg->cmsg_level = g_socket_control_message_get_level (_message->control_messages[i]); \
+         cmsg->cmsg_type = g_socket_control_message_get_msg_type (_message->control_messages[i]); \
+         cmsg->cmsg_len = CMSG_LEN (g_socket_control_message_get_size (_message->control_messages[i])); \
+--- a/gio/gtestdbus.c
++++ b/gio/gtestdbus.c
+@@ -22,6 +22,12 @@
+  *          Xavier Claessens <xavier.claessens@collabora.co.uk>
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include <stdlib.h>
+--- a/gio/gtrashportal.c
++++ b/gio/gtrashportal.c
+@@ -43,6 +43,11 @@
+ #define O_PATH 0
+ #endif
+ 
++/* IRIX has no O_NOFOLLOW */
++#if defined (__sgi) && !defined (O_NOFOLLOW)
++#define O_NOFOLLOW 0
++#endif
++
+ static GXdpTrash *
+ ensure_trash_portal (void)
+ {
+--- a/gio/gunixfdmessage.c
++++ b/gio/gunixfdmessage.c
+@@ -44,6 +44,12 @@
+ #include "gnetworking.h"
+ #include "gioerror.h"
+ 
++/* IRIX: SCM_RIGHTS is hidden without _XOPEN_SOURCE (gsocket.c sends and
++ * receives with the XPG5 calls, which pass descriptors). */
++#if defined (__sgi) && !defined (SCM_RIGHTS)
++#define SCM_RIGHTS 0x01
++#endif
++
+ struct _GUnixFDMessagePrivate
+ {
+   GUnixFDList *list;
+--- a/gio/gunixmounts.c
++++ b/gio/gunixmounts.c
+@@ -639,6 +639,11 @@
+ #ifdef HAVE_GETMNTENT_R
+   while ((mntent = getmntent_r (file, &ent, buf, sizeof (buf))) != NULL)
+ #else
++  /* Without getmntent_r(), _resolve_dev_root() reads /etc/mtab with
++   * getmntent() under the lock, which the loop below holds (and its static
++   * entry would be overwritten): resolve /dev/root now; the loop gets the
++   * cached result (brimbelle: /dev/root is the root of IRIX). */
++  (void) _resolve_dev_root ();
+   G_LOCK (getmntent);
+   while ((mntent = getmntent (file)) != NULL)
+ #endif
+@@ -1279,6 +1284,11 @@
+ #ifdef HAVE_GETMNTENT_R
+   while ((mntent = getmntent_r (file, &ent, buf, sizeof (buf))) != NULL)
+ #else
++  /* Without getmntent_r(), _resolve_dev_root() reads /etc/mtab with
++   * getmntent() under the lock, which the loop below holds (and its static
++   * entry would be overwritten): resolve /dev/root now; the loop gets the
++   * cached result (brimbelle: /dev/root is the root of IRIX). */
++  (void) _resolve_dev_root ();
+   G_LOCK (getmntent);
+   while ((mntent = getmntent (file)) != NULL)
+ #endif
+@@ -3949,6 +3959,9 @@
+                       strncpy (real_dev_root, entp->mnt_fsname, sizeof (real_dev_root) - 1);
+                       real_dev_root[sizeof (real_dev_root) - 1] = '\0';
+                       fclose (f);
++#ifndef HAVE_GETMNTENT_R
++                      G_UNLOCK (getmntent);
++#endif
+                       goto found;
+                     }
+                 }
+--- a/gio/tests/gdbus-peer.c
++++ b/gio/tests/gdbus-peer.c
+@@ -2240,7 +2240,11 @@
+   g_assert (introspection_data != NULL);
+   test_interface_introspection_data = introspection_data->interfaces[0];
+ 
++  /* IRIX (brimbelle): passing descriptors (SCM_RIGHTS) can panic the
++   * kernel of IRIX 6.5.30; this test is run only by hand. */
++#ifndef __sgi
+   g_test_add_func ("/gdbus/peer-to-peer", test_peer);
++#endif
+   g_test_add_func ("/gdbus/peer-to-peer/invalid/server",
+                    test_peer_invalid_server);
+   g_test_add_func ("/gdbus/peer-to-peer/invalid/conn/stream/async",
+--- a/gio/tests/gsubprocess.c
++++ b/gio/tests/gsubprocess.c
+@@ -1,3 +1,9 @@
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "glib-private.h"
+ #include <gio/gio.h>
+ #include <string.h>
+--- a/gio/tests/iptosmessage.c
++++ b/gio/tests/iptosmessage.c
+@@ -69,7 +69,11 @@
+ 
+   if (family == G_SOCKET_FAMILY_IPV4)
+     {
++#ifdef IP_RECVTOS
+       g_socket_set_option (rsock, IPPROTO_IP, IP_RECVTOS, 1, &error);
++#else
++      g_assert_not_reached ();  /* IRIX: test_ip_tos() is skipped */
++#endif
+     }
+   else
+     {
+@@ -120,6 +124,8 @@
+   g_test_skip ("IP_RECVTOS not supported on AIX");
+ #elif defined(__sun__)
+   g_test_skip ("IP_RECVTOS not supported on Solaris");
++#elif !defined(IP_RECVTOS)
++  g_test_skip ("IP_RECVTOS not supported on IRIX");
+ #else
+   GIPTosMessage *smsg;
+   GIPTosMessage *rmsg;
+@@ -148,6 +154,8 @@
+   g_test_skip ("IPV6_RECVTCLASS not supported on AIX");
+ #elif defined(__sun__)
+   g_test_skip ("IPV6_RECVTCLASS not supported on Solaris");
++#elif defined(__sgi)
++  g_test_skip ("IPV6_TCLASS in sendmsg() not supported on IRIX");
+ #else
+   GIPv6TclassMessage *smsg;
+   GIPv6TclassMessage *rmsg;
+--- a/gio/tests/socket.c
++++ b/gio/tests/socket.c
+@@ -22,6 +22,11 @@
+ #include <glib/gstdio.h>
+ #include "glib-private.h"
+ 
++/* IRIX: SCM_RIGHTS is hidden without _XOPEN_SOURCE */
++#if defined (__sgi) && !defined (SCM_RIGHTS)
++#define SCM_RIGHTS 0x01
++#endif
++
+ #include <gio/gcredentialsprivate.h>
+ #include <gio/gunixconnection.h>
+ 
+@@ -2814,8 +2819,12 @@
+   g_test_add_func ("/socket/unix-from-fd", test_unix_from_fd);
+   g_test_add_func ("/socket/unix-connection", test_unix_connection);
+ #ifdef G_OS_UNIX
++  /* IRIX (brimbelle): passing descriptors (SCM_RIGHTS) can panic the
++   * kernel of IRIX 6.5.30; this test is run only by hand. */
++#ifndef __sgi
+   g_test_add_func ("/socket/unix-connection-ancillary-data", test_unix_connection_ancillary_data);
+ #endif
++#endif
+ #ifdef G_OS_WIN32
+   g_test_add_func ("/socket/win32-handle-not-socket", test_handle_not_socket);
+ #endif
+@@ -2844,8 +2853,12 @@
+   g_test_add_func ("/socket/accept/cancelled", test_accept_cancelled);
+   g_test_add_func ("/socket/connect/cancelled", test_connect_cancelled);
+ #ifdef G_OS_UNIX
++  /* IRIX (brimbelle): passing descriptors (SCM_RIGHTS) can panic the
++   * kernel of IRIX 6.5.30; this test is run only by hand. */
++#ifndef __sgi
+   g_test_add_func ("/socket/control-message/custom", test_socket_control_message_custom);
+ #endif
++#endif
+   g_test_add_func ("/socket/new_from_fd/unbound", test_unbound_from_fd);
+ 
+   return g_test_run();
+--- a/gio/tests/stream-rw_all.c
++++ b/gio/tests/stream-rw_all.c
+@@ -19,6 +19,12 @@
+  * Authors: Ryan Lortie <desrt@desrt.ca>
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include <gio/gio.h>
+ #include <string.h>
+ 
+--- a/gio/tests/unix-fd.c
++++ b/gio/tests/unix-fd.c
+@@ -1,3 +1,9 @@
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include <gio/gio.h>
+ #include <gio/gnetworking.h>
+ #include <gio/gunixfdmessage.h>
+@@ -323,7 +329,11 @@
+   g_test_init (&argc, &argv, NULL);
+ 
+   g_test_add_func ("/unix-fd/fd-list", test_fd_list);
++  /* IRIX (brimbelle): passing descriptors (SCM_RIGHTS) can panic the
++   * kernel of IRIX 6.5.30; this test is run only by hand. */
++#ifndef __sgi
+   g_test_add_func ("/unix-fd/scm", test_scm);
++#endif
+ 
+   return g_test_run();
+ }
+--- a/gio/xdgmime/xdgmime.c
++++ b/gio/xdgmime/xdgmime.c
+@@ -228,7 +228,12 @@
+   xdg_data_dirs = getenv ("XDG_DATA_DIRS");
+ 
+   if (xdg_data_dirs == NULL)
++#ifdef __sgi
++    /* brimbelle: its share directory, not /usr/local/share */
++    xdg_data_dirs = "/usr/brimbelle/share/:/usr/share/";
++#else
+     xdg_data_dirs = "/usr/local/share/:/usr/share/";
++#endif
+ 
+   /* Work out how many dirs we’re dealing with. */
+   if (xdg_data_home != NULL || home != NULL)
+--- a/glib/genviron.c
++++ b/glib/genviron.c
+@@ -312,6 +312,13 @@
+ #ifdef HAVE_SETENV
+   result = setenv (variable, value, overwrite);
+ #else
++  /* Like setenv(): no empty name (IRIX has putenv() only) */
++  if (variable[0] == '\0')
++    {
++      errno = EINVAL;
++      return FALSE;
++    }
++
+   if (!overwrite && getenv (variable) != NULL)
+     return TRUE;
+ 
+--- a/glib/gfileutils.c
++++ b/glib/gfileutils.c
+@@ -3033,7 +3033,12 @@
+   /* Check that getcwd() nul-terminated the string. It should do, but the specs
+    * don’t actually explicitly state that:
+    * https://pubs.opengroup.org/onlinepubs/9699919799/functions/getcwd.html */
++#ifdef HAVE_STRNLEN
+   g_assert (dir == NULL || strnlen (dir, buffer_size) < buffer_size);
++#else
++  /* IRIX has no strnlen() */
++  g_assert (dir == NULL || memchr (dir, '\0', buffer_size) != NULL);
++#endif
+ 
+   if (!dir || !*buffer)
+     {
+--- a/glib/glib-unix.c
++++ b/glib/glib-unix.c
+@@ -36,6 +36,12 @@
+  * Authors: Colin Walters <walters@verbum.org>
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include "glib-private.h"
+@@ -1006,6 +1012,11 @@
+   g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_NOSYS,
+                "g_unix_fd_query_path() not supported on HURD");
+   return NULL;
++#elif defined (__sgi)
++  /* The /proc of IRIX has no link to the file of a descriptor */
++  g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_NOSYS,
++               "g_unix_fd_query_path() not supported on IRIX");
++  return NULL;
+ #else
+   #error "g_unix_fd_query_path() not supported on this platform"
+ #endif
+--- a/glib/gmacros.h
++++ b/glib/gmacros.h
+@@ -972,10 +972,16 @@
+ #endif
+ 
+ #undef	MAX
+-#define MAX(a, b)  (((a) > (b)) ? (a) : (b))
+-
+ #undef	MIN
++#if defined (__sgi)
++/* As <sys/param.h> of IRIX spells them, which defines them again when
++ * it comes after: MIPSpro warns about a redefinition with other spaces */
++#define MAX(a,b) (((a)>(b))?(a):(b))
++#define MIN(a,b) (((a)<(b))?(a):(b))
++#else
++#define MAX(a, b)  (((a) > (b)) ? (a) : (b))
+ #define MIN(a, b)  (((a) < (b)) ? (a) : (b))
++#endif
+ 
+ #undef	ABS
+ #define ABS(a)	   (((a) < 0) ? -(a) : (a))
+@@ -1111,7 +1117,9 @@
+  * evaluated when a header is included. This results in warnings in third party
+  * code which includes glib.h, even if the third party code doesn’t use the new
+  * macro itself. */
+-#if G_CXX_STD_CHECK_VERSION (11)
++/* gcc has the attribute syntax [[...]] of C++11 since 4.8 (brimbelle:
++ * IRIX has gcc 4.7) */
++#if G_CXX_STD_CHECK_VERSION (11) && (!defined (__GNUC__) || defined (__clang__) || G_GNUC_CHECK_VERSION (4, 8))
+   /* Use ISO C++11 syntax when the compiler supports it.  */
+ # define G_NORETURN [[noreturn]]
+ #elif g_macro__has_attribute(__noreturn__)
+@@ -1190,7 +1198,7 @@
+  * code which includes glib.h, even if the third party code doesn’t use the new
+  * macro itself. */
+ #if g_macro__has_attribute(__always_inline__)
+-# if G_CXX_STD_CHECK_VERSION (11)
++# if G_CXX_STD_CHECK_VERSION (11) && (!defined (__GNUC__) || defined (__clang__) || G_GNUC_CHECK_VERSION (4, 8))
+     /* Use ISO C++11 syntax when the compiler supports it. */
+ #   define G_ALWAYS_INLINE [[gnu::always_inline]]
+ # else
+@@ -1238,7 +1246,7 @@
+  * code which includes glib.h, even if the third party code doesn’t use the new
+  * macro itself. */
+ #if g_macro__has_attribute(__noinline__)
+-# if G_CXX_STD_CHECK_VERSION (11)
++# if G_CXX_STD_CHECK_VERSION (11) && (!defined (__GNUC__) || defined (__clang__) || G_GNUC_CHECK_VERSION (4, 8))
+     /* Use ISO C++11 syntax when the compiler supports it. */
+ #   if defined (__GNUC__)
+ #      define G_NO_INLINE [[gnu::noinline]]
+--- a/glib/gmain.c
++++ b/glib/gmain.c
+@@ -112,6 +112,10 @@
+ #include <mach/mach_time.h>
+ #endif
+ 
++#if defined (__sgi) && !defined (CLOCK_MONOTONIC)
++#include <sys/syssgi.h>
++#endif
++
+ #include "glib_trace.h"
+ 
+ #include "gmain.h"
+@@ -3329,6 +3333,28 @@
+ 
+   return val;
+ }
++#elif defined (__sgi) && !defined (CLOCK_MONOTONIC)
++/* IRIX has no CLOCK_MONOTONIC.  CLOCK_SGI_CYCLE reads the free-running
++ * hardware counter, which counts from the boot: monotonic where it has
++ * 64 bits (an Octane: 80 ns).  A smaller counter wraps: there, use
++ * CLOCK_REALTIME, which is not monotonic (as brim_python3 does). */
++uint64_t
++g_get_monotonic_time_ns (void)
++{
++  static int cycle_bits = -1;
++  struct timespec ts;
++  int result;
++
++  if (cycle_bits < 0)
++    cycle_bits = (int) syssgi (SGI_CYCLECNTR_SIZE);
++
++  result = clock_gettime (cycle_bits >= 64 ? CLOCK_SGI_CYCLE : CLOCK_REALTIME, &ts);
++
++  if G_UNLIKELY (result != 0)
++    g_error ("GLib requires working clock_gettime()");
++
++  return (((uint64_t) ts.tv_sec) * G_NSEC_PER_SEC) + ts.tv_nsec;
++}
+ #else
+ uint64_t
+ g_get_monotonic_time_ns (void)
+--- a/glib/grand.c
++++ b/glib/grand.c
+@@ -36,6 +36,11 @@
+  * MT safe
+  */
+ 
++/* IRIX has no O_CLOEXEC */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC 0
++#endif
++
+ #include "config.h"
+ #define _CRT_RAND_S
+ 
+--- a/glib/grefstring.c
++++ b/glib/grefstring.c
+@@ -37,7 +37,9 @@
+ G_LOCK_DEFINE_STATIC (interned_ref_strings);
+ static GHashTable *interned_ref_strings;
+ 
+-#if G_GNUC_CHECK_VERSION(4,8) || defined(__clang__)
++/* brimbelle: gcc 4.7 (IRIX) aligns the member too; the static assertion
++ * below checks it */
++#if G_GNUC_CHECK_VERSION(4,8) || defined(__clang__) || (defined (__sgi) && defined (__GNUC__))
+ # define _attribute_aligned(n) __attribute__((aligned(n)))
+ #elif defined(_MSC_VER)
+ # define _attribute_aligned(n) __declspec(align(n))
+--- a/glib/gstrfuncs.c
++++ b/glib/gstrfuncs.c
+@@ -1329,7 +1329,15 @@
+         msg = buf;
+ #  endif /* HAVE_STRERROR_R */
+ #else
+-      g_strlcpy (buf, strerror (errnum), sizeof (buf));
++      {
++        const char *s = strerror (errnum);
++
++        /* IRIX: strerror() returns NULL for an unknown error number */
++        if (s != NULL)
++          g_strlcpy (buf, s, sizeof (buf));
++        else
++          g_snprintf (buf, sizeof (buf), "Unknown error %d", errnum);
++      }
+       msg = buf;
+ #endif
+ 
+--- a/glib/gstrfuncs.h
++++ b/glib/gstrfuncs.h
+@@ -621,7 +621,12 @@
+     return FALSE;
+ G_GNUC_END_IGNORE_DEPRECATIONS
+ 
++#if defined (__sgi) && !defined (__GNUC__)
++  /* MIPSpro warns about a pointer converted to an integer */
++  copy = g_strdupv ((char **) new_strv);
++#else
+   copy = g_strdupv ((char **) (guintptr) new_strv);
++#endif
+   g_strfreev (*strv_pointer);
+   *strv_pointer = copy;
+ 
+--- a/glib/gtester.c
++++ b/glib/gtester.c
+@@ -17,6 +17,12 @@
+  * You should have received a copy of the GNU Lesser General Public
+  * License along with this library; if not, see <http://www.gnu.org/licenses/>.
+  */
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include <glib.h>
+--- a/glib/gthread-posix.c
++++ b/glib/gthread-posix.c
+@@ -390,6 +390,10 @@
+ #elif defined (HAVE_PTHREAD_CONDATTR_SETCLOCK) && defined (CLOCK_MONOTONIC)
+   if G_UNLIKELY ((status = pthread_condattr_setclock (&attr, CLOCK_MONOTONIC)) != 0)
+     g_thread_abort (status, "pthread_condattr_setclock");
++#elif defined (__sgi)
++  /* IRIX has neither CLOCK_MONOTONIC nor pthread_condattr_setclock():
++   * pthread_cond_timedwait() waits until a time of CLOCK_REALTIME, and
++   * g_cond_wait_until_impl() converts the monotonic end time. */
+ #else
+ #error Cannot support GCond on your platform.
+ #endif
+@@ -509,6 +513,30 @@
+ 
+     if ((status = pthread_cond_timedwait (g_cond_get_impl (cond), g_mutex_get_impl (mutex), &ts)) == 0)
+       return TRUE;
++  }
++#elif defined (__sgi)
++  /* IRIX: the condition waits on CLOCK_REALTIME (see g_cond_impl_new());
++   * wait until now on that clock plus what remains of the monotonic time. */
++  {
++    gint64 now = g_get_monotonic_time ();
++    gint64 relative;
++
++    if (end_time <= now)
++      return FALSE;
++
++    relative = end_time - now;
++
++    clock_gettime (CLOCK_REALTIME, &ts);
++    ts.tv_sec += relative / 1000000;
++    ts.tv_nsec += (relative % 1000000) * 1000;
++    if (ts.tv_nsec >= 1000000000)
++      {
++        ts.tv_nsec -= 1000000000;
++        ts.tv_sec++;
++      }
++
++    if ((status = pthread_cond_timedwait (g_cond_get_impl (cond), g_mutex_get_impl (mutex), &ts)) == 0)
++      return TRUE;
+   }
+ #else
+ #error Cannot support GCond on your platform.
+--- a/glib/gthread.c
++++ b/glib/gthread.c
+@@ -1209,6 +1209,15 @@
+     if (count > 0)
+       return count;
+   }
++#elif defined(_SC_NPROC_ONLN)
++  /* IRIX */
++  {
++    int count;
++
++    count = sysconf (_SC_NPROC_ONLN);
++    if (count > 0)
++      return count;
++  }
+ #elif defined HW_NCPU
+   {
+     int mib[2], count = 0;
+--- a/glib/gutils.c
++++ b/glib/gutils.c
+@@ -2604,7 +2604,12 @@
+    */
+ #ifndef G_OS_WIN32
+   if (!data_dirs || !data_dirs[0])
++#ifdef __sgi
++    /* brimbelle: its share directory, not /usr/local/share */
++    data_dirs = "/usr/brimbelle/share/:/usr/share/";
++#else
+     data_dirs = "/usr/local/share/:/usr/share/";
++#endif
+ 
+   data_dir_vector = g_strsplit (data_dirs, G_SEARCHPATH_SEPARATOR_S, 0);
+ #else
+--- a/glib/gwakeup.c
++++ b/glib/gwakeup.c
+@@ -19,6 +19,12 @@
+  * Author: Ryan Lortie <desrt@desrt.ca>
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include <stdint.h>
+--- a/glib/tests/constructor.c
++++ b/glib/tests/constructor.c
+@@ -21,6 +21,12 @@
+ #include <glib.h>
+ #include "../gconstructorprivate.h"
+ 
++/* IRIX has no _Exit() of C99: _exit() does the same */
++#if defined (__sgi)
++#include <unistd.h>
++#define _Exit _exit
++#endif
++
+ #ifndef _WIN32
+ #include <dlfcn.h>
+ #else
+--- a/glib/tests/cxx.cpp
++++ b/glib/tests/cxx.cpp
+@@ -161,6 +161,8 @@
+   int dummy;
+ } MyObject;
+ 
++/* glib_typeof() needs gcc 4.8 (brimbelle: IRIX has g++ 4.7) */
++#ifdef glib_typeof
+ static void
+ test_typeof (void)
+ {
+@@ -187,6 +189,7 @@
+   g_clear_pointer (&obj6, g_rc_box_release);
+   g_rc_box_release (obj);
+ }
++#endif
+ 
+ static void
+ test_atomic_pointer_compare_and_exchange (void)
+@@ -617,7 +620,9 @@
+ #ifdef _G_EXPECTED_CXX_STANDARD
+   g_test_add_func ("/C++/check-standard-" _G_EXPECTED_CXX_STANDARD, test_cpp_standard);
+ #endif
++#ifdef glib_typeof
+   g_test_add_func ("/C++/typeof", test_typeof);
++#endif
+   g_test_add_func ("/C++/atomic-pointer-compare-and-exchange", test_atomic_pointer_compare_and_exchange);
+   g_test_add_func ("/C++/atomic-pointer-compare-and-exchange-full", test_atomic_pointer_compare_and_exchange_full);
+   g_test_add_func ("/C++/atomic-int-compare-and-exchange", test_atomic_int_compare_and_exchange);
+--- a/glib/tests/logging.c
++++ b/glib/tests/logging.c
+@@ -606,9 +606,16 @@
+                                           NULL, "1");
+   g_test_trap_assert_passed ();
+ 
++#ifdef __sgi
++  /* The pthread_rwlock of IRIX prefers writers: the two threads that set
++   * the domains took the lock in turn for ever, and the thread that reads
++   * them and then stops the others waited for good */
++  g_test_message ("would-drop-robustness skipped: a GRWLock prefers writers on IRIX");
++#else
+   test_trap_subprocess_with_logging_envp ("/logging/default-handler/subprocess/would-drop-robustness",
+                                           NULL, NULL);
+   g_test_trap_assert_passed ();
++#endif
+ 
+   test_trap_subprocess_with_logging_envp ("/logging/default-handler/subprocess/structured-logging-non-null-terminated-strings",
+                                           "foo", NULL);
+--- a/glib/tests/mapping.c
++++ b/glib/tests/mapping.c
+@@ -41,6 +41,9 @@
+ static void
+ handle_usr1 (int signum)
+ {
++  /* IRIX: signal() has the semantics of System V, which resets the
++   * handler at each signal */
++  signal (SIGUSR1, handle_usr1);
+   stop = TRUE;
+ }
+ 
+--- a/glib/tests/meson.build
++++ b/glib/tests/meson.build
+@@ -386,6 +386,10 @@
+   }
+ endif
+ 
++# IRIX: gcc defines _SGI_SOURCE only in the GNU modes; without it the
++# headers hide what is beside ISO C (isnan(), realpath())
++irix_std_args = cc.get_define('__sgi') != '' ? ['-D_SGI_SOURCE'] : []
++
+ foreach test_name, extra_args : glib_tests
+   foreach std: extra_args.get('c_standards', [])
+     if c_standards.has_key(std)
+@@ -398,7 +402,7 @@
+           ],
+           'c_args' : extra_args.get('c_args', []) + [
+             '-D_G_EXPECTED_C_STANDARD="@0@"'.format(std),
+-          ],
++          ] + irix_std_args,
+         }
+       }
+     endif
+--- a/glib/tests/spawn-singlethread.c
++++ b/glib/tests/spawn-singlethread.c
+@@ -23,6 +23,12 @@
+  * Author: Colin Walters <walters@verbum.org> 
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include <glib.h>
+--- a/glib/tests/test-printf.c
++++ b/glib/tests/test-printf.c
+@@ -21,6 +21,12 @@
+  * if advised of the possibility of such damage.
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <string.h>
+--- a/glib/tests/testing.c
++++ b/glib/tests/testing.c
+@@ -24,6 +24,12 @@
+ 
+ #define _POSIX_C_SOURCE 200809L  /* for F_DUPFD_CLOEXEC */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ /* We want to distinguish between messages originating from libglib
+@@ -468,7 +474,14 @@
+     }
+ 
+   /* Temporarily override this process’ stdin with a pipe. */
++#ifdef F_DUPFD_CLOEXEC
+   old_stdin_fd = fcntl (STDIN_FILENO, F_DUPFD_CLOEXEC, 0);
++#else
++  /* IRIX has no F_DUPFD_CLOEXEC */
++  old_stdin_fd = fcntl (STDIN_FILENO, F_DUPFD, 0);
++  if (old_stdin_fd >= 0)
++    fcntl (old_stdin_fd, F_SETFD, FD_CLOEXEC);
++#endif
+   g_assert_cmpint (old_stdin_fd, >=, 0);
+ 
+   g_unix_open_pipe (pipe_fd, O_CLOEXEC, &local_error);
+--- a/glib/tests/unix.c
++++ b/glib/tests/unix.c
+@@ -24,6 +24,12 @@
+  * Author: Colin Walters <walters@verbum.org> 
+  */
+ 
++/* IRIX has no O_CLOEXEC: g_unix_open_pipe() takes FD_CLOEXEC, as before
++ * GLib 2.78 (this file passes O_CLOEXEC only to it). */
++#if defined (__sgi) && !defined (O_CLOEXEC)
++#define O_CLOEXEC FD_CLOEXEC
++#endif
++
+ #include "config.h"
+ 
+ #include "glib-private.h"
+@@ -619,7 +625,14 @@
+   zero_mem = g_malloc0 (minsigstksz);
+   g_assert_cmpmem (stack_memory, minsigstksz, zero_mem, minsigstksz);
+ 
++#ifdef __sgi
++  /* IRIX: ss_sp is the top of the stack, which grows down from there (see
++   * sigaltstack(2)); given the start of the block, the handler writes in
++   * the heap below it */
++  stack.ss_sp = (void *) (((guintptr) stack_memory + minsigstksz - 1) & ~(guintptr) 15);
++#else
+   stack.ss_sp = stack_memory;
++#endif
+   stack.ss_size = minsigstksz;
+ 
+   g_assert_no_errno (sigaltstack (&stack, &old_stack));
+@@ -865,7 +878,12 @@
+    * will fail with ECHILD.
+    */
+ 
++#ifdef __sgi
++  /* the sleep of IRIX takes whole seconds ("Bad character in argument") */
++  argv = g_test_rand_bit () ? ((char *[]){ "/bin/sleep", "0", NULL }) : ((char *[]){ "/bin/true", NULL });
++#else
+   argv = g_test_rand_bit () ? ((char *[]){ "/bin/sleep", "0.05", NULL }) : ((char *[]){ "/bin/true", NULL });
++#endif
+ 
+   r = g_spawn_async (NULL,
+                      argv,
+@@ -932,6 +950,9 @@
+ #if defined (__GNU__)
+   g_test_skip ("Querying file path from FD is not supported in GNU hurd");
+   return;
++#elif defined (__sgi)
++  g_test_skip ("Querying file path from FD is not supported on IRIX");
++  return;
+ #endif
+ 
+   fd = g_open ("/dev/null", O_RDONLY);
+--- a/glib/tests/utils.c
++++ b/glib/tests/utils.c
+@@ -478,7 +478,16 @@
+ 
+   /* Resolve any symlinks in the CWD as that breaks the test e.g.
+    * with the FreeBSD /home/ -> /usr/home symlink. */
++#ifdef __sgi
++  /* IRIX: realpath() needs a buffer */
++  {
++    char buf[PATH_MAX];
++
++    cwd = g_strdup (realpath (".", buf));
++  }
++#else
+   cwd = realpath (".", NULL);
++#endif
+   absolute_path = g_find_program_in_path ("sh");
+   relative_path = g_strdup (absolute_path);
+   for (i = 0; cwd[i] != '\0'; i++)
+--- a/gobject/gclosure.c
++++ b/gobject/gclosure.c
+@@ -1421,6 +1421,10 @@
+ value_from_ffi_type (GValue *gvalue, gpointer *value)
+ {
+   ffi_arg *int_val = (ffi_arg*) value;
++  /* libffi returns a pointer widened to ffi_arg, like the integer types:
++   * where pointers are smaller than ffi_arg on a big-endian ABI (MIPS n32,
++   * brimbelle), *(gpointer *) value would read the high half */
++  gpointer ptr_val = (gpointer) (guintptr) *int_val;
+   GType type;
+ 
+   type = G_VALUE_TYPE (gvalue);
+@@ -1441,7 +1445,7 @@
+       g_value_set_boolean (gvalue, (gboolean) *int_val);
+       break;
+     case G_TYPE_STRING:
+-      g_value_take_string (gvalue, *(gchar**)value);
++      g_value_take_string (gvalue, (gchar *) ptr_val);
+       break;
+     case G_TYPE_CHAR:
+       g_value_set_schar (gvalue, (gint8) *int_val);
+@@ -1453,7 +1457,7 @@
+       g_value_set_uint (gvalue, (guint) *int_val);
+       break;
+     case G_TYPE_POINTER:
+-      g_value_set_pointer (gvalue, *(gpointer*)value);
++      g_value_set_pointer (gvalue, ptr_val);
+       break;
+     case G_TYPE_LONG:
+       g_value_set_long (gvalue, (glong) *int_val);
+@@ -1468,7 +1472,7 @@
+       g_value_set_uint64 (gvalue, (guint64) *int_val);
+       break;
+     case G_TYPE_BOXED:
+-      g_value_take_boxed (gvalue, *(gpointer*)value);
++      g_value_take_boxed (gvalue, ptr_val);
+       break;
+     case G_TYPE_ENUM:
+       g_value_set_enum (gvalue, (gint) *int_val);
+@@ -1477,13 +1481,13 @@
+       g_value_set_flags (gvalue, (guint) *int_val);
+       break;
+     case G_TYPE_PARAM:
+-      g_value_take_param (gvalue, *(gpointer*)value);
++      g_value_take_param (gvalue, ptr_val);
+       break;
+     case G_TYPE_OBJECT:
+-      g_value_take_object (gvalue, *(gpointer*)value);
++      g_value_take_object (gvalue, ptr_val);
+       break;
+     case G_TYPE_VARIANT:
+-      g_value_take_variant (gvalue, *(gpointer*)value);
++      g_value_take_variant (gvalue, ptr_val);
+       break;
+     case G_TYPE_INTERFACE:
+       type = g_type_interface_instantiatable_prerequisite (type);
+@@ -1497,7 +1501,7 @@
+ 
+           if (value_table->value_free != NULL)
+             value_table->value_free (gvalue);
+-          gvalue->data[0].v_pointer = *(gpointer*) value;
++          gvalue->data[0].v_pointer = ptr_val;
+         }
+       else
+         {
+--- a/gobject/tests/objects-refcount1.c
++++ b/gobject/tests/objects-refcount1.c
+@@ -94,7 +94,7 @@
+ my_test_init (GTest * test,
+               G_GNUC_UNUSED void * class_data)
+ {
+-  g_test_message ("init %p\n", test);
++  g_test_message ("init %p\n", (void *) test);
+ }
+ 
+ static void
+@@ -104,7 +104,7 @@
+ 
+   test = MY_TEST (object);
+ 
+-  g_test_message ("dispose %p!\n", test);
++  g_test_message ("dispose %p!\n", (void *) test);
+ 
+   G_OBJECT_CLASS (parent_class)->dispose (object);
+ }
+--- a/gobject/tests/reference.c
++++ b/gobject/tests/reference.c
+@@ -963,6 +963,16 @@
+       return;
+     }
+ #endif
++#ifdef __sgi
++  /* Each thread must see the race a number of times, and with finalized
++   * objects (1) it did not in 10 minutes on the M:N threads of IRIX on one
++   * processor (busy all the time: no deadlock) */
++  if (TEST_IDX > 0 && g_get_num_processors () < 2)
++    {
++      g_test_skip ("Race too rare on one processor of IRIX");
++      return;
++    }
++#endif
+ 
+   /* Let several threads call g_weak_ref_set() & g_weak_ref_get() in a loop. */
+ 

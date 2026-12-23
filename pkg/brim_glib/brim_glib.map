@@ -1,0 +1,25 @@
+# brim_glib: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links, the messages
+^usr/brimbelle/lib32/lib(glib|gobject|gio|gmodule|gthread|girepository)-2\.0\.so\.[0-9.]+$	brim_glib.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_glib.sw.lib	norqs
+# development: the code generators (Python and shell scripts), the build
+# tools, headers, static libraries, link-time names, pkg-config, macros
+^usr/brimbelle/bin/(gdbus-codegen|glib-genmarshal|glib-mkenums|gtester-report|glib-gettextize)$	brim_glib.sw.hdr	norqs
+^usr/brimbelle/bin/(glib-compile-resources|gtester|gobject-query|gi-compile-repository|gi-decompile-typelib|gi-inspect-typelib)$	brim_glib.sw.hdr
+^usr/brimbelle/lib32/lib[a-z]+-2\.0\.so$	brim_glib.sw.hdr
+^usr/brimbelle/lib32/lib[a-z]+-2\.0\.a$	brim_glib.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/(glib-2\.0|pkgconfig)/	brim_glib.sw.hdr	norqs
+^usr/brimbelle/include/	brim_glib.sw.hdr	norqs
+^usr/brimbelle/share/(aclocal|gettext)/	brim_glib.sw.hdr	norqs
+^usr/brimbelle/share/glib-2\.0/(codegen|dtds|gettext)/	brim_glib.sw.hdr	norqs
+# the programs: gio, gsettings, gdbus, gapplication, gresource,
+# glib-compile-schemas (other packages run it on their schemas),
+# gio-querymodules; the DTD of the schemas
+^usr/brimbelle/bin/	brim_glib.sw.eoe
+^usr/brimbelle/libexec/	brim_glib.sw.eoe
+^usr/brimbelle/share/glib-2\.0/schemas/	brim_glib.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_glib.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_glib.opt.relnotes	norqs
+^usr/brimbelle/src/brim_glib/.*\.patch$	brim_glib.opt.patches	norqs
+^usr/brimbelle/src/	brim_glib.opt.src	norqs
+^usr/brimbelle/dist/	brim_glib.opt.dist	norqs

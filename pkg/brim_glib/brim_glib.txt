@@ -1,0 +1,257 @@
+PACKAGE NAME:
+-------------
+
+brim_glib
+
+
+SOURCE/VERSION:
+---------------
+
+glib-2.90.3 / 1
+https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz
+SHA-256 03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
+(the one of glib-2.90.3.sha256sum, published beside it)
+
+The man pages are made from their reStructuredText with the rst2man of
+docutils 0.23.2 (pure Python, only to build; not in the package):
+https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.2.tar.gz
+SHA-256 fec9e0c783ddf63dd47727924e28382f5ba2ceae089eb68f150781cd8c4a8bee
+(the one PyPI gives)
+
+GLib builds only with Meson and Python 3: it is built with brim_meson,
+brim_samurai and brim_python3.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000). Meson does not know MIPSpro. The gcc used is static
+only (libgcc is linked into each library and program), so nothing from
+gcc is needed at run time.
+
+The headers work with MIPSpro: build.sh builds a c99 program against
+the staged libraries (varargs with doubles and 64-bit integers, the
+monotonic clock, threads and GCond with a timeout, iconv, GObject
+properties and signals, a GIO file) and runs it, with no diagnostic.
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libglib-2.0.so.0.9000.3, libgobject-2.0.so.0.9000.3,
+  libgio-2.0.so.0.9000.3, libgmodule-2.0.so.0.9000.3,
+  libgthread-2.0.so.0.9000.3, libgirepository-2.0.so.0.9000.3 and their
+  .so.0 links
+  /usr/brimbelle/share/locale/ (the messages of GLib in 102 languages)
+                                              (brim_glib.sw.lib)
+  /usr/brimbelle/bin/gio, gsettings, gdbus, gapplication, gresource,
+  glib-compile-schemas, gio-querymodules
+  /usr/brimbelle/libexec/gio-launch-desktop
+  /usr/brimbelle/share/glib-2.0/schemas/gschema.dtd
+                                              (brim_glib.sw.eoe)
+  /usr/brimbelle/include/glib-2.0/, gio-unix-2.0/
+  /usr/brimbelle/lib32/glib-2.0/include/glibconfig.h, lib32/*-2.0.a,
+  lib32/*-2.0.so, lib32/pkgconfig/*.pc
+  /usr/brimbelle/bin/glib-mkenums, glib-genmarshal, gdbus-codegen,
+  gtester-report (Python 3), glib-gettextize, glib-compile-resources,
+  gtester, gobject-query, gi-compile-repository, gi-decompile-typelib,
+  gi-inspect-typelib
+  /usr/brimbelle/share/glib-2.0/codegen/, dtds/, gettext/,
+  share/aclocal/glib-2.0.m4, glib-gettext.m4, gsettings.m4,
+  share/gettext/its/gschema.its, gschema.loc  (brim_glib.sw.hdr)
+  /usr/brimbelle/share/man/man1/              (brim_glib.man.manpages)
+
+GLib is the base library of GTK and of most GNOME and freedesktop
+software: data structures, Unicode, the main loop, threads, the GObject
+type system and signals (libgobject), files, streams, sockets, settings
+and D-Bus (libgio), loadable modules (libgmodule) and the introspection
+repository (libgirepository).
+
+Important for the programs built against it:
+  - pkg-config gives the flags: pkg-config --cflags --libs gio-2.0 (with
+    PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig). glibconfig.h is in
+    /usr/brimbelle/lib32/glib-2.0/include.
+  - The libraries are threaded and link libpthread: a program must be
+    built with -D_SGI_MP_SOURCE to read the errno of its thread, as every
+    brimbelle program is.
+  - Programs linked with the shared libraries need -rpath
+    /usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+    (gcc), or LD_LIBRARYN32_PATH.
+  - Without XDG_DATA_DIRS, the data directories are /usr/brimbelle/share
+    and /usr/share (not /usr/local/share): GSettings looks for the
+    compiled schemas in /usr/brimbelle/share/glib-2.0/schemas, GIO for
+    the MIME database in /usr/brimbelle/share/mime, GTK for icons and
+    desktop files there. A package that installs schemas runs
+    glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas.
+  - With MIPSpro, use c99 (or cc -c99): the headers are C99.
+  - The Python scripts (glib-mkenums, glib-genmarshal, gdbus-codegen,
+    gtester-report) run with /usr/brimbelle/bin/python3 (brim_python3,
+    the prerequisite of brim_glib.sw.hdr).
+  - glib-compile-resources runs xmllint (from PATH, or XMLLINT) for the
+    xml-stripblanks preprocessing: the /usr/sbin/xmllint of IRIX
+    (libxml2 2.5.5) does, without --nonet, which it does not know.
+
+What IRIX lacks, and what it changes:
+  - File monitoring: GLib has no backend for IRIX (it knows inotify,
+    kqueue and the FEN of Solaris; not the FAM of IRIX). g_file_monitor()
+    fails with "Unable to find default local file monitor type": file
+    choosers and the like do not see changes by themselves, the keyfile
+    backend of GSettings warns that it cannot watch its file, and
+    GAppInfoMonitor never signals.
+  - Settings: GSettings uses the memory backend (no dconf in brimbelle),
+    which keeps nothing; GSETTINGS_BACKEND=keyfile keeps them in
+    ~/.config/glib-2.0/settings/keyfile.
+  - D-Bus: brimbelle has no D-Bus daemon, so there is no session bus;
+    GDBus works peer to peer, without credentials (IRIX has no
+    SO_PEERCRED: GCredentials of a socket is not supported).
+  - Time zones: IRIX has no /usr/share/zoneinfo. GTimeZone knows UTC,
+    fixed offsets and the TZ variable of POSIX form, as /etc/TIMEZONE
+    sets it (TZ=CET-1CEST-2,M3.5.0/2,M10.5.0/3); a name like
+    Europe/Paris gives NULL (g_time_zone_new_identifier) or UTC.
+  - UTF-8: IRIX has no UTF-8 locale. g_get_charset() gives the charset of
+    the locale (ISO-8859-1 or -15); file names are taken as UTF-8 unless
+    G_FILENAME_ENCODING=@locale is set; g_utf8_collate() converts to the
+    charset of the locale and uses strcoll(); text that the charset
+    cannot hold is compared byte by byte.
+  - The monotonic clock (g_get_monotonic_time) is CLOCK_SGI_CYCLE, the
+    free-running counter of the system, where it has 64 bits
+    (syssgi SGI_CYCLECNTR_SIZE); the time of day where it is smaller.
+  - Passing descriptors over UNIX sockets (GUnixFDMessage, SCM_RIGHTS):
+    the kernel of IRIX 6.5.30 panics on an SCM_RIGHTS item that holds no
+    whole descriptor. GLib leaves an empty one out of the message; the
+    tests that pass descriptors were not run (see TESTS).
+  - Non-blocking pipes: poll() on IRIX says a pipe is writable as soon as
+    it has room for one byte, but a write of PIPE_BUF (10240) bytes or
+    less is atomic and fails with EAGAIN when it does not fit. A blocking
+    write of GUnixOutputStream to a nearly full non-blocking pipe spins
+    until the reader makes room.
+  - GRWLock is the pthread_rwlock of IRIX, which prefers writers: a
+    reader waits as long as writers keep taking the lock.
+  - g_file_set_contents_full() cannot refuse to follow a symbolic link
+    (no O_NOFOLLOW); file times are set to the microsecond (no
+    utimensat); g_unix_fd_query_path() is not supported; the memory
+    pressure of GMemoryMonitor is not known (the sysinfo() of IRIX is
+    that of SVR4).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_glib.build.sh (brim_glib.opt.dist) and
+/usr/brimbelle/src/brim_glib/glib-2.90.3-irix.patch (brim_glib.opt.patches);
+build.sh describes each change of the patch.
+
+Built with brim_gcc, brim_meson, brim_samurai and brim_python3: nothing
+of Nekoware or freeware is used to build it.
+
+  CC=gcc CXX=g++ \
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -I/usr/brimbelle/include" CXXFLAGS="(the same)" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 --sysconfdir=etc \
+      --localstatedir=var --mandir=share/man --wrap-mode=nodownload \
+      -Dc_std=gnu11 -Doptimization=2 -Ddebug=false -Ddefault_library=both \
+      -Dglib_debug=disabled -Dman-pages=enabled -Ddocumentation=false \
+      -Dintrospection=disabled -Dselinux=disabled -Dxattr=false \
+      -Dlibmount=disabled -Ddtrace=disabled -Dsystemtap=disabled \
+      -Dsysprof=disabled -Dlibelf=disabled -Dbsymbolic_functions=false \
+      -Dnls=enabled -Dtests=true -Dinstalled_tests=false _build
+  meson compile -C _build && meson install -C _build --destdir ...
+
+The main changes of the patch:
+  - the monotonic clock on CLOCK_SGI_CYCLE, and GCond timeouts on
+    CLOCK_REALTIME (IRIX has no CLOCK_MONOTONIC nor
+    pthread_condattr_setclock); g_get_num_processors() with
+    _SC_NPROC_ONLN;
+  - GSocket on the XPG5 msghdr of IRIX (_xpg5_sendmsg, _xpg5_recvmsg),
+    without empty SCM_RIGHTS items (the kernel panic above); a GSocket
+    made from a socket of socketpair() is AF_UNIX;
+  - a deadlock of the volume monitor: without getmntent_r(), the lookup
+    of /dev/root took the lock that the reading of /etc/mtab and
+    /etc/fstab held. g_volume_monitor_get() (gio info, gio mount, file
+    choosers) hung for ever;
+  - the return values of closures called through libffi: libffi widens
+    pointers to 64 bits as integers, and on the big-endian n32 ABI the
+    marshaller read the high half. Signals returning a string or an
+    object gave NULL;
+  - /usr/brimbelle/share/ instead of /usr/local/share/ in the default of
+    XDG_DATA_DIRS (glib/gutils.c, gio/xdgmime/xdgmime.c);
+  - g_strerror() of an unknown error (the strerror() of IRIX returns
+    NULL), g_setenv() with an empty name, strnlen(), O_CLOEXEC and
+    O_NOFOLLOW;
+  - the public headers without MIPSpro warnings (MIN and MAX spelled as
+    in <sys/param.h>, no pointer cast to an integer) and without C++11
+    attributes for g++ 4.7.
+
+Not built: SELinux, extended attributes (IRIX has attr_get(), not
+getxattr()), libmount, DTrace and SystemTap probes, sysprof, the
+introspection data (.gir and .typelib: no gobject-introspection yet;
+libgirepository and its tools are built), the HTML documentation.
+gdb and valgrind helpers and the bash completions are not installed.
+
+The build shows some 4000 compiler warnings, nearly all of two kinds:
+the -pedantic notes of gcc 4.7 on the bit-fields of girepository (of
+other types than int, a GCC extension in C99), and the visibility
+attribute, which gcc ignores on IRIX (the internal symbols of the
+libraries stay visible). On an Octane R12000 400 MHz the tests take
+about 30 minutes.
+
+
+TESTS:
+------
+
+meson test, one test at a time: of the 346 tests, 345 were run, 325
+pass, 11 fail for what IRIX or brimbelle lacks, 9 are skipped: argv0
+(glib has no platform_get_argv0() for IRIX), print (Windows only), iptosmessage
+(no IP_RECVTOS nor IPV6_TCLASS), g-file-info-filesystem-readonly (it
+needs bindfs and fusermount), gdbus-tool.py (it needs PyGObject), and
+the 4 linters (black, flake8, reuse, shellcheck). logging is counted
+from its run after the last change of its test. build.sh stops when any
+other test fails.
+
+The 11 failures:
+  - collate: no UTF-8 locale (see above);
+  - date: the strftime() of IRIX writes %y wrong for the year 1;
+  - fileutils: g_file_set_contents_full() writes through a symbolic link
+    instead of replacing it (no O_NOFOLLOW);
+  - gdatetime: no /usr/share/zoneinfo (America/Recife is unknown);
+  - spawn-test: it expects the messages of GNU sort;
+  - appmonitor, testfilemonitor, gsettings (the keyfile backend): no
+    file monitoring;
+  - g-file-info: file times kept to the microsecond;
+  - gdbus-peer (/gdbus/credentials): no credentials on IRIX sockets;
+  - gdbus-address-get-session: no D-Bus session bus.
+
+Not run:
+  - stream-rw_all: its pipe test spins for ever on IRIX (see the
+    non-blocking pipes above);
+  - the tests that pass descriptors over UNIX sockets (gdbus-peer
+    /gdbus/peer-to-peer, socket /socket/unix-connection-ancillary-data
+    and /socket/control-message/custom, unix-fd /unix-fd/scm): they can
+    panic the kernel of IRIX 6.5.30;
+  - logging /logging/default-handler/subprocess/would-drop-robustness:
+    two threads take a GRWLock to write in turn until the reader stops
+    them, and the reader never got it (see GRWLock above);
+  - reference /object/weak-ref/concurrent/1: each thread must see the
+    race a number of times, and they did not in 10 minutes on the M:N
+    threads of IRIX on one processor (busy all the time, no deadlock);
+  - the tests that need a D-Bus daemon (none in brimbelle), which meson
+    does not build without it.
+
+
+On the staged files: gio info and gio mount -l (the volume monitor),
+gsettings, glib-mkenums, and the MIPSpro program above.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libffi (libffi.so.9, for GObject closures), brim_pcre2
+(libpcre2-8.so.1, for GRegex), brim_zlib (libz.so.1, for GZlibCompressor),
+brim_gettext (libintl.so.9) and brim_libiconv (libiconv.so.3): the
+prerequisites of brim_glib.sw.lib. brim_python3 for the scripts of
+brim_glib.sw.hdr.
+
+No Nekoware nor freeware package is needed to install or run it.
