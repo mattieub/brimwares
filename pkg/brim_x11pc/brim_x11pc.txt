@@ -1,0 +1,94 @@
+PACKAGE NAME:
+-------------
+
+brim_x11pc
+
+
+SOURCE/VERSION:
+---------------
+
+brimbelle / 1.0-1: three pkg-config files, written by the build script
+(no source archive).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30; no program: pkg-config files for the X11 libraries of IRIX
+(x_eoe and x_dev 6.5.30, based on X11R6.6).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/pkgconfig/x11.pc, xext.pc, xi.pc
+                                         (brim_x11pc.sw.hdr)
+
+The X11 libraries of IRIX, /usr/lib32/libX11.so.1, libXext.so and
+libXi.so (n32), have no pkg-config files, and Meson and many configure
+scripts look for X11 through pkg-config only: cairo, pango (Xft), GTK.
+These files describe them for brim_pkgconf:
+
+  x11    -lX11
+  xext   -lXext -lX11    (SHAPE, MIT-SHM, SYNC, DOUBLE-BUFFER...)
+  xi     -lXi -lXext -lX11    (XInput 1.x; XI2 is not in IRIX)
+
+The headers are those of IRIX in /usr/include/X11 (x_dev.sw.dev, a
+prerequisite). -I/usr/include and -L/usr/lib32 are the system
+directories of pkgconf, which leaves them out of --cflags and --libs.
+Their version is 1.0.0: the libraries of IRIX are older than the
+modular X.Org releases, whose numbers began at 1.0.0 (X11R7.0), so a
+check for a modern libX11 (x11 >= 1.6: generic events, xcb) fails, as
+it must. The libraries of X.Org built for brimbelle on top of these
+(brim_libxrender: xrender.pc, brim_libxft: xft.pc) are in
+/usr/brimbelle/lib32.
+
+The X server of IRIX (Xsgi) has XInput 1.3, MIT-SHM, SHAPE and SYNC,
+but no RENDER, XFIXES, DAMAGE, COMPOSITE nor RANDR.
+
+The shape.h of IRIX uses the Region type without including
+<X11/Xutil.h>: include it first.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_x11pc.build.sh (brim_x11pc.opt.dist). It
+writes the three files, then checks them with pkgconf (--modversion,
+--cflags, --libs, --static; x11 >= 1.6 refused) and with a program of
+the X libraries built three times: by gcc (brim_gcc 4.7) and by MIPSpro
+7.4.4m from the flags of pkg-config, and by Meson (brim_meson,
+dependency() of x11, xext, xi and xrender) with gcc.
+
+
+TESTS:
+------
+
+The three programs, run on the X server of iris (Octane, Xsgi -class
+TrueColor -depth 24): "Silicon Graphics 6600", depth 24, TrueColor
+visual; XInput 1.3; MIT-SHM and SHAPE present, RENDER absent; each one
+linked with libXi.so, libXext.so and libX11.so.1 of /usr/lib32 and
+libXrender.so.1 of brimbelle. Meson found x11, xext and xi 1.0.0 and
+xrender 0.9.13.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+x_dev.sw.dev (the X11 headers and libraries of IRIX), and brim_pkgconf
+to read them.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The files were written for brimbelle; their format is that of the
+X.Org ones.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.0 / 1      Mattieu (brimbelle)

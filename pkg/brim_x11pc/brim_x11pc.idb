@@ -1,0 +1,8 @@
+f 0644 root sys usr/brimbelle/dist/brim_x11pc.build.sh usr/brimbelle/dist/brim_x11pc.build.sh brim_x11pc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_x11pc.idb usr/brimbelle/dist/brim_x11pc.idb brim_x11pc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_x11pc.map usr/brimbelle/dist/brim_x11pc.map brim_x11pc.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_x11pc.spec usr/brimbelle/dist/brim_x11pc.spec brim_x11pc.opt.dist norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/x11.pc usr/brimbelle/lib32/pkgconfig/x11.pc brim_x11pc.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/xext.pc usr/brimbelle/lib32/pkgconfig/xext.pc brim_x11pc.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/xi.pc usr/brimbelle/lib32/pkgconfig/xi.pc brim_x11pc.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_x11pc.txt usr/brimbelle/relnotes/brim_x11pc.txt brim_x11pc.opt.relnotes norqs

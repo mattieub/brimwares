@@ -1,0 +1,4 @@
+# brim_x11pc: file -> subsystem (first match wins)
+^usr/brimbelle/lib32/pkgconfig/	brim_x11pc.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_x11pc.opt.relnotes	norqs
+^usr/brimbelle/dist/	brim_x11pc.opt.dist	norqs
