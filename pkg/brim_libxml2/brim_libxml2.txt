@@ -1,0 +1,187 @@
+PACKAGE NAME:
+-------------
+
+brim_libxml2
+
+
+SOURCE/VERSION:
+---------------
+
+libxml2-2.15.4 / 1
+https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz
+SHA-256 98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libxml2.so.17.4, libxml2.so.17
+                                         (brim_libxml2.sw.lib)
+  /usr/brimbelle/bin/xmllint, xmlcatalog (brim_libxml2.sw.eoe)
+  /usr/brimbelle/include/libxml2/libxml/, bin/xml2-config,
+  lib32/libxml2.a, lib32/libxml2.so, lib32/pkgconfig/libxml-2.0.pc,
+  lib32/cmake/libxml2/                   (brim_libxml2.sw.hdr)
+  /usr/brimbelle/share/man/man1/xmllint.1, xmlcatalog.1, xml2-config.1
+                                         (brim_libxml2.man.manpages)
+
+libxml2, the XML C parser and toolkit of GNOME: the XML parser (DOM
+tree, SAX, reader, push), the HTML parser, XPath, XPointer, XInclude,
+DTD, RELAX NG and W3C XML Schemas validation, C14N, catalogs, the
+writer; with threads, GNU libiconv (brim_libiconv) for the character
+encodings and zlib (brim_zlib). xmllint, the checker and formatter
+(with its shell, xmllint --shell, on brim_readline), and xmlcatalog.
+GTK, librsvg and libxslt use it, and glib-compile-resources runs
+xmllint for its "xml-stripblanks" files.
+
+The soname is libxml2.so.17: libtool numbers the IRIX libraries one
+higher than the Linux ones (libxml2.so.16 there since 2.14). The
+libxml2 2.7.8 of Nekoware (neko_libxml2, libxml2.so.3 in
+/usr/nekoware/lib) is another library: neither uses the other, and the
+programs of brimbelle do not use the Nekoware one.
+
+What 2.15 changed, for the programs that use libxml2:
+- reading a compressed document (gzip) needs the XML_PARSE_UNZIP
+  option of the parser now (xmllint opens them itself);
+- the HTTP client and the LZMA compression were removed: nothing is
+  fetched from the network any more (http:// DTDs and entities are
+  found through the catalogs, or not at all);
+- Schematron is off by default (and goes away in 2.16): not built;
+- the Python bindings are off by default (and go away in 2.16): not
+  built. MIPSpro cannot compile them against the headers of Python 3.15
+  (brim_python3), whose pyatomic.h wants gcc or the C11 atomics.
+
+The default catalog is /usr/brimbelle/etc/xml/catalog (none is
+installed; XML_CATALOG_FILES gives others, and xmlcatalog --create
+--add makes one).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libxml-2.0.pc and xml2-config do not add it. The
+headers are in include/libxml2 (pkg-config --cflags libxml-2.0, or
+xml2-config --cflags).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libxml2.build.sh (brim_libxml2.opt.dist).
+Patch in /usr/brimbelle/src/brim_libxml2 (brim_libxml2.opt.patches):
+
+  libxml2-2.15.4-irix.patch
+      xmlschemastypes.c: the value of the minLength facet (1) of the
+      built-in list types (NMTOKENS, IDREFS, ENTITIES) was sized with
+      snprintf (NULL, 0, ...), for which the snprintf of IRIX (XPG4)
+      returns -1: it got a buffer of 0 bytes, never written, and an
+      unsigned count of integral digits of 0 - 4, and the validation
+      read far past that buffer. It is printed in a local buffer first.
+      runtest.c (a test program): putenv() instead of setenv(), which
+      IRIX has not.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  ac_cv_search_pthread_create=-lpthread CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --with-zlib --with-readline --with-history --with-iconv \
+      --without-python
+  gmake
+  gmake install DESTDIR=...
+  (xmllint and xmlcatalog linked again against the staged library)
+
+-OPT:IEEE_NaN_inf=ON: MIPSpro does not follow IEEE 754 with NaN and
+infinity by default (x == x is taken as true without a test, and a
+comparison may be turned into its opposite). XPath computes with NaN
+(0 div 0, number("abc")): without the option, substring("12345",
+0 div 0, 3) gave "12345" instead of "" (found by runtest, on
+XPath/expr/strings).
+ac_cv_search_pthread_create: the libc of IRIX has weak stubs of
+pthread_create and pthread_mutex_*, so configure found pthread_create
+without a library and linked none; but pthread_key_create, pthread_once
+and pthread_getspecific, which libxml2 uses for its per-thread state,
+are only in libpthread. libxml2.so now needs libpthread.so (NEEDED),
+as libglib does.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+libtool installs wrapper scripts as xmllint and xmlcatalog on IRIX (it
+cannot relink against a library in DESTDIR): the build script links
+them again, with /usr/brimbelle/lib32 as their only RPATH.
+The man pages are those of the tarball (building them needs
+--with-docs, Doxygen, xsltproc and DocBook).
+Checked before the build: no "!" on a (bool) cast, no C99 designated
+initializers in arrays of aggregates, no automatic char array
+initialized by a string that begins with NUL, no %z, %j or %t in the
+printf formats, no ##__VA_ARGS__, no O_CLOEXEC (brimbelle
+tools/mipspro); the uses of snprintf with a NULL buffer were the one
+patched and one in schematron.c, which is not built.
+
+
+TESTS:
+------
+
+The test programs of gmake check, each run by the build script (gmake
+check stops at the first that fails), all built by MIPSpro: all passed.
+- runtest: 3898 tests, no errors, no leaks (the parser, from memory, from
+  a file descriptor, pushed, with entities substituted; the errors; the
+  reader and the walker; SAX1 and SAX2; HTML; validity; XInclude, XPath,
+  XPointer, xml:id, URIs; W3C Schemas, RELAX NG, patterns, C14N, catalogs
+  and threads, regexps, automata);
+- testrecurse: 49 tests, no errors (huge and recursive entities and
+  DTDs);
+- testapi (every public function called with every kind of argument),
+  testcatalog, testchar, testdict, testparser, testModule (testdso.so
+  loaded with dlopen), and test/scripts/test.sh (xmllint).
+runtest found the MIPSpro arithmetic with NaN at first (one failure, see
+BUILD); the package is built with -OPT:IEEE_NaN_inf=ON, and that failure
+is gone.
+runxmlconf and runsuite need the W3C test suites (xmlconf, xstc), which
+are not in the tarball, and were not run.
+The installed xmllint and xmlcatalog, checked by the build script on
+the staged library: --nonet --valid --noblanks --output (as
+glib-compile-resources runs it), XPath, a document in ISO-8859-15 to
+UTF-8 (GNU libiconv), a gzip document, a broken one ("Opening and
+ending tag mismatch"), xmlcatalog --create.
+The build script also links a program built by gcc (brim_gcc 4.7, as
+GTK, librsvg and the other gcc-built packages are) with the library
+built by MIPSpro: XPath numbers (doubles), xmlStrPrintf (varargs with a
+double and a long), the encodings, the structured error handler, and two
+threads parsing at once: right. By hand, xmlReadFile on a gzip document
+with XML_PARSE_UNZIP: parsed; without it: refused, as in 2.15.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib and brim_libiconv (brim_libxml2.sw.lib); brim_readline, with
+brim_ncurses (brim_libxml2.sw.eoe); the IRIX libc, libm and libpthread.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libxml2 is (C) Daniel Veillard and the libxml2 contributors, MIT
+license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.15.4 / 1   Mattieu (brimbelle)

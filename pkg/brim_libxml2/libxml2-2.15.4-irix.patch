@@ -1,0 +1,44 @@
+--- a/runtest.c
++++ b/runtest.c
+@@ -314,7 +314,8 @@
+      * Disable system catalog which could cause lazy memory allocations
+      * resulting in false positive memory leaks.
+      */
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__sgi)
++    /* brimbelle: IRIX has putenv only */
+     putenv("XML_CATALOG_FILES=");
+ #else
+     setenv("XML_CATALOG_FILES", "", 1);
+--- a/xmlschemastypes.c
++++ b/xmlschemastypes.c
+@@ -240,15 +240,22 @@
+         xmlFree(ret);
+         return(NULL);
+     }
+-    bufsize = snprintf(NULL, 0, "%+d.0", value) + 1;
+-    decimal = &ret->val->value.decimal;
+-    decimal->str = xmlMalloc(bufsize);
+-    if (decimal->str == NULL)
++    /* brimbelle: the snprintf of IRIX (XPG4) returns -1 for a NULL buffer
++     * of size 0: print in a local buffer first */
+     {
+-        xmlSchemaFreeFacet(ret);
+-        return NULL;
++        char tmp[32];
++
++        snprintf(tmp, sizeof(tmp), "%+d.0", value);
++        bufsize = strlen(tmp) + 1;
++        decimal = &ret->val->value.decimal;
++        decimal->str = xmlMalloc(bufsize);
++        if (decimal->str == NULL)
++        {
++            xmlSchemaFreeFacet(ret);
++            return NULL;
++        }
++        memcpy(decimal->str, tmp, bufsize);
+     }
+-    snprintf((char *)decimal->str, bufsize, "%+d.0", value);
+     decimal->integralPlaces = bufsize - 4;
+     decimal->fractionalPlaces = 1;
+     return (ret);
