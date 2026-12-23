@@ -7,7 +7,7 @@ brim_meson
 SOURCE/VERSION:
 ---------------
 
-meson-1.13.0 / 3
+meson-1.13.0 / 4
 https://github.com/mesonbuild/meson/releases/download/1.13.0/meson-1.13.0.tar.gz
 SHA-256 9c689a80a73bd51d98868f463f3554a64e4def838a609c2bfd223f048b0c2d02
 
@@ -60,11 +60,24 @@ program installed in /usr/brimbelle finds the libraries of
 
   LDFLAGS=-Wl,-rpath,/usr/brimbelle/lib32 meson setup ...
 
-(Meson keeps at install the run paths given in LDFLAGS.) In the build
-directory, its run paths come first, before those of LDFLAGS
-(1.13.0-3): rld looks in the run paths before LD_LIBRARY_PATH, in their
-order, and a program of the build, a test, would otherwise load the
-installed library of the same soname.
+(Meson keeps at install the run paths given in LDFLAGS.)
+
+The libraries of the build directory and the installed ones of the same
+soname: rld looks in the run paths before LD_LIBRARY_PATH, and ld32
+puts the run paths of the libraries given at the link (those of LDFLAGS,
+and /usr/brimbelle/lib32 of the installed libraries of brimbelle)
+before the -rpath options, those into the build directory: a program of
+the build directory loaded the installed library of the same soname, if
+there was one. On IRIX, Meson runs each link through
+mesonbuild/scripts/irixlink.py, which then puts the directories of the
+build directory first in the run path of the output (1.13.0-4): the
+tests, and the programs of the build run by hand, load the libraries of
+the build. A link takes about half a second more (Python).
+
+Give -L/usr/brimbelle/lib32 in LDFLAGS too, not only the run path: ld32
+looks for the libraries that the shared libraries of a link need in the
+-L directories, and when one is not there, it warns (WARNING 129) and
+adds /usr/lib32 to the run path of the output.
 
 Speed: on an Octane R12000 400 MHz, meson --version takes about 8
 seconds once the Python bytecode of brim_python3 is valid (see
@@ -116,13 +129,18 @@ The patch is /usr/brimbelle/src/brim_meson/meson-1.13.0-irix.patch
       the last one, so that circular dependencies between static
       libraries, and static libraries that need a shared library given
       before them, are resolved.
-  mesonbuild/backend/ninjabackend.py
-      On IRIX, the run paths into the build directory are the first
-      link arguments (1.13.0-3). They came after LDFLAGS: with
+  mesonbuild/backend/ninjabackend.py, mesonbuild/scripts/irixlink.py
+      On IRIX, the link rules run the linker through irixlink.py, which
+      puts the run paths into the build directory first in the output
+      (1.13.0-4, see above). With
       LDFLAGS=-Wl,-rpath,/usr/brimbelle/lib32, the tests of fontconfig
       2.18.4 ran with the installed libfontconfig.so.2 of fontconfig
-      2.15.0, and one of them failed (the others passed against the old
-      library).
+      2.15.0 (one failed, the others passed against the old library).
+      1.13.0-3 put the run paths of the build first on the command line
+      of the link, which did not help (ld32 puts those of the libraries
+      before): 1.13.0-4 removes it. _RLDN32_LIST, tried for each test,
+      is not enough: rld does not read the liblist of the libraries it
+      loads from it.
 
 
 TESTS:
@@ -155,14 +173,14 @@ Skipped: common/221 zlib, for macOS, the BSDs, Windows and Android only.
 dependency('threads')), run alone, passed; it is now in the list of
 CHECK.
 
-1.13.0-3: common/4 shared, common/6 linkshared, common/39 library chain,
-common/94 threads, platform-linux/8 subproject library install and
-platform-linux/11 runpath rpath ldlibrarypath, run alone: 6 passed. The
-tests of fontconfig 2.18.4 are linked with the run path of the build
-directory first.
+1.13.0-4 (2026-12-23), all of CHECK again, as every link now goes
+through irixlink.py: 36 passed, the same 5 failures, 1 skipped
+(configuration 293 s, build 1311 s, tests 59 s). check-rpath.sh (in
+CHECK; see the build script): passed; meson test, and the program run
+alone, load the libraries of the build; the installed files keep only
+the run path of LDFLAGS.
 
-The other results are those of 1.13.0-1: 1.13.0-2 and 1.13.0-3 change
-only the link flag of the threads and the order of the run paths.
+The other results above are those of 1.13.0-1.
 
 
 
@@ -196,3 +214,4 @@ VER                PORTER
 1.13.0 / 1         Mattieu (brimbelle)
 1.13.0 / 2         Mattieu (brimbelle)
 1.13.0 / 3         Mattieu (brimbelle)
+1.13.0 / 4         Mattieu (brimbelle)

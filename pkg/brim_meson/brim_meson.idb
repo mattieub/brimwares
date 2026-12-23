@@ -405,6 +405,7 @@ f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/gettext.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/gettext.cpython-315.pyc brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/gtkdochelper.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/gtkdochelper.cpython-315.pyc brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/hotdochelper.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/hotdochelper.cpython-315.pyc brim_meson.sw.eoe
+f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/irixlink.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/irixlink.cpython-315.pyc brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/itstool.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/itstool.cpython-315.pyc brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/meson_exe.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/meson_exe.cpython-315.pyc brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/msgfmthelper.cpython-315.pyc usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/__pycache__/msgfmthelper.cpython-315.pyc brim_meson.sw.eoe
@@ -441,6 +442,7 @@ f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/ex
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/gettext.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/gettext.py brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/gtkdochelper.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/gtkdochelper.py brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/hotdochelper.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/hotdochelper.py brim_meson.sw.eoe
+f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/irixlink.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/irixlink.py brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/itstool.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/itstool.py brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/meson_exe.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/meson_exe.py brim_meson.sw.eoe
 f 0644 root sys usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/msgfmthelper.py usr/brimbelle/lib/python3.15/site-packages/mesonbuild/scripts/msgfmthelper.py brim_meson.sw.eoe

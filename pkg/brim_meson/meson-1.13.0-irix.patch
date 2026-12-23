@@ -1,33 +1,23 @@
-diff -ru a/mesonbuild/backend/ninjabackend.py b/mesonbuild/backend/ninjabackend.py
+diff -ruN a/mesonbuild/backend/ninjabackend.py b/mesonbuild/backend/ninjabackend.py
 --- a/mesonbuild/backend/ninjabackend.py	2026-12-22 14:23:40.248980265 +0000
-+++ b/mesonbuild/backend/ninjabackend.py	2026-12-22 20:57:41.424102053 +0000
-@@ -3851,6 +3851,15 @@
-         # Once all the linker options have been passed, we will start passing
-         # libraries and library paths from internal and external sources.
-         commands = linker.compiler_args()
-+        # brimbelle: the run-time linker of IRIX looks in DT_RPATH before
-+        # LD_LIBRARY_PATH, in the order of the -rpath options: the run paths
-+        # into the build directory go first, before those of LDFLAGS, or a
-+        # program of the build would load the installed library of the same
-+        # soname (fontconfig 2.18.4 tested the installed 2.15.0)
-+        from ..linkers.linkers import IrixDynamicLinker
-+        irix_rpath = isinstance(getattr(linker, 'linker', None), IrixDynamicLinker)
-+        if irix_rpath:
-+            commands += self.get_build_rpath_args(target, linker)
-         # First, the trivial ones that are impossible to override.
-         #
-         # Add linker args for linking this target derived from 'base' build
-@@ -3893,7 +3902,8 @@
- 
-         # Set runtime-paths so we can run executables without needing to set
-         # LD_LIBRARY_PATH, etc in the environment. Doesn't work on Windows.
--        commands += self.get_build_rpath_args(target, linker)
-+        if not irix_rpath:
-+            commands += self.get_build_rpath_args(target, linker)
- 
-         # Add link args to link to all internal libraries (link_with:) and
-         # internal dependencies needed by this target.
-diff -ru a/mesonbuild/compilers/detect.py b/mesonbuild/compilers/detect.py
++++ b/mesonbuild/backend/ninjabackend.py	2026-12-22 22:30:18.105628506 +0000
+@@ -2543,6 +2543,15 @@
+                     continue
+                 rule = '{}_LINKER{}'.format(langname, self.get_rule_suffix(for_machine))
+                 command = compiler.get_linker_exelist()
++                from ..linkers.linkers import IrixDynamicLinker
++                if isinstance(getattr(compiler, 'linker', None), IrixDynamicLinker):
++                    import sys
++                    # brimbelle: the run paths into the build directory first
++                    # in the outputs of the link (see scripts/irixlink.py)
++                    command = [sys.executable,
++                               os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
++                                            'scripts', 'irixlink.py'),
++                               self.environment.get_build_dir()] + command
+                 args = ['$ARGS'] + NinjaCommandArg.list(compiler.get_linker_output_args('$out'), Quoting.none) + ['$in', '$LINK_ARGS']
+                 description = 'Linking target $out'
+                 if num_pools > 0:
+diff -ruN a/mesonbuild/compilers/detect.py b/mesonbuild/compilers/detect.py
 --- a/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.251345909 +0000
 +++ b/mesonbuild/compilers/detect.py	2026-12-22 14:23:40.786893724 +0000
 @@ -60,6 +60,12 @@
@@ -43,7 +33,7 @@ diff -ru a/mesonbuild/compilers/detect.py b/mesonbuild/compilers/detect.py
      elif platform.system().lower() == 'qnx':
          defaults['c'] = ['cc', 'gcc', 'clang', 'qcc']
          defaults['cpp'] = ['c++', 'g++', 'clang++', 'q++']
-diff -ru a/mesonbuild/compilers/mixins/clike.py b/mesonbuild/compilers/mixins/clike.py
+diff -ruN a/mesonbuild/compilers/mixins/clike.py b/mesonbuild/compilers/mixins/clike.py
 --- a/mesonbuild/compilers/mixins/clike.py	2026-12-22 14:23:40.251749987 +0000
 +++ b/mesonbuild/compilers/mixins/clike.py	2026-12-22 17:18:58.476184514 +0000
 @@ -24,7 +24,7 @@
@@ -79,7 +69,7 @@ diff -ru a/mesonbuild/compilers/mixins/clike.py b/mesonbuild/compilers/mixins/cl
          # Remove system/default include paths added with -isystem
          default_dirs = self.compiler.get_default_include_dirs()
          if default_dirs:
-diff -ru a/mesonbuild/envconfig.py b/mesonbuild/envconfig.py
+diff -ruN a/mesonbuild/envconfig.py b/mesonbuild/envconfig.py
 --- a/mesonbuild/envconfig.py	2026-12-22 14:23:40.253799423 +0000
 +++ b/mesonbuild/envconfig.py	2026-12-22 14:23:40.785025856 +0000
 @@ -679,7 +679,8 @@
@@ -92,7 +82,7 @@ diff -ru a/mesonbuild/envconfig.py b/mesonbuild/envconfig.py
          trial = 'mips64'
  
      # On Linux (and maybe others) there can be any mixture of 32/64 bit code in
-diff -ru a/mesonbuild/linkers/detect.py b/mesonbuild/linkers/detect.py
+diff -ruN a/mesonbuild/linkers/detect.py b/mesonbuild/linkers/detect.py
 --- a/mesonbuild/linkers/detect.py	2026-12-22 14:23:40.255131944 +0000
 +++ b/mesonbuild/linkers/detect.py	2026-12-22 14:23:40.788793891 +0000
 @@ -252,6 +252,13 @@
@@ -109,7 +99,7 @@ diff -ru a/mesonbuild/linkers/detect.py b/mesonbuild/linkers/detect.py
      elif 'emxomfld: invalid option' in e:
          linker = linkers.OS2OmfDynamicLinker(
              compiler, env, for_machine, comp_class.LINKER_OPTION_STYLE, override,
-diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
+diff -ruN a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
 --- a/mesonbuild/linkers/linkers.py	2026-12-22 14:23:40.255170114 +0000
 +++ b/mesonbuild/linkers/linkers.py	2026-12-22 20:32:29.082583979 +0000
 @@ -443,10 +443,12 @@
@@ -205,7 +195,116 @@ diff -ru a/mesonbuild/linkers/linkers.py b/mesonbuild/linkers/linkers.py
              rpath_dirs_to_remove.update(p.encode('utf8') for p in paths)
          if extra_paths:
              all_paths.update(extra_paths)
-diff -ru a/mesonbuild/utils/universal.py b/mesonbuild/utils/universal.py
+diff -ruN a/mesonbuild/scripts/irixlink.py b/mesonbuild/scripts/irixlink.py
+--- a/mesonbuild/scripts/irixlink.py	1970-01-01 00:00:00.000000000 +0000
++++ b/mesonbuild/scripts/irixlink.py	2026-12-22 22:30:02.941988696 +0000
+@@ -0,0 +1,105 @@
++# SPDX-License-Identifier: Apache-2.0
++# brimbelle: the link on IRIX.
++#
++# rld looks for a DSO in DT_RPATH before LD_LIBRARY_PATH, and ld32 puts
++# the DT_RPATH of each DSO given at the link (/usr/brimbelle/lib32 of an
++# installed library of brimbelle, the run paths of LDFLAGS) before the
++# -rpath options, those into the build directory: a program of the build
++# directory, a test, loaded the installed library of the same soname, not
++# the one of the build (fontconfig 2.18.4 tested the installed 2.15.0).
++#
++# irixlink.py BUILDDIR LINKER ARGS... runs the link, then puts the
++# directories of BUILDDIR first in the DT_RPATH (and DT_RUNPATH) of the
++# output, in their order. The string keeps its length: its entries are
++# only reordered. Meson removes them at install (depfixer).
++# Self-contained, for a quick start on slow machines.
++
++import os
++import shlex
++import struct
++import subprocess
++import sys
++
++
++def output_of(args):
++    out = None
++    i = 0
++    while i < len(args):
++        a = args[i]
++        if a.startswith('@') and os.path.isfile(a[1:]):
++            with open(a[1:], encoding='utf-8', errors='replace') as f:
++                r = output_of(shlex.split(f.read()))
++            if r:
++                out = r
++        elif a == '-o' and i + 1 < len(args):
++            out = args[i + 1]
++            i += 1
++        elif a.startswith('-o') and len(a) > 2:
++            out = a[2:]
++        i += 1
++    return out
++
++
++def rpath_first(path, builddir):
++    with open(path, 'r+b') as f:
++        d = f.read()
++        if d[:4] != b'\x7fELF':
++            return
++        e = '>' if d[5] == 2 else '<'
++        if d[4] == 1:
++            phoff, = struct.unpack_from(e + 'I', d, 28)
++            phentsize, phnum = struct.unpack_from(e + 'HH', d, 42)
++
++            def ph(o):
++                return struct.unpack_from(e + 'IIIII', d, o)   # type offset vaddr paddr filesz
++            dynfmt, dynsize = e + 'iI', 8
++        else:
++            phoff, = struct.unpack_from(e + 'Q', d, 32)
++            phentsize, phnum = struct.unpack_from(e + 'HH', d, 54)
++
++            def ph(o):
++                t, _, off, va, pa, fs = struct.unpack_from(e + 'IIQQQQ', d, o)
++                return (t, off, va, pa, fs)
++            dynfmt, dynsize = e + 'qQ', 16
++        phs = [ph(phoff + i * phentsize) for i in range(phnum)]
++        dyn = [p for p in phs if p[0] == 2]                     # PT_DYNAMIC
++        if not dyn:
++            return
++        tags = {}
++        for o in range(dyn[0][1], dyn[0][1] + dyn[0][4], dynsize):
++            tag, val = struct.unpack_from(dynfmt, d, o)
++            if tag == 0:                                        # DT_NULL
++                break
++            tags.setdefault(tag, val)
++        strtab = None
++        for t, off, va, _, fs in phs:
++            if t == 1 and 5 in tags and va <= tags[5] < va + fs:  # PT_LOAD, DT_STRTAB
++                strtab = tags[5] - va + off
++        if strtab is None:
++            return
++        b = os.fsencode(builddir)
++        for tag in (15, 29):                                    # DT_RPATH, DT_RUNPATH
++            if tag not in tags:
++                continue
++            s = strtab + tags[tag]
++            old = d[s:d.index(b'\0', s)]
++            parts = old.split(b':')
++            first = [p for p in parts if p == b or p.startswith(b + b'/')]
++            new = b':'.join(first + [p for p in parts if not (p == b or p.startswith(b + b'/'))])
++            if new != old and len(new) == len(old):
++                f.seek(s)
++                f.write(new)
++
++
++def main():
++    builddir, cmd = os.path.abspath(sys.argv[1]), sys.argv[2:]
++    rc = subprocess.call(cmd)
++    if rc == 0:
++        out = output_of(cmd[1:])
++        if out and os.path.isfile(out):
++            rpath_first(out, builddir)
++    return rc
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff -ruN a/mesonbuild/utils/universal.py b/mesonbuild/utils/universal.py
 --- a/mesonbuild/utils/universal.py	2026-12-22 14:23:40.259274676 +0000
 +++ b/mesonbuild/utils/universal.py	2026-12-22 14:23:40.783034570 +0000
 @@ -785,7 +785,8 @@

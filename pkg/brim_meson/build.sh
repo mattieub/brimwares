@@ -73,5 +73,9 @@ if [ -n "$CHECK" ]; then
 	egrep "^(Total|Passed|Failed|Skipped)|FAIL|Failed test" $W/check.log | head -60 || true
 fi
 
+# the run paths of IRIX: a chain of libraries of the build and older ones
+# of the same soname in a run path of LDFLAGS
+if [ -n "$CHECK" ]; then sh $K/check-rpath.sh; fi
+
 mkdir -p $S$B/src/brim_meson
 cp $D/dl/meson-$V.tar.gz $K/meson-$V-irix.patch $S$B/src/brim_meson/
