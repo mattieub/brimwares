@@ -7,33 +7,34 @@ brim_fontconfig
 SOURCE/VERSION:
 ---------------
 
-fontconfig 2.15.0 / 1
-https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.15.0.tar.xz
-SHA-256 63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e
-(the same as fontconfig_2.15.0.orig.tar.xz of Debian)
+fontconfig 2.18.4 / 1
+https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.18.4.tar.xz
+SHA-256 95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
 
-2.15.0 is the last version that builds without Python 3: 2.16 and 2.17
-make two headers with Python scripts, and 2.18 builds only with Meson.
-A newer fontconfig will come after a brimbelle python3.
+fontconfig 2.18 builds only with Meson, and with Python 3 (scripts make
+headers and the links of conf.d): it is built with brim_meson,
+brim_samurai and brim_python3. It replaces fontconfig 2.15.0 of
+brim_fontconfig 2.15.0-1, built with MIPSpro and libtool.
 
 
 IRIX/COMPILER VERSION:
 ----------------------
 
-IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
-R12000, R14000 or R16000 system), scheduled for the R12000
-(-TARG:proc=r12000)
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000). Meson does not know MIPSpro.
 
 
 INSTALLATION:
 -------------
 
-  /usr/brimbelle/lib32/libfontconfig.so.2.1   (brim_fontconfig.sw.lib)
+  /usr/brimbelle/lib32/libfontconfig.so.2.17.0 (brim_fontconfig.sw.lib)
   /usr/brimbelle/etc/fonts/fonts.conf, conf.d/
   /usr/brimbelle/share/fontconfig/conf.avail/
   /usr/brimbelle/share/xml/fontconfig/fonts.dtd
   /usr/brimbelle/bin/fc-cache, fc-cat, fc-conflist, fc-list, fc-match,
-      fc-pattern, fc-query, fc-scan, fc-validate (brim_fontconfig.sw.eoe)
+      fc-genconf, fc-pattern, fc-query, fc-scan, fc-validate
+                                              (brim_fontconfig.sw.eoe)
   /usr/brimbelle/include/fontconfig/          (brim_fontconfig.sw.hdr)
   /usr/brimbelle/lib32/libfontconfig.a, libfontconfig.so
   /usr/brimbelle/lib32/pkgconfig/fontconfig.pc
@@ -70,7 +71,9 @@ user without a valid cache for a directory gets one in
 ~/.cache/fontconfig.
 
 libfontconfig.so.2 is the libtool name of IRIX for libfontconfig.so.1
-of other systems.
+of other systems: the patch keeps it, which the programs linked with
+brim_fontconfig 2.15.0 (libXft, tk, xterm) need. 2.18 adds functions
+and keeps those of 2.15.
 
 
 BUILD:
@@ -78,109 +81,118 @@ BUILD:
 
 See /usr/brimbelle/dist/brim_fontconfig.build.sh (brim_fontconfig.opt.dist).
 Patch in /usr/brimbelle/src/brim_fontconfig (brim_fontconfig.opt.patches):
-fontconfig-2.15.0-irix.patch.
+fontconfig-2.18.4-irix.patch.
 
-Built with MIPSpro, brim_bash, brim_gmake and brim_gperf, against
-brim_freetype and brim_expat: nothing of Nekoware or freeware is used to
-build it.
+Built with brim_meson, brim_samurai, brim_gcc, brim_python3 and
+brim_gperf, against brim_freetype and brim_expat: nothing of Nekoware
+or freeware is used to build it.
 
-  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
-  CONFIG_SHELL=/usr/brimbelle/bin/bash
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:
+      /sbin:/usr/bin:/etc:/usr/etc
   PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
-  CC="c99 -n32"
-  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE
-      -diag_error 1035,1196"
-  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32"
-  PYTHON=<a python3 that only answers configure>
-  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32
-      --sysconfdir=/usr/brimbelle/etc --localstatedir=/usr/brimbelle/var
-      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking
-      --enable-shared --enable-static --disable-nls --disable-docbook
-      --disable-cache-build --with-default-fonts=/usr/brimbelle/share/fonts
-      --with-add-fonts=/usr/lib/X11/fonts/Type1,/usr/lib/X11/fonts/CID
-  gmake
-  gmake install DESTDIR=<stage> PYTHON=:
+  CC=gcc
+  CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE"
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32"
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 --sysconfdir=etc
+      --localstatedir=var --mandir=share/man -Dc_std=gnu11
+      -Doptimization=2 -Ddebug=false -Ddefault_library=both
+      -Ddoc=disabled -Dnls=disabled -Dcache-build=disabled
+      -Dtests=enabled -Dtests-external-fonts=disabled
+      -Dtests-bwrap=disabled -Dxml-backend=expat -Dbitmap-conf=noinstall
+      -Ddefault-fonts-dirs=/usr/brimbelle/share/fonts
+      -Dadditional-fonts-dirs=/usr/lib/X11/fonts/Type1,
+          /usr/lib/X11/fonts/CID
+      _build
+  meson compile -C _build
+  meson test -C _build --num-processes 1
+  meson install -C _build --destdir <stage>
 
-The configure of fontconfig asks for Python 3 (AM_PATH_PYTHON), which
-IRIX does not have; fccase.h and fclang.h, the headers its scripts make,
-are in the sources. The build script gives configure a python3 that
-answers the version check and stops the build if a Python script is ever
-run. At installation, conf.d/link_confs.py (Python) makes the links of
-conf.d: the build script makes them, from CONF_LINKS of conf.d/Makefile.
+-Dc_std=gnu11: fontconfig asks for c11, and with -std=c11 gcc does not
+define _SGI_SOURCE: the headers of IRIX would hide what is not POSIX.
+-Doptimization=2: the release build type of Meson is -O3.
+-Dbitmap-conf=noinstall: no conf.d/70-no-bitmaps-except-emoji.conf
+(new in 2.17), as 2.15.0 had no 70-*.conf. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle library (the build script checks
+it with tools/errnocheck.sh). Meson gives the installed library and
+programs the run path of LDFLAGS only: the build script checks that no
+run path names the build directory.
+-L/usr/brimbelle/lib32 although Meson links the libraries by their
+paths: ld32 looks for the libraries that a shared library of the link
+needs (libexpat.so.2 for libfontconfig) in the -L directories, and when
+one is not there it adds /usr/lib32 to the run path of the output.
+Meson runs the tests with the library of the build directory, not the
+installed one of the same name (brim_meson 1.13.0-4).
 
-libtool cannot relink the programs for DESTDIR while libfontconfig is
-not installed, and installs its wrapper scripts: the build script links
-them again with the run path /usr/brimbelle/lib32 only, and checks that
-no run path of the package names the build directory. -D_SGI_MP_SOURCE
-makes errno (*__oserror()), as in every brimbelle library (the build
-script checks it with tools/errnocheck.sh).
+The atomic operations of fontconfig (reference counts, the global
+configuration) are the __sync builtins of gcc ("Intel atomics" for
+Meson; gcc 4.7 has no stdatomic.h): 2.15.0 needed a patch for the
+intrinsics of MIPSpro. The locks are the ones of libpthread.
+
+The man pages come made in the source archive: Meson makes them only
+with docbook2man, which IRIX does not have; the build script copies
+them (fc-*.1, fonts-conf.5, the FcXxx.3 of the library).
+
+libfontconfig is built with gcc and called by programs built with
+MIPSpro (libXft, tk, xterm): the build script checks the ABI between
+the two with a program built with MIPSpro that passes and receives an
+FcValue (16 bytes, a union with a double) by value.
 
 The patch:
 
-  - src/fcatomic.h: the atomic operations of fontconfig (reference
-    counts, the global configuration) with the synchronization
-    intrinsics of MIPSpro, __fetch_and_add, __compare_and_swap and
-    __synchronize (sync(3C)), each a full barrier. configure finds none
-    of the ones it knows (C11 stdatomic, __sync of GCC, Solaris), and
-    fontconfig would use plain, non-atomic operations. The locks of
-    fontconfig are the ones of libpthread.
-  - src/fcint.h: FC_LIKELY and FC_UNLIKELY without __builtin_expect,
-    which MIPSpro does not have.
+  - meson.build: on IRIX, soversion 2 (libfontconfig.so.2), the name
+    libtool gave on IRIX (its irix version type adds 1); Meson would
+    give libfontconfig.so.1, and the programs linked with 2.15.0 would
+    not find it.
   - src/fccfg.c: without XDG_DATA_DIRS, the data directories are
     /usr/brimbelle/share and /usr/share, not /usr/local/share (the
     default of the XDG specification), which is not part of IRIX: no
     font of /usr/local/share/fonts is read unless XDG_DATA_DIRS names it.
-  - test/test-migration.c, test-issue107.c, test-issue110.c,
-    test-d1f48f11.c: setenv() with putenv(); IRIX has no setenv.
+  - src/fcint.h, src/fccompat.c, src/fcstr.c: IRIX has no locale_t,
+    newlocale nor uselocale, with which fontconfig formats numbers in
+    the C locale (FcStrDupVapFormat); and its vsnprintf gives back what
+    it wrote, not the length of the result that the one of C99 gives,
+    with which FcStrDupVapFormat sizes its buffer. On IRIX the patch
+    formats with _xpg5_vsnprintf (the C99 one of the libc) in the
+    locale of the program, then puts back "." where the locale has
+    another decimal point (these formats are numbers: fcname.c).
+  - test/test-issue107.c, test/test-mt-fccfg.c: setenv() with putenv();
+    IRIX has no setenv.
 
-The compiler gives 791 warnings:
-
-  - 728 cc-3970, conversions between a pointer and an integer of the
-    same size: fontconfig stores offsets in place of pointers in its
-    cache files (FcPtrToOffset, FcValueString), and the casts of the
-    intrinsics of the patch.
-  - 49 cc-1548, in fcfreetype.c: the gotos to bail2 jump over the
-    initialization of the variable "wrapper", not used after the labels.
-  - 8 cc-1185, enumerated types mixed with integers (FcOp, the status of
-    the cache).
-  - 4 cc-3968, in fccache.c: the size of a cache file (off_t, 64 bits)
-    given to mmap and malloc (size_t, 32 bits).
-  - 2 cc-1552, variables set but not used.
+The build gives 1149 warnings of gcc: 1139 "visibility attribute not
+supported" (fontconfig marks its private functions hidden, which the
+ELF of IRIX does not have: they stay exported, as with 2.15.0), 5
+-Wparentheses, 2 -Wstrict-aliasing, 2 XML_GetCurrentLineNumber
+deprecated (by expat 2.11) and 1 missing sentinel (a NULL that gcc does
+not see as a pointer).
 
 
 TESTS:
 ------
 
-gmake check: 10 tests passed, 1 skipped (run-test-conf.sh needs json-c);
-check-missing-doc passed. run-test.sh, the tests of the caches, is a
-bash script that uses commands of GNU that IRIX does not have: the
-build script gives it mktemp, md5sum, "touch -d @EPOCH" and "stat -c",
-small ones in perl, in the build directory and for the tests only. Its
-tests in a sandbox are skipped (no bubblewrap). Its test "MT-safe global
-config" (test-crbug1004254, threads) downloads Noto with curl: the
-build script gives it DejaVu instead.
+meson test (2026-12-23), with the library of the build directory:
+19 of 19 passed (test_crbug1004254 121 s, test_pthread 63 s: threads on
+one processor; the others under 7 s).
 
-test-pthread (100 threads over FcFontList) passes.
-
-The staged programs, with the outline fonts of IRIX and DejaVu 2.37
-(DejaVu Sans, Sans Mono and Serif, for the test only): 74 fonts; a first
-fc-cache takes 2.0 s, then 0.09 s; fc-list 0.09 s. Matches:
-
-  monospace      DejaVu Sans Mono       Courier    Courier (Type 1)
-  sans-serif     DejaVu Sans            Utopia:bold  Utopia Bold (Type 1)
-  serif          DejaVu Serif           Times      DejaVu Serif
+The build script then runs the staged programs on the outline fonts of
+IRIX and DejaVu: a first fc-cache of the 74 fonts in 4.4 s (1.8 s of
+CPU), then 0.3 s with a valid cache; fc-match gives DejaVu Sans Mono,
+DejaVu Sans and DejaVu Serif for monospace, sans-serif and serif,
+Courier for Courier, Helvetica Narrow for Helvetica, DejaVu Serif for
+Times, Utopia Bold for Utopia:bold. The ABI test, built with MIPSpro
+c99 against the staged library, passes (FcValue by value both ways,
+FcPatternGetDouble, FcNameUnparse with 12.5 in the C locale).
 
 
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_freetype 2.15.0-1 and brim_expat, and the libraries they need
-(brim_zlib, brim_bzip2, brim_libpng); libpthread of IRIX. No Nekoware
+brim_freetype 2.15.0-1 and brim_expat 2.11.0, and the libraries they
+need (brim_zlib, brim_bzip2, brim_libpng); libpthread of IRIX. No Nekoware
 nor freeware package is needed to install or run it.
 
 No font comes with this package: without a font package of brimbelle,
 the generic names (monospace, sans-serif, serif) get the Type 1 fonts of
-IRIX. DejaVu will come in its own package.
+IRIX. brim_dejavu gives them DejaVu.
 
 
 ERRORS/MISCELLANEOUS:
@@ -202,3 +214,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 2.15.0 / 1   Mattieu (brimbelle)
+2.18.4 / 1   Mattieu (brimbelle)

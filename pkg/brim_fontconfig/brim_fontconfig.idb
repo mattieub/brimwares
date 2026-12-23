@@ -1,6 +1,7 @@
 f 0755 root sys usr/brimbelle/bin/fc-cache usr/brimbelle/bin/fc-cache brim_fontconfig.sw.eoe exitop("if test -x $rbase/usr/brimbelle/bin/fc-cache; then chroot $rbase /usr/brimbelle/bin/fc-cache -s > /dev/null 2>&1; fi; true") removeop("rm -rf $rbase/usr/brimbelle/var/cache/fontconfig; true")
 f 0755 root sys usr/brimbelle/bin/fc-cat usr/brimbelle/bin/fc-cat brim_fontconfig.sw.eoe
 f 0755 root sys usr/brimbelle/bin/fc-conflist usr/brimbelle/bin/fc-conflist brim_fontconfig.sw.eoe
+f 0755 root sys usr/brimbelle/bin/fc-genconf usr/brimbelle/bin/fc-genconf brim_fontconfig.sw.eoe
 f 0755 root sys usr/brimbelle/bin/fc-list usr/brimbelle/bin/fc-list brim_fontconfig.sw.eoe
 f 0755 root sys usr/brimbelle/bin/fc-match usr/brimbelle/bin/fc-match brim_fontconfig.sw.eoe
 f 0755 root sys usr/brimbelle/bin/fc-pattern usr/brimbelle/bin/fc-pattern brim_fontconfig.sw.eoe
@@ -21,6 +22,7 @@ l 0755 root sys usr/brimbelle/etc/fonts/conf.d/30-metric-aliases.conf usr/brimbe
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/40-nonlatin.conf usr/brimbelle/etc/fonts/conf.d/40-nonlatin.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/40-nonlatin.conf)
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/45-generic.conf usr/brimbelle/etc/fonts/conf.d/45-generic.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/45-generic.conf)
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/45-latin.conf usr/brimbelle/etc/fonts/conf.d/45-latin.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/45-latin.conf)
+l 0755 root sys usr/brimbelle/etc/fonts/conf.d/48-guessfamily.conf usr/brimbelle/etc/fonts/conf.d/48-guessfamily.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/48-guessfamily.conf)
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/48-spacing.conf usr/brimbelle/etc/fonts/conf.d/48-spacing.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/48-spacing.conf)
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/49-sansserif.conf usr/brimbelle/etc/fonts/conf.d/49-sansserif.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/49-sansserif.conf)
 l 0755 root sys usr/brimbelle/etc/fonts/conf.d/50-user.conf usr/brimbelle/etc/fonts/conf.d/50-user.conf brim_fontconfig.sw.lib norqs symval(../../../share/fontconfig/conf.avail/50-user.conf)
@@ -38,9 +40,9 @@ f 0644 root sys usr/brimbelle/include/fontconfig/fcfreetype.h usr/brimbelle/incl
 f 0644 root sys usr/brimbelle/include/fontconfig/fcprivate.h usr/brimbelle/include/fontconfig/fcprivate.h brim_fontconfig.sw.hdr norqs
 f 0644 root sys usr/brimbelle/include/fontconfig/fontconfig.h usr/brimbelle/include/fontconfig/fontconfig.h brim_fontconfig.sw.hdr norqs
 f 0644 root sys usr/brimbelle/lib32/libfontconfig.a usr/brimbelle/lib32/libfontconfig.a brim_fontconfig.sw.hdr nostrip norqs
-l 0755 root sys usr/brimbelle/lib32/libfontconfig.so usr/brimbelle/lib32/libfontconfig.so brim_fontconfig.sw.hdr symval(libfontconfig.so.2.1)
-l 0755 root sys usr/brimbelle/lib32/libfontconfig.so.2 usr/brimbelle/lib32/libfontconfig.so.2 brim_fontconfig.sw.lib stripdso symval(libfontconfig.so.2.1)
-f 0755 root sys usr/brimbelle/lib32/libfontconfig.so.2.1 usr/brimbelle/lib32/libfontconfig.so.2.1 brim_fontconfig.sw.lib stripdso
+l 0755 root sys usr/brimbelle/lib32/libfontconfig.so usr/brimbelle/lib32/libfontconfig.so brim_fontconfig.sw.hdr symval(libfontconfig.so.2)
+l 0755 root sys usr/brimbelle/lib32/libfontconfig.so.2 usr/brimbelle/lib32/libfontconfig.so.2 brim_fontconfig.sw.lib stripdso symval(libfontconfig.so.2.17.0)
+f 0755 root sys usr/brimbelle/lib32/libfontconfig.so.2.17.0 usr/brimbelle/lib32/libfontconfig.so.2.17.0 brim_fontconfig.sw.lib stripdso
 f 0644 root sys usr/brimbelle/lib32/pkgconfig/fontconfig.pc usr/brimbelle/lib32/pkgconfig/fontconfig.pc brim_fontconfig.sw.hdr norqs
 f 0644 root sys usr/brimbelle/relnotes/brim_fontconfig.txt usr/brimbelle/relnotes/brim_fontconfig.txt brim_fontconfig.opt.relnotes norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/05-reset-dirs-sample.conf usr/brimbelle/share/fontconfig/conf.avail/05-reset-dirs-sample.conf brim_fontconfig.sw.lib norqs
@@ -70,6 +72,7 @@ f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/35-lang-normalize.conf
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/40-nonlatin.conf usr/brimbelle/share/fontconfig/conf.avail/40-nonlatin.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/45-generic.conf usr/brimbelle/share/fontconfig/conf.avail/45-generic.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/45-latin.conf usr/brimbelle/share/fontconfig/conf.avail/45-latin.conf brim_fontconfig.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/48-guessfamily.conf usr/brimbelle/share/fontconfig/conf.avail/48-guessfamily.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/48-spacing.conf usr/brimbelle/share/fontconfig/conf.avail/48-spacing.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/49-sansserif.conf usr/brimbelle/share/fontconfig/conf.avail/49-sansserif.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/50-user.conf usr/brimbelle/share/fontconfig/conf.avail/50-user.conf brim_fontconfig.sw.lib norqs
@@ -80,6 +83,8 @@ f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/65-fonts-persian.conf 
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/65-khmer.conf usr/brimbelle/share/fontconfig/conf.avail/65-khmer.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/65-nonlatin.conf usr/brimbelle/share/fontconfig/conf.avail/65-nonlatin.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/69-unifont.conf usr/brimbelle/share/fontconfig/conf.avail/69-unifont.conf brim_fontconfig.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps-and-emoji.conf usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps-and-emoji.conf brim_fontconfig.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps-except-emoji.conf usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps-except-emoji.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps.conf usr/brimbelle/share/fontconfig/conf.avail/70-no-bitmaps.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/70-yes-bitmaps.conf usr/brimbelle/share/fontconfig/conf.avail/70-yes-bitmaps.conf brim_fontconfig.sw.lib norqs
 f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/80-delicious.conf usr/brimbelle/share/fontconfig/conf.avail/80-delicious.conf brim_fontconfig.sw.lib norqs
@@ -87,6 +92,7 @@ f 0644 root sys usr/brimbelle/share/fontconfig/conf.avail/90-synthetic.conf usr/
 f 0644 root sys usr/brimbelle/share/man/man1/fc-cache.1 usr/brimbelle/share/man/man1/fc-cache.1 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/fc-cat.1 usr/brimbelle/share/man/man1/fc-cat.1 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/fc-conflist.1 usr/brimbelle/share/man/man1/fc-conflist.1 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/fc-genconf.1 usr/brimbelle/share/man/man1/fc-genconf.1 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/fc-list.1 usr/brimbelle/share/man/man1/fc-list.1 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/fc-match.1 usr/brimbelle/share/man/man1/fc-match.1 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man1/fc-pattern.1 usr/brimbelle/share/man/man1/fc-pattern.1 brim_fontconfig.man.manpages norqs
@@ -130,6 +136,9 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcCharSetNextPage.3 usr/brimbelle/s
 f 0644 root sys usr/brimbelle/share/man/man3/FcCharSetSubtract.3 usr/brimbelle/share/man/man3/FcCharSetSubtract.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcCharSetSubtractCount.3 usr/brimbelle/share/man/man3/FcCharSetSubtractCount.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcCharSetUnion.3 usr/brimbelle/share/man/man3/FcCharSetUnion.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAcceptFilename.3 usr/brimbelle/share/man/man3/FcConfigAcceptFilename.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAcceptFilter.3 usr/brimbelle/share/man/man3/FcConfigAcceptFilter.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAcceptFont.3 usr/brimbelle/share/man/man3/FcConfigAcceptFont.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAppFontAddDir.3 usr/brimbelle/share/man/man3/FcConfigAppFontAddDir.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAppFontAddFile.3 usr/brimbelle/share/man/man3/FcConfigAppFontAddFile.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigAppFontClear.3 usr/brimbelle/share/man/man3/FcConfigAppFontClear.3 brim_fontconfig.man.manpages norqs
@@ -137,6 +146,7 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcConfigBuildFonts.3 usr/brimbelle/
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigCreate.3 usr/brimbelle/share/man/man3/FcConfigCreate.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigDestroy.3 usr/brimbelle/share/man/man3/FcConfigDestroy.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigEnableHome.3 usr/brimbelle/share/man/man3/FcConfigEnableHome.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigFileGenerate.3 usr/brimbelle/share/man/man3/FcConfigFileGenerate.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigFileInfoIterGet.3 usr/brimbelle/share/man/man3/FcConfigFileInfoIterGet.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigFileInfoIterInit.3 usr/brimbelle/share/man/man3/FcConfigFileInfoIterInit.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigFileInfoIterNext.3 usr/brimbelle/share/man/man3/FcConfigFileInfoIterNext.3 brim_fontconfig.man.manpages norqs
@@ -147,18 +157,24 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetCacheDirs.3 usr/brimbell
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetConfigDirs.3 usr/brimbelle/share/man/man3/FcConfigGetConfigDirs.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetConfigFiles.3 usr/brimbelle/share/man/man3/FcConfigGetConfigFiles.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetCurrent.3 usr/brimbelle/share/man/man3/FcConfigGetCurrent.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetDefaultLangs.3 usr/brimbelle/share/man/man3/FcConfigGetDefaultLangs.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetFilename.3 usr/brimbelle/share/man/man3/FcConfigGetFilename.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetFontDirs.3 usr/brimbelle/share/man/man3/FcConfigGetFontDirs.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetFonts.3 usr/brimbelle/share/man/man3/FcConfigGetFonts.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetRescanInterval.3 usr/brimbelle/share/man/man3/FcConfigGetRescanInterval.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetSysRoot.3 usr/brimbelle/share/man/man3/FcConfigGetSysRoot.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigGetWarningFlags.3 usr/brimbelle/share/man/man3/FcConfigGetWarningFlags.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigHome.3 usr/brimbelle/share/man/man3/FcConfigHome.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigParseAndLoad.3 usr/brimbelle/share/man/man3/FcConfigParseAndLoad.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigParseAndLoadFromMemory.3 usr/brimbelle/share/man/man3/FcConfigParseAndLoadFromMemory.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigPreferAppFont.3 usr/brimbelle/share/man/man3/FcConfigPreferAppFont.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigReference.3 usr/brimbelle/share/man/man3/FcConfigReference.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetCurrent.3 usr/brimbelle/share/man/man3/FcConfigSetCurrent.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetDefaultSubstitute.3 usr/brimbelle/share/man/man3/FcConfigSetDefaultSubstitute.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetFontSetFilter.3 usr/brimbelle/share/man/man3/FcConfigSetFontSetFilter.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetRescanInterval.3 usr/brimbelle/share/man/man3/FcConfigSetRescanInterval.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetSysRoot.3 usr/brimbelle/share/man/man3/FcConfigSetSysRoot.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSetWarningFlags.3 usr/brimbelle/share/man/man3/FcConfigSetWarningFlags.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSubstitute.3 usr/brimbelle/share/man/man3/FcConfigSubstitute.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigSubstituteWithPat.3 usr/brimbelle/share/man/man3/FcConfigSubstituteWithPat.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcConfigUptoDate.3 usr/brimbelle/share/man/man3/FcConfigUptoDate.3 brim_fontconfig.man.manpages norqs
@@ -190,6 +206,7 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcFontSetPrint.3 usr/brimbelle/shar
 f 0644 root sys usr/brimbelle/share/man/man3/FcFontSetSort.3 usr/brimbelle/share/man/man3/FcFontSetSort.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcFontSetSortDestroy.3 usr/brimbelle/share/man/man3/FcFontSetSortDestroy.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcFontSort.3 usr/brimbelle/share/man/man3/FcFontSort.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcFontationsQueryAll.3 usr/brimbelle/share/man/man3/FcFontationsQueryAll.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcFreeTypeCharIndex.3 usr/brimbelle/share/man/man3/FcFreeTypeCharIndex.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcFreeTypeCharSet.3 usr/brimbelle/share/man/man3/FcFreeTypeCharSet.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcFreeTypeCharSetAndSpacing.3 usr/brimbelle/share/man/man3/FcFreeTypeCharSetAndSpacing.3 brim_fontconfig.man.manpages norqs
@@ -231,6 +248,7 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcMatrixShear.3 usr/brimbelle/share
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameConstant.3 usr/brimbelle/share/man/man3/FcNameConstant.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameGetConstant.3 usr/brimbelle/share/man/man3/FcNameGetConstant.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameGetConstantFor.3 usr/brimbelle/share/man/man3/FcNameGetConstantFor.3 brim_fontconfig.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/FcNameGetConstantNameFrom.3 usr/brimbelle/share/man/man3/FcNameGetConstantNameFrom.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameGetObjectType.3 usr/brimbelle/share/man/man3/FcNameGetObjectType.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameParse.3 usr/brimbelle/share/man/man3/FcNameParse.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man3/FcNameRegisterConstants.3 usr/brimbelle/share/man/man3/FcNameRegisterConstants.3 brim_fontconfig.man.manpages norqs
@@ -314,5 +332,5 @@ f 0644 root sys usr/brimbelle/share/man/man3/FcWeightToOpenType.3 usr/brimbelle/
 f 0644 root sys usr/brimbelle/share/man/man3/FcWeightToOpenTypeDouble.3 usr/brimbelle/share/man/man3/FcWeightToOpenTypeDouble.3 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man5/fonts-conf.5 usr/brimbelle/share/man/man5/fonts-conf.5 brim_fontconfig.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/xml/fontconfig/fonts.dtd usr/brimbelle/share/xml/fontconfig/fonts.dtd brim_fontconfig.sw.lib norqs
-f 0644 root sys usr/brimbelle/src/brim_fontconfig/fontconfig-2.15.0-irix.patch usr/brimbelle/src/brim_fontconfig/fontconfig-2.15.0-irix.patch brim_fontconfig.opt.patches norqs
-f 0644 root sys usr/brimbelle/src/brim_fontconfig/fontconfig-2.15.0.tar.xz usr/brimbelle/src/brim_fontconfig/fontconfig-2.15.0.tar.xz brim_fontconfig.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_fontconfig/fontconfig-2.18.4-irix.patch usr/brimbelle/src/brim_fontconfig/fontconfig-2.18.4-irix.patch brim_fontconfig.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_fontconfig/fontconfig-2.18.4.tar.xz usr/brimbelle/src/brim_fontconfig/fontconfig-2.18.4.tar.xz brim_fontconfig.opt.src norqs

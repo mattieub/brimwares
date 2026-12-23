@@ -1,6 +1,6 @@
-# tardist 2.15.0-1
+# tardist 2.18.4-1
 product brim_fontconfig
-    id "fontconfig 2.15.0 font configuration and matching library"
+    id "fontconfig 2.18.4 font configuration and matching library"
     image sw
         id "software"
         version 1

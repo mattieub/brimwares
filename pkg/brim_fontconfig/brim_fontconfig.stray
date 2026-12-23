@@ -1,1 +1,1 @@
-/src/brim_fontconfig/fontconfig-2\.15\.0-irix\.patch$	# the patch replaces /usr/local/share (XDG default) in src/fccfg.c
+/src/brim_fontconfig/fontconfig-2\.18\.4-irix\.patch$	# the patch replaces /usr/local/share (XDG default) in src/fccfg.c

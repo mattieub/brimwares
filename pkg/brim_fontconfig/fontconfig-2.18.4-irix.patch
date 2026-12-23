@@ -1,0 +1,184 @@
+diff -ru a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -21,6 +21,12 @@
+ # (this is a bit of a hack, but it should work fine for our case where
+ # API is added, in which case LT_AGE and LIBT_CURRENT are both increased)
+ soversion = fc_version_major - 1
++# brimbelle: libtool numbered the library of IRIX one higher (its
++# irix version_type: current - age + 1), libfontconfig.so.2: keep that
++# name, which the programs linked with fontconfig 2.15.0 of brimbelle need
++if host_machine.system().startswith('irix')
++  soversion = fc_version_major
++endif
+ curversion = fc_version_minor - 1
+ libversion = '@0@.@1@.0'.format(soversion, curversion)
+ defversion = '@0@.@1@'.format(curversion, fc_version_micro)
+diff -ru a/src/fccfg.c b/src/fccfg.c
+--- a/src/fccfg.c
++++ b/src/fccfg.c
+@@ -2599,7 +2599,13 @@
+ 	 *
+ 	 * If $XDG_DATA_DIRS is either not set or empty, a value equal to /usr/local/share/:/usr/share/ should be used.
+ 	 */
++#ifdef __sgi
++	/* brimbelle: the share directory of brimbelle, not /usr/local/share,
++	   which is not part of IRIX */
++	FcStrSetAdd (ret, (const FcChar8 *)"/usr/brimbelle/share");
++#else
+ 	FcStrSetAdd (ret, (const FcChar8 *)"/usr/local/share");
++#endif
+ 	FcStrSetAdd (ret, (const FcChar8 *)"/usr/share");
+     }
+ 
+diff -ru a/src/fccompat.c b/src/fccompat.c
+--- a/src/fccompat.c
++++ b/src/fccompat.c
+@@ -361,6 +361,8 @@
+ }
+ #endif /* HAVE_DIRENT_H */
+ 
++#ifndef __sgi
++/* brimbelle: not on IRIX, which has no newlocale, uselocale, freelocale */
+ FcLocale
+ FcLocaleCreate (FcLocaleMask mask, const char *locale)
+ {
+@@ -395,6 +397,7 @@
+     freelocale (locale);
+ #endif
+ }
++#endif /* __sgi */
+ 
+ #define __fccompat__
+ #include "fcaliastail.h"
+diff -ru a/src/fcint.h b/src/fcint.h
+--- a/src/fcint.h
++++ b/src/fcint.h
+@@ -662,8 +662,14 @@
+     } u;
+ };
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__sgi)
++#  ifdef _WIN32
+ typedef _locale_t FcLocale;
++#  else
++/* brimbelle: IRIX has no locale_t, newlocale nor uselocale: FcLocale is
++   not used there (FcStrDupVapFormatIrix in fcstr.c) */
++typedef void *FcLocale;
++#  endif
+ typedef enum _FcLocaleMask {
+     FC_LC_CTYPE = LC_CTYPE,
+     FC_LC_NUMERIC = LC_NUMERIC,
+@@ -980,7 +986,14 @@
+ FcLocaleDestroy (FcLocale locale);
+ 
+ /* fcconffile.c */
+-#if HAVE_VASPRINTF_L
++#if defined(__sgi)
++/* brimbelle: no locale switching on IRIX, and its vsnprintf is not the
++   one of C99 (see fcstr.c) */
++FcPrivate char *
++FcStrDupVapFormatIrix (const char *format, va_list va);
++#  define FcStrDupVapFormat(__ret__, __format__, __va__) \
++      ((__ret__) = FcStrDupVapFormatIrix ((__format__), (__va__)))
++#elif HAVE_VASPRINTF_L
+ #  define FcStrDupVapFormat(__ret__, __format__, __va__)               \
+       {                                                                \
+ 	  FcLocale loc = FcLocaleCreate (FC_LC_NUMERIC, "C");          \
+diff -ru a/src/fcstr.c b/src/fcstr.c
+--- a/src/fcstr.c
++++ b/src/fcstr.c
+@@ -126,6 +126,42 @@
+ #endif
+ }
+ 
++#ifdef __sgi
++#  include <locale.h>
++#  if _NO_XOPEN5
++extern int _xpg5_vsnprintf (char *, size_t, const char *, va_list);
++#  endif
++/* brimbelle: IRIX has no newlocale nor uselocale, and its vsnprintf gives
++   back what it wrote, not the length that the C99 one, _xpg5_vsnprintf,
++   gives (the vsnprintf (&c, 1, ...) of FcStrDupVapFormat would size a
++   buffer of 1 byte). Formats with _xpg5_vsnprintf in the locale of the
++   program, then puts back "." where the locale has another decimal
++   point: the formats given to FcStrDupFormat are numbers (fcname.c). */
++char *
++FcStrDupVapFormatIrix (const char *format, va_list va)
++{
++    const char *dp = localeconv ()->decimal_point;
++    char        c, *ret, *p;
++    va_list     ap;
++    int         n;
++
++    va_copy (ap, va);
++    n = _xpg5_vsnprintf (&c, 1, format, ap);
++    va_end (ap);
++    if (n < 0 || (ret = malloc (n + 1)) == NULL)
++	return NULL;
++    va_copy (ap, va);
++    _xpg5_vsnprintf (ret, n + 1, format, ap);
++    va_end (ap);
++    if (dp && dp[0] && dp[0] != '.' && !dp[1]) {
++	for (p = ret; *p; p++)
++	    if (*p == dp[0])
++		*p = '.';
++    }
++    return ret;
++}
++#endif
++
+ FcChar8 *
+ FcStrDupVaFormat (const char *format, va_list va)
+ {
+diff -ru a/test/test-issue107.c b/test/test-issue107.c
+--- a/test/test-issue107.c
++++ b/test/test-issue107.c
+@@ -65,6 +65,21 @@
+ }
+ #endif
+ 
++#ifdef __sgi
++/* brimbelle: IRIX has putenv, not setenv; putenv keeps the string */
++static int
++fc_setenv (const char *name, const char *value)
++{
++    char *s = malloc (strlen (name) + strlen (value) + 2);
++
++    if (s == NULL)
++	return -1;
++    sprintf (s, "%s=%s", name, value);
++    return putenv (s);
++}
++#  define setenv(n, v, o) fc_setenv ((n), (v))
++#endif
++
+ extern FcChar8 *
+ FcConfigRealFilename (FcConfig *, FcChar8 *);
+ 
+diff -ru a/test/test-mt-fccfg.c b/test/test-mt-fccfg.c
+--- a/test/test-mt-fccfg.c
++++ b/test/test-mt-fccfg.c
+@@ -31,6 +31,21 @@
+ }
+ #endif
+ 
++#ifdef __sgi
++/* brimbelle: IRIX has putenv, not setenv; putenv keeps the string */
++static int
++fc_setenv (const char *name, const char *value)
++{
++    char *s = malloc (strlen (name) + strlen (value) + 2);
++
++    if (s == NULL)
++	return -1;
++    sprintf (s, "%s=%s", name, value);
++    return putenv (s);
++}
++#  define setenv(n, v, o) fc_setenv ((n), (v))
++#endif
++
+ static void *
+ run_test_in_thread (void *arg)
+ {
