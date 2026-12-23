@@ -1,0 +1,12 @@
+# brim_pixman: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libpixman-1\.so\.[0-9.]+$	brim_pixman.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libpixman-1\.so$	brim_pixman.sw.hdr
+^usr/brimbelle/lib32/libpixman-1\.a$	brim_pixman.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_pixman.sw.hdr	norqs
+^usr/brimbelle/include/	brim_pixman.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_pixman.opt.relnotes	norqs
+^usr/brimbelle/src/brim_pixman/.*\.patch$	brim_pixman.opt.patches	norqs
+^usr/brimbelle/src/	brim_pixman.opt.src	norqs
+^usr/brimbelle/dist/	brim_pixman.opt.dist	norqs

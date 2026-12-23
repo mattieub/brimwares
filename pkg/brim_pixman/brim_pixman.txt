@@ -1,0 +1,149 @@
+PACKAGE NAME:
+-------------
+
+brim_pixman
+
+
+SOURCE/VERSION:
+---------------
+
+pixman-0.46.4 / 1
+https://cairographics.org/releases/pixman-0.46.4.tar.xz
+SHA-512 83b133e7969ba34f883f4e08dcc5d388c4397f43ce836c191c05945fe77c16ff
+        501d531600780c12678a0d08105828a6bdeff2156b63f9c1a84087bc7f40ae9f
+(that of pixman-0.46.4.tar.xz.sha512 upstream and of pkgsrc)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libpixman-1.so.0.46.4, libpixman-1.so.0
+                                         (brim_pixman.sw.lib)
+  /usr/brimbelle/include/pixman-1/pixman.h, pixman-version.h,
+  lib32/libpixman-1.a, lib32/libpixman-1.so,
+  lib32/pkgconfig/pixman-1.pc            (brim_pixman.sw.hdr)
+
+pixman, the library of low-level pixel manipulation of cairo and of
+the X server of X.Org: compositing with the Porter-Duff operators,
+image formats, affine and projective transformations, filters,
+gradients, trapezoids, regions. Cairo draws with it everything that it
+does not give to the X server, which is everything on IRIX: the X
+server of IRIX has no RENDER extension.
+
+The soname is libpixman-1.so.0, as on Linux.
+
+No SIMD path is built: those of pixman are for x86 (MMX, SSE2, SSSE3),
+PowerPC (VMX), ARM (NEON), RISC-V and the MIPS32 DSPr2 and Loongson MMI
+extensions, none of which the R10000 or R12000 has; the generic C code
+is used, optimized by gcc.
+
+The thread-local caches of pixman (the last fast path found) are kept
+with pthread keys (-Dtls=disabled): gcc emulates __thread on IRIX with
+the same calls (the emutls of libgcc). libpixman-1.so needs
+libpthread.so.
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; pixman-1.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pixman.build.sh (brim_pixman.opt.dist).
+Patch in /usr/brimbelle/src/brim_pixman (brim_pixman.opt.patches):
+
+  pixman-0.46.4-irix.patch
+      pixman/pixman-access.c: the pixels of the PIXMAN_a16b16g16r16
+      format (64 bits) were read and written by loads and stores of 64
+      bits, but the rows of a pixman image are only aligned on 4 bytes
+      (the rowstride counts uint32_t): a bus error (SIGBUS) on MIPS, as
+      on any processor that wants aligned accesses (stress-test). They
+      are read and written as two words of 32 bits now (in the order of
+      the machine), which the accessors (pixman_image_set_accessors) can
+      also do.
+      test/utils/utils.c (a test helper): the fenced buffers of the tests
+      (protected pages around them, to catch the accesses out of
+      bounds) were mapped with MAP_ANONYMOUS or MAP_ANON, which IRIX has
+      not; there a private mapping of /dev/zero is anonymous memory.
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Ddefault_library=both -Dauto_features=disabled -Dtests=enabled \
+      -Dtls=disabled _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+gcc 4.7 on IRIX ignores the visibility attributes (a warning for each):
+the internal functions of pixman are exported too (46 functions
+whose names begin with _pixman_).
+
+
+TESTS:
+------
+
+meson test, one test at a time, with 30 times the timeout of the project
+(120 s each: no SIMD path, one processor at 400 MHz): the 35 tests of
+pixman passed.
+- The first run: 34 of 35 passed; stress-test was killed by SIGBUS
+  after 0.33 s, on a load of 64 bits from an address aligned on 4 bytes
+  in fetch_scanline_a16b16g16r16_float (dbx). With the patch of
+  pixman-access.c, stress-test passed (300 s), and so did the 22 other
+  short tests, run again on the rebuilt library. The long ones
+  (blitters-test, affine-test, scaling-test, composite, tolerance-test,
+  cover-test, solid-test, glyph-test...; from 1 to 28 minutes each),
+  which passed in the first run, do not use that format: only the
+  functions of the patch changed.
+- blitters-test, affine-test, scaling-test, composite and the others
+  compare a CRC32 of their results with the one in the test, the same
+  on every system: pixman gives here, on a big-endian processor without
+  SIMD, the results that it gives on x86.
+- fence-image-self-test checks the fenced buffers of the patch: an
+  access past a buffer gets SIGSEGV.
+- thread-test: compositing from several threads (pthreads of IRIX).
+The build script also links a program built by MIPSpro 7.4.4m with the
+staged library built by gcc: OVER of a translucent solid on an
+a8r8g8b8 image, a bilinear scaling by 2 (pixman_f_transform with
+doubles, converted to 16.16 fixed point), and a union of regions:
+right.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+The IRIX libc, libm and libpthread only. No Nekoware nor freeware
+package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+pixman is (C) Keith Packard, SuSE, Red Hat, the X Consortium and many
+others (see COPYING), MIT license.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.46.4 / 1   Mattieu (brimbelle)

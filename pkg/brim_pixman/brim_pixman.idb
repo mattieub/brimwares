@@ -1,0 +1,14 @@
+f 0644 root sys usr/brimbelle/dist/brim_pixman.build.sh usr/brimbelle/dist/brim_pixman.build.sh brim_pixman.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pixman.idb usr/brimbelle/dist/brim_pixman.idb brim_pixman.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pixman.map usr/brimbelle/dist/brim_pixman.map brim_pixman.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pixman.spec usr/brimbelle/dist/brim_pixman.spec brim_pixman.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/pixman-1/pixman-version.h usr/brimbelle/include/pixman-1/pixman-version.h brim_pixman.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pixman-1/pixman.h usr/brimbelle/include/pixman-1/pixman.h brim_pixman.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libpixman-1.a usr/brimbelle/lib32/libpixman-1.a brim_pixman.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpixman-1.so usr/brimbelle/lib32/libpixman-1.so brim_pixman.sw.hdr symval(libpixman-1.so.0)
+l 0755 root sys usr/brimbelle/lib32/libpixman-1.so.0 usr/brimbelle/lib32/libpixman-1.so.0 brim_pixman.sw.lib stripdso symval(libpixman-1.so.0.46.4)
+f 0755 root sys usr/brimbelle/lib32/libpixman-1.so.0.46.4 usr/brimbelle/lib32/libpixman-1.so.0.46.4 brim_pixman.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pixman-1.pc usr/brimbelle/lib32/pkgconfig/pixman-1.pc brim_pixman.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_pixman.txt usr/brimbelle/relnotes/brim_pixman.txt brim_pixman.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_pixman/pixman-0.46.4-irix.patch usr/brimbelle/src/brim_pixman/pixman-0.46.4-irix.patch brim_pixman.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_pixman/pixman-0.46.4.tar.xz usr/brimbelle/src/brim_pixman/pixman-0.46.4.tar.xz brim_pixman.opt.src norqs
