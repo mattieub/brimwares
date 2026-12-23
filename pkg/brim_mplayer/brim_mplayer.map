@@ -1,0 +1,15 @@
+# brim_mplayer: file -> subsystem (first match wins)
+^usr/brimbelle/bin/(mplayer|mencoder)$	brim_mplayer.sw.eoe
+^usr/brimbelle/etc/mplayer/	brim_mplayer.sw.eoe	config(noupdate)
+^usr/brimbelle/share/mplayer/	brim_mplayer.sw.eoe	norqs
+# the icon of the IRIX desktop: the file type rule (the desktop database
+# is compiled again after the installation), its badge, and the links in
+# the Applications and MediaTools pages of the Icon Catalog
+^usr/lib/filetype/install/mplayer\.ftr$	brim_mplayer.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/mplayer\.fti$	brim_mplayer.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/(Applications|MediaTools)/MPlayer$	brim_mplayer.sw.desktop
+^usr/brimbelle/share/man/	brim_mplayer.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_mplayer.opt.relnotes	norqs
+^usr/brimbelle/src/brim_mplayer/.*\.patch$	brim_mplayer.opt.patches	norqs
+^usr/brimbelle/src/	brim_mplayer.opt.src	norqs
+^usr/brimbelle/dist/	brim_mplayer.opt.dist	norqs

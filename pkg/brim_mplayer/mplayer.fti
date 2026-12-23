@@ -1,0 +1,210 @@
+#	MPlayer - application badge (made after the MPlayer icon by mkfti.pl)
+
+#	ombre
+		color(shadowcolor);
+		bgnpolygon();
+			vertex(74.00, 32.00);
+			vertex(73.81, 32.65);
+			vertex(73.25, 33.29);
+			vertex(72.33, 33.91);
+			vertex(71.05, 34.50);
+			vertex(69.45, 35.04);
+			vertex(67.56, 35.54);
+			vertex(65.39, 35.97);
+			vertex(63.00, 36.33);
+			vertex(60.42, 36.62);
+			vertex(57.69, 36.83);
+			vertex(54.87, 36.96);
+			vertex(52.00, 37.00);
+			vertex(49.13, 36.96);
+			vertex(46.31, 36.83);
+			vertex(43.58, 36.62);
+			vertex(41.00, 36.33);
+			vertex(38.61, 35.97);
+			vertex(36.44, 35.54);
+			vertex(34.55, 35.04);
+			vertex(32.95, 34.50);
+			vertex(31.67, 33.91);
+			vertex(30.75, 33.29);
+			vertex(30.19, 32.65);
+			vertex(30.00, 32.00);
+			vertex(30.19, 31.35);
+			vertex(30.75, 30.71);
+			vertex(31.67, 30.09);
+			vertex(32.95, 29.50);
+			vertex(34.55, 28.96);
+			vertex(36.44, 28.46);
+			vertex(38.61, 28.03);
+			vertex(41.00, 27.67);
+			vertex(43.58, 27.38);
+			vertex(46.31, 27.17);
+			vertex(49.13, 27.04);
+			vertex(52.00, 27.00);
+			vertex(54.87, 27.04);
+			vertex(57.69, 27.17);
+			vertex(60.42, 27.38);
+			vertex(63.00, 27.67);
+			vertex(65.39, 28.03);
+			vertex(67.56, 28.46);
+			vertex(69.45, 28.96);
+			vertex(71.05, 29.50);
+			vertex(72.33, 30.09);
+			vertex(73.25, 30.71);
+			vertex(73.81, 31.35);
+		endpolygon();
+
+#	carre arriere - bord
+		color(outlinecolor);
+		bgnpolygon();
+			vertex(85.11, 51.49);
+			vertex(63.51, 92.11);
+			vertex(22.89, 70.51);
+			vertex(44.49, 29.89);
+		endpolygon();
+
+#	carre arriere
+		color(-64);
+		bgnpolygon();
+			vertex(83.75, 51.90);
+			vertex(63.10, 90.75);
+			vertex(24.25, 70.10);
+			vertex(44.90, 31.25);
+		endpolygon();
+
+#	carre avant - bord
+		color(outlinecolor);
+		bgnpolygon();
+			vertex(66.00, 41.00);
+			vertex(70.00, 45.00);
+			vertex(70.00, 83.00);
+			vertex(66.00, 87.00);
+			vertex(28.00, 87.00);
+			vertex(24.00, 83.00);
+			vertex(24.00, 45.00);
+			vertex(28.00, 41.00);
+		endpolygon();
+
+#	carre avant
+		color(-71);
+		bgnpolygon();
+			vertex(65.00, 42.00);
+			vertex(69.00, 46.00);
+			vertex(69.00, 82.00);
+			vertex(65.00, 86.00);
+			vertex(29.00, 86.00);
+			vertex(25.00, 82.00);
+			vertex(25.00, 46.00);
+			vertex(29.00, 42.00);
+		endpolygon();
+
+#	face
+		color(7);
+		bgnpolygon();
+			vertex(60.00, 48.50);
+			vertex(62.50, 51.00);
+			vertex(62.50, 77.00);
+			vertex(60.00, 79.50);
+			vertex(34.00, 79.50);
+			vertex(31.50, 77.00);
+			vertex(31.50, 51.00);
+			vertex(34.00, 48.50);
+		endpolygon();
+
+#	anneau
+		color(-76);
+		bgnpolygon();
+			vertex(59.00, 64.00);
+			vertex(58.85, 65.88);
+			vertex(58.41, 67.71);
+			vertex(57.69, 69.45);
+			vertex(56.71, 71.05);
+			vertex(55.49, 72.49);
+			vertex(54.05, 73.71);
+			vertex(52.45, 74.69);
+			vertex(50.71, 75.41);
+			vertex(48.88, 75.85);
+			vertex(47.00, 76.00);
+			vertex(45.12, 75.85);
+			vertex(43.29, 75.41);
+			vertex(41.55, 74.69);
+			vertex(39.95, 73.71);
+			vertex(38.51, 72.49);
+			vertex(37.29, 71.05);
+			vertex(36.31, 69.45);
+			vertex(35.59, 67.71);
+			vertex(35.15, 65.88);
+			vertex(35.00, 64.00);
+			vertex(35.15, 62.12);
+			vertex(35.59, 60.29);
+			vertex(36.31, 58.55);
+			vertex(37.29, 56.95);
+			vertex(38.51, 55.51);
+			vertex(39.95, 54.29);
+			vertex(41.55, 53.31);
+			vertex(43.29, 52.59);
+			vertex(45.12, 52.15);
+			vertex(47.00, 52.00);
+			vertex(48.88, 52.15);
+			vertex(50.71, 52.59);
+			vertex(52.45, 53.31);
+			vertex(54.05, 54.29);
+			vertex(55.49, 55.51);
+			vertex(56.71, 56.95);
+			vertex(57.69, 58.55);
+			vertex(58.41, 60.29);
+			vertex(58.85, 62.12);
+		endpolygon();
+
+#	anneau - interieur
+		color(7);
+		bgnpolygon();
+			vertex(55.50, 64.00);
+			vertex(55.40, 65.33);
+			vertex(55.08, 66.63);
+			vertex(54.57, 67.86);
+			vertex(53.88, 69.00);
+			vertex(53.01, 70.01);
+			vertex(52.00, 70.88);
+			vertex(50.86, 71.57);
+			vertex(49.63, 72.08);
+			vertex(48.33, 72.40);
+			vertex(47.00, 72.50);
+			vertex(45.67, 72.40);
+			vertex(44.37, 72.08);
+			vertex(43.14, 71.57);
+			vertex(42.00, 70.88);
+			vertex(40.99, 70.01);
+			vertex(40.12, 69.00);
+			vertex(39.43, 67.86);
+			vertex(38.92, 66.63);
+			vertex(38.60, 65.33);
+			vertex(38.50, 64.00);
+			vertex(38.60, 62.67);
+			vertex(38.92, 61.37);
+			vertex(39.43, 60.14);
+			vertex(40.12, 59.00);
+			vertex(40.99, 57.99);
+			vertex(42.00, 57.12);
+			vertex(43.14, 56.43);
+			vertex(44.37, 55.92);
+			vertex(45.67, 55.60);
+			vertex(47.00, 55.50);
+			vertex(48.33, 55.60);
+			vertex(49.63, 55.92);
+			vertex(50.86, 56.43);
+			vertex(52.00, 57.12);
+			vertex(53.01, 57.99);
+			vertex(53.88, 59.00);
+			vertex(54.57, 60.14);
+			vertex(55.08, 61.37);
+			vertex(55.40, 62.67);
+		endpolygon();
+
+#	lecture
+		color(0);
+		bgnpolygon();
+			vertex(43.50, 58.00);
+			vertex(53.50, 64.00);
+			vertex(43.50, 70.00);
+		endpolygon();
+

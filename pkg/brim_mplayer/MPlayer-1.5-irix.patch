@@ -1,0 +1,553 @@
+diff -ruN a/Makefile b/Makefile
+--- a/Makefile	2021-05-01 17:45:31.000000000 +0000
++++ b/Makefile	2026-12-23 00:26:16.325037534 +0000
+@@ -424,6 +424,7 @@
+               libmpdemux/yuv4mpeg_ratio.c       \
+               osdep/$(GETCH)                    \
+               osdep/$(TIMER)                    \
++              osdep/irix_printf.c               \
+               stream/open.c                     \
+               stream/stream.c                   \
+               stream/stream_bd.c                \
+diff -ruN a/command.c b/command.c
+--- a/command.c	2021-01-25 19:10:25.000000000 +0000
++++ b/command.c	2026-12-23 05:32:56.606545331 +0000
+@@ -31,6 +31,7 @@
+ #include "libmpdemux/stheader.h"
+ #include "codec-cfg.h"
+ #include "mp_msg.h"
++#include "mpbswap.h"
+ #include "mplayer.h"
+ #include "sub/sub.h"
+ #include "m_option.h"
+@@ -1354,8 +1355,11 @@
+             meta = strdup ("h264"); break;
+         default:
+             if(mpctx->sh_video->format >= 0x20202020) {
++                /* brimbelle: the FourCC in the order of its bytes in the
++                 * file (le2me_32), on big-endian machines too */
++                uint32_t f = le2me_32(mpctx->sh_video->format);
+                 meta = malloc(5);
+-                sprintf (meta, "%.4s", (char *) &mpctx->sh_video->format);
++                sprintf (meta, "%.4s", (char *) &f);
+             } else   {
+                 meta = malloc(20);
+                 sprintf (meta, "0x%08X", mpctx->sh_video->format);
+diff -ruN a/configure b/configure
+--- a/configure	2022-02-27 09:09:00.000000000 +0000
++++ b/configure	2026-12-23 04:28:38.654583385 +0000
+@@ -673,7 +673,7 @@
+ _ar=ar
+ _arflags=rc
+ # create thin archive to save disk space and I/O
+-$_ar 2>&1 | grep -q "\[T\] " && _arflags=rcT
++$_ar 2>&1 | grep "\[T\] " > /dev/null && _arflags=rcT
+ test "$CC" && _cc="$CC"
+ _as=auto
+ _nm=auto
+@@ -1782,7 +1782,7 @@
+       echores "$cc_version"
+       break
+     fi
+-    if $_cc -v 2>&1 | grep -q "clang"; then
++    if $_cc -v 2>&1 | grep "clang" > /dev/null; then
+       echocheck "$_cc version"
+       cc_vendor=clang
+       cc_version=$($_cc -dumpversion 2>&1)
+@@ -1900,6 +1900,9 @@
+ 
+ if irix ; then
+   _ranlib='ar -r'
++  def_irix_gcc='#include "osdep/irix_gcc.h"'
++  # brimbelle: ld32 does not read the thin archives of GNU ar
++  _arflags=$(echo $_arflags | tr -d T)
+ elif linux ; then
+   _ranlib='true'
+ fi
+@@ -2790,7 +2793,16 @@
+             R4400) _march='-mips3' _mcpu='-mtune=r4400' ;;
+             R4600) _march='-mips3' _mcpu='-mtune=r4600' ;;
+             R5000) _march='-mips4' _mcpu='-mtune=r5000' ;;
+-            R8000|R10000|R12000|R14000|R16000) _march='-mips4' _mcpu='-mtune=r8000' ;;
++            R8000) _march='-mips4' _mcpu='-mtune=r8000' ;;
++            R10000) _march='-mips4' _mcpu='-mtune=r10000' ;;
++            R12000|R14000|R16000) _march='-mips4' _mcpu='-mtune=r12000' ;;
++        esac
++        # brimbelle: no clz instruction before MIPS32/MIPS64; 64-bit
++        # registers in n32 and n64 from MIPS III on
++        test $_fast_clz = "auto" && _fast_clz=no
++        case "$_march" in
++            -mips3|-mips4) cpp_condition_check '' '_MIPS_SIM != _ABIO32' &&
++                def_fast_64bit='#define HAVE_FAST_64BIT 1' ;;
+         esac
+         # gcc < 3.x does not support -mtune.
+         if test "$cc_vendor" = "gnu" && test "$_cc_major" -lt 3 ; then
+@@ -2883,7 +2895,7 @@
+   if cc_check ; then
+     # stdin is used to make "strings" not try something clever like
+     # parse executable section headers (and possibly fail in the process)
+-    if strings < $TMPEXE | grep -q -l MPlayerBigEndian ; then
++    if strings < $TMPEXE | grep MPlayerBigEndian > /dev/null ; then
+       _big_endian=yes
+     else
+       _big_endian=no
+@@ -3406,7 +3418,7 @@
+ fi
+ 
+ intrinsics="none"
+-cpuexts_all='ALTIVEC XOP AVX AVX2 AVX512 FMA3 FMA4 MMX MMX2 MMXEXT AMD3DNOW AMD3DNOWEXT SSE SSE2 SSE3 SSSE3 SSE4 SSE42 FAST_CMOV I686 FAST_CLZ ARMV5TE ARMV6 ARMV6T2 ARMV8 VFP VFPV3 SETEND NEON INTRINSICS_NEON IWMMXT MMI VIS MVI'
++cpuexts_all='ALTIVEC XOP AVX AVX2 AVX512 FMA3 FMA4 MMX MMX2 MMXEXT AMD3DNOW AMD3DNOWEXT SSE SSE2 SSE3 SSSE3 SSE4 SSE42 FAST_CMOV I686 FAST_CLZ ARMV5TE ARMV6 ARMV6T2 ARMV8 VFP VFPV3 SETEND NEON INTRINSICS_NEON IWMMXT MMI MSA VIS MVI'
+ test "$_altivec"   = yes && cpuexts="ALTIVEC $cpuexts"
+ test "$_mmx"       = yes && cpuexts="MMX $cpuexts"
+ test "$_mmxext"    = yes && cpuexts="MMX2 $cpuexts"
+@@ -3563,7 +3575,7 @@
+ echores "messages: $language_msg - man pages: $language_man - documentation: $language_doc"
+ 
+ 
+-if test "$_nls" = yes && $(echo "$language_msg" | grep -q " "); then
++if test "$_nls" = yes && $(echo "$language_msg" | grep " " > /dev/null); then
+   echocheck "Perl"
+   if test -z "$(which perl)"; then
+     echores "no"
+@@ -8285,7 +8297,9 @@
+ fi
+ 
+ echocheck "linker support for --nxcompat --no-seh --dynamicbase"
+-if cflag_check "-Wl,--nxcompat -Wl,--no-seh -Wl,--dynamicbase" ; then
++# brimbelle: ld32 of IRIX ignores the options it does not know, and
++# these two checks would pass
++if ! irix && cflag_check "-Wl,--nxcompat -Wl,--no-seh -Wl,--dynamicbase" ; then
+   extra_ldflags="-Wl,--nxcompat -Wl,--no-seh -Wl,--dynamicbase $extra_ldflags"
+   echores "yes"
+ else
+@@ -8293,7 +8307,7 @@
+ fi
+ 
+ echocheck "linker support for --large-address-aware"
+-if cflag_check "-Wl,--large-address-aware" ; then
++if ! irix && cflag_check "-Wl,--large-address-aware" ; then
+   extra_ldflags="-Wl,--large-address-aware $extra_ldflags"
+   echores "yes"
+ else
+@@ -8313,7 +8327,9 @@
+ # (FIXME: 'echocheck "dynamic linking"' above and modify here accordingly)
+ ld_dl_dynamic=''
+ freebsd || netbsd || openbsd || dragonfly || bsdos && ld_dl_dynamic='-rdynamic'
+-if test "$_real" = yes || test "$_xanim" = yes && ! win32 && ! qnx && ! darwin && ! os2 && ! sunos; then
++# brimbelle: gcc of IRIX does not know -rdynamic, and ld32 puts all the
++# global symbols of a program in its dynamic symbol table
++if test "$_real" = yes || test "$_xanim" = yes && ! win32 && ! qnx && ! darwin && ! os2 && ! sunos && ! irix; then
+   ld_dl_dynamic='-rdynamic'
+ fi
+ 
+@@ -9712,6 +9728,8 @@
+ $(ff_config_enable "$libavhwaccels_all"  "$libavhwaccels" "#")
+ $(ff_config_enable "$libavfilters_all"   "$libavfilters" "#")
+ 
++$def_irix_gcc
++
+ #endif /* MPLAYER_CONFIG_H */
+ EOF
+ 
+@@ -9795,7 +9813,7 @@
+     list=$(echo $* | tolower)
+     echo "static const $struct_name *$name[] = {" > $TMPH
+     for c in $list; do
+-        printf "    &ff_%s,\n" $(echo $c | rev | cut -d _ -f 2- | rev) >> $TMPH
++        printf "    &ff_%s,\n" $(echo $c | sed 's/_[^_]*$//') >> $TMPH
+     done
+     for c in asrc_abuffer vsrc_buffer asink_abuffer vsink_buffer; do
+         printf "    &ff_%s,\n" $c >> $TMPH
+diff -ruN a/ffmpeg/libavformat/img2dec.c b/ffmpeg/libavformat/img2dec.c
+--- a/ffmpeg/libavformat/img2dec.c	2022-02-27 15:52:31.000000000 +0000
++++ b/ffmpeg/libavformat/img2dec.c	2026-12-23 04:18:57.721841168 +0000
+@@ -1175,6 +1175,11 @@
+ IMAGEAUTO_DEMUXER(ppm,       PPM)
+ IMAGEAUTO_DEMUXER(psd,       PSD)
+ IMAGEAUTO_DEMUXER(qdraw,     QDRAW)
++/* brimbelle: gcc defines sgi (to 1) on IRIX, and AV_STRINGIFY and the
++ * second level of IMAGEAUTO_DEMUXER would expand it */
++#ifdef sgi
++#undef sgi
++#endif
+ IMAGEAUTO_DEMUXER(sgi,       SGI)
+ IMAGEAUTO_DEMUXER(sunrast,   SUNRAST)
+ IMAGEAUTO_DEMUXER(svg,       SVG)
+diff -ruN a/help/help_create.sh b/help/help_create.sh
+--- a/help/help_create.sh	2012-12-14 17:51:19.000000000 +0000
++++ b/help/help_create.sh	2026-12-23 00:26:16.326885311 +0000
+@@ -19,9 +19,9 @@
+ curr=""
+ 
+ while read -r line; do
+-    if echo "$line" | grep -q '^#define' ; then
++    if echo "$line" | grep '^#define' > /dev/null ; then
+         curr=`printf "%s\n" "$line" | cut -d ' ' -f 2`
+-        if grep -q "^#define $curr[	 ]" "$TRANSLATION" ; then
++        if grep "^#define $curr[	 ]" "$TRANSLATION" > /dev/null ; then
+             curr=""
+         fi
+     elif [ -z "$line" ]; then
+diff -ruN a/libao2/ao_sgi.c b/libao2/ao_sgi.c
+--- a/libao2/ao_sgi.c	2010-02-20 21:02:49.000000000 +0000
++++ b/libao2/ao_sgi.c	2026-12-23 00:26:53.493235308 +0000
+@@ -46,6 +46,10 @@
+ static ALconfig	ao_config;
+ static ALport	ao_port;
+ static int sample_rate;
++/* brimbelle: the rate of the device (shared by the whole system) before
++   init() changed it, set back by uninit(); 0: unchanged */
++static double old_rate;
++static int ao_device;
+ static int queue_size;
+ static int bytes_per_frame;
+ 
+@@ -117,7 +121,7 @@
+ // to set/get/query special features/parameters
+ static int control(int cmd, void *arg){
+ 
+-  mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_INFO);
++  /* brimbelle: no message here: the volume is asked at every key */
+ 
+   switch(cmd) {
+   case AOCONTROL_QUERY_FORMAT:
+@@ -138,6 +142,11 @@
+ 
+   smpfmt = fmt2sgial(&format, &smpwidth);
+ 
++  /* brimbelle: the Audio Library takes 1, 2 or 4 channels; MPlayer
++     converts to the number set here */
++  if (channels > 2 && channels != 4)
++    channels = 2;
++
+   mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_InitInfo, rate, (channels > 1) ? "Stereo" : "Mono", af_fmt2str_short(format));
+ 
+   { /* from /usr/share/src/dmedia/audio/setrate.c */
+@@ -154,6 +163,16 @@
+     }
+ 
+     frate = rate;
++    ao_device = rv;
++
++    /* brimbelle: keep the rate of the device, to set it back */
++    old_rate = 0;
++    x[0].param = AL_RATE;
++    if (alGetParams(rv, x, 1) >= 0 && x[0].sizeOut >= 0) {
++      double cur = alFixedToDouble(x[0].value.ll);
++      if (cur > 0 && cur != frate)
++        old_rate = cur;
++    }
+ 
+     x[0].param = AL_RATE;
+     x[0].value.ll = alDoubleToFixed(rate);
+@@ -220,9 +239,7 @@
+ // close audio device
+ static void uninit(int immed) {
+ 
+-  /* TODO: samplerate should be set back to the value before mplayer was started! */
+-
+-  mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_Uninit);
++  mp_msg(MSGT_AO, MSGL_V, MSGTR_AO_SGI_Uninit);
+ 
+   if (ao_config) {
+     alFreeConfig(ao_config);
+@@ -236,12 +253,21 @@
+     ao_port = NULL;
+   }
+ 
++  /* brimbelle: the rate of the device before init() */
++  if (old_rate > 0) {
++    ALpv x;
++    x.param = AL_RATE;
++    x.value.ll = alDoubleToFixed(old_rate);
++    alSetParams(ao_device, &x, 1);
++    old_rate = 0;
++  }
++
+ }
+ 
+ // stop playing and empty buffers (for seeking/pause)
+ static void reset(void) {
+ 
+-  mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_Reset);
++  mp_msg(MSGT_AO, MSGL_V, MSGTR_AO_SGI_Reset);
+ 
+   alDiscardFrames(ao_port, queue_size);
+ }
+@@ -249,14 +275,14 @@
+ // stop playing, keep buffers (for pause)
+ static void audio_pause(void) {
+ 
+-  mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_PauseInfo);
++  mp_msg(MSGT_AO, MSGL_V, MSGTR_AO_SGI_PauseInfo);
+ 
+ }
+ 
+ // resume playing, after audio_pause()
+ static void audio_resume(void) {
+ 
+-  mp_msg(MSGT_AO, MSGL_INFO, MSGTR_AO_SGI_ResumeInfo);
++  mp_msg(MSGT_AO, MSGL_V, MSGTR_AO_SGI_ResumeInfo);
+ 
+ }
+ 
+diff -ruN a/libvo/vo_x11.c b/libvo/vo_x11.c
+--- a/libvo/vo_x11.c	2014-01-18 21:39:07.000000000 +0000
++++ b/libvo/vo_x11.c	2026-12-23 01:10:44.029784394 +0000
+@@ -39,6 +39,10 @@
+ #include <sys/ipc.h>
+ #include <sys/shm.h>
+ #include <X11/extensions/XShm.h>
++#ifdef __sgi
++/* brimbelle: in the libXext of IRIX, but not in its XShm.h */
++extern int XShmGetEventBase(Display *);
++#endif
+ 
+ static int Shmem_Flag;
+ 
+diff -ruN a/mplayer.c b/mplayer.c
+--- a/mplayer.c	2021-01-25 19:10:32.000000000 +0000
++++ b/mplayer.c	2026-12-23 05:32:56.604483624 +0000
+@@ -108,6 +108,7 @@
+ #include "mp_core.h"
+ #include "mp_fifo.h"
+ #include "mp_msg.h"
++#include "mpbswap.h"
+ #include "mp_strings.h"
+ #include "mpcommon.h"
+ #include "mplayer.h"
+@@ -452,8 +453,12 @@
+             return strdup("mpeg4");
+         else if (sh_video->format == 0x10000005)
+             return strdup("h264");
+-        else if (sh_video->format >= 0x20202020)
+-            return mp_asprintf("%.4s", (char *)&sh_video->format);
++        else if (sh_video->format >= 0x20202020) {
++            /* brimbelle: the FourCC in the order of its bytes in the file
++             * (le2me_32), on big-endian machines too */
++            uint32_t f = le2me_32(sh_video->format);
++            return mp_asprintf("%.4s", (char *)&f);
++        }
+         return mp_asprintf("0x%08X", sh_video->format);
+ 
+     case META_VIDEO_BITRATE:
+@@ -510,9 +515,10 @@
+     mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_DEMUXER=%s\n", mpctx->demuxer ? mpctx->demuxer->desc->name : "none");
+     if (mpctx->sh_video) {
+         /* Assume FOURCC if all bytes >= 0x20 (' ') */
+-        if (mpctx->sh_video->format >= 0x20202020)
+-            mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_VIDEO_FORMAT=%.4s\n", (char *)&mpctx->sh_video->format);
+-        else
++        if (mpctx->sh_video->format >= 0x20202020) {
++            uint32_t f = le2me_32(mpctx->sh_video->format);
++            mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_VIDEO_FORMAT=%.4s\n", (char *)&f);
++        } else
+             mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_VIDEO_FORMAT=0x%08X\n", mpctx->sh_video->format);
+         mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_VIDEO_BITRATE=%d\n",   mpctx->sh_video->i_bps * 8);
+         mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_VIDEO_WIDTH=%d\n",     mpctx->sh_video->disp_w);
+@@ -523,9 +529,10 @@
+     }
+     if (mpctx->sh_audio) {
+         /* Assume FOURCC if all bytes >= 0x20 (' ') */
+-        if (mpctx->sh_audio->format >= 0x20202020)
+-            mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_AUDIO_FORMAT=%.4s\n", (char *)&mpctx->sh_audio->format);
+-        else
++        if (mpctx->sh_audio->format >= 0x20202020) {
++            uint32_t f = le2me_32(mpctx->sh_audio->format);
++            mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_AUDIO_FORMAT=%.4s\n", (char *)&f);
++        } else
+             mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_AUDIO_FORMAT=%d\n", mpctx->sh_audio->format);
+         mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_AUDIO_BITRATE=%d\n", mpctx->sh_audio->i_bps * 8);
+         mp_msg(MSGT_IDENTIFY, MSGL_INFO, "ID_AUDIO_RATE=%d\n",    mpctx->sh_audio->samplerate);
+diff -ruN a/osdep/irix_gcc.h b/osdep/irix_gcc.h
+--- a/osdep/irix_gcc.h	1970-01-01 00:00:00.000000000 +0000
++++ b/osdep/irix_gcc.h	2026-12-23 00:26:16.322064850 +0000
+@@ -0,0 +1,63 @@
++/*
++ * brimbelle: IRIX 6.5 with gcc, included at the end of config.h
++ *
++ * This file is part of MPlayer.
++ *
++ * MPlayer is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * MPlayer is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with MPlayer; if not, write to the Free Software Foundation, Inc.,
++ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
++ */
++
++#ifndef MPLAYER_IRIX_GCC_H
++#define MPLAYER_IRIX_GCC_H
++
++#if defined(__sgi) && defined(__GNUC__)
++
++/* The programs of the build (codec-cfg) do not link osdep/irix_printf.c. */
++#if !defined(CODECS2HTML) && !defined(TESTING)
++/*
++ * Without _XOPEN_SOURCE 500, the snprintf() and vsnprintf() of IRIX are
++ * not those of C99: they return what they wrote, and -1 for a NULL buffer
++ * (av_bprintf() and av_strlcatf() size their buffers with them); and the
++ * printf() family of IRIX crashes on the size modifiers z, t and j of C99
++ * (av_log() and mp_msg() format with vsnprintf()). osdep/irix_printf.c
++ * defines both, with C99 results, and with those modifiers rewritten.
++ * Macros with arguments: the attributes format(printf, ...) keep their
++ * meaning. stdio.h first, for its own declarations.
++ */
++#include <stdarg.h>
++#include <stddef.h>
++#include <stdio.h>
++int mp_irix_snprintf(char *str, size_t size, const char *fmt, ...);
++int mp_irix_vsnprintf(char *str, size_t size, const char *fmt, va_list ap);
++#undef snprintf
++#undef vsnprintf
++#define snprintf(...) mp_irix_snprintf(__VA_ARGS__)
++#define vsnprintf(...) mp_irix_vsnprintf(__VA_ARGS__)
++#endif
++
++/*
++ * The math.h of IRIX defines INFINITY and NAN only for the c99 mode of
++ * MIPSpro (__c99), and as variables: a constant expression (a static
++ * initializer) cannot use them.
++ */
++#ifndef INFINITY
++#define INFINITY __builtin_inff()
++#endif
++#ifndef NAN
++#define NAN __builtin_nanf("")
++#endif
++
++#endif /* __sgi && __GNUC__ */
++
++#endif /* MPLAYER_IRIX_GCC_H */
+diff -ruN a/osdep/irix_printf.c b/osdep/irix_printf.c
+--- a/osdep/irix_printf.c	1970-01-01 00:00:00.000000000 +0000
++++ b/osdep/irix_printf.c	2026-12-23 04:35:44.128419520 +0000
+@@ -0,0 +1,121 @@
++/*
++ * brimbelle: snprintf() and vsnprintf() of C99 for IRIX 6.5 (see
++ * osdep/irix_gcc.h)
++ *
++ * This file is part of MPlayer.
++ *
++ * MPlayer is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * MPlayer is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License along
++ * with MPlayer; if not, write to the Free Software Foundation, Inc.,
++ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
++ */
++
++#include "config.h"
++
++#if defined(__sgi) && defined(__GNUC__)
++
++#include <stdarg.h>
++#include <stdlib.h>
++#include <string.h>
++
++/* the vsnprintf() of C99 in the libc of IRIX, but for size 0 */
++extern int _xpg5_vsnprintf(char *, size_t, const char *, va_list);
++
++/*
++ * Write fmt into out (NULL: only measure) with the size modifiers z and t
++ * rewritten into l (size_t and ptrdiff_t have the size of long, in n32 as
++ * in n64) and j into ll (intmax_t is long long); return the size of the
++ * result with its NUL; *found = 1 if there was a modifier to rewrite.
++ */
++static size_t irix_rewrite(const char *fmt, char *out, int *found)
++{
++    const char *p = fmt;
++    size_t n = 0;
++
++#define PUT(c) do { if (out) out[n] = (c); n++; } while (0)
++    while (*p) {
++        if (*p != '%') {
++            PUT(*p);
++            p++;
++            continue;
++        }
++        PUT(*p);
++        p++;
++        if (*p == '%') {
++            PUT(*p);
++            p++;
++            continue;
++        }
++        /* flags, argument number, width, precision */
++        while (*p && strchr("-+ #0'$.*0123456789", *p)) {
++            PUT(*p);
++            p++;
++        }
++        if (*p == 'z' || *p == 't') {
++            PUT('l');
++            p++;
++            *found = 1;
++        } else if (*p == 'j') {
++            PUT('l');
++            PUT('l');
++            p++;
++            *found = 1;
++        }
++        /* the conversion, or another modifier, is copied as text */
++    }
++    PUT('\0');
++#undef PUT
++    return n;
++}
++
++int mp_irix_vsnprintf(char *str, size_t size, const char *fmt, va_list ap)
++{
++    char stack[256], *heap = NULL;
++    const char *f = fmt;
++    int found = 0;
++    size_t n = irix_rewrite(fmt, NULL, &found);
++    int r;
++
++    if (found) {
++        char *out = stack;
++        if (n > sizeof(stack))
++            out = heap = malloc(n);
++        if (out) {
++            irix_rewrite(fmt, out, &found);
++            f = out;
++        }
++    }
++    /* _xpg5_vsnprintf returns -1 for a size of 0 (av_asprintf measures
++     * with vsnprintf(NULL, 0, ...)): give it one byte */
++    if (size == 0) {
++        char one[1];
++        r = _xpg5_vsnprintf(one, 1, f, ap);
++    } else
++        r = _xpg5_vsnprintf(str, size, f, ap);
++    free(heap);
++    return r;
++}
++
++int mp_irix_snprintf(char *str, size_t size, const char *fmt, ...)
++{
++    va_list ap;
++    int r;
++
++    va_start(ap, fmt);
++    r = mp_irix_vsnprintf(str, size, fmt, ap);
++    va_end(ap);
++    return r;
++}
++
++#else
++typedef int mp_irix_printf_unused;
++#endif /* __sgi && __GNUC__ */

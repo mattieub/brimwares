@@ -1,0 +1,20 @@
+# MPlayer: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/mplayer.fti
+# (brim_mplayer). Drop movies or sounds on the icon, or select them with
+# it and open it, to play them.
+
+TYPE MPlayerExecutable
+    MATCH       glob("mplayer") || glob("MPlayer");
+    LEGEND      MPlayer movie player
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/mplayer.fti");
+    }

@@ -1,0 +1,17 @@
+f 0755 root sys usr/brimbelle/bin/mencoder usr/brimbelle/bin/mencoder brim_mplayer.sw.eoe
+f 0755 root sys usr/brimbelle/bin/mplayer usr/brimbelle/bin/mplayer brim_mplayer.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_mplayer.build.sh usr/brimbelle/dist/brim_mplayer.build.sh brim_mplayer.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mplayer.idb usr/brimbelle/dist/brim_mplayer.idb brim_mplayer.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mplayer.map usr/brimbelle/dist/brim_mplayer.map brim_mplayer.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mplayer.spec usr/brimbelle/dist/brim_mplayer.spec brim_mplayer.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_mplayer.txt usr/brimbelle/relnotes/brim_mplayer.txt brim_mplayer.opt.relnotes norqs
+l 0755 root sys usr/brimbelle/share/man/man1/mencoder.1 usr/brimbelle/share/man/man1/mencoder.1 brim_mplayer.man.manpages norqs symval(mplayer.1)
+f 0644 root sys usr/brimbelle/share/man/man1/mplayer.1 usr/brimbelle/share/man/man1/mplayer.1 brim_mplayer.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_mplayer/MPlayer-1.5-irix.patch usr/brimbelle/src/brim_mplayer/MPlayer-1.5-irix.patch brim_mplayer.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_mplayer/MPlayer-1.5.tar.xz usr/brimbelle/src/brim_mplayer/MPlayer-1.5.tar.xz brim_mplayer.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_mplayer/fatecheck.pl usr/brimbelle/src/brim_mplayer/fatecheck.pl brim_mplayer.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_mplayer/mkfti.pl usr/brimbelle/src/brim_mplayer/mkfti.pl brim_mplayer.opt.src norqs
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/Applications/MPlayer usr/lib/desktop/iconcatalog/pages/C/Applications/MPlayer brim_mplayer.sw.desktop symval(../../../../../../brimbelle/bin/mplayer)
+l 0755 root sys usr/lib/desktop/iconcatalog/pages/C/MediaTools/MPlayer usr/lib/desktop/iconcatalog/pages/C/MediaTools/MPlayer brim_mplayer.sw.desktop symval(../../../../../../brimbelle/bin/mplayer)
+f 0644 root sys usr/lib/filetype/install/iconlib/mplayer.fti usr/lib/filetype/install/iconlib/mplayer.fti brim_mplayer.sw.desktop norqs
+f 0644 root sys usr/lib/filetype/install/mplayer.ftr usr/lib/filetype/install/mplayer.ftr brim_mplayer.sw.desktop norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")

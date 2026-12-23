@@ -1,0 +1,249 @@
+PACKAGE NAME:
+-------------
+
+brim_mplayer
+
+
+SOURCE/VERSION:
+---------------
+
+MPlayer 1.5 / 1
+https://mplayerhq.hu/MPlayer/releases/MPlayer-1.5.tar.xz
+SHA-256 650cd55bb3cb44c9b39ce36dac488428559799c5f18d16d98edb2b7256cbbf85
+
+With the FFmpeg of its source archive (a snapshot of FFmpeg 4.4, in
+ffmpeg/), linked into mplayer and mencoder: no shared libraries of
+FFmpeg are installed.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), scheduled for the R12000
+(-mtune=r12000). Not MIPSpro: MIPSpro 7.4 compiles wrong the C99
+designated initializers of arrays of structures with holes, which
+FFmpeg has everywhere (see tools/mipspro/README of brimbelle).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/mplayer, mencoder     (brim_mplayer.sw.eoe)
+  /usr/lib/filetype/install/mplayer.ftr    (brim_mplayer.sw.desktop)
+  /usr/lib/filetype/install/iconlib/mplayer.fti
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/MPlayer
+  /usr/lib/desktop/iconcatalog/pages/C/MediaTools/MPlayer
+  /usr/brimbelle/share/man/man1/mplayer.1, mencoder.1
+                                           (brim_mplayer.man.manpages)
+
+MPlayer plays the audio and video of most formats (AVI, MPEG-PS and TS,
+MP4 and QuickTime, Matroska and WebM, FLV, Ogg, ...) with the decoders
+of FFmpeg: H.264, MPEG-1, MPEG-2, MPEG-4 part 2 (DivX, Xvid), VP3 to
+VP9, Theora, Sorenson, Cinepak, Indeo, MJPEG; MP3, AAC, AC-3, Vorbis,
+Opus, FLAC, PCM and others. MEncoder converts them, with the encoders
+of FFmpeg (MPEG-4, MPEG-1/2, MJPEG, FFV1; MP2, AC-3, PCM): no x264, no
+LAME.
+
+On IRIX it writes the sound to the Audio Library (-ao sgi), and the
+picture to X11 with shared memory (-vo x11) or to OpenGL (-vo gl,
+-vo gl_tiled). Subtitles (SRT, SSA/ASS, embedded in Matroska) and the
+on-screen display are drawn with libass, FreeType and fontconfig: the
+font is "sans" of fontconfig (DejaVu Sans with brim_dejavu).
+
+With no -vo, mplayer takes OpenGL (-vo gl) on the VPro: the graphics
+board scales the picture (a window of any size, -fs for the full
+screen); the processor converts YUV to RGB. The VPro gives 512 for
+GL_MAX_TEXTURE_SIZE, but takes the textures of 1024x512 and 1024x1024
+of movies of 640x272 and 720x576 (seen on an Octane VPro V6: the same
+picture as -vo x11). -vo x11 (with shared memory, XShm) takes a little
+less of the processor at the size of the movie, but does not scale it
+(-zoom: by the processor). -vo gl_tiled cuts the picture into textures
+of 512. No configuration file is installed: mplayer reads
+/usr/brimbelle/etc/mplayer/mplayer.conf and ~/.mplayer/config if they
+are there.
+
+On the Octane (R12000 400 MHz, VPro V6), 12 s of a 320x240 movie with
+sound take 3.2 s of the processor with -vo gl, 3.0 s with -vo x11. An
+MPEG-4 file of MEncoder (3 Mbit/s) decodes at 27 frames/s in 720x576
+and at 16 frames/s in 1280x720: PAL plays in real time, HD does not.
+
+
+The desktop: the MPlayer icon is in the Applications and MediaTools
+pages of the Icon Catalog. Movies dropped on it, or selected with it
+and opened, are played; the keys of mplayer work in its window. Opened
+with the Alt key, launch asks for the arguments.
+
+The sound: mplayer sets the sample rate of the audio device to that of
+the movie, and the patch puts back the rate the device had when it
+stops (apanel shows it). The decoders give two channels (-channels 2,
+the default of mplayer); with -channels 6, the Audio Library of the
+Octane taking 1, 2 or 4, the front two are played.
+
+Not included: the GUI (GTK), DVD and Blu-ray (no libdvdread), audio
+CD, the binary codecs of Windows, Real and QuickTime (x86 only), https
+(no TLS library), SDL, LIRC, Samba.
+
+The speed, on an Octane R12000 400 MHz (VPro V6), decoding only
+(mplayer -benchmark -nosound -vo null):
+
+  sample (FATE)                   size     frames   time   frames/s
+  H.264 BA1_Sony_D (CAVLC)        176x144      17   0.10 s     172
+  H.264 CABA1_SVA_B (CABAC)       176x144      17   0.10 s     170
+  H.264 FRExt1_Panasonic (high)   352x288       8   0.12 s      68
+  VP8 comprehensive-001           176x144      29   0.14 s     204
+  MPEG-2 t.mpg                    352x288     351   1.86 s     189
+  MS MPEG-4 v1 mpg4.avi           352x240      50   0.46 s     110
+  VP3 vp31.avi                    640x272     114   2.33 s      49
+  Sorenson 3 Vertical400kbit      320x240   ~1307   4.26 s    ~307
+
+(the time of the decoder, VC of -benchmark; short samples, read from
+the disk cache). MEncoder encodes the 114 frames of vp31.avi to MPEG-4
+(-ovc lavc -lavcopts vcodec=mpeg4) in 10.7 s, decoding included.
+
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_mplayer.build.sh (brim_mplayer.opt.dist).
+Patch in /usr/brimbelle/src/brim_mplayer (brim_mplayer.opt.patches):
+MPlayer-1.5-irix.patch.
+
+Built with brim_gcc, brim_bash and brim_gmake, against brim_freetype,
+brim_fontconfig, brim_libpng, brim_libjpeg, brim_zlib, brim_bzip2 and
+brim_libiconv, and the X11, OpenGL and Audio libraries of IRIX: nothing
+of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:
+      /sbin:/usr/bin:/etc:/usr/etc
+  PKG_CONFIG_PATH=/usr/brimbelle/lib32/pkgconfig
+  bash ./configure --prefix=/usr/brimbelle
+      --mandir=/usr/brimbelle/share/man --confdir=/usr/brimbelle/etc/mplayer
+      --datadir=/usr/brimbelle/share/mplayer --cc=gcc --host-cc=gcc --ar=ar
+      --with-install=install-sh (of automake: the install of IRIX has
+      not the syntax of GNU install)
+      --extra-cflags="-mabi=n32 -D_SGI_MP_SOURCE -I/usr/brimbelle/include"
+      --extra-ldflags="-mabi=n32 -L/usr/brimbelle/lib32
+          -Wl,-rpath,/usr/brimbelle/lib32"
+      --language=en --enable-big-endian --enable-png --disable-sdl
+      --disable-gui --disable-gnutls --disable-smb --disable-lirc
+      --disable-lircc --enable-ass-internal
+  gmake
+  gmake install DESTDIR=... INSTALLSTRIP=
+
+configure chooses the optimization: -O4 (-O3 for gcc) -ffast-math
+-fomit-frame-pointer, and, with the patch, -mips4 -mtune=r12000 from
+the processor that hinv gives (r10000 for an R10000, r8000 for an
+R8000). FFmpeg has no code of its own for MIPS IV (its MIPS code is for
+the DSP ASE, MSA and Loongson MMI): it is C, compiled for 64-bit
+registers (HAVE_FAST_64BIT: n32 has them).
+
+The patch:
+
+- configure: "grep -q" (the grep of IRIX has no -q) is "grep >
+  /dev/null"; "rev" (not in IRIX) is a sed; no thin archives (ar T:
+  ld32 cannot read them); the -mtune of hinv; HAVE_FAST_64BIT for n32
+  and n64; no fast clz (MIPS IV has no clz instruction); no checks of
+  the Windows linker options --nxcompat, --no-seh, --dynamicbase and
+  --large-address-aware (ld32 ignores options it does not know, so the
+  checks passed); no -rdynamic (gcc of IRIX does not know it; ld32 puts
+  all the global symbols of a program in its dynamic symbol table);
+  MSA in the list of the processor extensions (FFmpeg
+  4.4 tests HAVE_MSA in libavcodec/mips, which configure did not
+  define). help/help_create.sh: "grep -q" too.
+- ffmpeg/libavformat/img2dec.c: gcc defines sgi (to 1) on IRIX, and the
+  demuxer of SGI images would be named "1_pipe": #undef sgi there (not
+  -Usgi: the X headers of IRIX test it).
+- osdep/irix_gcc.h, included by config.h, and osdep/irix_printf.c: the
+  snprintf and vsnprintf of IRIX do not know the C99 sizes z, t and j
+  (%zu makes them crash): mplayer and FFmpeg call
+  mp_irix_snprintf and mp_irix_vsnprintf, which change them to l and ll
+  (n32: size_t is 32 bits, as long) and call _xpg5_vsnprintf (the C99
+  return value), with a buffer of one byte when the size is 0: for a
+  size of 0, as in vsnprintf(NULL, 0, ...) with which av_asprintf
+  measures a string, the snprintf and _xpg5_vsnprintf of IRIX return
+  -1 (the suboptions of mplayer, -lavdopts bitexact for example, were
+  not found). INFINITY and NAN, which math.h of IRIX gives to c99
+  only, are those of gcc.
+- libao2/ao_sgi.c: the rate of the audio device is put back when mplayer
+  ends; channels other than 1, 2 and 4 are played as 2 (the Audio
+  Library of the Octane takes 1, 2 or 4); the messages of each pause and
+  seek are for -v only.
+- libvo/vo_x11.c: XShmGetEventBase is in the libXext of IRIX, not in
+  its XShm.h: declared.
+- mplayer.c, command.c: the FourCC of -identify (ID_VIDEO_FORMAT,
+  ID_AUDIO_FORMAT) and of the metadata, in the order of its bytes in the
+  file (le2me_32): it was printed backwards on big-endian machines
+  (4PMF for FMP4).
+
+The build exports _XPG=1: the sh of IRIX (a Korn shell) does $( ),
+$(( )) and ~ only with it when it runs as sh (sh(1), COMPATIBILITY
+ISSUES), and the version scripts of MPlayer and FFmpeg use $( ).
+GIT_CEILING_DIRECTORIES keeps the version script of FFmpeg from taking
+the last commit of a git repository above the build directory for its
+version: it is 4.4.git, of ffmpeg/RELEASE.
+
+The build gives about 1900 warnings of gcc: 1471 -Wundef in FFmpeg (the
+macros of the configure of FFmpeg that the configure of MPlayer does not
+write: HAVE_LOONGSON3, CONFIG_LIBSOXR, _ABIO32 and others, 0 in #if as
+they should be), then const qualifiers and pointer types between
+MPlayer and the newer API of FFmpeg (74), char subscripts (36),
+deprecated functions of FFmpeg used by MPlayer (35), mixed declarations
+(31).
+
+
+-D_SGI_MP_SOURCE: errno is (*__oserror()), for the threads of mplayer
+(tools/errnocheck.sh checks the binaries).
+
+MPlayer and the FFmpeg in it are under the GNU GPL, version 2 or later:
+see LICENSE and Copyright in the sources, in brim_mplayer.opt.src.
+
+
+TESTS:
+------
+
+MPlayer has no tests of its own. The build script decodes samples of
+the FFmpeg test suite (FATE, https://fate-suite.ffmpeg.org/) with
+mplayer and compares each frame with the checksums of
+ffmpeg/tests/ref/fate (framecrc: Adler-32; framemd5: MD5), with
+fatecheck.pl (in brim_mplayer.opt.src):
+
+  h264-conformance/BA1_Sony_D.jsv             H.264 CAVLC
+  h264-conformance/CABA1_SVA_B.264            H.264 CABAC
+  h264-conformance/FRext/FRExt1_Panasonic.avc H.264 high profile
+  vp8-test-vectors-r1/vp80-00-comprehensive-001.ivf  VP8
+  mpeg2/t.mpg                                 MPEG-2
+  msmpeg4v1/mpg4.avi                          MS MPEG-4 v1
+  vp3/vp31.avi                                VP3
+  svq3/Vertical400kbit.sorenson3.mov          Sorenson 3
+
+All the frames are those of FFmpeg (2026-12-23):
+
+  h264-conformance-ba1_sony_d                  17/17
+  h264-conformance-caba1_sva_b                 17/17
+  h264-conformance-frext-frext1_panasonic_c     8/8
+  vp8-test-vector-001 (MD5)                    29/29
+  mpeg2-ticket186                             349/349
+  msmpeg4v1                                    50/50
+  vp31                                        114/114
+  svq3-1                                      180/180
+
+mpeg2/t.mpg: mplayer shows first a frame that FFmpeg drops, and at the
+end of this cut file one frame of its own in place of the last two of
+FFmpeg: the 349 frames between are compared (fatecheck.pl -skip 1
+-count 349). vp31 with -noslices: with slices (the default), the frames
+of mplayer are not those of FFmpeg, for VP3 only of these decoders.
+
+An MPEG-4 file of MEncoder (above) plays again in mplayer, and its AVI
+header has the FourCC FMP4. mplayer -identify gives the FourCC of the
+files (VP31, SVQ3): the patch fixes its order on big-endian machines.
+
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.5 / 1      Mattieu (brimbelle)
