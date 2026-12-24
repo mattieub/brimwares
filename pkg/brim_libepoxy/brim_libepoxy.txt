@@ -1,0 +1,140 @@
+PACKAGE NAME:
+-------------
+
+brim_libepoxy
+
+
+SOURCE/VERSION:
+---------------
+
+libepoxy-1.5.10 / 1
+https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz
+SHA-256 072cda4b59dd098bba8c2363a6247299db1fa89411dc221c8b81b8ee8192e623
+(that of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libepoxy.so.0.0.0, libepoxy.so.0
+                                         (brim_libepoxy.sw.lib)
+  /usr/brimbelle/include/epoxy/*.h, lib32/libepoxy.so,
+  lib32/pkgconfig/epoxy.pc               (brim_libepoxy.sw.hdr)
+
+libepoxy finds the OpenGL functions for a program: it includes
+epoxy/gl.h and epoxy/glx.h instead of GL/gl.h, GL/glext.h and
+GL/glx.h, calls glFoo() as usual, and epoxy resolves each function at
+its first call, by the version of the GL of the current context and
+its extensions. GTK uses it for GtkGLArea.
+
+On IRIX it opens the libGL of IRIX (libGL.so) and uses GLX; IRIX has
+no EGL and no OpenGL ES (epoxy_has_egl=0 in epoxy.pc), and the GL is
+1.2 on the VPro of an Octane: the functions of GL 1.3 and later are
+there only through the extensions that the GL names.
+
+Programs linked with the shared library need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; epoxy.pc does not add it. epoxy.pc
+requires x11.pc (brim_x11pc).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libepoxy.build.sh (brim_libepoxy.opt.dist).
+Patch in /usr/brimbelle/src/brim_libepoxy (brim_libepoxy.opt.patches):
+
+  libepoxy-1.5.10-irix.patch
+      meson.build: takes the libGL of IRIX, which has no gl.pc, for the
+      test that links with it; leaves out -Wl,-z,now, which the ld32
+      of IRIX has not.
+      src/dispatch_common.c: opens the libGL of IRIX by its name,
+      libGL.so (libGL.so.1 elsewhere); the dlopen() of IRIX has no
+      RTLD_NOLOAD (0: epoxy then loads the library, as it would
+      anyway); IRIX has no err.h, of which it uses nothing.
+      src/dispatch_glx.c: the libGL of IRIX has glXGetProcAddressARB
+      but does not name GLX_ARB_get_proc_address in its GLX extensions
+      (GLX 1.3), and epoxy calls the function only when the extension
+      is there: the extension is taken as there when the function is.
+      Without it, no function of an extension nor of GL 1.3 and later
+      could be found.
+      test/err.h: the errx() of BSD, for the tests.
+      test/glx_beginend.c calls glMultiTexCoord*, of GL 1.3 or
+      GL_ARB_multitexture, inside glBegin/glEnd, where epoxy cannot
+      ask for the version of the GL and takes the function as there;
+      the GL of the VPro (1.2) has neither: the test calls it only if
+      the GL has it.
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson), samu
+(brim_samurai) and python3 (brim_python3, for the dispatch tables,
+generated from the Khronos registry of the archive): Meson does not
+know MIPSpro. Nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Ddefault_library=shared -Dglx=yes -Degl=no -Dx11=true \
+      -Ddocs=false -Dtests=true _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Ddefault_library=shared: EPOXY_PUBLIC is made for a shared library
+only (as the distributions build it): there is no libepoxy.a.
+
+
+TESTS:
+------
+
+meson test on the X server of an Octane (TrueColor 24 bits, VPro
+V6, GL 1.2, GLX 1.3): 6 passed, 3 skipped. The tests of GLX create a
+GLX context in a window that is never mapped and call GL and GLX
+through epoxy: glx_beginend (glBegin/glEnd, in which epoxy cannot ask
+the version of the GL; it says "GL 12 without GL_ARB_multitexture: no
+glMultiTexCoord", see the patch), glx_public_api and
+glx_has_extension_nocontext passed, as did the tests of the headers
+and of gl_version. Skipped: khronos_typedefs (KHR/khrplatform.h,
+which IRIX has not), glx_public_api_core (GLX_ARB_create_context_profile,
+for the core contexts of GL 3.2) and glx_glxgetprocaddress_nocontext
+(GLX 1.4).
+The build script also links a program built by MIPSpro with the staged
+library built by gcc, which calls in a GLX context glClearColor (a
+core function with float arguments) and glBlendColorEXT (an extension
+function, found by glXGetProcAddressARB) through epoxy and reads the
+values back with glGetFloatv: right.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+The libGL, libX11 and libdl of IRIX. No Nekoware nor freeware package
+is needed to install or run it; brim_x11pc for epoxy.pc.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libepoxy is (C) Intel Corporation and others, MIT license; the Khronos
+registry from which its dispatch code is generated is (C) The Khronos
+Group, under the MIT-style license in COPYING.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.5.10 / 1   Mattieu (brimbelle)

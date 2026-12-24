@@ -1,0 +1,157 @@
+--- a/meson.build
++++ b/meson.build
+@@ -66,7 +66,8 @@
+   has_znow = false
+ else
+   build_wgl = false
+-  has_znow = true
++  # brimbelle: the ld32 of IRIX has no -z now (it takes "now" for a file)
++  has_znow = not host_system.startswith('irix')
+ endif
+ 
+ conf.set10('ENABLE_GLX', build_glx)
+@@ -165,6 +166,11 @@
+ # Dependencies
+ dl_dep = cc.find_library('dl', required: false)
+ gl_dep = dependency('gl', required: false)
++# brimbelle: IRIX has no gl.pc; its libGL for the tests that link with it
++# (the library opens it with dlopen)
++if not gl_dep.found()
++  gl_dep = cc.find_library('GL', required: false)
++endif
+ egl_dep = dependency('egl', required: false)
+ elg_headers_dep = egl_dep.partial_dependency(compile_args: true, includes: true)
+ 
+--- a/src/dispatch_common.c
++++ b/src/dispatch_common.c
+@@ -164,7 +164,10 @@
+ #include <windows.h>
+ #else
+ #include <dlfcn.h>
++#ifndef __sgi
++/* brimbelle: IRIX has no err.h, and nothing of it is used here */
+ #include <err.h>
++#endif
+ #include <pthread.h>
+ #endif
+ #include <string.h>
+@@ -173,6 +176,12 @@
+ 
+ #include "dispatch_common.h"
+ 
++#if defined(__sgi) && !defined(RTLD_NOLOAD)
++/* brimbelle: the dlopen() of IRIX has no RTLD_NOLOAD; when epoxy only
++ * asks whether a library is loaded already, it is loaded */
++#define RTLD_NOLOAD 0
++#endif
++
+ #if defined(__APPLE__)
+ #define GLX_LIB "/opt/X11/lib/libGL.1.dylib"
+ #define OPENGL_LIB "/System/Library/Frameworks/OpenGL.framework/Versions/Current/OpenGL"
+@@ -183,6 +192,15 @@
+ #define EGL_LIB "libEGL.so"
+ #define GLES1_LIB "libGLESv1_CM.so"
+ #define GLES2_LIB "libGLESv2.so"
++#elif defined(__sgi)
++/* brimbelle: the libGL of IRIX (OpenGL 1.2, GLX 1.3) is libGL.so; IRIX
++ * has no EGL, GLES nor glvnd (their names are left, nothing loads) */
++#define GLVND_GLX_LIB "libGLX.so.1"
++#define GLX_LIB "libGL.so"
++#define EGL_LIB "libEGL.so.1"
++#define GLES1_LIB "libGLESv1_CM.so.1"
++#define GLES2_LIB "libGLESv2.so.2"
++#define OPENGL_LIB "libOpenGL.so.0"
+ #elif defined(_WIN32)
+ #define EGL_LIB "libEGL.dll"
+ #define GLES1_LIB "libGLES_CM.dll"
+--- a/src/dispatch_glx.c
++++ b/src/dispatch_glx.c
+@@ -140,6 +140,13 @@
+      * glXQueryExtensionsString() is what gives you the intersection
+      * of the two.
+      */
++#ifdef __sgi
++    /* brimbelle: the libGL of IRIX (GLX 1.3) has glXGetProcAddressARB
++     * but does not name GLX_ARB_get_proc_address in its extensions,
++     * which epoxy takes for granted (as the Linux OpenGL ABI does) */
++    if (strcmp(ext, "GLX_ARB_get_proc_address") == 0)
++        return epoxy_conservative_glx_dlsym("glXGetProcAddressARB", false) != NULL;
++#endif
+     return epoxy_extension_in_string(glXQueryExtensionsString(dpy, screen), ext);
+ }
+ 
+--- a/test/glx_beginend.c
++++ b/test/glx_beginend.c
+@@ -31,6 +31,10 @@
+ 
+ static Display *dpy;
+ static bool has_argb2101010;
++/* brimbelle: glMultiTexCoord* is GL 1.3 or GL_ARB_multitexture; the GL of
++ * IRIX (1.2 on VPro) may have neither, and inside glBegin/glEnd epoxy
++ * cannot ask for the version, so it takes the function as present */
++static bool has_multitexture;
+ 
+ static bool
+ test_with_epoxy(void)
+@@ -41,7 +45,8 @@
+         glVertex2f(0, 0);
+ 
+         /* Hit an entrypoint that will call probably call gl_version() */
+-        glMultiTexCoord4f(GL_TEXTURE0, 0.0, 0.0, 0.0, 0.0);
++        if (has_multitexture)
++            glMultiTexCoord4f(GL_TEXTURE0, 0.0, 0.0, 0.0, 0.0);
+ 
+         /* Hit an entrypoint that will probably call
+          * epoxy_conservative_has_extension();
+@@ -72,7 +77,8 @@
+         glVertex4f(0, 0, 0, 0);
+ 
+         /* Hit an entrypoint that will call probably call gl_version() */
+-        glMultiTexCoord3f(GL_TEXTURE0, 0.0, 0.0, 0.0);
++        if (has_multitexture)
++            glMultiTexCoord3f(GL_TEXTURE0, 0.0, 0.0, 0.0);
+ 
+         /* Hit an entrypoint that will probably call
+          * epoxy_conservative_has_extension();
+@@ -99,6 +105,11 @@
+ 
+     has_argb2101010 =
+         epoxy_has_gl_extension("GL_ARB_vertex_type_2_10_10_10_rev");
++    has_multitexture = epoxy_gl_version() >= 13 ||
++        epoxy_has_gl_extension("GL_ARB_multitexture");
++    if (!has_multitexture)
++        printf("GL %d without GL_ARB_multitexture: no glMultiTexCoord\n",
++               epoxy_gl_version());
+ 
+     pass = pass && test_with_epoxy();
+     pass = pass && test_without_epoxy();
+--- a/test/err.h
++++ b/test/err.h
+@@ -0,0 +1,27 @@
++/* brimbelle: IRIX has no <err.h>; the errx() of BSD, the only function
++ * of it that the tests call (test/ is before the system directories in
++ * their include path) */
++#ifndef BRIMBELLE_ERR_H
++#define BRIMBELLE_ERR_H
++
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++
++static void errx(int status, const char *fmt, ...)
++	__attribute__((noreturn, format(printf, 2, 3), unused));
++
++static void
++errx(int status, const char *fmt, ...)
++{
++	va_list ap;
++
++	va_start(ap, fmt);
++	if (fmt != NULL)
++		vfprintf(stderr, fmt, ap);
++	va_end(ap);
++	fputc('\n', stderr);
++	exit(status);
++}
++
++#endif

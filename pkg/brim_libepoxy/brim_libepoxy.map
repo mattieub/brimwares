@@ -1,0 +1,11 @@
+# brim_libepoxy: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libepoxy\.so\.[0-9.]+$	brim_libepoxy.sw.lib	stripdso
+# development: headers, link-time name, pkg-config
+^usr/brimbelle/lib32/libepoxy\.so$	brim_libepoxy.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_libepoxy.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libepoxy.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libepoxy.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libepoxy/.*\.patch$	brim_libepoxy.opt.patches	norqs
+^usr/brimbelle/src/	brim_libepoxy.opt.src	norqs
+^usr/brimbelle/dist/	brim_libepoxy.opt.dist	norqs

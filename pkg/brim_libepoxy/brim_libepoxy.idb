@@ -1,0 +1,16 @@
+f 0644 root sys usr/brimbelle/dist/brim_libepoxy.build.sh usr/brimbelle/dist/brim_libepoxy.build.sh brim_libepoxy.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libepoxy.idb usr/brimbelle/dist/brim_libepoxy.idb brim_libepoxy.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libepoxy.map usr/brimbelle/dist/brim_libepoxy.map brim_libepoxy.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libepoxy.spec usr/brimbelle/dist/brim_libepoxy.spec brim_libepoxy.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/epoxy/common.h usr/brimbelle/include/epoxy/common.h brim_libepoxy.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/epoxy/gl.h usr/brimbelle/include/epoxy/gl.h brim_libepoxy.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/epoxy/gl_generated.h usr/brimbelle/include/epoxy/gl_generated.h brim_libepoxy.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/epoxy/glx.h usr/brimbelle/include/epoxy/glx.h brim_libepoxy.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/epoxy/glx_generated.h usr/brimbelle/include/epoxy/glx_generated.h brim_libepoxy.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libepoxy.so usr/brimbelle/lib32/libepoxy.so brim_libepoxy.sw.hdr symval(libepoxy.so.0)
+l 0755 root sys usr/brimbelle/lib32/libepoxy.so.0 usr/brimbelle/lib32/libepoxy.so.0 brim_libepoxy.sw.lib stripdso symval(libepoxy.so.0.0.0)
+f 0755 root sys usr/brimbelle/lib32/libepoxy.so.0.0.0 usr/brimbelle/lib32/libepoxy.so.0.0.0 brim_libepoxy.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/epoxy.pc usr/brimbelle/lib32/pkgconfig/epoxy.pc brim_libepoxy.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libepoxy.txt usr/brimbelle/relnotes/brim_libepoxy.txt brim_libepoxy.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_libepoxy/libepoxy-1.5.10-irix.patch usr/brimbelle/src/brim_libepoxy/libepoxy-1.5.10-irix.patch brim_libepoxy.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libepoxy/libepoxy-1.5.10.tar.xz usr/brimbelle/src/brim_libepoxy/libepoxy-1.5.10.tar.xz brim_libepoxy.opt.src norqs
