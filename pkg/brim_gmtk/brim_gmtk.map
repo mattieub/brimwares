@@ -1,0 +1,11 @@
+# brim_gmtk: file -> subsystem (first match wins)
+^usr/brimbelle/lib32/libgm(lib|tk)\.so\.[0-9.]+$	brim_gmtk.sw.lib	stripdso
+^usr/brimbelle/lib32/libgm(lib|tk)\.so$	brim_gmtk.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_gmtk.sw.hdr	norqs
+^usr/brimbelle/include/	brim_gmtk.sw.hdr	norqs
+^usr/brimbelle/share/locale/	brim_gmtk.sw.lib	norqs
+^usr/brimbelle/share/doc/	brim_gmtk.sw.lib	norqs
+^usr/brimbelle/relnotes/	brim_gmtk.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gmtk/.*\.patch$	brim_gmtk.opt.patches	norqs
+^usr/brimbelle/src/	brim_gmtk.opt.src	norqs
+^usr/brimbelle/dist/	brim_gmtk.opt.dist	norqs
