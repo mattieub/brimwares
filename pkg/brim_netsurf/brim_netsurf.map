@@ -1,13 +1,16 @@
 # brim_netsurf: file -> subsystem (first match wins)
-# the browser and its resources (/usr/brimbelle/share/netsurf: compiled in)
+# the framebuffer frontend and its resources (share/netsurf: compiled in)
 ^usr/brimbelle/bin/netsurf-fb$	brim_netsurf.sw.eoe
 ^usr/brimbelle/share/netsurf/	brim_netsurf.sw.eoe	norqs
+# the GTK 3 frontend and its resources (share/netsurf-gtk: compiled in)
+^usr/brimbelle/bin/netsurf-gtk3$	brim_netsurf.sw.gtk
+^usr/brimbelle/share/netsurf-gtk/	brim_netsurf.sw.gtk	norqs
 # the icon of the IRIX desktop: the file type rule (the desktop database
 # is compiled again after the installation), its badge, and the link in
 # the Applications page of the Icon Catalog
 ^usr/lib/filetype/install/netsurf\.ftr$	brim_netsurf.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
 ^usr/lib/filetype/install/iconlib/netsurf\.fti$	brim_netsurf.sw.desktop	norqs
-^usr/lib/desktop/iconcatalog/pages/C/(Applications|WebTools)/NetSurf$	brim_netsurf.sw.desktop
+^usr/lib/desktop/iconcatalog/pages/C/(Applications|WebTools)/NetSurf(-GTK)?$	brim_netsurf.sw.desktop
 ^usr/brimbelle/share/man/	brim_netsurf.man.manpages	norqs
 ^usr/brimbelle/relnotes/	brim_netsurf.opt.relnotes	norqs
 ^usr/brimbelle/src/brim_netsurf/.*\.patch$	brim_netsurf.opt.patches	norqs

@@ -1978,7 +1978,7 @@
 +#endif
 --- /dev/null
 +++ b/netsurf/Makefile.config
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,23 @@
 +# brimbelle: IRIX 6.5.30, gcc 4.7.4 (brim_gcc), n32
 +override NETSURF_USE_DUKTAPE := YES
 +override NETSURF_USE_NSLOG := NO
@@ -1997,6 +1997,11 @@
 +CFLAGS += -Wno-error=cpp
 +# C99 snprintf/vsnprintf: the IRIX ones return -1 for snprintf(NULL, 0, ...)
 +CFLAGS += -include $(CURDIR)/../irix/c99_snprintf.h
++# GTK 3 frontend: its resources in share/netsurf-gtk (the Messages of the
++# framebuffer frontend, in share/netsurf, are not the same)
++override NETSURF_GTK_RES_PATH := $(PREFIX)/share/netsurf-gtk/
++# SVG by libsvgtiny, as in the framebuffer frontend, not by librsvg
++override NETSURF_USE_RSVG := NO
 --- /dev/null
 +++ b/netsurf/frontends/framebuffer/download.c
 @@ -0,0 +1,829 @@
@@ -3567,3 +3572,130 @@
  
  /******************* Widget Information **********************/
  
+--- a/netsurf/frontends/gtk/Makefile
++++ b/netsurf/frontends/gtk/Makefile
+@@ -39,8 +39,6 @@
+ 		$(GTKDEPFLAGS) \
+ 		-D_BSD_SOURCE \
+ 		-D_DEFAULT_SOURCE \
+-		-D_XOPEN_SOURCE=700 \
+-		-D_POSIX_C_SOURCE=200809L \
+ 		-D_NETBSD_SOURCE \
+ 		-DGTK_RESPATH=\"$(NETSURF_GTK_RES_PATH)\"
+ 
+--- a/netsurf/frontends/gtk/gui.c
++++ b/netsurf/frontends/gtk/gui.c
+@@ -24,6 +24,7 @@
+  */
+ 
+ #include <assert.h>
++#include <limits.h>
+ #include <stdbool.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -1008,7 +1009,15 @@
+ 		struct stat fs;
+ 		if (stat(argv[1], &fs) == 0) {
+ 			size_t addrlen;
++#ifdef __sgi
++			/* IRIX 6.5: realpath(path, NULL) fails (EINVAL) */
++			char rpbuf[PATH_MAX];
++			char *rp = realpath(argv[1], rpbuf);
++			if (rp != NULL)
++				rp = strdup(rp);
++#else
+ 			char *rp = realpath(argv[1], NULL);
++#endif
+ 			assert(rp != NULL);
+ 
+ 			/* calculate file url length including terminator */
+--- a/netsurf/frontends/gtk/viewdata.c
++++ b/netsurf/frontends/gtk/viewdata.c
+@@ -50,6 +50,40 @@
+ #include "gtk/resources.h"
+ #include "gtk/viewdata.h"
+ 
++#ifdef __sgi
++/* IRIX 6.5: no getline in the libc */
++static ssize_t nsgtk_getline(char **lineptr, size_t *n, FILE *fp)
++{
++	size_t len = 0;
++	int c;
++
++	if (*lineptr == NULL || *n == 0) {
++		char *nl = realloc(*lineptr, 128);
++		if (nl == NULL)
++			return -1;
++		*lineptr = nl;
++		*n = 128;
++	}
++	while ((c = getc(fp)) != EOF) {
++		if (len + 2 > *n) {
++			char *nl = realloc(*lineptr, *n * 2);
++			if (nl == NULL)
++				return -1;
++			*lineptr = nl;
++			*n *= 2;
++		}
++		(*lineptr)[len++] = c;
++		if (c == '\n')
++			break;
++	}
++	if (len == 0)
++		return -1;
++	(*lineptr)[len] = '\0';
++	return (ssize_t)len;
++}
++#define getline(l, n, f) nsgtk_getline(l, n, f)
++#endif
++
+ struct nsgtk_viewdata_ctx {
+ 	char *data;
+ 	size_t data_len;
+@@ -585,7 +619,12 @@
+ 	if ((xdg_data_dirs == NULL) ||
+ 	    (*xdg_data_dirs == 0) ||
+ 	    (strlen(xdg_data_dirs) > 4096)) {
++#ifdef __sgi
++		/* brimbelle, as its GLib: /usr/brimbelle/share */
++		xdg_data_dirs = "/usr/brimbelle/share/:/usr/share/";
++#else
+ 		xdg_data_dirs = "/usr/local/share/:/usr/share/";
++#endif
+ 	}
+ 
+ 	xdg_data_home = getenv("XDG_DATA_HOME");
+@@ -675,9 +714,9 @@
+ 			ret = strdup(line + mimetype_len + 1);
+ 
+ 			NSLOG(netsurf, INFO,
+-			      "Found line match for %s length %zu\n",
++			      "Found line match for %s length %ld\n",
+ 			      mimetype,
+-			      rd);
++			      (long)rd);
+ 			NSLOG(netsurf, INFO, "Result %s", ret);
+ 
+ 			break;
+@@ -738,7 +777,7 @@
+ 
+ 			ret = strdup(line + SLEN("Exec="));
+ 
+-			NSLOG(netsurf, INFO, "Found Exec length %zu", rd);
++			NSLOG(netsurf, INFO, "Found Exec length %ld", (long)rd);
+ 			NSLOG(netsurf, INFO, "Result %s", ret);
+ 
+ 			break;
+--- a/netsurf/frontends/gtk/res/netsurf.gresource.xml
++++ b/netsurf/frontends/gtk/res/netsurf.gresource.xml
+@@ -2,7 +2,9 @@
+ <gresources>
+   <gresource prefix="/org/netsurf">
+     <file preprocess="to-pixdata">favicon.png</file>
+-    <file preprocess="to-pixdata">netsurf.xpm</file>
++    <!-- brimbelle: the gdk-pixbuf of IRIX (brim_gdk_pixbuf) has no XPM
++         loader; build.sh writes netsurf.xpm again as netsurf-icon.png -->
++    <file alias="netsurf.xpm" preprocess="to-pixdata">netsurf-icon.png</file>
+     <file preprocess="to-pixdata">menu_cursor.png</file>
+     <file preprocess="to-pixdata">throbber/throbber0.png</file>
+     <file preprocess="to-pixdata">throbber/throbber1.png</file>

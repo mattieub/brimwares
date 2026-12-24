@@ -1,4 +1,5 @@
-# NetSurf (framebuffer frontend, SDL surface): file type for the IRIX desktop.
+# NetSurf (framebuffer frontend on SDL, and GTK 3 frontend): file types for
+# the IRIX desktop.
 # Installed in /usr/lib/filetype/install/, with iconlib/netsurf.fti (brim_netsurf).
 
 TYPE NetSurfExecutable
@@ -7,6 +8,23 @@ TYPE NetSurfExecutable
     SUPERTYPE   Executable
     CMD OPEN    $LEADER -f sdl
     CMD ALTOPEN $LEADER -f sdl
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/netsurf.fti");
+    }
+
+# The GTK 3 frontend: the same badge; its link in the Icon Catalog is
+# NetSurf-GTK.
+TYPE NetSurfGTKExecutable
+    MATCH       glob("netsurf-gtk3") || glob("NetSurf-GTK");
+    LEGEND      NetSurf web browser (GTK)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER
+    CMD ALTOPEN $LEADER
     ICON {
         if (opened) {
             include("../iconlib/generic.exec.open.fti");
