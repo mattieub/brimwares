@@ -1,0 +1,82 @@
+PACKAGE NAME:
+-------------
+
+brim_hicolor_icon_theme
+
+
+SOURCE/VERSION:
+---------------
+
+hicolor-icon-theme-0.18 / 1
+https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz
+SHA-256 db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7
+(its SHA-512 is that of the Fedora package)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30; no program: an index file (data only).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/icons/hicolor/index.theme
+                                  (brim_hicolor_icon_theme.sw.eoe)
+  /usr/brimbelle/share/pkgconfig/default-icon-theme.pc
+                                  (brim_hicolor_icon_theme.sw.hdr)
+
+hicolor is the fallback theme of the icon theme specification of
+freedesktop.org: the theme that GTK (brim_gtk3) searches last, after
+the current theme (Adwaita: brim_adwaita_icon_theme) and the themes
+it inherits from. The programs install their own icons in it
+(share/icons/hicolor/<size>/apps/<program>.png, svg...): those of the
+GTK demos (brim_gtk3.sw.demos) are there.
+
+index.theme describes 650 directories: sizes 16 to 512 pixels, at
+scale 1 and 2, and scalable, each with 15 contexts (actions, apps,
+devices, mimetypes, places, status...). They are not packaged: inst
+installs files, and each package that brings icons makes the
+directories it needs.
+
+No icon cache (icon-theme.cache) is made for hicolor: other packages
+add icons to it at any time, and GTK reads the directories themselves
+when there is no cache, or when the cache is older than its
+directory.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_hicolor_icon_theme.build.sh
+(brim_hicolor_icon_theme.opt.dist): meson setup and meson install
+(brim_meson, brim_samurai); nothing is compiled.
+
+
+TESTS:
+------
+
+None in the source. The theme is used by the test of
+brim_adwaita_icon_theme (GTK looks icons up in Adwaita, then in
+hicolor).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None: GTK reads the theme.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+None known.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.18 / 1     Mattieu (brimbelle)

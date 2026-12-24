@@ -1,0 +1,105 @@
+PACKAGE NAME:
+-------------
+
+brim_adwaita_icon_theme
+
+
+SOURCE/VERSION:
+---------------
+
+adwaita-icon-theme-3.38.0 / 1
+https://download.gnome.org/sources/adwaita-icon-theme/3.38/adwaita-icon-theme-3.38.0.tar.xz
+SHA-256 6683a1aaf2430ccd9ea638dd4bfe1002bc92b412050c3dba20e480f979faaf97
+(that of the sha256sum file of download.gnome.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30; no program: icons (data only).
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/icons/Adwaita/index.theme,
+  share/icons/Adwaita/<size>/<context>/*.png (8x8 to 512x512),
+  share/icons/Adwaita/scalable/*/*.svg, scalable-up-to-32/*/*.svg,
+  share/icons/Adwaita/cursors/*      (brim_adwaita_icon_theme.sw.eoe)
+  /usr/brimbelle/share/pkgconfig/adwaita-icon-theme.pc
+                                     (brim_adwaita_icon_theme.sw.hdr)
+
+Adwaita is the icon theme of GNOME 3 and the default icon theme of GTK 3
+(brim_gtk3): the icons of the buttons, menus, dialogs and file chooser
+(go-previous, document-save, folder, dialog-warning...). 2642 icons in
+98 directories (28 MB): 2042 in colour, as PNG at fixed sizes, and 548
+symbolic ones (the small monochrome icons of the tool bars and of the
+file chooser, *-symbolic), as SVG only. GTK looks an icon up in the
+current theme, then in hicolor (brim_hicolor_icon_theme), where the
+programs put their own icons.
+
+The symbolic icons need the SVG loader of gdk-pixbuf, that of librsvg
+(brim_librsvg): without it GTK skips them ("Icon 'edit-find-symbolic'
+not present in theme Adwaita"). configure can also make PNG copies of
+them (*.symbolic.png) with gtk-encode-symbolic-svg, which needs that
+same loader: none are made, GTK draws the SVG files themselves with
+brim_librsvg.
+
+The icon cache of the theme, share/icons/Adwaita/icon-theme.cache (60
+KB), is written at the installation by gtk-update-icon-cache
+(brim_gtk3.sw.eoe; an exit operation of brim_adwaita_icon_theme.sw.eoe):
+  gtk-update-icon-cache -q -f /usr/brimbelle/share/icons/Adwaita
+and removed with the package. Without it GTK reads the 98 directories at
+each start of a program. gtk-update-icon-cache must be run again after
+a change in the theme.
+
+The cursors (56 cursors and 67 links, in the X cursor format) are read
+by libXcursor only, which IRIX has not: the X server of IRIX keeps its
+own cursors.
+
+Licence: GNU LGPL 3 or Creative Commons Attribution-Share Alike 3.0
+(src/brim_adwaita_icon_theme: COPYING, COPYING_LGPL, COPYING_CCBYSA3 in
+the archive).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_adwaita_icon_theme.build.sh
+(brim_adwaita_icon_theme.opt.dist): configure (under bash) and gmake
+install; nothing is compiled. The rendering of the icons from their
+sources (Inkscape) is not done: the archive has them rendered.
+
+
+TESTS:
+------
+
+None in the source. The build script runs gtk-update-icon-cache on the
+staged theme (a cache of 59556 bytes), then a program built by MIPSpro
+7.4.4m on GTK 3.24.52: six icons in colour (go-previous, folder,
+user-home, image-missing, document-save, dialog-warning) are looked up
+in Adwaita and loaded at 16, 24 and 48 pixels, at their size; the
+symbolic one (edit-find-symbolic) is not found, as expected without an
+SVG loader.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_hicolor_icon_theme (the fallback theme), brim_gtk3 (its
+gtk-update-icon-cache for the cache), brim_librsvg (for the symbolic
+icons).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+None known.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.38.0 / 1   Mattieu (brimbelle)

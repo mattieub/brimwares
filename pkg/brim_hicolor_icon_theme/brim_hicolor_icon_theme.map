@@ -1,0 +1,6 @@
+# brim_hicolor_icon_theme: file -> subsystem (first match wins)
+^usr/brimbelle/share/icons/	brim_hicolor_icon_theme.sw.eoe	norqs
+^usr/brimbelle/share/pkgconfig/	brim_hicolor_icon_theme.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_hicolor_icon_theme.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_hicolor_icon_theme.opt.src	norqs
+^usr/brimbelle/dist/	brim_hicolor_icon_theme.opt.dist	norqs

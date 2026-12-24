@@ -1,0 +1,8 @@
+f 0644 root sys usr/brimbelle/dist/brim_hicolor_icon_theme.build.sh usr/brimbelle/dist/brim_hicolor_icon_theme.build.sh brim_hicolor_icon_theme.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hicolor_icon_theme.idb usr/brimbelle/dist/brim_hicolor_icon_theme.idb brim_hicolor_icon_theme.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hicolor_icon_theme.map usr/brimbelle/dist/brim_hicolor_icon_theme.map brim_hicolor_icon_theme.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hicolor_icon_theme.spec usr/brimbelle/dist/brim_hicolor_icon_theme.spec brim_hicolor_icon_theme.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_hicolor_icon_theme.txt usr/brimbelle/relnotes/brim_hicolor_icon_theme.txt brim_hicolor_icon_theme.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/icons/hicolor/index.theme usr/brimbelle/share/icons/hicolor/index.theme brim_hicolor_icon_theme.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/pkgconfig/default-icon-theme.pc usr/brimbelle/share/pkgconfig/default-icon-theme.pc brim_hicolor_icon_theme.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_hicolor_icon_theme/hicolor-icon-theme-0.18.tar.xz usr/brimbelle/src/brim_hicolor_icon_theme/hicolor-icon-theme-0.18.tar.xz brim_hicolor_icon_theme.opt.src norqs

@@ -1,0 +1,10 @@
+# brim_adwaita_icon_theme: file -> subsystem (first match wins)
+# the icon cache of the theme: gtk-update-icon-cache (brim_gtk3.sw.eoe)
+# writes it at the installation (exit operation), and it is removed with
+# the package
+^usr/brimbelle/share/icons/Adwaita/index\.theme$	brim_adwaita_icon_theme.sw.eoe	norqs exitop("if test -x $rbase/usr/brimbelle/bin/gtk-update-icon-cache; then chroot $rbase /usr/brimbelle/bin/gtk-update-icon-cache -q -f /usr/brimbelle/share/icons/Adwaita > /dev/null 2>&1; fi; true") removeop("rm -f $rbase/usr/brimbelle/share/icons/Adwaita/icon-theme.cache; true")
+^usr/brimbelle/share/icons/	brim_adwaita_icon_theme.sw.eoe	norqs
+^usr/brimbelle/share/pkgconfig/	brim_adwaita_icon_theme.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_adwaita_icon_theme.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_adwaita_icon_theme.opt.src	norqs
+^usr/brimbelle/dist/	brim_adwaita_icon_theme.opt.dist	norqs
