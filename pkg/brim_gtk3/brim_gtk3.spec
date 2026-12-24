@@ -1,4 +1,4 @@
-# tardist 3.24.52-1
+# tardist 3.24.52-2
 product brim_gtk3
     id "GTK 3.24.52 graphical toolkit (X11)"
     image sw

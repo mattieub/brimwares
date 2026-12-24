@@ -10,6 +10,9 @@
 # first. The packages are built against the very files they will be
 # installed with; their run path stays /usr/brimbelle/lib32 (the build
 # scripts check that no path of the overlay is left in them).
+# OVERLAY_FORCE=1: every package named is taken from its stage, installed
+# or not (to build again in the tree of a first run made on the overlay:
+# the same files, with the same times, under the same paths).
 # Sets OV (the prefix in the overlay) and OVUSED (the packages taken
 # from their stage).
 OV=$D/build/overlay/usr/brimbelle
@@ -21,7 +24,8 @@ for _p in $OVERLAY; do
 	_want=
 	[ -f $D/pkg/$_p/$_p.instver ] && _want=`cat $D/pkg/$_p/$_p.instver`
 	_have=`versions -n $_p 2>/dev/null | awk '$1 == "I" && $2 == "'$_p'" { print $3 }'`
-	if [ -n "$_want" ] && [ -n "$_have" ] && [ "$_have" -ge "$_want" ]; then
+	if [ -z "$OVERLAY_FORCE" ] && [ -n "$_want" ] && [ -n "$_have" ] &&
+	    [ "$_have" -ge "$_want" ]; then
 		continue
 	fi
 	if [ ! -d $D/stage/$_p/usr/brimbelle ]; then

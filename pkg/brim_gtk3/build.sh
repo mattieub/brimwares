@@ -17,10 +17,50 @@ B=/usr/brimbelle
 W=$D/build/gtk
 PATH=$B/gcc-4.7/bin:$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
+# "build.sh again": build again in the tree of the last run, after a
+# change of the IRIX patch, rather than from the start (3 hours): see
+# below; the rest (install, checks, tests) is the same
+A=
+[ "$1" = again ] && A=1
 # the packages of the chain that may be built but not installed yet
 OVERLAY="brim_pixman brim_cairo brim_fribidi brim_harfbuzz brim_pango brim_atk brim_libepoxy brim_shared_mime_info brim_gdk_pixbuf"
+if [ -n "$A" ]; then
+	# the build tree depends on the files of the overlay of its first run
+	# (all these packages were staged, not installed, for 3.24.52-1):
+	# the same overlay again, from stages that have not changed since
+	if [ ! -f $W/setup.log ] || [ ! -d $W/gtk-$V/_build ]; then
+		echo "build.sh: again: no build tree" >&2; exit 1
+	fi
+	for p in $OVERLAY; do
+		if find $D/stage/$p -newer $W/setup.log -print | grep . > /dev/null; then
+			echo "build.sh: again: stage/$p changed since the first run" >&2; exit 1
+		fi
+	done
+	OVERLAY_FORCE=1
+fi
 . $D/tools/overlay.sh
 
+if [ -n "$A" ]; then
+	# the sources unpacked and patched again aside: only the files that
+	# differ replace those of the build tree, so that ninja builds again
+	# only what depends on them
+	rm -rf $W/fresh
+	mkdir $W/fresh
+	cd $W/fresh
+	xz -dc $D/dl/gtk-$V.tar.xz | tar xf -
+	cd gtk-$V
+	patch -p1 -s < $K/gtk-$V-irix.patch
+	if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+	for f in `find . -type f -print`; do
+		if cmp -s $f $W/gtk-$V/$f; then :; else
+			echo "build.sh: again: $f"
+			mkdir -p `dirname $W/gtk-$V/$f`
+			cp $f $W/gtk-$V/$f
+		fi
+	done
+	cd $W/gtk-$V
+	rm -rf $W/fresh
+else
 rm -rf $W
 mkdir -p $W
 cd $W
@@ -71,6 +111,7 @@ meson setup --prefix=$B --libdir=lib32 --wrap-mode=nodownload \
 	_build > $W/setup.log 2>&1 || { tail -30 $W/setup.log >&2; exit 1; }
 egrep "Run-time dependency|Has header|Checking for function|Checking if .* has member|Checking whether type" $W/setup.log | egrep -v "YES" || true
 sed -n '/^ *Display backends/,/^ *Examples/p' $W/setup.log
+fi
 # -k 0: every file that fails is listed at once
 ninja -C _build -k 0 > $W/make.log 2>&1 ||
 	{ egrep "error:" $W/make.log | sort | uniq -c >&2; exit 1; }

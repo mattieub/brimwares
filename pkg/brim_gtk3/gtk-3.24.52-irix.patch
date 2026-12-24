@@ -178,3 +178,106 @@
  	  all_types[i] != GDK_TYPE_X11_DISPLAY_MANAGER &&
  	  all_types[i] != GDK_TYPE_X11_GL_CONTEXT &&
  #endif
+--- a/gdk/x11/gdkwindow-x11.c
++++ b/gdk/x11/gdkwindow-x11.c
+@@ -2785,6 +2785,48 @@
+   return TRUE;
+ }
+ 
++#ifdef __sgi
++#include <errno.h>
++
++/* UTF-8 to Latin-1, transliterated by the iconv of GLib (GNU libiconv;
++ * g_convert refuses a conversion that is not reversible); a character
++ * with no transliteration becomes "?"
++ */
++static gchar *
++utf8_to_latin1_translit (const gchar *utf8_str)
++{
++  GIConv cd;
++  gchar *in, *out, *res;
++  gsize inleft, outleft;
++
++  cd = g_iconv_open ("ISO-8859-1//TRANSLIT", "UTF-8");
++  if (cd == (GIConv) -1)
++    return NULL;
++  inleft = strlen (utf8_str);
++  outleft = 4 * inleft + 1;
++  res = out = g_malloc (outleft);
++  in = (gchar *) utf8_str;
++  while (inleft > 0 &&
++         g_iconv (cd, &in, &inleft, &out, &outleft) == (gsize) -1)
++    {
++      const gchar *next;
++
++      if (errno != EILSEQ || outleft < 2)
++        break;
++      next = g_utf8_next_char (in);
++      if (next > in + inleft)
++        break;
++      inleft -= next - in;
++      in = (gchar *) next;
++      *out++ = '?';
++      outleft--;
++    }
++  *out = '\0';
++  g_iconv_close (cd);
++  return res;
++}
++#endif
++
+ /* Set the property to @utf8_str as STRING if the @utf8_str is fully
+  * convertable to STRING, otherwise, set it as compound text
+  */
+@@ -2819,6 +2861,30 @@
+       is_compound_text = TRUE;
+     }
+ 
++#ifdef __sgi
++  /* IRIX: 4Dwm reads WM_NAME and WM_ICON_NAME, not _NET_WM_NAME. A title
++   * that the charset of the locale cannot hold (a dash, a typographic
++   * quote or the euro sign, in the C or an ISO 8859 locale) gave no
++   * compound text, and the window kept its old title: write it as
++   * STRING, in Latin-1, transliterated (a dash becomes "-", the euro
++   * sign "EUR", a character with no transliteration "?").
++   */
++  if (!prop_text)
++    {
++      gchar *latin1;
++
++      latin1 = utf8_to_latin1_translit (utf8_str);
++      if (latin1)
++        {
++          prop_type = XA_STRING;
++          prop_text = latin1;
++          prop_length = strlen (latin1);
++          prop_format = 8;
++          is_compound_text = FALSE;
++        }
++    }
++#endif
++
+   if (prop_text)
+     {
+       XChangeProperty (GDK_DISPLAY_XDISPLAY (display),
+--- a/gdk/x11/gdkglcontext-x11.c
++++ b/gdk/x11/gdkglcontext-x11.c
+@@ -1196,6 +1196,18 @@
+   display_x11 = GDK_X11_DISPLAY (display);
+   dpy = gdk_x11_display_get_xdisplay (display);
+ 
++#ifdef __sgi
++  /* IRIX: keep the default visual of the screen, that of the desktop and
++   * of the other programs. The X server of SGI offers several TrueColor
++   * visuals of depth 24, and GDK took the one it found best for OpenGL
++   * (double buffered), not the default one: its windows had a colormap
++   * of their own, and their colours, on the screen, were lighter than
++   * those of the desktop (a screen dump showed them right). The visuals
++   * cached on the root window (GDK_VISUALS) are not read either.
++   */
++  return;
++#endif
++
+   /* We save the default visuals as a property on the root window to avoid
+      having to initialize GL each time, as it may not be used later. */
+   if (get_cached_gl_visuals (display, &system_visual_id, &rgba_visual_id))

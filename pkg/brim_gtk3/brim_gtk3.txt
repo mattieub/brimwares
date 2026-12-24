@@ -7,7 +7,7 @@ brim_gtk3
 SOURCE/VERSION:
 ---------------
 
-gtk-3.24.52 / 1
+gtk-3.24.52 / 2
 https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
 SHA-256 80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f
 (that of the sha256sum file of download.gnome.org)
@@ -140,6 +140,29 @@ Patch in /usr/brimbelle/src/brim_gtk3 (brim_gtk3.opt.patches):
       testsuite/gtk/objects-finalize.c: names the XInput 2 device
       manager by its name (g_type_from_name), as GDK has no such type
       without XInput 2.
+      gdk/x11/gdkwindow-x11.c (3.24.52-2): 4Dwm shows WM_NAME and
+      WM_ICON_NAME, never the UTF-8 _NET_WM_NAME. GDK writes a title
+      out of Latin-1 there as compound text, in the charset of the
+      locale; when that charset cannot hold it (a dash, a typographic
+      quote, the euro sign, in the C or an ISO 8859 locale), GDK wrote
+      nothing, and the window kept its previous title (seen with
+      NetSurf: "about:blank" for every page). Such a title is now
+      written in Latin-1, transliterated by GNU libiconv through
+      g_iconv (g_convert of GLib refuses a conversion that is not
+      reversible): a dash becomes "-", the euro sign "EUR", "oe" for
+      the ligature, a typographic apostrophe the acute accent, a
+      character with no transliteration "?".
+      gdk/x11/gdkglcontext-x11.c (3.24.52-2): GDK keeps the default
+      visual of the screen. Xsgi offers several TrueColor visuals of
+      depth 24, and GDK took the one it found best for OpenGL (double
+      buffered, 0x3e on the Octane; the default is 0x3c): its windows
+      had a colormap of their own, and their colours, on the screen,
+      were lighter than those of the desktop, though a screen dump
+      showed them right. GDK also cached that choice on the root window
+      (GDK_VISUALS), which is no longer read. Drawback: the default
+      visual of the Octane is single buffered, and GDK wants a double
+      buffered config for OpenGL: a GtkGLArea gets no OpenGL context
+      (nothing in brimbelle uses one).
 
 Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
 (brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
@@ -163,6 +186,12 @@ freeware is used to build it.
       -Dinstalled_tests=false _build
   ninja -C _build
   meson install -C _build --destdir ...
+
+3.24.52-2 was built with "build.sh again", in the build tree of
+3.24.52-1 (3 hours of compilation), on the same overlay of staged
+packages: the sources unpacked and patched again aside, only the files
+that differ (gdkwindow-x11.c, gdkglcontext-x11.c) went into the tree,
+and ninja compiled them again and linked again what depends on them.
 
 -D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
 library (the build script checks it with tools/errnocheck.sh).
@@ -194,28 +223,18 @@ TESTS:
 ------
 
 meson test, one test at a time, with 10 times the timeouts of the
-project, on the X server of the Octane (Xsgi, TrueColor 24): 178 of
-the 194 tests passed: gtk 38 of 45, the CSS tests (parser, style,
-nodes, API) 4 of 4, gdk 5 of 8, a11y 7 of 8, the reference renderings
-122 of 127 (each UI file drawn and compared with its reference, pixel
-for pixel), tools 2 of 2.
-The 16 failures, none of them a crash:
-- 10 for want of an icon theme and of an SVG loader (brimbelle has
-  neither yet; gdk-pixbuf has no SVG loader without librsvg):
-  icontheme (a symbolic SVG icon of its test theme); object,
-  objects-finalize, templates and the reference rendering
-  inherit-and-initial.ui (the icon user-home-symbolic of the file
-  chooser: "Could not find the icon"); the reference renderings
-  flipping-icons.ui, gtk-icontheme-sizing.ui and icon-effect-missing.ui
-  (icons of the theme); treeview-fixed-height.ui and a11y
-  tree-relationships (the check mark of the Adwaita theme built into
-  GTK is an SVG, assets/check-symbolic.svg: without an SVG loader, the
-  check and radio buttons are drawn without their mark).
+project, on the X server of the Octane (Xsgi, TrueColor 24), with
+brim_hicolor_icon_theme, brim_adwaita_icon_theme and brim_librsvg
+installed: 186 of the 194 tests passed: gtk 41 of 45, the CSS tests
+(parser, style, nodes, API) 4 of 4, gdk 5 of 8, a11y 7 of 8, the
+reference renderings 127 of 127 (each UI file drawn and compared with
+its reference, pixel for pixel), tools 2 of 2.
+The 8 failures, none of them a crash:
 - check-cursor-names: IRIX has no libXcursor and no cursor theme; the
   name "nw-resize" has no equivalent in the cursor font of X.
-- defaultvalue: GtkMountOperation asks D-Bus (not there) for the
-  shell, and gets a NULL proxy (g_dbus_proxy_get_name_owner: a
-  critical, fatal in the tests).
+- defaultvalue and objects-finalize: GtkMountOperation asks D-Bus (not
+  there) for the shell, and gets a NULL proxy
+  (g_dbus_proxy_get_name_owner: a critical, fatal in the tests).
 - gdk encoding: the Xlib of IRIX (X11R6.3) does not know UTF8_STRING,
   and gdk_x11_display_text_property_to_text_list() returns no string
   (the clipboard of GTK handles UTF8_STRING itself).
@@ -226,11 +245,21 @@ The 16 failures, none of them a crash:
   and gdk_visual_get_best_with_depth() finds one for a depth that
   gdk_query_depths() does not list.
 - notify: GtkAboutDialog, a critical g_object_unref() on something
-  that is not an object; not explained yet (no icon theme either).
+  that is not an object; not explained yet.
+- a11y tree-relationships: the focus test receives no focus event from
+  its tree view (count 0); not explained yet.
+For 3.24.52-2, NetSurf GTK (brim_netsurf 3.11-3) was run on the
+staged libraries: a page title with an em dash (U+2014) and the
+letters e acute, a grave and u diaeresis reached 4Dwm as WM_NAME, a
+STRING in Latin-1, with "-" for the dash and the three letters right
+(read back with xprop); the window used the
+default visual (0x3c) and the colormap of the desktop, even with
+GDK_VISUALS set to the OpenGL visual (0x3e) on the root window.
 The build script also links a program built by MIPSpro 7.4.4m with the
 staged libraries built by gcc: GTK 3.24.52, and with DISPLAY, a label
 "Hello, IRIX 6.5" drawn in an offscreen window (GtkOffscreenWindow)
 and read back: 92x17 pixels, 125 dark ones, the text right.
+
 
 
 
@@ -259,3 +288,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 3.24.52 / 1  Mattieu (brimbelle)
+3.24.52 / 2  Mattieu (brimbelle)
