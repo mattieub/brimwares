@@ -1,0 +1,48 @@
+f 0755 root sys usr/brimbelle/bin/hb-ot-shape-closure usr/brimbelle/bin/hb-ot-shape-closure brim_harfbuzz.sw.eoe
+f 0755 root sys usr/brimbelle/bin/hb-shape usr/brimbelle/bin/hb-shape brim_harfbuzz.sw.eoe
+f 0755 root sys usr/brimbelle/bin/hb-subset usr/brimbelle/bin/hb-subset brim_harfbuzz.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_harfbuzz.build.sh usr/brimbelle/dist/brim_harfbuzz.build.sh brim_harfbuzz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_harfbuzz.idb usr/brimbelle/dist/brim_harfbuzz.idb brim_harfbuzz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_harfbuzz.map usr/brimbelle/dist/brim_harfbuzz.map brim_harfbuzz.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_harfbuzz.spec usr/brimbelle/dist/brim_harfbuzz.spec brim_harfbuzz.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-aat-layout.h usr/brimbelle/include/harfbuzz/hb-aat-layout.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-aat.h usr/brimbelle/include/harfbuzz/hb-aat.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-blob.h usr/brimbelle/include/harfbuzz/hb-blob.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-buffer.h usr/brimbelle/include/harfbuzz/hb-buffer.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-common.h usr/brimbelle/include/harfbuzz/hb-common.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-deprecated.h usr/brimbelle/include/harfbuzz/hb-deprecated.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-face.h usr/brimbelle/include/harfbuzz/hb-face.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-font.h usr/brimbelle/include/harfbuzz/hb-font.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ft.h usr/brimbelle/include/harfbuzz/hb-ft.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-glib.h usr/brimbelle/include/harfbuzz/hb-glib.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-map.h usr/brimbelle/include/harfbuzz/hb-map.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-color.h usr/brimbelle/include/harfbuzz/hb-ot-color.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-deprecated.h usr/brimbelle/include/harfbuzz/hb-ot-deprecated.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-font.h usr/brimbelle/include/harfbuzz/hb-ot-font.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-layout.h usr/brimbelle/include/harfbuzz/hb-ot-layout.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-math.h usr/brimbelle/include/harfbuzz/hb-ot-math.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-name.h usr/brimbelle/include/harfbuzz/hb-ot-name.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-shape.h usr/brimbelle/include/harfbuzz/hb-ot-shape.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot-var.h usr/brimbelle/include/harfbuzz/hb-ot-var.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-ot.h usr/brimbelle/include/harfbuzz/hb-ot.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-set.h usr/brimbelle/include/harfbuzz/hb-set.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-shape-plan.h usr/brimbelle/include/harfbuzz/hb-shape-plan.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-shape.h usr/brimbelle/include/harfbuzz/hb-shape.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-subset.h usr/brimbelle/include/harfbuzz/hb-subset.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-unicode.h usr/brimbelle/include/harfbuzz/hb-unicode.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb-version.h usr/brimbelle/include/harfbuzz/hb-version.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/harfbuzz/hb.h usr/brimbelle/include/harfbuzz/hb.h brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/cmake/harfbuzz/harfbuzz-config.cmake usr/brimbelle/lib32/cmake/harfbuzz/harfbuzz-config.cmake brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libharfbuzz-subset.a usr/brimbelle/lib32/libharfbuzz-subset.a brim_harfbuzz.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libharfbuzz-subset.so usr/brimbelle/lib32/libharfbuzz-subset.so brim_harfbuzz.sw.hdr symval(libharfbuzz-subset.so.1.0)
+l 0755 root sys usr/brimbelle/lib32/libharfbuzz-subset.so.1 usr/brimbelle/lib32/libharfbuzz-subset.so.1 brim_harfbuzz.sw.lib stripdso symval(libharfbuzz-subset.so.1.0)
+f 0755 root sys usr/brimbelle/lib32/libharfbuzz-subset.so.1.0 usr/brimbelle/lib32/libharfbuzz-subset.so.1.0 brim_harfbuzz.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libharfbuzz.a usr/brimbelle/lib32/libharfbuzz.a brim_harfbuzz.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libharfbuzz.so usr/brimbelle/lib32/libharfbuzz.so brim_harfbuzz.sw.hdr symval(libharfbuzz.so.1.0)
+l 0755 root sys usr/brimbelle/lib32/libharfbuzz.so.1 usr/brimbelle/lib32/libharfbuzz.so.1 brim_harfbuzz.sw.lib stripdso symval(libharfbuzz.so.1.0)
+f 0755 root sys usr/brimbelle/lib32/libharfbuzz.so.1.0 usr/brimbelle/lib32/libharfbuzz.so.1.0 brim_harfbuzz.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/harfbuzz-subset.pc usr/brimbelle/lib32/pkgconfig/harfbuzz-subset.pc brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/harfbuzz.pc usr/brimbelle/lib32/pkgconfig/harfbuzz.pc brim_harfbuzz.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_harfbuzz.txt usr/brimbelle/relnotes/brim_harfbuzz.txt brim_harfbuzz.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_harfbuzz/harfbuzz-2.4.0-irix.patch usr/brimbelle/src/brim_harfbuzz/harfbuzz-2.4.0-irix.patch brim_harfbuzz.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_harfbuzz/harfbuzz-2.4.0.tar.bz2 usr/brimbelle/src/brim_harfbuzz/harfbuzz-2.4.0.tar.bz2 brim_harfbuzz.opt.src norqs

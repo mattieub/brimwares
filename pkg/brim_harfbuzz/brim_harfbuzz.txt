@@ -1,0 +1,180 @@
+PACKAGE NAME:
+-------------
+
+brim_harfbuzz
+
+
+SOURCE/VERSION:
+---------------
+
+harfbuzz-2.4.0 / 1
+https://www.freedesktop.org/software/harfbuzz/release/harfbuzz-2.4.0.tar.bz2
+SHA-256 b470eff9dd5b596edf078596b46a1f83c179449f051a469430afc15869db336f
+(the same file as the one of the GitHub release of HarfBuzz 2.4.0)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc and g++ 4.7.4 (brim_gcc), n32, MIPS IV (any R5000,
+R8000, R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libharfbuzz.so.1.0, libharfbuzz.so.1,
+  lib32/libharfbuzz-subset.so.1.0, libharfbuzz-subset.so.1
+                                         (brim_harfbuzz.sw.lib)
+  /usr/brimbelle/bin/hb-shape, hb-subset, hb-ot-shape-closure
+                                         (brim_harfbuzz.sw.eoe)
+  /usr/brimbelle/include/harfbuzz/*.h, lib32/libharfbuzz*.a,
+  lib32/libharfbuzz*.so, lib32/pkgconfig/harfbuzz*.pc,
+  lib32/cmake/harfbuzz/harfbuzz-config.cmake
+                                         (brim_harfbuzz.sw.hdr)
+
+HarfBuzz, the OpenType text shaping engine: from a run of Unicode text
+and a font it gives the glyphs and their positions (ligatures, kerning,
+marks, and the shaping of Arabic, Indic, Thai, Hangul and the other
+complex scripts, by the OpenType, AAT and builtin fallback shapers).
+pango uses it to lay out all its text. libharfbuzz-subset makes subsets
+of fonts (for PDF files); hb-shape shapes a string with a font file:
+
+  hb-shape /usr/brimbelle/share/fonts/.../SomeFont.ttf "text"
+
+The Unicode functions are those of GLib (brim_glib), or the builtin
+UCDN; the fonts are read by HarfBuzz itself (OpenType tables) or
+through FreeType (hb-ft, brim_freetype).
+
+Version 2.4.0 is old (2019): it is the last release of HarfBuzz that
+g++ 4.7, the last gcc for IRIX, can compile; from 2.6.0 on HarfBuzz
+needs C++11 features that g++ 4.7 lacks (in hb-algs.hh and hb-iter.hh:
+146 errors for 2.6.0, 623 for 15.2.0). Bugs found since by fuzzing
+(crashes or long loops on crafted font files) are not fixed in it: use
+fonts from trusted sources. It is enough for pango 1.48 (brim_pango),
+which GTK 3 accepts.
+
+The sonames are libharfbuzz.so.1 and libharfbuzz-subset.so.1: libtool
+numbers the IRIX libraries one higher than the Linux ones
+(libharfbuzz.so.0 there).
+
+gcc 4.7 on IRIX ignores the visibility attributes: the internal
+functions of HarfBuzz are exported too (1197 symbols besides the 374
+hb_ functions of the API).
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; harfbuzz.pc does not add it. The headers
+are C, for MIPSpro too.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_harfbuzz.build.sh (brim_harfbuzz.opt.dist).
+Patch in /usr/brimbelle/src/brim_harfbuzz (brim_harfbuzz.opt.patches),
+for the tests only:
+
+  harfbuzz-2.4.0-irix.patch
+      test/api/test-blob.c maps anonymous memory with MAP_ANON, which
+      IRIX has not: it maps /dev/zero instead.
+
+Built with gcc and g++ 4.7.4 (brim_gcc), GNU make (brim_gmake) and
+bash (brim_bash) for configure: HarfBuzz is C++, which MIPSpro 7.4
+cannot compile (no C++11). Nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE"
+  CC=gcc CXX=g++ CFLAGS="$F" CXXFLAGS="-std=c++11 $F" \
+  PTHREAD_LIBS=-lpthread PTHREAD_CFLAGS= \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-dependency-tracking \
+      --enable-shared --enable-static --disable-gtk-doc \
+      --disable-introspection --with-glib=yes --with-gobject=no \
+      --with-cairo=no --with-fontconfig=no --with-icu=no \
+      --with-graphite2=no --with-freetype=yes --with-uniscribe=no \
+      --with-directwrite=no --with-coretext=no
+  gmake
+  gmake install DESTDIR=...
+
+-std=c++11: g++ 4.7 defaults to C++98, where HarfBuzz makes its
+static_assert a typedef, an error with the -Werror=unused-local-typedefs
+of hb.hh (the compilers HarfBuzz is made with default to C++14 or
+later).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+PTHREAD_LIBS=-lpthread: the libc of IRIX has weak stubs of the pthread
+functions, with which the test of configure links; without it the
+mutexes of HarfBuzz would be those stubs. The libraries need
+libpthread.so.
+The libraries are linked with gcc, not g++, as HarfBuzz does with gcc:
+they do not need libstdc++.
+libtool cannot relink in DESTDIR on IRIX libharfbuzz-subset (which
+depends on libharfbuzz) nor the programs: their run path kept the
+build directory after /usr/brimbelle/lib32. The build script cuts it
+in place with NULs, as meson install does, and checks that the run
+path of each library and program is /usr/brimbelle/lib32 only.
+hb-view (cairo), the GObject bindings, ICU and graphite2 are not built.
+The HTML reference of the API, in the archive (docs/html), is not
+installed.
+The build script links "python" to python3 (brim_python3) for the
+scripts of the tests.
+
+
+TESTS:
+------
+
+The build script runs hb-shape on "abc" with a Roboto of the tests,
+and links a program built by MIPSpro with the staged library built by
+gcc: the same text shaped (3 glyphs, their advances and clusters, the
+direction), a nominal glyph, the Unicode functions (the category of
+U+05D0, the direction of Hebrew): right.
+
+gmake -k check, with _XPG=1 (the /bin/sh of IRIX expands $(...) only
+with it):
+- the API (test/api, GLib): 33 of 33 passed;
+- the shaping (test/shaping: hb-shape on the fonts of the tests, by
+  python3): in-house 55 passed, 1 skipped (macos.tests: the fonts of
+  macOS); text-rendering-tests 72 of 72 passed; AOTS (the Adobe
+  OpenType test suite) 107 passed, 14 skipped (their test files are
+  empty in the archive: "No tests ran");
+- the subsetter (test/subset): 3 skipped, they compare with TTX
+  (fontTools), not in brimbelle;
+- the fuzzers: hb-shape-fuzzer on the 175 font files of the fuzzing
+  regressions, hb-subset-fuzzer on 5 fonts: no crash;
+- the checks of src: 8 of 10 passed (the C linkage, the externs, the
+  includes, libstdc++ not needed, the static initializers, test-iter,
+  test-ot-tag...). check-header-guards.sh uses grep -w, which the grep
+  of IRIX has not; check-symbols.sh reads the symbols with nm and the
+  \> of GNU grep, and would anyway find the internal symbols exported
+  (see above): both fail on IRIX. Instead the build script checks that
+  every symbol of harfbuzz.def (373) and harfbuzz-subset.def (14),
+  made from the headers, is exported by the libraries: all are.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib), brim_freetype and brim_gettext (libintl);
+libpthread and libm of IRIX.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+HarfBuzz is (C) Google, the Mozilla Foundation, Codethink, Nokia,
+Behdad Esfahbod and others (see COPYING), under the "Old MIT" license;
+the parts with other licenses have a COPYING file in their directory
+(UCDN, src/hb-ucdn).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.4.0 / 1    Mattieu (brimbelle)

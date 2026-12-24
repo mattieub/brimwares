@@ -1,0 +1,14 @@
+# brim_harfbuzz: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libharfbuzz(-subset)?\.so\.[0-9.]+$	brim_harfbuzz.sw.lib	stripdso
+^usr/brimbelle/bin/	brim_harfbuzz.sw.eoe
+# development: headers, static libraries, link-time names, pkg-config, CMake
+^usr/brimbelle/lib32/libharfbuzz(-subset)?\.so$	brim_harfbuzz.sw.hdr
+^usr/brimbelle/lib32/libharfbuzz(-subset)?\.a$	brim_harfbuzz.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_harfbuzz.sw.hdr	norqs
+^usr/brimbelle/lib32/cmake/	brim_harfbuzz.sw.hdr	norqs
+^usr/brimbelle/include/	brim_harfbuzz.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_harfbuzz.opt.relnotes	norqs
+^usr/brimbelle/src/brim_harfbuzz/.*\.patch$	brim_harfbuzz.opt.patches	norqs
+^usr/brimbelle/src/	brim_harfbuzz.opt.src	norqs
+^usr/brimbelle/dist/	brim_harfbuzz.opt.dist	norqs
