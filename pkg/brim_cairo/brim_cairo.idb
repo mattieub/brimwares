@@ -1,0 +1,46 @@
+f 0644 root sys usr/brimbelle/dist/brim_cairo.build.sh usr/brimbelle/dist/brim_cairo.build.sh brim_cairo.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_cairo.idb usr/brimbelle/dist/brim_cairo.idb brim_cairo.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_cairo.map usr/brimbelle/dist/brim_cairo.map brim_cairo.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_cairo.spec usr/brimbelle/dist/brim_cairo.spec brim_cairo.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-deprecated.h usr/brimbelle/include/cairo/cairo-deprecated.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-features.h usr/brimbelle/include/cairo/cairo-features.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-ft.h usr/brimbelle/include/cairo/cairo-ft.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-gobject.h usr/brimbelle/include/cairo/cairo-gobject.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-pdf.h usr/brimbelle/include/cairo/cairo-pdf.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-ps.h usr/brimbelle/include/cairo/cairo-ps.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-script-interpreter.h usr/brimbelle/include/cairo/cairo-script-interpreter.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-script.h usr/brimbelle/include/cairo/cairo-script.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-svg.h usr/brimbelle/include/cairo/cairo-svg.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-tee.h usr/brimbelle/include/cairo/cairo-tee.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-version.h usr/brimbelle/include/cairo/cairo-version.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-xlib-xrender.h usr/brimbelle/include/cairo/cairo-xlib-xrender.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo-xlib.h usr/brimbelle/include/cairo/cairo-xlib.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/cairo/cairo.h usr/brimbelle/include/cairo/cairo.h brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libcairo-gobject.a usr/brimbelle/lib32/libcairo-gobject.a brim_cairo.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libcairo-gobject.so usr/brimbelle/lib32/libcairo-gobject.so brim_cairo.sw.hdr symval(libcairo-gobject.so.2)
+l 0755 root sys usr/brimbelle/lib32/libcairo-gobject.so.2 usr/brimbelle/lib32/libcairo-gobject.so.2 brim_cairo.sw.lib stripdso symval(libcairo-gobject.so.2.11806.6)
+f 0755 root sys usr/brimbelle/lib32/libcairo-gobject.so.2.11806.6 usr/brimbelle/lib32/libcairo-gobject.so.2.11806.6 brim_cairo.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libcairo-script-interpreter.a usr/brimbelle/lib32/libcairo-script-interpreter.a brim_cairo.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libcairo-script-interpreter.so usr/brimbelle/lib32/libcairo-script-interpreter.so brim_cairo.sw.hdr symval(libcairo-script-interpreter.so.2)
+l 0755 root sys usr/brimbelle/lib32/libcairo-script-interpreter.so.2 usr/brimbelle/lib32/libcairo-script-interpreter.so.2 brim_cairo.sw.lib stripdso symval(libcairo-script-interpreter.so.2.11806.6)
+f 0755 root sys usr/brimbelle/lib32/libcairo-script-interpreter.so.2.11806.6 usr/brimbelle/lib32/libcairo-script-interpreter.so.2.11806.6 brim_cairo.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libcairo.a usr/brimbelle/lib32/libcairo.a brim_cairo.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libcairo.so usr/brimbelle/lib32/libcairo.so brim_cairo.sw.hdr symval(libcairo.so.2)
+l 0755 root sys usr/brimbelle/lib32/libcairo.so.2 usr/brimbelle/lib32/libcairo.so.2 brim_cairo.sw.lib stripdso symval(libcairo.so.2.11806.6)
+f 0755 root sys usr/brimbelle/lib32/libcairo.so.2.11806.6 usr/brimbelle/lib32/libcairo.so.2.11806.6 brim_cairo.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-fc.pc usr/brimbelle/lib32/pkgconfig/cairo-fc.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-ft.pc usr/brimbelle/lib32/pkgconfig/cairo-ft.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-gobject.pc usr/brimbelle/lib32/pkgconfig/cairo-gobject.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-pdf.pc usr/brimbelle/lib32/pkgconfig/cairo-pdf.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-png.pc usr/brimbelle/lib32/pkgconfig/cairo-png.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-ps.pc usr/brimbelle/lib32/pkgconfig/cairo-ps.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-script-interpreter.pc usr/brimbelle/lib32/pkgconfig/cairo-script-interpreter.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-script.pc usr/brimbelle/lib32/pkgconfig/cairo-script.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-svg.pc usr/brimbelle/lib32/pkgconfig/cairo-svg.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-tee.pc usr/brimbelle/lib32/pkgconfig/cairo-tee.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-xlib-xrender.pc usr/brimbelle/lib32/pkgconfig/cairo-xlib-xrender.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo-xlib.pc usr/brimbelle/lib32/pkgconfig/cairo-xlib.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/cairo.pc usr/brimbelle/lib32/pkgconfig/cairo.pc brim_cairo.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_cairo.txt usr/brimbelle/relnotes/brim_cairo.txt brim_cairo.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_cairo/cairo-1.18.6-irix.patch usr/brimbelle/src/brim_cairo/cairo-1.18.6-irix.patch brim_cairo.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_cairo/cairo-1.18.6.tar.xz usr/brimbelle/src/brim_cairo/cairo-1.18.6.tar.xz brim_cairo.opt.src norqs

@@ -1,0 +1,177 @@
+PACKAGE NAME:
+-------------
+
+brim_cairo
+
+
+SOURCE/VERSION:
+---------------
+
+cairo-1.18.6 / 1
+https://cairographics.org/releases/cairo-1.18.6.tar.xz
+SHA-256 1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4
+(that of the sha256sum file of cairographics.org and of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libcairo.so.2.11806.6, libcairo.so.2,
+  lib32/libcairo-gobject.so.2.11806.6, libcairo-gobject.so.2,
+  lib32/libcairo-script-interpreter.so.2.11806.6,
+  libcairo-script-interpreter.so.2       (brim_cairo.sw.lib)
+  /usr/brimbelle/include/cairo/*.h, lib32/libcairo*.a,
+  lib32/libcairo*.so, lib32/pkgconfig/cairo*.pc
+                                         (brim_cairo.sw.hdr)
+
+cairo, the 2D vector graphics library of GTK, pango, librsvg,
+Firefox and many others: paths, strokes and fills, gradients and
+patterns, compositing, text with FreeType and fontconfig, onto images,
+X11 windows and pixmaps, PNG, PDF, PostScript and SVG files.
+
+The surfaces built:
+- image (pixman, brim_pixman), PNG (brim_libpng);
+- xlib, with XRender (brim_libxrender). The X server of IRIX has no
+  RENDER extension: cairo then draws everything into images with pixman
+  and sends them with XPutImage (or XShmPutImage, MIT-SHM). It works on
+  any visual; on the TrueColor 24 bits visual of an Octane the order of
+  the colours is that of the visual (red mask 0x0000ff);
+- PDF, PostScript, SVG, the recording, script and tee surfaces;
+- the FreeType and fontconfig fonts (brim_freetype, brim_fontconfig).
+Not built: XCB (IRIX has no libxcb), OpenGL, Quartz, Win32 and
+DirectWrite. cairo-trace needs LD_PRELOAD, which the rld of IRIX does
+not have (cairo does not build it on IRIX).
+
+libcairo-gobject (the GObject types of cairo, for GTK and the
+introspection) needs brim_glib; libcairo-script-interpreter replays
+the cairo scripts (csi) of the script surface.
+
+The sonames are libcairo.so.2, libcairo-gobject.so.2 and
+libcairo-script-interpreter.so.2, as on Linux.
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; the pkg-config files do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_cairo.build.sh (brim_cairo.opt.dist).
+Patch in /usr/brimbelle/src/brim_cairo (brim_cairo.opt.patches), for
+the tests and the tools only: the library is that of upstream.
+
+  cairo-1.18.6-irix.patch
+      meson.build, perf/meson.build, util/cairo-missing/meson.build,
+      util/cairo-script/meson.build: basename() is in libgen on IRIX,
+      not in the libc; the programs of test, perf and util that call it
+      (cairo-test-trace, cairo-perf-*, cairo-analyse-trace, csi-trace)
+      are linked with it.
+      test/meson.build: the source directory of the tests is linked
+      into the build one with "ln -sfn"; the ln of IRIX has no -n (not
+      needed: the build directory is new). Meson calls IRIX "irix64".
+      test/pdf-tagged-text.c: a memmem() for IRIX, which has none.
+      test/cairo-test-trace.c (a tool to replay traces, not run by the
+      tests): a mkdtemp() for IRIX, from mktemp() and mkdir().
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Ddefault_library=both -Dpng=enabled -Dzlib=enabled \
+      -Dfreetype=enabled -Dfontconfig=enabled -Dxlib=enabled \
+      -Dxcb=disabled -Dxlib-xcb=disabled -Dglib=enabled \
+      -Dquartz=disabled -Ddwrite=disabled -Dlzo=disabled \
+      -Dspectre=disabled -Dsymbol-lookup=disabled \
+      -Dgtk2-utils=disabled -Dgtk_doc=false -Dtests=auto _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+The atomic operations of cairo are the __atomic builtins of gcc;
+its locks are pthread mutexes (libpthread.so is needed).
+gcc 4.7 on IRIX ignores the visibility attributes: the internal
+functions of cairo are exported too (891 functions and variables
+whose names begin with _cairo in libcairo.so, besides the 410 of the
+API).
+
+
+TESTS:
+------
+
+The build script runs a program built by MIPSpro on the staged library
+built by gcc (doubles by value, matrices, the toy text API with
+FreeType and fontconfig, PNG out and in), and the Xlib surface on a
+pixmap of the X server (TrueColor 24 bits): right, the colours in the
+order of the visual.
+
+The test suite of cairo, cairo-test-suite (a fork for each test, its
+output compared with the reference images of the archive), on the image
+target (CAIRO_TEST_TARGET=image: ARGB32 and RGB24), on the staged
+library: 494 passed, 86 failed (11 of them expected), 34 untested
+(tests of the other surfaces, PDF, PostScript, SVG and Xlib, and tests
+whose requirements are not met here). 17 minutes on an Octane R12000.
+
+The suite fails on every system: the CI of cairo (Linux) keeps the list
+of its own failures in .gitlab-ci/ignore-image-argb32.txt and
+-rgb24.txt (21 and 73 tests). On IRIX 26 tests fail in ARGB32 and 73
+in RGB24, all of them in those lists but these, checked one by one:
+- dithergradient and glyph-path: the pixels are those of the reference
+  image (compared pixel by pixel). The harness takes their references
+  of the image target (dithergradient.image.argb32.ref.png...) only
+  when the PNG files are equal byte for byte, which they are not (the
+  zlib compression differs), and they have no generic reference to be
+  compared with.
+- coverage-intersecting-triangles: the pixels are those of the known
+  failure image of cairo for the image target
+  (coverage-intersecting-triangles.image.xfail.png), which the harness
+  also compares byte for byte.
+- extended-blend-mask and extended-blend-alpha-mask (ARGB32): the four
+  non-separable blend modes (HSL hue, saturation, color, luminosity)
+  through an alpha mask. Their reference images were made with pixman
+  0.42 or older, whose floating-point HSL combiners multiplied the
+  green of the source by the mask twice and the blue not at all (fixed
+  in pixman 0.44: "sc.b *= ma"); brim_pixman is 0.46.4. The output on
+  IRIX is that of pixman called directly, and follows the formulas of
+  PDF (checked by hand for hue and luminosity).
+5 tests of the RGB24 list of the CI pass on IRIX.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_pixman, brim_libpng, brim_zlib, brim_freetype, brim_fontconfig,
+brim_libxrender, brim_glib and brim_gettext (libcairo-gobject); the
+X11 libraries of IRIX (libX11, libXext). The headers need brim_x11pc
+for the pkg-config files of libX11 and libXext.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+cairo is (C) Carl Worth, Keith Packard, Red Hat, Chris Wilson, Intel
+and many others (see AUTHORS and COPYING), LGPL 2.1 or MPL 1.1.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.18.6 / 1   Mattieu (brimbelle)

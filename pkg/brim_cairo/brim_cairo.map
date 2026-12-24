@@ -1,0 +1,12 @@
+# brim_cairo: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libcairo(-gobject|-script-interpreter)?\.so\.[0-9.]+$	brim_cairo.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/libcairo(-gobject|-script-interpreter)?\.so$	brim_cairo.sw.hdr
+^usr/brimbelle/lib32/libcairo(-gobject|-script-interpreter)?\.a$	brim_cairo.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_cairo.sw.hdr	norqs
+^usr/brimbelle/include/	brim_cairo.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_cairo.opt.relnotes	norqs
+^usr/brimbelle/src/brim_cairo/.*\.patch$	brim_cairo.opt.patches	norqs
+^usr/brimbelle/src/	brim_cairo.opt.src	norqs
+^usr/brimbelle/dist/	brim_cairo.opt.dist	norqs

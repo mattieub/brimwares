@@ -1,0 +1,104 @@
+--- a/meson.build
++++ b/meson.build
+@@ -222,6 +222,10 @@
+   conf.set('HAVE_LZO', 1)
+ endif
+ 
++# brimbelle: the basename () of IRIX is in libgen (used by the programs
++# of test, perf and util)
++libgen_dep = cc.find_library('gen', required: false)
++
+ dl_dep = cc.find_library('dl', required: false)
+ if dl_dep.found() and cc.has_function('dlsym', dependencies: [dl_dep])
+   deps += [dl_dep]
+--- a/perf/meson.build
++++ b/perf/meson.build
+@@ -18,6 +18,7 @@
+ )
+ libcairoperf_dep = declare_dependency(
+   link_with: libcairoperf,
++  dependencies: libgen_dep,
+ )
+ 
+ 
+--- a/test/cairo-test-trace.c
++++ b/test/cairo-test-trace.c
+@@ -82,6 +82,19 @@
+ #include <assert.h>
+ #include <unistd.h>
+ 
++#ifdef __sgi
++/* brimbelle: IRIX has no mkdtemp() */
++static char *
++test_mkdtemp (char *template)
++{
++    if (mktemp (template) == NULL || *template == '\0' ||
++	mkdir (template, 0700) == -1)
++	return NULL;
++    return template;
++}
++#define mkdtemp test_mkdtemp
++#endif
++
+ #if CAIRO_HAS_REAL_PTHREAD
+ #include <pthread.h>
+ #endif
+--- a/test/meson.build
++++ b/test/meson.build
+@@ -669,7 +669,8 @@
+ endforeach
+ 
+ if build_machine.system() != 'windows'
+-  run_command('ln', '-sfn',
++  # brimbelle: the ln of IRIX has no -n (the build directory is new)
++  run_command('ln', build_machine.system().startswith('irix') ? '-sf' : '-sfn',
+               meson.current_source_dir(),
+               meson.current_build_dir() / 'srcdir',
+               check: true)
+--- a/test/pdf-tagged-text.c
++++ b/test/pdf-tagged-text.c
+@@ -536,6 +536,24 @@
+ }
+ 
+ #ifdef HAVE_MMAP
++#ifdef __sgi
++/* brimbelle: IRIX has no memmem() */
++static const void *
++test_memmem (const void *hay, size_t size, const void *needle, size_t len)
++{
++    const char *h = hay;
++    size_t i;
++
++    if (len == 0)
++	return hay;
++    for (i = 0; i + len <= size; i++)
++	if (h[i] == *(const char *) needle && memcmp (h + i, needle, len) == 0)
++	    return h + i;
++    return NULL;
++}
++#define memmem test_memmem
++#endif
++
+ static cairo_test_status_t
+ check_contains_string(cairo_test_context_t *ctx, const void *hay, size_t size, const char *needle)
+ {
+--- a/util/cairo-missing/meson.build
++++ b/util/cairo-missing/meson.build
+@@ -11,5 +11,6 @@
+ 
+ libcairomissing_dep = declare_dependency(
+   link_with: libcairomissing,
++  dependencies: libgen_dep,
+   include_directories: include_directories('.'),
+ )
+--- a/util/cairo-script/meson.build
++++ b/util/cairo-script/meson.build
+@@ -61,7 +61,7 @@
+ if feature_conf.get('CAIRO_HAS_SCRIPT_SURFACE', 0) == 1 and conf.get('HAVE_LIBGEN_H', 0) == 1
+   csi_trace_exe = executable('csi-trace', csi_trace_sources,
+     include_directories: [incbase],
+-    dependencies: deps + [libcairo_dep, libcairoscript_dep],
++    dependencies: deps + [libcairo_dep, libcairoscript_dep, libgen_dep],
+   )
+ endif
+ 
