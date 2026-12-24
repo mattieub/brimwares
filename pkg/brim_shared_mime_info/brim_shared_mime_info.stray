@@ -1,0 +1,4 @@
+# brim_shared_mime_info: files that name /usr/local without depending on it (see mkdist.sh)
+# the magic of the scripts: "#! /usr/local/bin/python" and others are
+# recognized as Python, gjs... scripts
+^usr/brimbelle/share/mime/packages/freedesktop\.org\.xml$

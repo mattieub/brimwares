@@ -1,0 +1,167 @@
+--- a/meson.build
++++ b/meson.build
+@@ -3,7 +3,7 @@
+     'c', 'cpp',
+     version: '2.5.1',
+     meson_version: '>=0.49.0',
+-    default_options : ['cpp_std=c++17']
++    default_options : ['cpp_std=c++11']
+ )
+ 
+ config = configuration_data()
+@@ -25,18 +25,8 @@
+ xmllint = find_program('xmllint', required: get_option('build-tests'))
+ xmlto = find_program('xmlto', required: get_option('build-spec'))
+ 
+-###############################################################################
+-# Check if GCC needs -lstdc++fs (before 9.1)
+-
+-if not cxx.links('''
+-        #include <filesystem>
+-        int main() {
+-            return std::filesystem::is_directory(
+-                std::filesystem::status("/tmp")) ? 0 : 1;
+-        }
+-        ''', name: 'std++fs-check')
+-    add_project_link_arguments('-lstdc++fs', language : 'cpp')
+-endif
++# brimbelle: update-mime-database is C++11 (GLib instead of
++# std::filesystem), for the g++ 4.7 of IRIX: no -lstdc++fs
+ 
+ ###############################################################################
+ # Dependencies
+--- a/src/update-mime-database.cpp
++++ b/src/update-mime-database.cpp
+@@ -22,11 +22,12 @@
+ #include <fcntl.h>
+ 
+ #include <algorithm>
+-#include <filesystem>
++#include <string>
+ #include <vector>
+-#include <optional>
+ 
+-namespace fs = std::filesystem;
++/* brimbelle: C++11 for the g++ 4.7 of IRIX: the directories are read
++ * with GDir and tested with g_file_test (GLib) instead of std::filesystem
++ * (C++17) */
+ 
+ #define XML_NS XML_XML_NAMESPACE
+ #define XMLNS_NS "http://www.w3.org/2000/xmlns/"
+@@ -799,34 +800,38 @@
+  */
+ static void scan_source_dir(const char *path)
+ {
+-	if (!fs::is_directory(fs::status(path))) {
++	GDir *dir = g_dir_open(path, 0, nullptr);
++	if (dir == nullptr) {
+ 		perror("scan_source_dir");
+ 		exit(EXIT_FAILURE);
+ 	}
+ 
+-	const fs::path dir{path};
+-	std::vector<fs::path> files;
+-	std::optional<fs::path> file_override;
+-	for (auto const& dir_entry : std::filesystem::directory_iterator{dir}) {
+-		if (dir_entry.path().extension() != ".xml") {
++	std::vector<std::string> files;
++	std::string file_override;
++	const gchar *name;
++	while ((name = g_dir_read_name(dir)) != nullptr) {
++		/* a name with the extension .xml (".xml" alone has none) */
++		if (strlen(name) <= 4 || !g_str_has_suffix(name, ".xml")) {
+ 			continue;
+ 		}
+ 
+-		if (dir_entry.path().filename() == "Override.xml") {
+-			file_override = dir_entry.path();
++		std::string file = std::string(path) + "/" + name;
++		if (strcmp(name, "Override.xml") == 0) {
++			file_override = file;
+ 			continue;
+ 		}
+ 
+-		files.push_back(dir_entry.path());
++		files.push_back(file);
+ 	}
++	g_dir_close(dir);
+ 
+ 	std::sort(files.begin(), files.end());
+ 
+-	if (file_override)
+-		files.push_back(file_override.value());
++	if (!file_override.empty())
++		files.push_back(file_override);
+ 
+ 	for (const auto &file : files) {
+-		load_source_file(file.string().c_str());
++		load_source_file(file.c_str());
+ 	}
+ }
+ 
+@@ -1959,20 +1964,20 @@
+ 
+ 	for (i = 0; i < G_N_ELEMENTS(media_types); i++)
+ 	{
+-		const fs::path media_dir = g_strconcat(mime_dir, "/", media_types[i], nullptr);
+-
+-		if (!fs::is_directory(fs::status(media_dir)))
++		gchar *media_dir = g_strconcat(mime_dir, "/", media_types[i], nullptr);
++		GDir *dir = g_dir_open(media_dir, 0, nullptr);
++		g_free(media_dir);
++		if (dir == nullptr)
+ 			continue;
+ 
+-		std::vector<fs::path> files;
+-		std::optional<fs::path> file_override;
+-		for (auto const& dir_entry : std::filesystem::directory_iterator{media_dir})
++		const gchar *name;
++		while ((name = g_dir_read_name(dir)) != nullptr)
+ 		{
+-			if (dir_entry.path().extension() != ".xml")
++			if (strlen(name) <= 4 || !g_str_has_suffix(name, ".xml"))
+ 				continue;
+ 
+ 			char *type_name = g_strconcat(media_types[i], "/",
+-						dir_entry.path().filename().string().c_str(), nullptr);
++						name, nullptr);
+ 			type_name[strlen(type_name) - 4] = '\0';
+ 			if (!g_hash_table_lookup(types, type_name))
+ 			{
+@@ -1988,6 +1993,7 @@
+ 			}
+ 			g_free(type_name);
+         }
++		g_dir_close(dir);
+ 	}
+ }
+ 
+@@ -2157,7 +2163,9 @@
+ 
+ 	env = getenv("XDG_DATA_DIRS");
+ 	if (!env)
+-		env = "/usr/local/share/" PATH_SEPARATOR "/usr/share/";
++		/* brimbelle: the default of the GLib of brimbelle (gutils.c,
++		 * xdgmime.c), its share directory instead of /usr/local/share */
++		env = "/usr/brimbelle/share/" PATH_SEPARATOR "/usr/share/";
+ 	dirs = g_strsplit(env, PATH_SEPARATOR, 0);
+ 	g_return_if_fail(dirs != NULL);
+ 	for (n = 0; dirs[n]; n++)
+@@ -3695,7 +3703,7 @@
+ 
+ 	package_dir = g_strconcat(mime_dir, "/packages", nullptr);
+ 
+-	if (!fs::exists(mime_dir) && !fs::is_directory(fs::status(mime_dir)))
++	if (!g_file_test(mime_dir, G_FILE_TEST_EXISTS))
+ 	{
+ 		g_warning(_("Directory '%s' does not exist!"), package_dir);
+ 		return EXIT_FAILURE;
+@@ -3703,7 +3711,7 @@
+ 
+ 	g_message("Updating MIME database in %s...\n", mime_dir);
+ 
+-	if (!fs::exists(package_dir) && !fs::is_directory(fs::status(package_dir)))
++	if (!g_file_test(package_dir, G_FILE_TEST_EXISTS))
+ 	{
+ 		g_fprintf(stderr,
+ 			_("Directory '%s' does not exist!\n"), package_dir);

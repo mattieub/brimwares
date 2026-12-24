@@ -1,0 +1,16 @@
+# brim_shared_mime_info: file -> subsystem (first match wins)
+# the database: the source XML; update-mime-database builds the
+# database from it at the installation (exit operation) into
+# share/mime, and the files it made are removed with the package
+^usr/brimbelle/share/mime/packages/freedesktop\.org\.xml$	brim_shared_mime_info.sw.eoe	norqs exitop("if test -x $rbase/usr/brimbelle/bin/update-mime-database; then chroot $rbase /usr/brimbelle/bin/update-mime-database /usr/brimbelle/share/mime > /dev/null 2>&1; fi; true") removeop("if cd $rbase/usr/brimbelle/share/mime; then for d in *; do test $d = packages || rm -rf $d; done; fi; true")
+^usr/brimbelle/bin/update-mime-database$	brim_shared_mime_info.sw.eoe
+^usr/brimbelle/share/locale/	brim_shared_mime_info.sw.eoe	norqs
+# development: pkg-config, the ITS rules of gettext for the XML of
+# the MIME types of other packages
+^usr/brimbelle/share/pkgconfig/	brim_shared_mime_info.sw.hdr	norqs
+^usr/brimbelle/share/gettext/	brim_shared_mime_info.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_shared_mime_info.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_shared_mime_info.opt.relnotes	norqs
+^usr/brimbelle/src/brim_shared_mime_info/.*\.patch$	brim_shared_mime_info.opt.patches	norqs
+^usr/brimbelle/src/	brim_shared_mime_info.opt.src	norqs
+^usr/brimbelle/dist/	brim_shared_mime_info.opt.dist	norqs

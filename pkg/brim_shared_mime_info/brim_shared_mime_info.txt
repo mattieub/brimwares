@@ -1,0 +1,138 @@
+PACKAGE NAME:
+-------------
+
+brim_shared_mime_info
+
+
+SOURCE/VERSION:
+---------------
+
+shared-mime-info-2.5.1 / 1
+https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2
+SHA-256 b75b420da9b0be9a3d99b1bee6ed87957b56ab54583ac1a97fbd0dc98ddddb25
+(that of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / g++ 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/update-mime-database,
+  share/mime/packages/freedesktop.org.xml,
+  share/locale/*/LC_MESSAGES/shared-mime-info.mo (78 languages)
+                                         (brim_shared_mime_info.sw.eoe)
+  /usr/brimbelle/share/pkgconfig/shared-mime-info.pc,
+  share/gettext/its/shared-mime-info.its, .loc
+                                         (brim_shared_mime_info.sw.hdr)
+  /usr/brimbelle/share/man/man1/update-mime-database.1
+                                         (brim_shared_mime_info.man.manpages)
+
+The shared MIME-info database of freedesktop.org: 1038 MIME types, their
+file names, the magic of their contents, aliases, parents, icons and
+descriptions (in 78 languages: 1028 of the descriptions in French).
+GLib finds the type of a file through it (GIO: g_content_type_guess,
+gio info), and so do gdk-pixbuf (the format of an image: without the
+database no image is recognized), GTK and the file managers.
+
+update-mime-database compiles share/mime/packages/*.xml into the
+database that the programs read (share/mime/mime.cache, globs2, magic,
+the media type directories...). It runs at the installation (an exit
+operation of brim_shared_mime_info.sw.eoe):
+  update-mime-database /usr/brimbelle/share/mime
+and the files it made are removed with the package (packages/ stays,
+with the files of other packages). A package that adds its own types
+to share/mime/packages runs it again.
+
+GLib (brim_glib) reads the databases of /usr/brimbelle/share and
+/usr/share (or those of XDG_DATA_DIRS), and ~/.local/share/mime.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_shared_mime_info.build.sh
+(brim_shared_mime_info.opt.dist). Patch in
+/usr/brimbelle/src/brim_shared_mime_info
+(brim_shared_mime_info.opt.patches):
+
+  shared-mime-info-2.5.1-irix.patch
+      src/update-mime-database.cpp is C++17, for std::filesystem
+      (directory_iterator, is_directory, exists) and std::optional
+      only; g++ 4.7, the last gcc for IRIX, has no C++17. The
+      directories are read with GDir and tested with g_file_test of
+      GLib instead, and it is C++11 (meson.build: cpp_std=c++11, no
+      check for -lstdc++fs). The order of the files is the same (sorted,
+      Override.xml last).
+      Without XDG_DATA_DIRS, it takes the default of the GLib of
+      brimbelle, /usr/brimbelle/share/:/usr/share/ (not
+      /usr/local/share), to tell whether a database is in the search
+      path of the programs.
+
+Built with g++ 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE -I/usr/brimbelle/include"
+  CC=gcc CXX=g++ CFLAGS="$F" CXXFLAGS="$F" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Dupdate-mimedb=false -Dbuild-tests=false -Dbuild-spec=false \
+      -Dbuild-translations=true -Dbuild-tools=true _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh).
+The translations of the descriptions are merged into
+freedesktop.org.xml by msgfmt (brim_gettext).
+freedesktop.org.xml names /usr/local/bin in the magic of the scripts
+("#! /usr/local/bin/python" is a Python script): data only
+(brim_shared_mime_info.stray).
+
+
+TESTS:
+------
+
+The tests of shared-mime-info need xdgmime as a subproject, which
+Meson would download: they are not built. The build script instead:
+- checks freedesktop.org.xml with xmllint;
+- builds a database with the staged update-mime-database (-V) from
+  the staged XML;
+- has the gio of brim_glib (its xdgmime) find through that database
+  the types of a PDF, a PNG, an SVG, a shell script, a GIF, a text file
+  and a gzip file from their contents (the files have no extension
+  but the text one): application/pdf, image/png, image/svg+xml,
+  text/x-shellscript, image/gif, text/plain and application/gzip:
+  right.
+brim_gdk_pixbuf was built and tested with this database.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib), brim_libxml2 and brim_gettext (libintl).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+shared-mime-info is (C) Thomas Leonard, the freedesktop.org
+contributors and others (see COPYING), GPL 2 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.5.1 / 1    Mattieu (brimbelle)
