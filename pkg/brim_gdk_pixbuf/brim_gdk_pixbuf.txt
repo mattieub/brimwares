@@ -1,0 +1,138 @@
+PACKAGE NAME:
+-------------
+
+brim_gdk_pixbuf
+
+
+SOURCE/VERSION:
+---------------
+
+gdk-pixbuf-2.44.8 / 1
+https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz
+SHA-256 919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c
+(that of the sha256sum file of download.gnome.org and of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgdk_pixbuf-2.0.so.0.4400.8,
+  libgdk_pixbuf-2.0.so.0, bin/gdk-pixbuf-query-loaders,
+  share/locale/*/LC_MESSAGES/gdk-pixbuf.mo (109 languages)
+                                         (brim_gdk_pixbuf.sw.lib)
+  /usr/brimbelle/bin/gdk-pixbuf-csource, gdk-pixbuf-pixdata
+                                         (brim_gdk_pixbuf.sw.eoe)
+  /usr/brimbelle/include/gdk-pixbuf-2.0/gdk-pixbuf/*.h,
+  lib32/libgdk_pixbuf-2.0.a, lib32/libgdk_pixbuf-2.0.so,
+  lib32/pkgconfig/gdk-pixbuf-2.0.pc      (brim_gdk_pixbuf.sw.hdr)
+
+gdk-pixbuf, the image loading library of GTK: images in memory
+(GdkPixbuf), loading (also progressive) and saving, scaling and
+compositing, animations, and the loaders of the image formats.
+
+The loaders built: PNG (brim_libpng), JPEG (brim_libjpeg) and GIF,
+all three in the library itself: no module to load. The other loaders
+of gdk-pixbuf (BMP, ICO, TGA, ANI, ICNS, XPM, QTIF, PNM...) are off,
+as upstream builds it; TIFF needs libtiff, which brimbelle has not.
+Other packages may bring loader modules (lib32/gdk-pixbuf-2.0/2.10.0/
+loaders/): the cache that lists them, lib32/gdk-pixbuf-2.0/2.10.0/
+loaders.cache, is written at the installation by
+gdk-pixbuf-query-loaders --update-cache (an exit operation of
+brim_gdk_pixbuf.sw.lib) and removed with it.
+
+gdk-pixbuf knows the format of an image by its MIME type, which GIO
+finds in the MIME database of brim_shared_mime_info (a prerequisite):
+without that database, no image is recognized ("Couldn't recognize the
+image file format").
+
+The soname is libgdk_pixbuf-2.0.so.0, as on Linux.
+
+Programs linked with the shared library need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; gdk-pixbuf-2.0.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gdk_pixbuf.build.sh
+(brim_gdk_pixbuf.opt.dist). No patch.
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -Dg_macro__has_attribute_flag_enum=0 -I/usr/brimbelle/include" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Ddefault_library=both -Dpng=enabled -Djpeg=enabled \
+      -Dgif=enabled -Dtiff=disabled -Dglycin=disabled \
+      -Dandroid=disabled -Dothers=disabled -Dbuiltin_loaders=all \
+      -Dgio_sniffing=true -Dintrospection=disabled -Dman=false \
+      -Dgtk_doc=false -Ddocumentation=false -Dthumbnailer=disabled \
+      -Dtests=true -Dinstalled_tests=false _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Dg_macro__has_attribute_flag_enum=0: gmacros.h of GLib 2.90 tests
+g_macro__has_attribute(flag_enum) without a fallback for the compilers
+that have no __has_attribute, such as gcc 4.7: an error with the
+-Werror=undef of gdk-pixbuf (0 is what #if makes of it anyway).
+The man pages are not built: they need rst2man (docutils).
+The MIME database used by the build and the tests is built from the
+XML of brim_shared_mime_info into the build directory (XDG_DATA_DIRS):
+the images of the tests are made into resources by the gdk-pixbuf just
+built.
+
+
+TESTS:
+------
+
+meson test, one test at a time, with 10 times the timeouts of the
+project: the 23 tests passed (224 subtests passed, 119 skipped: those
+of the formats not built, BMP, ICO, TGA, ANI, ICNS, TIFF...), among
+them the scaling and compositing (pixops), the progressive loading,
+the threads, the saving, the security tests (cve-2015-4491, huge and
+broken images) and the random corruptions of images
+(pixbuf-randomly-modified).
+The build script also links a program built by MIPSpro 7.4.4m with the
+staged library built by gcc: a PNG, a JPEG and a GIF of the tests
+loaded, their format guessed, scaled, composited, saved as PNG and
+JPEG, and the JPEG loaded again: right; and gdk-pixbuf-pixdata on a PNG.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib, libgobject, libgmodule, libgio), brim_libpng,
+brim_libjpeg, brim_gettext (libintl) and brim_shared_mime_info (the
+MIME database).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+gdk-pixbuf is (C) the GNOME Project, Red Hat and many others (see
+COPYING), LGPL 2.1 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.44.8 / 1   Mattieu (brimbelle)

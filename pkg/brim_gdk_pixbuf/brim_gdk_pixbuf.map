@@ -1,0 +1,18 @@
+# brim_gdk_pixbuf: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the messages, and
+# gdk-pixbuf-query-loaders, which writes the cache of the loader modules
+# at the installation (exit operation; the PNG, JPEG and GIF loaders are
+# in the library, the cache lists the modules of other packages)
+^usr/brimbelle/lib32/libgdk_pixbuf-2\.0\.so\.[0-9.]+$	brim_gdk_pixbuf.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_gdk_pixbuf.sw.lib	norqs
+^usr/brimbelle/bin/gdk-pixbuf-query-loaders$	brim_gdk_pixbuf.sw.lib	exitop("mkdir -p $rbase/usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0; if test -x $rbase/usr/brimbelle/bin/gdk-pixbuf-query-loaders; then chroot $rbase /usr/brimbelle/bin/gdk-pixbuf-query-loaders --update-cache > /dev/null 2>&1; fi; true") removeop("rm -f $rbase/usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0/loaders.cache; true")
+# gdk-pixbuf-csource, gdk-pixbuf-pixdata
+^usr/brimbelle/bin/	brim_gdk_pixbuf.sw.eoe
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libgdk_pixbuf-2\.0\.so$	brim_gdk_pixbuf.sw.hdr
+^usr/brimbelle/lib32/libgdk_pixbuf-2\.0\.a$	brim_gdk_pixbuf.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_gdk_pixbuf.sw.hdr	norqs
+^usr/brimbelle/include/	brim_gdk_pixbuf.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_gdk_pixbuf.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_gdk_pixbuf.opt.src	norqs
+^usr/brimbelle/dist/	brim_gdk_pixbuf.opt.dist	norqs
