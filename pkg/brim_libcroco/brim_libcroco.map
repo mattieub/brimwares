@@ -1,0 +1,11 @@
+# brim_libcroco: file -> subsystem (first match wins)
+^usr/brimbelle/lib32/libcroco-0\.6\.so\.[0-9.]+$	brim_libcroco.sw.lib	stripdso
+^usr/brimbelle/lib32/libcroco-0\.6\.so$	brim_libcroco.sw.hdr
+^usr/brimbelle/lib32/libcroco-0\.6\.a$	brim_libcroco.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libcroco.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libcroco.sw.hdr	norqs
+^usr/brimbelle/bin/croco-0\.6-config$	brim_libcroco.sw.hdr	norqs
+^usr/brimbelle/bin/csslint-0\.6$	brim_libcroco.sw.eoe
+^usr/brimbelle/relnotes/	brim_libcroco.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_libcroco.opt.src	norqs
+^usr/brimbelle/dist/	brim_libcroco.opt.dist	norqs

@@ -1,0 +1,41 @@
+f 0755 root sys usr/brimbelle/bin/croco-0.6-config usr/brimbelle/bin/croco-0.6-config brim_libcroco.sw.hdr norqs
+f 0755 root sys usr/brimbelle/bin/csslint-0.6 usr/brimbelle/bin/csslint-0.6 brim_libcroco.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_libcroco.build.sh usr/brimbelle/dist/brim_libcroco.build.sh brim_libcroco.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libcroco.idb usr/brimbelle/dist/brim_libcroco.idb brim_libcroco.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libcroco.map usr/brimbelle/dist/brim_libcroco.map brim_libcroco.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libcroco.spec usr/brimbelle/dist/brim_libcroco.spec brim_libcroco.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-additional-sel.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-additional-sel.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-attr-sel.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-attr-sel.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-cascade.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-cascade.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-declaration.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-declaration.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-doc-handler.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-doc-handler.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-enc-handler.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-enc-handler.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-fonts.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-fonts.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-input.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-input.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-num.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-num.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-om-parser.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-om-parser.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-parser.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-parser.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-parsing-location.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-parsing-location.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-prop-list.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-prop-list.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-pseudo.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-pseudo.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-rgb.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-rgb.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-sel-eng.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-sel-eng.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-selector.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-selector.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-simple-sel.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-simple-sel.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-statement.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-statement.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-string.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-string.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-style.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-style.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-stylesheet.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-stylesheet.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-term.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-term.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-tknzr.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-tknzr.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-token.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-token.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/cr-utils.h usr/brimbelle/include/libcroco-0.6/libcroco/cr-utils.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/libcroco-config.h usr/brimbelle/include/libcroco-0.6/libcroco/libcroco-config.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/libcroco-0.6/libcroco/libcroco.h usr/brimbelle/include/libcroco-0.6/libcroco/libcroco.h brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libcroco-0.6.a usr/brimbelle/lib32/libcroco-0.6.a brim_libcroco.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libcroco-0.6.so usr/brimbelle/lib32/libcroco-0.6.so brim_libcroco.sw.hdr symval(libcroco-0.6.so.4.1)
+l 0755 root sys usr/brimbelle/lib32/libcroco-0.6.so.4 usr/brimbelle/lib32/libcroco-0.6.so.4 brim_libcroco.sw.lib stripdso symval(libcroco-0.6.so.4.1)
+f 0755 root sys usr/brimbelle/lib32/libcroco-0.6.so.4.1 usr/brimbelle/lib32/libcroco-0.6.so.4.1 brim_libcroco.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libcroco-0.6.pc usr/brimbelle/lib32/pkgconfig/libcroco-0.6.pc brim_libcroco.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libcroco.txt usr/brimbelle/relnotes/brim_libcroco.txt brim_libcroco.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_libcroco/libcroco-0.6.13.tar.xz usr/brimbelle/src/brim_libcroco/libcroco-0.6.13.tar.xz brim_libcroco.opt.src norqs

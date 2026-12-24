@@ -1,0 +1,123 @@
+PACKAGE NAME:
+-------------
+
+brim_libcroco
+
+
+SOURCE/VERSION:
+---------------
+
+libcroco-0.6.13 / 1
+https://download.gnome.org/sources/libcroco/0.6/libcroco-0.6.13.tar.xz
+SHA-256 767ec234ae7aa684695b3a735548224888132e063f92db585759b422570621d4
+(that of the sha256sum file of download.gnome.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libcroco-0.6.so.4  (brim_libcroco.sw.lib)
+  /usr/brimbelle/bin/csslint-0.6          (brim_libcroco.sw.eoe)
+  /usr/brimbelle/include/libcroco-0.6/libcroco/*.h,
+  lib32/libcroco-0.6.so, lib32/libcroco-0.6.a,
+  lib32/pkgconfig/libcroco-0.6.pc, bin/croco-0.6-config
+                                          (brim_libcroco.sw.hdr)
+
+libcroco is the CSS 2 parsing and selection engine of GNOME: a SAX-like
+parser, an object model of the style sheets (statements, rule sets,
+selectors, declarations, terms) and a selection engine that applies
+them to an XML tree (libxml2). librsvg 2.40 (brim_librsvg) reads the
+style sheets of SVG files with it. csslint-0.6 parses a style sheet and
+prints it back, or applies it to an XML document.
+
+The library is libcroco-0.6.so.4: libtool numbers the IRIX shared
+libraries one above the Linux ones (libcroco-0.6.so.3 there).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libcroco.build.sh (brim_libcroco.opt.dist):
+configure (under bash) and gmake (brim_gmake), with c99 -n32 -mips4
+-TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE (errno of the threads). No patch.
+
+- configure appends the warning options of gcc to CFLAGS (-Wall,
+  -Wshadow... -fno-common): MIPSpro takes them with a warning, so its
+  check passes. CFLAGS is given again on the command line of gmake.
+- --disable-Bsymbolic: ld32 has no -Bsymbolic-functions.
+- csslint-0.6 is linked again by hand against the staged library:
+  libtool installs the program with the build directory in its run
+  path (hardcode_action=immediate on IRIX, no relink command).
+
+37 warnings of MIPSpro: 36 an enum mixed with an int (cc-1185), one a
+pointer converted to an integer of the same size (cc-3970).
+
+The build script checks the run paths (/usr/brimbelle/lib32 only), the
+global errno (none), the paths of the build or of /usr/local in the
+files, the dynamic symbols (each one defined by a needed library), and
+builds the ABI test described below.
+
+
+TESTS:
+------
+
+tests/ has 6 programs (test0 to test6: the parser, the SAC handler, the
+object model, the cascade and the selection engine) and 4 scripts of
+csslint-0.6, whose outputs are compared with references; gmake check
+builds them but runs none (no TESTS in tests/Makefile.am), and
+tests/testctl needs the diff -ur --exclude of GNU diff. The build
+script runs them as testctl does: 16 outputs, all equal to their
+references.
+
+Three references are older than libcroco 0.6.13, and are corrected in
+the comparison:
+- the numbers are now written by g_ascii_dtostr with 17 significant
+  digits (0.90000000000000002em, 1.3em), where the references have 3
+  decimals (0.900em, 1.300em): both sides are rounded to 3 decimals
+  (test2.1, test2.2, test4.1);
+- test2.1.css has "\83 tring", a hexadecimal escape of CSS 2: U+0083,
+  then "tring", which libcroco writes in UTF-8; the reference has
+  "String", that of \53.
+
+A program built by gcc 4.7 (brim_gcc) on the staged library built by
+MIPSpro: a style sheet of 2 statements (a rule set and @media print) is
+parsed into its object model and its first statement printed back
+("a.link:hover { color : navy; margin-left : 2em }"), the colour navy is
+looked up by its name (0 0 128: the bsearch of cr-rgb.c) and an unknown
+colour refused: ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib-2.0) with brim_gettext (libintl), brim_libxml2; the
+IRIX libc. No Nekoware nor freeware package is needed to install or run
+it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libcroco is (C) Dodji Seketeli and its contributors (AUTHORS), under
+the GNU Library General Public License, version 2.
+
+LIBCROCO_VERSION in libcroco-config.h is "0.6.12" (and
+LIBCROCO_VERSION_NUMBER 612): the configure.ac of 0.6.13 still sets
+LIBCROCO_MICRO_VERSION=12, while its AC_INIT, and so libcroco-0.6.pc and
+croco-0.6-config, give 0.6.13. Kept as it is.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.6.13 / 1   Mattieu (brimbelle)
