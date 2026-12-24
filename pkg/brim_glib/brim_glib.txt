@@ -7,7 +7,7 @@ brim_glib
 SOURCE/VERSION:
 ---------------
 
-glib-2.90.3 / 1
+glib-2.90.3 / 2
 https://download.gnome.org/sources/glib/2.90/glib-2.90.3.tar.xz
 SHA-256 03210c169b2e5f122fd7e12070c7423f4fbf9139cecdeb9c6a11ef4d46773574
 (the one of glib-2.90.3.sha256sum, published beside it)
@@ -183,7 +183,10 @@ The main changes of the patch:
     O_NOFOLLOW;
   - the public headers without MIPSpro warnings (MIN and MAX spelled as
     in <sys/param.h>, no pointer cast to an integer) and without C++11
-    attributes for g++ 4.7.
+    attributes for g++ 4.7; a fallback (0) of
+    g_macro__has_attribute(flag_enum) in gmacros.h for the compilers
+    without __has_attribute, as gcc 4.7: -Wundef warned about it in
+    every file including glib.h built by gcc 4.7 (2.90.3 / 2).
 
 Not built: SELinux, extended attributes (IRIX has attr_get(), not
 getxattr()), libmount, DTrace and SystemTap probes, sysprof, the
@@ -255,3 +258,14 @@ prerequisites of brim_glib.sw.lib. brim_python3 for the scripts of
 brim_glib.sw.hdr.
 
 No Nekoware nor freeware package is needed to install or run it.
+
+
+REVISIONS:
+----------
+
+2.90.3 / 2   glib/gmacros.h only: the fallback of
+             g_macro__has_attribute(flag_enum). It gives the value (0)
+             that the preprocessor took for the undefined name: the
+             libraries and programs are those of 2.90.3 / 1, only the
+             header, the patch and these notes change.
+2.90.3 / 1   first package.

@@ -82,7 +82,8 @@ cd glib-$V
 # - gio/glib-compile-resources.c: xmllint without --nonet (the xmllint
 #   of IRIX is libxml2 2.5.5);
 # - glib/gmacros.h: no C++11 attributes with g++ 4.7; MIN and MAX spelled
-#   as in <sys/param.h> (MIPSpro warned about the redefinition);
+#   as in <sys/param.h> (MIPSpro warned about the redefinition); a
+#   fallback of g_macro__has_attribute(flag_enum) for gcc 4.7 (-Wundef);
 #   glib/gstrfuncs.h: no pointer cast to an integer for MIPSpro.
 # In the tests:
 # - the tests that pass descriptors (SCM_RIGHTS) are left out: they can

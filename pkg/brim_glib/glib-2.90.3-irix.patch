@@ -431,7 +431,17 @@
  #endif
 --- a/glib/gmacros.h
 +++ b/glib/gmacros.h
-@@ -972,10 +972,16 @@
+@@ -196,6 +196,9 @@
+ #define g_macro__has_attribute_warn_unused_result G_GNUC_CHECK_VERSION (3, 4)
+ #define g_macro__has_attribute_no_sanitize_address 0
+ #define g_macro__has_attribute_ifunc 0
++/* brimbelle: tested by G_GNUC_FLAG_ENUM; without it, -Wundef warns (and
++ * -Werror=undef stops) in every program built by gcc 4.7 */
++#define g_macro__has_attribute_flag_enum 0
+ 
+ #endif
+ 
+@@ -972,10 +975,16 @@
  #endif
  
  #undef	MAX
@@ -450,7 +460,7 @@
  
  #undef	ABS
  #define ABS(a)	   (((a) < 0) ? -(a) : (a))
-@@ -1111,7 +1117,9 @@
+@@ -1111,7 +1120,9 @@
   * evaluated when a header is included. This results in warnings in third party
   * code which includes glib.h, even if the third party code doesn’t use the new
   * macro itself. */
@@ -461,7 +471,7 @@
    /* Use ISO C++11 syntax when the compiler supports it.  */
  # define G_NORETURN [[noreturn]]
  #elif g_macro__has_attribute(__noreturn__)
-@@ -1190,7 +1198,7 @@
+@@ -1190,7 +1201,7 @@
   * code which includes glib.h, even if the third party code doesn’t use the new
   * macro itself. */
  #if g_macro__has_attribute(__always_inline__)
@@ -470,7 +480,7 @@
      /* Use ISO C++11 syntax when the compiler supports it. */
  #   define G_ALWAYS_INLINE [[gnu::always_inline]]
  # else
-@@ -1238,7 +1246,7 @@
+@@ -1238,7 +1249,7 @@
   * code which includes glib.h, even if the third party code doesn’t use the new
   * macro itself. */
  #if g_macro__has_attribute(__noinline__)

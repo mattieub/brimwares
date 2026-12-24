@@ -1,4 +1,4 @@
-# tardist 2.90.3-1
+# tardist 2.90.3-2
 product brim_glib
     id "GLib 2.90.3 Core Libraries (GLib, GObject, GIO)"
     image sw
