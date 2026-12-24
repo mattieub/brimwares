@@ -1,0 +1,36 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -738,6 +738,33 @@
+     textdomain(GETTEXT_PACKAGE);
+ #endif
+ 
++#ifdef __sgi
++#define BRIM_BINDIR "/usr/brimbelle/bin"
++    /* IRIX: gnome-mplayer and gmtk run "mplayer" (brim_mplayer) through
++     * the PATH, and a program started from the desktop (Toolchest, Icon
++     * Catalog) has no /usr/brimbelle/bin in its PATH: add it at the end
++     */
++    {
++        const gchar *path = g_getenv("PATH");
++        gchar **dirs;
++        gboolean found = FALSE;
++
++        if (path != NULL) {
++            dirs = g_strsplit(path, ":", 0);
++            for (i = 0; dirs[i] != NULL; i++)
++                if (strcmp(dirs[i], BRIM_BINDIR) == 0)
++                    found = TRUE;
++            g_strfreev(dirs);
++        }
++        if (!found) {
++            gchar *newpath = (path != NULL && *path != '\0') ?
++                g_strconcat(path, ":", BRIM_BINDIR, NULL) : g_strdup(BRIM_BINDIR);
++            g_setenv("PATH", newpath, TRUE);
++            g_free(newpath);
++        }
++    }
++#endif
++
+     playlist = FALSE;
+     embed_window = 0;
+     control_id = 0;

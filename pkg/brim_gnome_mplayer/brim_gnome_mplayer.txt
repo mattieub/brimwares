@@ -1,0 +1,180 @@
+PACKAGE NAME:
+-------------
+
+brim_gnome_mplayer
+
+
+SOURCE/VERSION:
+---------------
+
+gnome-mplayer-1.0.9 / 1
+https://github.com/kdekorte/gnome-mplayer (the release tarball of Google
+Code, which no longer serves it, as Debian keeps it:
+https://snapshot.debian.org/package/gnome-mplayer/1.0.9-3/,
+gnome-mplayer_1.0.9.orig.tar.gz)
+SHA-256 e43ca4929e7dc591256a16a793c7cce2678e07e948ee8ef11ed46cce2b3d81db
+SHA-1 3bd45082db715ef05289c6b6a793d3c3a326a54c (that of Debian)
+Every file of the tag v1.0.9 of the git repository, from which Arch
+Linux builds (its sum checked against the PKGBUILD of Arch,
+gnome-mplayer 1.0.9-11), is the same in the tarball, but
+gnome-mplayer.schemas (GConf); the tarball adds the files that autoconf
+and automake generate.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/gnome-mplayer,
+  share/applications/gnome-mplayer.desktop,
+  share/icons/hicolor/*/apps/gnome-mplayer.png (16 to 48 pixels) and
+  share/icons/hicolor/scalable/apps/gnome-mplayer.svg,
+  share/locale/*/LC_MESSAGES/gnome-mplayer.mo, share/doc/gnome-mplayer/
+                                          (brim_gnome_mplayer.sw.eoe)
+  /usr/lib/filetype/install/gnome-mplayer.ftr
+  /usr/lib/filetype/install/iconlib/gnome-mplayer.fti
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/GNOME-MPlayer
+  /usr/lib/desktop/iconcatalog/pages/C/MediaTools/GNOME-MPlayer
+                                          (brim_gnome_mplayer.sw.desktop)
+  /usr/brimbelle/share/man/man1/gnome-mplayer.1
+                                          (brim_gnome_mplayer.man.manpages)
+
+GNOME MPlayer is a GTK 3 media player around MPlayer (brim_mplayer): it
+runs mplayer in slave mode, gives it its window (-wid) and drives it
+(play, pause, seek, volume, audio and subtitle tracks, aspect, video
+settings, fullscreen), with a playlist, the media information, and the
+preferences of MPlayer in a dialog (video and audio outputs, cache,
+extra options). Its widgets and common functions are those of gmtk
+(brim_gmtk). gnome-mplayer FILE... plays files or URLs;
+gnome-mplayer --help-all lists the options; keyboard_shortcuts.txt in
+share/doc/gnome-mplayer lists the keys.
+
+On IRIX:
+- the preferences are in ~/.config/gnome-mplayer/gnome-mplayer.conf (a
+  key file: see brim_gmtk), written as the settings change;
+- no D-Bus: each gnome-mplayer is on its own (no single instance, no
+  MPRIS remote control, no inhibition of a screen saver);
+- no ALSA nor PulseAudio: the sound goes through the output of MPlayer
+  (-ao sgi, the audio library of IRIX), and the volume is that of
+  MPlayer (-softvol);
+- gnome-mplayer adds /usr/brimbelle/bin at the end of its PATH, to find
+  mplayer when it is started from the desktop (Toolchest, Icon Catalog),
+  whose PATH has no /usr/brimbelle/bin;
+- the icons are in the hicolor theme (brim_hicolor_icon_theme), which
+  has no icon cache in brimbelle: GTK finds them in their directories.
+
+The desktop: the GNOME MPlayer icon is in the Applications and
+MediaTools pages of the Icon Catalog, beside MPlayer. Movies or sounds
+dropped on it, or selected with it and opened, are played (several make
+a playlist). The badge (gnome-mplayer.fti) is drawn by mkfti.pl
+(src/brim_gnome_mplayer) after the icon of gnome-mplayer: a blue film
+strip and a green disc with the triangle of "play". The exit operation
+of brim_gnome_mplayer.sw.desktop compiles the desktop database again
+(make -u in /usr/lib/filetype); the desktops that are running see the
+icon after they reread it (or at the next login).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gnome_mplayer.build.sh
+(brim_gnome_mplayer.opt.dist): configure and gmake (brim_gmake) under
+bash (libtool uses +=, which the ksh of IRIX has not), with gcc
+-mabi=n32 -mips4 -mtune=r12000 -O2 -std=gnu99 -D_SGI_MP_SOURCE (errno of
+the threads) -Werror=implicit-function-declaration, and:
+  --enable-gtk3 --with-gio --without-dbus --without-alsa
+  --without-pulseaudio --without-libnotify --without-libgpod
+  --without-libmusicbrainz3 --without-libgda --disable-nautilus
+  --disable-nemo
+
+The recipe of Arch Linux (gnome-mplayer 1.0.9-11): its three patches,
+as Arch has them, in /usr/brimbelle/src/brim_gnome_mplayer
+(brim_gnome_mplayer.opt.patches), applied first:
+- 0001-Fix-incompatible-pointer-type.patch (gui.c);
+- 0001-Disable-Wayland-backend-as-it-s-not-supported.patch (main.c:
+  gdk_set_allowed_backends ("x11"); brim_gtk3 has the X11 backend only);
+- 0001-Make-Keyboard-Shortcuts-page-scrollable.patch (gui.c).
+Not taken from Arch: the commit for the screen saver of MATE (D-Bus);
+the autoreconf after taking AM_GCONF_SOURCE_2 out of configure.in (the
+configure of the tarball is used as it is: brimbelle has no autoconf,
+and its GConf part is not run with the key file of gmtk); the AppStream
+file gnome-mplayer.appdata.xml (nothing reads it on IRIX). Arch takes
+libnotify and the XScreenSaver extension (libXss), which IRIX has not.
+
+The patch /usr/brimbelle/src/brim_gnome_mplayer/
+gnome-mplayer-1.0.9-irix.patch (brim_gnome_mplayer.opt.patches):
+- main.c: /usr/brimbelle/bin added at the end of the PATH when it is not
+  in it (above).
+
+- The tarball holds the config.h of its author's build: removed before
+  configure.
+- Not installed: share/doc/gnome-mplayer/INSTALL (the generic
+  instructions of autoconf) and share/gnome-control-center (the list of
+  media players of the control center of GNOME 2).
+
+514 warnings of gcc: 509 for functions that GTK 3.24 and GLib mark as
+deprecated, 2 for deprecated macros of GLib (a #pragma GCC warning,
+which gcc 4.7 does not know), 3 for variables of dbus-interface.c that
+are unused without D-Bus.
+
+The build script checks the run path (/usr/brimbelle/lib32 only), the
+global errno (none), the paths of the build or of /usr/local in the
+files, the dynamic symbols (each one defined by a needed library), and
+the file type rule (fftr, no error nor warning).
+
+
+TESTS:
+------
+
+gnome-mplayer has no test suite. On iris (Octane, R12000, X server in
+TrueColor 24), the staged program with brim_gmtk staged and brim_gtk3
+3.24.52-2:
+- gnome-mplayer --help-all;
+- the movie of IRIX, /usr/share/data/movies/sampleQT.mov (QuickTime
+  RLE, 136x160, 8.8 frames a second, 6 s, sound at 11127 Hz), played
+  in its window, once and in a loop (--loop), with the sound (-ao sgi),
+  the time and the position moving, from a PATH without
+  /usr/brimbelle/bin (as from the desktop): mplayer found by the patch
+  of main.c. The title of the window reaches 4Dwm (WM_NAME).
+- In the log: MPlayer tries its gl output first, which fails in the
+  window that gnome-mplayer gives it (twice "X11 error: BadMatch"), then
+  gl_nosw, which draws; "Couldn't open video filter 'ass'": gmtk asks
+  for -ass, and brim_mplayer is built without libass; "Source ID ... was
+  not found when attempting to remove it", a critical of GLib while
+  looping, without effect.
+The translations (43 languages) and the icons of the hicolor theme are
+read from /usr/brimbelle/share: the staged program, before the
+installation, showed its English texts and took its XPM icon (gdk-pixbuf
+warns that it has no XPM loader).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_gmtk, brim_mplayer (mplayer), brim_gtk3, brim_glib with
+brim_gettext (libintl), brim_cairo, brim_pango, brim_harfbuzz, brim_atk,
+brim_gdk_pixbuf, brim_hicolor_icon_theme; libX11, libpthread, libm and
+libc of IRIX. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNOME MPlayer is (C) Kevin DeKorte (and Hans Ecke for a part), under the
+GNU General Public License, version 2 or later (COPYING).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.0.9 / 1    Mattieu (brimbelle)
