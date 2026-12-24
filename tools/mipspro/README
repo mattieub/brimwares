@@ -148,6 +148,11 @@ Other MIPSpro pitfalls (not miscompilations):
   objects instead (brim_pkgconf).
 - c99 -E does not handle variadic macros: preprocessed output of C99
   code is not reliable; reduce failing files from the source instead.
+- NaN and infinity are not handled as IEEE 754 says by default: x == x
+  is taken as true without a test, and a comparison may be turned into
+  its opposite (!(x >= 1.0) into x < 1.0). Code that computes with NaN
+  (isnan written x != x, the XPath of brim_libxml2: 0 div 0) needs
+  -OPT:IEEE_NaN_inf=ON.
 
 IRIX libc pitfalls met in C99 code (whatever the compiler):
 - printf does not know %jd, %zu, %td (it may print garbage, crash or
