@@ -1,0 +1,111 @@
+PACKAGE NAME:
+-------------
+
+brim_atk
+
+
+SOURCE/VERSION:
+---------------
+
+at-spi2-core-2.62.2 (ATK 2.62.2) / 1
+https://download.gnome.org/sources/at-spi2-core/2.62/at-spi2-core-2.62.2.tar.xz
+SHA-256 7ce81820ddf873b8d930177e0790f730f60d22d8e0acee9ba8f75d8202598de3
+(that of the sha256sum file of download.gnome.org and of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libatk-1.0.so.0.26211.1, libatk-1.0.so.0,
+  share/locale/*/LC_MESSAGES/at-spi2-core.mo (105 languages)
+                                         (brim_atk.sw.lib)
+  /usr/brimbelle/include/atk-1.0/atk/*.h, lib32/libatk-1.0.a,
+  lib32/libatk-1.0.so, lib32/pkgconfig/atk.pc
+                                         (brim_atk.sw.hdr)
+
+ATK, the accessibility toolkit of GTK 3: the interfaces (AtkObject,
+AtkAction, AtkText, AtkComponent...), roles, states and relations
+through which a toolkit describes its widgets to assistive
+technologies. GTK 3 needs it to build and to run.
+
+ATK has been part of at-spi2-core since 2.45; only ATK is built
+(-Datk_only=true). The rest of at-spi2-core (the accessibility bus,
+the registry, the bridge from ATK to AT-SPI) needs D-Bus, which IRIX
+has not; GTK is built without that bridge (brim_gtk3), as decided for
+brimbelle: the accessibility interfaces are there, no assistive
+technology can read them.
+
+The soname is libatk-1.0.so.0, as on Linux; the messages are in the
+domain at-spi2-core.
+
+Programs linked with the shared library need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; atk.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_atk.build.sh (brim_atk.opt.dist). No
+patch.
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  CC=gcc CFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -I/usr/brimbelle/include" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Ddefault_library=both -Datk_only=true -Dx11=disabled \
+      -Dintrospection=disabled -Ddocs=false -Duse_systemd=false _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+gcc 4.7 on IRIX ignores the visibility attributes (9 warnings); ATK
+exports its API only anyway (306 functions atk_*).
+
+
+TESTS:
+------
+
+ATK has no tests of its own in at-spi2-core (those of at-spi2-core
+are for the bus and the bridge). The build script links a program
+built by MIPSpro 7.4.4m with the staged library built by gcc: an
+AtkObject with a name and a role, the name of the role and back
+(atk_role_get_name, atk_role_for_name), a state set (one state there,
+another not), an empty relation set, and the version: right.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib, libgobject) and brim_gettext (libintl).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+ATK is (C) Sun Microsystems, the GNOME Foundation and others (see
+COPYING), LGPL 2.1 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.62.2 / 1   Mattieu (brimbelle)

@@ -1,0 +1,12 @@
+# brim_atk: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the messages
+^usr/brimbelle/lib32/libatk-1\.0\.so\.[0-9.]+$	brim_atk.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_atk.sw.lib	norqs
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libatk-1\.0\.so$	brim_atk.sw.hdr
+^usr/brimbelle/lib32/libatk-1\.0\.a$	brim_atk.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_atk.sw.hdr	norqs
+^usr/brimbelle/include/	brim_atk.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_atk.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_atk.opt.src	norqs
+^usr/brimbelle/dist/	brim_atk.opt.dist	norqs
