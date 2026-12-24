@@ -1,0 +1,37 @@
+# brim_gtk3: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links, the input method
+# and print modules, the settings schemas of GTK, the emoji data, the key
+# themes, the translations and the configuration of im-multipress.
+# Two exit operations: gtk-query-immodules-3.0 writes the cache of the
+# input method modules, glib-compile-schemas (brim_glib.sw.eoe) compiles
+# the settings schemas (GTK aborts on a schema it cannot find, as that of
+# the file chooser); both are undone on removal.
+^usr/brimbelle/lib32/lib(gtk|gdk|gailutil)-3\.so\.[0-9.]+$	brim_gtk3.sw.lib	stripdso
+^usr/brimbelle/lib32/gtk-3\.0/	brim_gtk3.sw.lib	stripdso
+^usr/brimbelle/bin/gtk-query-immodules-3\.0$	brim_gtk3.sw.lib	exitop("if test -x $rbase/usr/brimbelle/bin/gtk-query-immodules-3.0; then chroot $rbase /usr/brimbelle/bin/gtk-query-immodules-3.0 --update-cache > /dev/null 2>&1; fi; true") removeop("rm -f $rbase/usr/brimbelle/lib32/gtk-3.0/3.0.0/immodules.cache; true")
+^usr/brimbelle/share/glib-2\.0/schemas/org\.gtk\.Settings\.FileChooser\.gschema\.xml$	brim_gtk3.sw.lib	norqs exitop("if test -x $rbase/usr/brimbelle/bin/glib-compile-schemas; then chroot $rbase /usr/brimbelle/bin/glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas > /dev/null 2>&1; fi; true") removeop("rm -f $rbase/usr/brimbelle/share/glib-2.0/schemas/gschemas.compiled; if test -x $rbase/usr/brimbelle/bin/glib-compile-schemas; then chroot $rbase /usr/brimbelle/bin/glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas > /dev/null 2>&1; fi; true")
+^usr/brimbelle/share/glib-2\.0/schemas/org\.gtk\.Settings\.	brim_gtk3.sw.lib	norqs
+^usr/brimbelle/share/(locale|gtk-3\.0/emoji|themes)/	brim_gtk3.sw.lib	norqs
+^usr/brimbelle/etc/gtk-3\.0/im-multipress\.conf$	brim_gtk3.sw.lib	config(suggest) norqs
+# the demonstrations, their schema (compiled as above), menu entries
+# and icons
+^usr/brimbelle/bin/gtk3-	brim_gtk3.sw.demos
+^usr/brimbelle/share/glib-2\.0/schemas/org\.gtk\.Demo\.gschema\.xml$	brim_gtk3.sw.demos	norqs exitop("if test -x $rbase/usr/brimbelle/bin/glib-compile-schemas; then chroot $rbase /usr/brimbelle/bin/glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas > /dev/null 2>&1; fi; true")
+^usr/brimbelle/share/(applications|icons)/	brim_gtk3.sw.demos	norqs
+# gtk-builder-tool (and the RELAX NG schema of the UI files, for its
+# validate), gtk-launch, gtk-query-settings, gtk-update-icon-cache,
+# gtk-encode-symbolic-svg
+^usr/brimbelle/bin/	brim_gtk3.sw.eoe
+^usr/brimbelle/share/gtk-3\.0/gtkbuilder\.rng$	brim_gtk3.sw.eoe	norqs
+# development: headers, static libraries, link-time names, pkg-config,
+# the autoconf macro, the gettext rules of the UI files, the valgrind
+# suppressions
+^usr/brimbelle/lib32/lib(gtk|gdk|gailutil)-3\.so$	brim_gtk3.sw.hdr
+^usr/brimbelle/lib32/lib(gtk|gdk|gailutil)-3\.a$	brim_gtk3.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_gtk3.sw.hdr	norqs
+^usr/brimbelle/include/	brim_gtk3.sw.hdr	norqs
+^usr/brimbelle/share/(aclocal|gettext|gtk-3\.0/valgrind)/	brim_gtk3.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_gtk3.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gtk3/.*\.patch$	brim_gtk3.opt.patches	norqs
+^usr/brimbelle/src/	brim_gtk3.opt.src	norqs
+^usr/brimbelle/dist/	brim_gtk3.opt.dist	norqs

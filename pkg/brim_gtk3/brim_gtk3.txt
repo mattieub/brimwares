@@ -1,0 +1,261 @@
+PACKAGE NAME:
+-------------
+
+brim_gtk3
+
+
+SOURCE/VERSION:
+---------------
+
+gtk-3.24.52 / 1
+https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
+SHA-256 80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f
+(that of the sha256sum file of download.gnome.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgtk-3.so.0.2420.32, libgtk-3.so.0,
+  libgdk-3.so.0.2420.32, libgdk-3.so.0, libgailutil-3.so.0.0.0,
+  libgailutil-3.so.0,
+  lib32/gtk-3.0/3.0.0/immodules/im-*.so (11 input methods),
+  lib32/gtk-3.0/3.0.0/printbackends/libprintbackend-file.so,
+  libprintbackend-lpr.so, bin/gtk-query-immodules-3.0,
+  etc/gtk-3.0/im-multipress.conf,
+  share/glib-2.0/schemas/org.gtk.Settings.*.gschema.xml,
+  share/gtk-3.0/emoji/*.gresource, share/themes/{Default,Emacs},
+  share/locale/*/LC_MESSAGES/gtk30.mo, gtk30-properties.mo
+                                         (brim_gtk3.sw.lib)
+  /usr/brimbelle/bin/gtk-builder-tool, gtk-launch, gtk-query-settings,
+  gtk-update-icon-cache, gtk-encode-symbolic-svg,
+  share/gtk-3.0/gtkbuilder.rng           (brim_gtk3.sw.eoe)
+  /usr/brimbelle/bin/gtk3-demo, gtk3-demo-application,
+  gtk3-widget-factory, gtk3-icon-browser,
+  share/glib-2.0/schemas/org.gtk.Demo.gschema.xml,
+  share/applications/*.desktop, share/icons/hicolor/*
+                                         (brim_gtk3.sw.demos)
+  /usr/brimbelle/include/gtk-3.0/{gtk,gdk,unix-print}/*.h,
+  include/gail-3.0/libgail-util/*.h,
+  lib32/libgtk-3.a, libgdk-3.a, libgailutil-3.a, lib32/libgtk-3.so,
+  libgdk-3.so, libgailutil-3.so, lib32/pkgconfig/gtk+-3.0.pc,
+  gtk+-x11-3.0.pc, gtk+-unix-print-3.0.pc, gdk-3.0.pc, gdk-x11-3.0.pc,
+  gail-3.0.pc, share/aclocal/gtk-3.0.m4, share/gettext/its/gtkbuilder.*,
+  share/gtk-3.0/valgrind/gtk.supp        (brim_gtk3.sw.hdr)
+
+GTK 3, the graphical toolkit of GNOME 3 and of many programs (NetSurf,
+gnome-mplayer, Audacious...), with its X11 backend: windows, widgets,
+themes in CSS (Adwaita, built in), text through Pango, drawing through
+Cairo, images through gdk-pixbuf, OpenGL areas through libepoxy,
+accessibility through ATK, input methods, printing.
+
+On IRIX:
+- the X server must offer a TrueColor visual (Xsgi -class TrueColor
+  -depth 24, as the Octane does); with no RGBA visual (no Composite),
+  windows are opaque, and client-side decorations have no shadow.
+- XInput 2 is not there (IRIX has XInput 1): GDK has the core pointer
+  and keyboard only, so no smooth scrolling and no touch events.
+- no RandR and no Xinerama: GDK sees one monitor, the screen.
+- no libXcursor: the cursors are those of the cursor font of X (GDK
+  maps the CSS cursor names onto it); a name without equivalent gives
+  the default cursor.
+- no AT-SPI bridge (it needs D-Bus): ATK is there, but no screen reader
+  can reach the widgets.
+- the settings (GSettings) use the memory backend of GLib (brimbelle
+  has no dconf): they are not kept between two runs, and GLib says so
+  ("Using the 'memory' GSettings backend") the first time. With
+  GSETTINGS_BACKEND=keyfile they are kept in
+  ~/.config/glib-2.0/settings/keyfile.
+- IRIX has no UTF-8 locale; GTK works in UTF-8 inside, and takes file
+  names as UTF-8: with names in ISO 8859-1, set
+  G_FILENAME_ENCODING=@locale.
+- the print dialog offers "Print to File" (PDF, PostScript, SVG) and
+  lpr (it runs /usr/bsd/lpr); there is no CUPS.
+- no icon theme is in brimbelle yet (see TESTS): the icons that GTK
+  does not carry itself are drawn as "image-missing", with a warning.
+
+The exit operations of brim_gtk3.sw.lib (also run when brim_gtk3.sw.demos
+is installed alone, for its schema):
+- gtk-query-immodules-3.0 --update-cache writes
+  lib32/gtk-3.0/3.0.0/immodules.cache, the list of the input method
+  modules (XIM among them); removed with the subsystem.
+- glib-compile-schemas share/glib-2.0/schemas (brim_glib.sw.eoe) writes
+  gschemas.compiled: GTK stops a program that asks for a schema it does
+  not find, such as that of the file chooser. Compiled again on removal.
+
+The sonames are libgtk-3.so.0, libgdk-3.so.0 and libgailutil-3.so.0, as
+on Linux.
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; the .pc files do not add it.
+With MIPSpro, take -pthread out of `pkg-config --cflags gtk+-3.0`
+(it comes from gmodule-no-export-2.0.pc of brim_glib, through
+gdk-pixbuf-2.0.pc), which c99 does not know: for instance
+`pkg-config --cflags gtk+-3.0 | sed 's/-pthread//g'`. libpthread
+comes anyway as a dependency of libgtk-3.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gtk3.build.sh (brim_gtk3.opt.dist).
+Patch in /usr/brimbelle/src/brim_gtk3 (brim_gtk3.opt.patches):
+
+  gtk-3.24.52-irix.patch
+      meson.build: xrandr and atk-bridge become optional (IRIX has no
+      RandR, and the AT-SPI bridge needs D-Bus), as GTK 3 has the code
+      for both cases (HAVE_RANDR, HAVE_ATK_BRIDGE); xrandr is only
+      added to the dependencies of gdk-3.0.pc when found.
+      gtk/a11y/gtkaccessibility.c: atk_bridge_adaptor_init() only with
+      HAVE_ATK_BRIDGE.
+      gdk/x11/meson.build: the XInput 2 devices (gdkdevice-xi2.c,
+      gdkdevicemanager-xi2.c) only with XInput 2, as the autotools
+      build of GTK 3 did; the rest of GDK uses them under
+      #ifdef XINPUT_2.
+      gdk/x11/gdkdisplay-x11.c: XIGetClientPointer() only with XInput 2
+      (without it there is one seat, returned before): gcc took it as
+      an implicit declaration, and rld refused libgdk-3 at the start of
+      every program ("unresolvable symbol").
+      gtk/gtkdnd.c: the XInput 2 events of root_key_filter() only
+      under #ifdef XINPUT_2.
+      gdk/x11/gdkdnd-x11.c: includes <X11/keysym.h>, which the
+      <X11/Xutil.h> of IRIX does not include.
+      gtk/gtkprintoperation-portal.c: O_CLOEXEC is 0 when the system
+      has none, as GTK does in filetransferportal.c (IRIX has none).
+      gtk/gtkstylecontext.c: no bsearch() on the empty cache of the
+      style properties. The bsearch() of IRIX, given nmemb 0 and a
+      NULL base (the data of an empty GArray), computes its last
+      element below the base, which wraps to the top of memory, and
+      calls the compare function with 0x7fffffe0: every program
+      crashed at its first style property (glibc returns NULL).
+      testsuite/gtk/objects-finalize.c: names the XInput 2 device
+      manager by its name (g_type_from_name), as GDK has no such type
+      without XInput 2.
+
+Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
+(brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -Dg_macro__has_attribute_flag_enum=0"
+  CC=gcc CFLAGS="$F" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Db_colorout=never -Ddefault_library=both -Dc_std=gnu99 \
+      -Dx11_backend=true -Dwayland_backend=false \
+      -Dbroadway_backend=false -Dwin32_backend=false \
+      -Dquartz_backend=false -Dxinerama=no -Dcloudproviders=false \
+      -Dprofiler=false -Dtracker3=false -Dprint_backends=file,lpr \
+      -Dcolord=no -Dgtk_doc=false -Dman=false -Dintrospection=false \
+      -Ddemos=true -Dexamples=false -Dtests=true \
+      -Dinstalled_tests=false _build
+  ninja -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Dc_std=gnu99: GTK 3 sets no C standard, and gcc 4.7 defaults to
+gnu89, in which the math.h of IRIX hides the C99 functions (round,
+nearbyint, log2, exp2, fmin...), NAN and INFINITY: implicit int
+declarations, and wrong values at run time.
+-Dg_macro__has_attribute_flag_enum=0: the fallback that the gmacros.h
+of brim_glib 2.90.3-2 has, for a build on -1.
+-Doptimization=2: the release buildtype would be -O3.
+The man pages are not built: they need xsltproc and the DocBook
+stylesheets. The GObject introspection data is not made.
+The build gives 2933 different warnings: 2448 -Wattributes (gcc 4.7
+for IRIX has no visibility attribute), 186 -Wcast-align, 78
+-Wdeprecated-declarations (GTK 3 uses its own deprecated API), and a
+few others. The implicit declarations left: XSetIMValues (missing from
+the Xlib.h of IRIX; its varargs are pointers, passed as in any call in
+n32) and sincos (tests/gtkgears.c, for gtk3-demo; the libm of IRIX has
+it, with no declaration).
+The build script then checks, on the installed copy: errno
+(tools/errnocheck.sh), the run paths, no path into the build tree,
+Nekoware or /usr/local, every dynamic symbol defined by a needed
+library (tools/symcheck.sh), the 11 input method modules loaded by
+gtk-query-immodules-3.0, and the schemas (glib-compile-schemas
+--strict).
+
+
+TESTS:
+------
+
+meson test, one test at a time, with 10 times the timeouts of the
+project, on the X server of the Octane (Xsgi, TrueColor 24): 178 of
+the 194 tests passed: gtk 38 of 45, the CSS tests (parser, style,
+nodes, API) 4 of 4, gdk 5 of 8, a11y 7 of 8, the reference renderings
+122 of 127 (each UI file drawn and compared with its reference, pixel
+for pixel), tools 2 of 2.
+The 16 failures, none of them a crash:
+- 10 for want of an icon theme and of an SVG loader (brimbelle has
+  neither yet; gdk-pixbuf has no SVG loader without librsvg):
+  icontheme (a symbolic SVG icon of its test theme); object,
+  objects-finalize, templates and the reference rendering
+  inherit-and-initial.ui (the icon user-home-symbolic of the file
+  chooser: "Could not find the icon"); the reference renderings
+  flipping-icons.ui, gtk-icontheme-sizing.ui and icon-effect-missing.ui
+  (icons of the theme); treeview-fixed-height.ui and a11y
+  tree-relationships (the check mark of the Adwaita theme built into
+  GTK is an SVG, assets/check-symbolic.svg: without an SVG loader, the
+  check and radio buttons are drawn without their mark).
+- check-cursor-names: IRIX has no libXcursor and no cursor theme; the
+  name "nw-resize" has no equivalent in the cursor font of X.
+- defaultvalue: GtkMountOperation asks D-Bus (not there) for the
+  shell, and gets a NULL proxy (g_dbus_proxy_get_name_owner: a
+  critical, fatal in the tests).
+- gdk encoding: the Xlib of IRIX (X11R6.3) does not know UTF8_STRING,
+  and gdk_x11_display_text_property_to_text_list() returns no string
+  (the clipboard of GTK handles UTF8_STRING itself).
+- gdk seat: without XInput 2, GDK makes the seat of the core pointer
+  and keyboard, which has no slave device, and GdkSeatDefault takes its
+  capabilities from the slave devices only: none.
+- gdk visual: Xsgi offers visuals of depths 1, 8, 12, 15, 24 and 30,
+  and gdk_visual_get_best_with_depth() finds one for a depth that
+  gdk_query_depths() does not list.
+- notify: GtkAboutDialog, a critical g_object_unref() on something
+  that is not an object; not explained yet (no icon theme either).
+The build script also links a program built by MIPSpro 7.4.4m with the
+staged libraries built by gcc: GTK 3.24.52, and with DISPLAY, a label
+"Hello, IRIX 6.5" drawn in an offscreen window (GtkOffscreenWindow)
+and read back: 92x17 pixels, 125 dark ones, the text right.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib, libgobject, libgmodule, libgio; glib-compile-schemas),
+brim_gettext (libintl), brim_cairo (libcairo, libcairo-gobject),
+brim_pango (libpango, libpangocairo, libpangoft2), brim_harfbuzz,
+brim_fribidi, brim_atk, brim_libepoxy, brim_gdk_pixbuf, brim_fontconfig,
+brim_freetype, brim_libxrender; libX11, libXext, libXi, libm,
+libpthread and libc of IRIX. At run time, brim_shared_mime_info (the
+MIME types, through gdk-pixbuf and GIO).
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GTK is (C) the GTK Team and many others (see AUTHORS), under the GNU
+Lesser General Public License version 2.1 or later (COPYING).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.24.52 / 1  Mattieu (brimbelle)

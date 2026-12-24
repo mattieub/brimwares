@@ -1,0 +1,180 @@
+--- a/meson.build
++++ b/meson.build
+@@ -554,7 +554,8 @@
+ 
+ x11_pkgs = []
+ if x11_enabled
+-  xrandr_dep     = dependency('xrandr', version: '>= 1.2.99')
++  # brimbelle: the X server and the libraries of IRIX have no RandR
++  xrandr_dep     = dependency('xrandr', version: '>= 1.2.99', required: false)
+   xrandr15_dep   = dependency('xrandr', version: '>= 1.5', required: false)
+   x11_dep        = dependency('x11')
+   xrender_dep    = dependency('xrender')
+@@ -565,11 +566,16 @@
+   xfixes_dep     = dependency('xfixes', required: false)
+   xcomposite_dep = dependency('xcomposite', required: false)
+   fontconfig_dep = dependency('fontconfig', fallback: ['fontconfig', 'fontconfig_dep'])
+-  atkbridge_dep  = dependency('atk-bridge-2.0', version: at_spi2_atk_req)
++  # brimbelle: no AT-SPI (D-Bus) on IRIX
++  atkbridge_dep  = dependency('atk-bridge-2.0', version: at_spi2_atk_req, required: false)
+ 
+   backend_immodules += ['xim']
+ 
+-  x11_pkgs = ['fontconfig', 'x11', 'xext', 'xi', 'xrandr']
++  x11_pkgs = ['fontconfig', 'x11', 'xext', 'xi']
++
++  if xrandr_dep.found()
++    x11_pkgs += ['xrandr']
++  endif
+ 
+   if xcursor_dep.found()
+     x11_pkgs += ['xcursor']
+@@ -584,7 +590,10 @@
+     x11_pkgs += ['xdamage']
+   endif
+ 
+-  atk_pkgs += ['atk-bridge-2.0']
++  if atkbridge_dep.found()
++    atk_pkgs += ['atk-bridge-2.0']
++  endif
++  cdata.set('HAVE_ATK_BRIDGE', atkbridge_dep.found() ? 1 : false)
+ 
+   cdata.set('HAVE_XDAMAGE', xdamage_dep.found() ? 1 : false)
+   cdata.set('HAVE_XCURSOR', xcursor_dep.found() ? 1 : false)
+--- a/gdk/x11/meson.build
++++ b/gdk/x11/meson.build
+@@ -4,10 +4,8 @@
+   'gdkasync.c',
+   'gdkcursor-x11.c',
+   'gdkdevice-core-x11.c',
+-  'gdkdevice-xi2.c',
+   'gdkdevicemanager-core-x11.c',
+   'gdkdevicemanager-x11.c',
+-  'gdkdevicemanager-xi2.c',
+   'gdkdisplaymanager-x11.c',
+   'gdkdisplay-x11.c',
+   'gdkdnd-x11.c',
+@@ -29,6 +27,13 @@
+   'gdkmonitor-x11.c',
+ )
+ 
++# brimbelle: the XInput 2 devices only with XInput 2, as the autotools
++# build of GTK 3 did (IRIX has XInput 1 only); the rest of GDK uses them
++# under #ifdef XINPUT_2
++if cdata.has('XINPUT_2')
++  gdk_x11_sources += files('gdkdevice-xi2.c', 'gdkdevicemanager-xi2.c')
++endif
++
+ gdk_x11_public_headers = files(
+   'gdkx-autocleanups.h',
+   'gdkx11applaunchcontext.h',
+--- a/gdk/x11/gdkdisplay-x11.c
++++ b/gdk/x11/gdkdisplay-x11.c
+@@ -3082,10 +3082,16 @@
+       return seat;
+     }
+ 
++#ifdef XINPUT_2
+   gdk_x11_display_error_trap_push (display);
+   result = XIGetClientPointer (GDK_DISPLAY_XDISPLAY (display),
+                                None, &device_id);
+   gdk_x11_display_error_trap_pop_ignored (display);
++#else
++  /* brimbelle: without XInput 2 (IRIX has XInput 1 only), GDK has the
++   * core device manager only, so one seat, returned above */
++  device_id = 0;
++#endif
+ 
+   for (l = seats; l; l = l->next)
+     {
+--- a/gdk/x11/gdkdnd-x11.c
++++ b/gdk/x11/gdkdnd-x11.c
+@@ -38,6 +38,9 @@
+ #include <X11/Xlib.h>
+ #include <X11/Xutil.h>
+ #include <X11/Xatom.h>
++/* brimbelle: the keysyms of the grabs below; the <X11/Xutil.h> of IRIX
++ * does not include it */
++#include <X11/keysym.h>
+ #include <X11/extensions/shape.h>
+ #ifdef HAVE_XCOMPOSITE
+ #include <X11/extensions/Xcomposite.h>
+--- a/gtk/a11y/gtkaccessibility.c
++++ b/gtk/a11y/gtkaccessibility.c
+@@ -37,7 +37,7 @@
+ #include <gtk/gtktogglebutton.h>
+ #include <gtk/gtkaccessible.h>
+ 
+-#ifdef GDK_WINDOWING_X11
++#if defined(GDK_WINDOWING_X11) && defined(HAVE_ATK_BRIDGE)
+ #include <atk-bridge.h>
+ #endif
+ 
+@@ -986,7 +986,7 @@
+   _gtk_accessibility_override_atk_util ();
+   do_window_event_initialization ();
+ 
+-#ifdef GDK_WINDOWING_X11
++#if defined(GDK_WINDOWING_X11) && defined(HAVE_ATK_BRIDGE)
+   atk_bridge_adaptor_init (NULL, NULL);
+ #endif
+ 
+--- a/gtk/gtkdnd.c
++++ b/gtk/gtkdnd.c
+@@ -363,6 +363,7 @@
+   if ((ev->type == KeyPress || ev->type == KeyRelease) &&
+       ev->xkey.root == ev->xkey.window)
+     ev->xkey.window = (Window)data;
++#ifdef XINPUT_2
+   else if (ev->type == GenericEvent)
+     {
+       XGenericEventCookie *cookie;
+@@ -375,6 +376,7 @@
+           dev->evtype == XI_KeyRelease)
+         dev->event = (Window)data;
+     }
++#endif
+ 
+   return GDK_FILTER_CONTINUE;
+ }
+--- a/gtk/gtkprintoperation-portal.c
++++ b/gtk/gtkprintoperation-portal.c
+@@ -24,6 +24,11 @@
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ 
++#ifndef O_CLOEXEC
++/* brimbelle: IRIX has no O_CLOEXEC (as in filetransferportal.c) */
++#define O_CLOEXEC 0
++#endif
++
+ #include <cairo-pdf.h>
+ #include <cairo-ps.h>
+ 
+--- a/gtk/gtkstylecontext.c
++++ b/gtk/gtkstylecontext.c
+@@ -1663,7 +1663,11 @@
+   key.pspec = pspec;
+ 
+   /* need value cache array */
+-  pcache = bsearch (&key,
++  /* brimbelle: the bsearch() of IRIX calls the compare function with
++   * base + size * ((nmemb - 1) / 2) for nmemb 0 when base is NULL, as the
++   * data of the empty cache is */
++  pcache = priv->property_cache->len == 0 ? NULL :
++           bsearch (&key,
+                     priv->property_cache->data, priv->property_cache->len,
+                     sizeof (PropertyValue), style_property_values_cmp);
+   if (pcache)
+--- a/testsuite/gtk/objects-finalize.c
++++ b/testsuite/gtk/objects-finalize.c
+@@ -107,7 +107,8 @@
+ 	  all_types[i] != GDK_TYPE_X11_SCREEN &&
+ 	  all_types[i] != GDK_TYPE_X11_DISPLAY &&
+ 	  all_types[i] != GDK_TYPE_X11_DEVICE_MANAGER_CORE &&
+-	  all_types[i] != GDK_TYPE_X11_DEVICE_MANAGER_XI2 &&
++	  /* brimbelle: by name, as GDK has no XInput 2 devices without XInput 2 */
++	  all_types[i] != g_type_from_name ("GdkX11DeviceManagerXI2") &&
+ 	  all_types[i] != GDK_TYPE_X11_DISPLAY_MANAGER &&
+ 	  all_types[i] != GDK_TYPE_X11_GL_CONTEXT &&
+ #endif
