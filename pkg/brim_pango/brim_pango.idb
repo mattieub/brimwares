@@ -1,0 +1,67 @@
+f 0755 root sys usr/brimbelle/bin/pango-list usr/brimbelle/bin/pango-list brim_pango.sw.eoe
+f 0755 root sys usr/brimbelle/bin/pango-segmentation usr/brimbelle/bin/pango-segmentation brim_pango.sw.eoe
+f 0755 root sys usr/brimbelle/bin/pango-view usr/brimbelle/bin/pango-view brim_pango.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_pango.build.sh usr/brimbelle/dist/brim_pango.build.sh brim_pango.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pango.idb usr/brimbelle/dist/brim_pango.idb brim_pango.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pango.map usr/brimbelle/dist/brim_pango.map brim_pango.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pango.spec usr/brimbelle/dist/brim_pango.spec brim_pango.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-attributes.h usr/brimbelle/include/pango-1.0/pango/pango-attributes.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-bidi-type.h usr/brimbelle/include/pango-1.0/pango/pango-bidi-type.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-break.h usr/brimbelle/include/pango-1.0/pango/pango-break.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-context.h usr/brimbelle/include/pango-1.0/pango/pango-context.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-coverage.h usr/brimbelle/include/pango-1.0/pango/pango-coverage.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-direction.h usr/brimbelle/include/pango-1.0/pango/pango-direction.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-engine.h usr/brimbelle/include/pango-1.0/pango/pango-engine.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-enum-types.h usr/brimbelle/include/pango-1.0/pango/pango-enum-types.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-features.h usr/brimbelle/include/pango-1.0/pango/pango-features.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-font.h usr/brimbelle/include/pango-1.0/pango/pango-font.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-fontmap.h usr/brimbelle/include/pango-1.0/pango/pango-fontmap.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-fontset.h usr/brimbelle/include/pango-1.0/pango/pango-fontset.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-glyph-item.h usr/brimbelle/include/pango-1.0/pango/pango-glyph-item.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-glyph.h usr/brimbelle/include/pango-1.0/pango/pango-glyph.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-gravity.h usr/brimbelle/include/pango-1.0/pango/pango-gravity.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-item.h usr/brimbelle/include/pango-1.0/pango/pango-item.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-language.h usr/brimbelle/include/pango-1.0/pango/pango-language.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-layout.h usr/brimbelle/include/pango-1.0/pango/pango-layout.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-matrix.h usr/brimbelle/include/pango-1.0/pango/pango-matrix.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-modules.h usr/brimbelle/include/pango-1.0/pango/pango-modules.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-ot.h usr/brimbelle/include/pango-1.0/pango/pango-ot.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-renderer.h usr/brimbelle/include/pango-1.0/pango/pango-renderer.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-script.h usr/brimbelle/include/pango-1.0/pango/pango-script.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-tabs.h usr/brimbelle/include/pango-1.0/pango/pango-tabs.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-types.h usr/brimbelle/include/pango-1.0/pango/pango-types.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-utils.h usr/brimbelle/include/pango-1.0/pango/pango-utils.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango-version-macros.h usr/brimbelle/include/pango-1.0/pango/pango-version-macros.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pango.h usr/brimbelle/include/pango-1.0/pango/pango.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangocairo.h usr/brimbelle/include/pango-1.0/pango/pangocairo.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangofc-decoder.h usr/brimbelle/include/pango-1.0/pango/pangofc-decoder.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangofc-font.h usr/brimbelle/include/pango-1.0/pango/pangofc-font.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangofc-fontmap.h usr/brimbelle/include/pango-1.0/pango/pangofc-fontmap.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangoft2.h usr/brimbelle/include/pango-1.0/pango/pangoft2.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangoxft-render.h usr/brimbelle/include/pango-1.0/pango/pangoxft-render.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/pango-1.0/pango/pangoxft.h usr/brimbelle/include/pango-1.0/pango/pangoxft.h brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libpango-1.0.a usr/brimbelle/lib32/libpango-1.0.a brim_pango.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpango-1.0.so usr/brimbelle/lib32/libpango-1.0.so brim_pango.sw.hdr symval(libpango-1.0.so.0)
+l 0755 root sys usr/brimbelle/lib32/libpango-1.0.so.0 usr/brimbelle/lib32/libpango-1.0.so.0 brim_pango.sw.lib stripdso symval(libpango-1.0.so.0.4800.11)
+f 0755 root sys usr/brimbelle/lib32/libpango-1.0.so.0.4800.11 usr/brimbelle/lib32/libpango-1.0.so.0.4800.11 brim_pango.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libpangocairo-1.0.a usr/brimbelle/lib32/libpangocairo-1.0.a brim_pango.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpangocairo-1.0.so usr/brimbelle/lib32/libpangocairo-1.0.so brim_pango.sw.hdr symval(libpangocairo-1.0.so.0)
+l 0755 root sys usr/brimbelle/lib32/libpangocairo-1.0.so.0 usr/brimbelle/lib32/libpangocairo-1.0.so.0 brim_pango.sw.lib stripdso symval(libpangocairo-1.0.so.0.4800.11)
+f 0755 root sys usr/brimbelle/lib32/libpangocairo-1.0.so.0.4800.11 usr/brimbelle/lib32/libpangocairo-1.0.so.0.4800.11 brim_pango.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libpangoft2-1.0.a usr/brimbelle/lib32/libpangoft2-1.0.a brim_pango.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpangoft2-1.0.so usr/brimbelle/lib32/libpangoft2-1.0.so brim_pango.sw.hdr symval(libpangoft2-1.0.so.0)
+l 0755 root sys usr/brimbelle/lib32/libpangoft2-1.0.so.0 usr/brimbelle/lib32/libpangoft2-1.0.so.0 brim_pango.sw.lib stripdso symval(libpangoft2-1.0.so.0.4800.11)
+f 0755 root sys usr/brimbelle/lib32/libpangoft2-1.0.so.0.4800.11 usr/brimbelle/lib32/libpangoft2-1.0.so.0.4800.11 brim_pango.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libpangoxft-1.0.a usr/brimbelle/lib32/libpangoxft-1.0.a brim_pango.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libpangoxft-1.0.so usr/brimbelle/lib32/libpangoxft-1.0.so brim_pango.sw.hdr symval(libpangoxft-1.0.so.0)
+l 0755 root sys usr/brimbelle/lib32/libpangoxft-1.0.so.0 usr/brimbelle/lib32/libpangoxft-1.0.so.0 brim_pango.sw.lib stripdso symval(libpangoxft-1.0.so.0.4800.11)
+f 0755 root sys usr/brimbelle/lib32/libpangoxft-1.0.so.0.4800.11 usr/brimbelle/lib32/libpangoxft-1.0.so.0.4800.11 brim_pango.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pango.pc usr/brimbelle/lib32/pkgconfig/pango.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pangocairo.pc usr/brimbelle/lib32/pkgconfig/pangocairo.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pangofc.pc usr/brimbelle/lib32/pkgconfig/pangofc.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pangoft2.pc usr/brimbelle/lib32/pkgconfig/pangoft2.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pangoot.pc usr/brimbelle/lib32/pkgconfig/pangoot.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/pangoxft.pc usr/brimbelle/lib32/pkgconfig/pangoxft.pc brim_pango.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_pango.txt usr/brimbelle/relnotes/brim_pango.txt brim_pango.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_pango/pango-1.48.11-irix.patch usr/brimbelle/src/brim_pango/pango-1.48.11-irix.patch brim_pango.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_pango/pango-1.48.11.tar.xz usr/brimbelle/src/brim_pango/pango-1.48.11.tar.xz brim_pango.opt.src norqs

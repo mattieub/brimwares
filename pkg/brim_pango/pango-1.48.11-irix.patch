@@ -1,0 +1,12 @@
+--- a/utils/meson.build
++++ b/utils/meson.build
+@@ -20,6 +20,9 @@
+     'viewer-x.c',
+   ]
+   pango_view_deps += [ libpangoft2_dep, libpangoxft_dep, ]
++  # brimbelle: viewer-x.c calls Xlib itself; the xft and xrender of IRIX
++  # do not bring libX11 to the link
++  pango_view_deps += dependency('x11')
+ endif
+ 
+ if cairo_dep.found()

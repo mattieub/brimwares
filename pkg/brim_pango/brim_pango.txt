@@ -1,0 +1,149 @@
+PACKAGE NAME:
+-------------
+
+brim_pango
+
+
+SOURCE/VERSION:
+---------------
+
+pango-1.48.11 / 1
+https://download.gnome.org/sources/pango/1.48/pango-1.48.11.tar.xz
+SHA-256 084fd0a74fad05b1b299d194a7366b6593063d370b40272a5d3a1888ceb9ac40
+(as in pango-1.48.11.sha256sum of download.gnome.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libpango-1.0.so.0.4800.11, libpangoft2-1.0,
+  libpangocairo-1.0, libpangoxft-1.0 (.so.0.4800.11) and their
+  .so.0 links                            (brim_pango.sw.lib)
+  /usr/brimbelle/bin/pango-view, pango-list, pango-segmentation
+                                         (brim_pango.sw.eoe)
+  /usr/brimbelle/include/pango-1.0/pango/*.h, lib32/libpango*.a,
+  lib32/libpango*.so, lib32/pkgconfig/pango*.pc
+                                         (brim_pango.sw.hdr)
+
+Pango, the text layout library of GTK: it lays out and draws text in
+any script (bidirectional text by fribidi, shaping by HarfBuzz, fonts
+by fontconfig and FreeType), with attributes and markup, line breaking
+and ellipsizing. pangocairo draws with cairo (brim_cairo), pangoxft
+with Xft (brim_libxft). pango-view shows or renders a text:
+
+  pango-view --font="Sans 24" --text="Hello, IRIX"
+  pango-view --backend=cairo --output=hello.png --text="Hello"
+
+Version 1.48 is old (2022): it is the last pango that HarfBuzz 2.4.0
+(brim_harfbuzz) is enough for; pango 1.50 and later need HarfBuzz
+2.6.0 or later, which g++ 4.7, the last gcc for IRIX, cannot compile.
+GTK 3 works with it (it needs pango 1.41 or later).
+
+The locales of IRIX are not UTF-8: pango works on UTF-8 text whatever
+the locale, as GTK gives it.
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; the .pc files do not add it. The headers
+are C, for MIPSpro too.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pango.build.sh (brim_pango.opt.dist).
+Patch in /usr/brimbelle/src/brim_pango (brim_pango.opt.patches):
+
+  pango-1.48.11-irix.patch
+      utils/meson.build: pango-view, whose viewer-x.c calls Xlib
+      itself, is linked with libX11 (x11.pc of brim_x11pc). On Linux it
+      comes from the Requires of xrender.pc; the xft.pc and xrender.pc
+      of brimbelle, for the X11 libraries of IRIX, give it only as a
+      private dependency.
+
+Built with Meson (brim_meson), samu (brim_samurai) and gcc 4.7.4
+(brim_gcc): Meson does not know MIPSpro. Nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-4.7/bin:/usr/brimbelle/bin:/usr/sbin:/usr/bsd:\
+      /sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -Dg_macro__has_attribute_flag_enum=0"
+  CC=gcc CFLAGS="$F" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Db_colorout=never -Ddefault_library=both \
+      -Dintrospection=disabled -Dgtk_doc=false -Dinstall-tests=false \
+      -Dfontconfig=enabled -Dfreetype=enabled -Dcairo=enabled \
+      -Dxft=enabled -Dlibthai=disabled -Dsysprof=disabled _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Dg_macro__has_attribute_flag_enum=0: the gmacros.h of brim_glib
+2.90.3-1 tests g_macro__has_attribute(flag_enum) in #if with no
+fallback for the compilers without __has_attribute, as gcc 4.7.
+-Doptimization=2: the release buildtype would be -O3.
+libthai (the line breaking of Thai) and sysprof are not in brimbelle;
+the GObject introspection data is not made.
+The build gives no warning.
+
+
+TESTS:
+------
+
+The build script links a program built by MIPSpro with the staged
+libraries built by gcc: "Hello, IRIX 6.5" laid out and drawn by
+pangocairo in Sans 14 (DejaVu Sans): its size (132x23 pixels), the
+dark pixels drawn, no glyph missing, one line; the base direction of a
+Hebrew word (right to left): right.
+
+meson test: 18 tests passed (the attributes, the bidi, the coverage,
+the boundaries with the break tests of Unicode, the colors, scripts,
+languages, matrices, tabs, contexts, iterators, ellipsizing, markup,
+HarfBuzz, the threads of pangocairo...), test-font passed but one
+test, 5 skipped:
+- test-font: /pango/font/roundtrip/plain asks for "Cantarell 11" and
+  checks the description of the font it gets; Cantarell is not
+  installed, fontconfig gives DejaVu Sans. The build script runs
+  test-font again without it: its 13 other tests pass;
+- test-layout, test-itemize and test-break use the locale en_US.UTF-8,
+  which IRIX has not (and fonts of the tests such as Cantarell);
+- test-shape: its test files (tests/shape) are not in the archive;
+- cxx-test (all the headers in a C++ program) compiles, and gives no
+  TAP output, which meson counts as skipped.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (libglib, libgobject, libgio), brim_gettext (libintl),
+brim_fribidi, brim_harfbuzz, brim_fontconfig, brim_freetype,
+brim_cairo, brim_libxft, brim_libxrender; libX11, libm and libc of
+IRIX.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Pango is (C) Red Hat, Owen Taylor, Behdad Esfahbod, Matthias Clasen
+and others, under the GNU Library General Public License version 2 or
+later (COPYING).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.48.11 / 1  Mattieu (brimbelle)

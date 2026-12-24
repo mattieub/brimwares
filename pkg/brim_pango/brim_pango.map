@@ -1,0 +1,13 @@
+# brim_pango: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libpango(|ft2|cairo|xft)-1\.0\.so\.[0-9.]+$	brim_pango.sw.lib	stripdso
+^usr/brimbelle/bin/	brim_pango.sw.eoe
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/libpango(|ft2|cairo|xft)-1\.0\.so$	brim_pango.sw.hdr
+^usr/brimbelle/lib32/libpango(|ft2|cairo|xft)-1\.0\.a$	brim_pango.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_pango.sw.hdr	norqs
+^usr/brimbelle/include/	brim_pango.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_pango.opt.relnotes	norqs
+^usr/brimbelle/src/brim_pango/.*\.patch$	brim_pango.opt.patches	norqs
+^usr/brimbelle/src/	brim_pango.opt.src	norqs
+^usr/brimbelle/dist/	brim_pango.opt.dist	norqs
