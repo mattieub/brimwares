@@ -1,0 +1,14 @@
+# brim_fribidi: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libfribidi\.so\.[0-9.]+$	brim_fribidi.sw.lib	stripdso
+^usr/brimbelle/bin/fribidi$	brim_fribidi.sw.eoe
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libfribidi\.so$	brim_fribidi.sw.hdr
+^usr/brimbelle/lib32/libfribidi\.a$	brim_fribidi.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_fribidi.sw.hdr	norqs
+^usr/brimbelle/include/	brim_fribidi.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_fribidi.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_fribidi.opt.relnotes	norqs
+^usr/brimbelle/src/brim_fribidi/.*\.patch$	brim_fribidi.opt.patches	norqs
+^usr/brimbelle/src/	brim_fribidi.opt.src	norqs
+^usr/brimbelle/dist/	brim_fribidi.opt.dist	norqs

@@ -1,0 +1,126 @@
+PACKAGE NAME:
+-------------
+
+brim_fribidi
+
+
+SOURCE/VERSION:
+---------------
+
+fribidi-1.0.18 / 1
+https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz
+SHA-256 1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f
+(that of Homebrew)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libfribidi.so.1.0, libfribidi.so.1
+                                         (brim_fribidi.sw.lib)
+  /usr/brimbelle/bin/fribidi             (brim_fribidi.sw.eoe)
+  /usr/brimbelle/include/fribidi/*.h, lib32/libfribidi.a,
+  lib32/libfribidi.so, lib32/pkgconfig/fribidi.pc
+                                         (brim_fribidi.sw.hdr)
+  /usr/brimbelle/share/man/man1/fribidi.1, man3/fribidi_*.3
+                                         (brim_fribidi.man.manpages)
+
+GNU FriBidi, the Unicode Bidirectional Algorithm (UAX #9, of Unicode
+16) and the Arabic joining and shaping: the visual order of a line of
+text that mixes left-to-right and right-to-left scripts (Hebrew,
+Arabic). pango and GTK use it to lay out the text.
+
+fribidi (the program) reorders the lines of a file in a charset of its
+own (UTF-8, ISO-8859-6 and -8, CP1255, CP1256, CapRTL...) for a
+terminal.
+
+The soname is libfribidi.so.1: libtool numbers the IRIX libraries one
+higher than the Linux ones (libfribidi.so.0 there).
+
+Programs linked with the shared library need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; fribidi.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_fribidi.build.sh (brim_fribidi.opt.dist).
+Patch in /usr/brimbelle/src/brim_fribidi (brim_fribidi.opt.patches),
+for the tests only:
+
+  fribidi-1.0.18-irix.patch
+      test/run.tests compared the output of fribidi with the expected
+      one by "diff -U 0"; the diff of IRIX has no -U, and only the
+      status of diff is used.
+
+Built with MIPSpro 7.4.4m (c99), GNU make (brim_gmake) and bash
+(brim_bash) for configure. Nothing of Nekoware or freeware is used to
+build it.
+
+  CC="c99 -n32" CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-dependency-tracking \
+      --enable-shared --enable-static
+  gmake
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-diag_error 1035,1196: #error and the implicit declarations are
+errors for MIPSpro. The sources were searched beforehand for the known
+bugs of MIPSpro 7.4.4m (tools/mipspro): none.
+The man pages, fribidi.1 and those of the library made by c2man, are
+those of the archive: bin/Makefile would remake fribidi.1 with
+help2man, which brimbelle has not, from the program just built (the
+pattern rule loses its prerequisite in the build script).
+The 145 warnings of MIPSpro are all cc-1185 (an enumerated type is
+mixed with another type): valid C.
+
+
+TESTS:
+------
+
+gmake check, with _XPG=1 (test/unicode-conformance/run.tests chooses
+its program with $(...), which the /bin/sh of IRIX expands only with
+it): the 8 tests passed, among them the conformance tests of Unicode 16
+(BidiTest.txt, 497 590 lines, and BidiCharacterTest.txt) and the
+comparison of the output of fribidi with the expected one for 6 files
+in UTF-8, ISO-8859-8 and CapRTL (run.tests).
+The build script also runs the staged fribidi on a line of Hebrew in a
+left-to-right paragraph (the Hebrew reversed, the digits kept), and
+links a program built by gcc 4.7.4 with the staged library built by
+MIPSpro: fribidi_charset_to_unicode, fribidi_log2vis (visual order,
+base direction, embedding levels): right.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+The IRIX libc only. No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GNU FriBidi is (C) Behdad Esfahbod, Dov Grobgeld, Roozbeh Pournader and
+others (see AUTHORS and COPYING), LGPL 2.1 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.0.18 / 1   Mattieu (brimbelle)

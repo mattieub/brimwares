@@ -1,0 +1,12 @@
+--- a/test/run.tests
++++ b/test/run.tests
+@@ -55,7 +55,8 @@
+ 
+   reference="${testcase%.input}.reference";
+   test -f "$reference" || reference="tests/${reference##*/}"
+-  if diff -U 0 "$test.output" "$reference"; then
++  # brimbelle: the diff of IRIX has no -U (only its status is used)
++  if diff "$test.output" "$reference"; then
+     rm "$test.output"
+     echo " [Passed]"
+     return 0
