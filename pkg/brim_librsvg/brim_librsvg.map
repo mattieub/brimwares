@@ -1,0 +1,19 @@
+# brim_librsvg: file -> subsystem (first match wins)
+# the loader of gdk-pixbuf: gdk-pixbuf-query-loaders (brim_gdk_pixbuf)
+# writes it into loaders.cache at the installation (exit operation); at
+# the removal its block is taken out of the cache (the other loaders
+# stay), whether the file is still there or not
+^usr/brimbelle/lib32/gdk-pixbuf-2\.0/2\.10\.0/loaders/libpixbufloader-svg\.so$	brim_librsvg.sw.lib	stripdso exitop("if test -x $rbase/usr/brimbelle/bin/gdk-pixbuf-query-loaders; then chroot $rbase /usr/brimbelle/bin/gdk-pixbuf-query-loaders --update-cache > /dev/null 2>&1; fi; true") removeop("c=$rbase/usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0/loaders.cache; if test -f $c; then /usr/bin/awk -v RS= '!/libpixbufloader-svg[.]so/ { print; print x }' $c > $c.new && mv $c.new $c; fi; true")
+^usr/brimbelle/lib32/librsvg-2\.so\.[0-9.]+$	brim_librsvg.sw.lib	stripdso
+^usr/brimbelle/lib32/librsvg-2\.so$	brim_librsvg.sw.hdr
+^usr/brimbelle/lib32/librsvg-2\.a$	brim_librsvg.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_librsvg.sw.hdr	norqs
+^usr/brimbelle/include/	brim_librsvg.sw.hdr	norqs
+^usr/brimbelle/bin/rsvg-convert$	brim_librsvg.sw.eoe
+^usr/brimbelle/bin/rsvg-view-3$	brim_librsvg.sw.eoe
+^usr/brimbelle/share/thumbnailers/	brim_librsvg.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_librsvg.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_librsvg.opt.relnotes	norqs
+^usr/brimbelle/src/brim_librsvg/.*\.patch$	brim_librsvg.opt.patches	norqs
+^usr/brimbelle/src/	brim_librsvg.opt.src	norqs
+^usr/brimbelle/dist/	brim_librsvg.opt.dist	norqs

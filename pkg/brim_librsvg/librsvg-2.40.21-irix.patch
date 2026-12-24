@@ -1,0 +1,66 @@
+--- librsvg-2.40.21.orig/rsvg-private.h
++++ librsvg-2.40.21/rsvg-private.h
+@@ -31,7 +31,10 @@
+ 
+ #include "rsvg.h"
+ 
+-#include <libxml/SAX.h>
++/* brimbelle: SAX.h is an empty header in libxml2 2.15 (deprecated), and
++ * no longer brings parser.h, which declares the parser context and the
++ * SAX handler */
++#include <libxml/parser.h>
+ #include <libxml/xmlmemory.h>
+ #include <pango/pango.h>
+ #include <glib.h>
+--- librsvg-2.40.21.orig/rsvg-css.c
++++ librsvg-2.40.21/rsvg-css.c
+@@ -838,8 +838,10 @@
+     return 0;
+ }
+ 
++/* brimbelle: the error is const in xmlStructuredErrorFunc since libxml2
++ * 2.12 */
+ static void
+-rsvg_xml_noerror (void *data, xmlErrorPtr error)
++rsvg_xml_noerror (void *data, const xmlError *error)
+ {
+ }
+ 
+--- librsvg-2.40.21.orig/rsvg-base.c
++++ librsvg-2.40.21/rsvg-base.c
+@@ -87,6 +87,24 @@
+ #define realpath(a,b) rsvg_realpath_utf8 (a, b)
+ #endif
+ 
++#ifdef __sgi
++/* brimbelle: the realpath of IRIX does not allocate the path, and
++ * realpath (path, NULL) gives NULL: rsvg_allow_load refused every file
++ * an SVG refers to (images, use of an element of another file). A
++ * buffer of PATH_MAX, then a copy that free () releases. */
++static char *
++rsvg_realpath_irix (const char *filename, const char *unused)
++{
++    char buf[PATH_MAX];
++
++    if (realpath (filename, buf) == NULL)
++        return NULL;
++    return strdup (buf);
++}
++
++#define realpath(a,b) rsvg_realpath_irix (a, b)
++#endif
++
+ /*
+  * This is configurable at runtime
+  */
+@@ -1197,7 +1215,9 @@
+ static void
+ rsvg_set_error (GError **error, xmlParserCtxtPtr ctxt)
+ {
+-    xmlErrorPtr xerr;
++    /* brimbelle: xmlCtxtGetLastError returns a const error since libxml2
++     * 2.12 */
++    const xmlError *xerr;
+ 
+     xerr = xmlCtxtGetLastError (ctxt);
+     if (xerr) {

@@ -1,0 +1,165 @@
+PACKAGE NAME:
+-------------
+
+brim_librsvg
+
+
+SOURCE/VERSION:
+---------------
+
+librsvg-2.40.21 / 1
+https://download.gnome.org/sources/librsvg/2.40/librsvg-2.40.21.tar.xz
+SHA-256 f7628905f1cada84e87e2b14883ed57d8094dca3281d5bcb24ece4279e9a92ba
+(that of the sha256sum file of download.gnome.org)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/librsvg-2.so.3,
+  lib32/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-svg.so
+                                          (brim_librsvg.sw.lib)
+  /usr/brimbelle/bin/rsvg-convert, bin/rsvg-view-3,
+  share/thumbnailers/librsvg.thumbnailer  (brim_librsvg.sw.eoe)
+  /usr/brimbelle/include/librsvg-2.0/librsvg/*.h, lib32/librsvg-2.so,
+  lib32/librsvg-2.a, lib32/pkgconfig/librsvg-2.0.pc
+                                          (brim_librsvg.sw.hdr)
+  /usr/brimbelle/share/man/man1/rsvg-convert.1
+                                          (brim_librsvg.man.manpages)
+
+librsvg draws SVG images with Cairo (brim_cairo), and their text with
+Pango (brim_pango); it reads their style sheets with libcroco
+(brim_libcroco) and their XML with libxml2 (brim_libxml2). 2.40.21 is
+the last librsvg written in C: the later ones are in Rust, which IRIX
+has not.
+
+The loader of gdk-pixbuf (libpixbufloader-svg.so) lets every program of
+gdk-pixbuf open SVG files: GTK (brim_gtk3) draws with it the symbolic
+icons of Adwaita (brim_adwaita_icon_theme) and the check and radio marks
+of its theme, and loads SVG icons. gdk-pixbuf-query-loaders
+(brim_gdk_pixbuf) writes it into lib32/gdk-pixbuf-2.0/2.10.0/
+loaders.cache at the installation (an exit operation of
+brim_librsvg.sw.lib); at the removal its block is taken out of the
+cache. The programs running at that moment see it at their next start.
+
+rsvg-convert converts SVG files to PNG, PDF, PostScript or SVG (cairo),
+at a size, a zoom or a DPI; rsvg-view-3 is a small GTK 3 viewer.
+
+The library is librsvg-2.so.3: libtool numbers the IRIX shared libraries
+one above the Linux ones (librsvg-2.so.2 there).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_librsvg.build.sh (brim_librsvg.opt.dist):
+configure (under bash) and gmake (brim_gmake), with c99 -n32 -mips4
+-TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE (errno of the threads), and the
+patch /usr/brimbelle/src/brim_librsvg/librsvg-2.40.21-irix.patch
+(brim_librsvg.opt.patches):
+- rsvg-base.c: the realpath of IRIX does not allocate the path
+  (realpath (path, NULL) gives NULL, EINVAL), so rsvg_allow_load refused
+  every file an SVG refers to: images (<image xlink:href="photo.png">)
+  and elements of another file (<use xlink:href="other.svg#id">). A
+  buffer of PATH_MAX, then a copy.
+- rsvg-private.h: libxml/parser.h in place of libxml/SAX.h, which is an
+  empty header in libxml2 2.15 (brim_libxml2).
+- rsvg-css.c, rsvg-base.c: the const xmlError of the error functions of
+  libxml2 (since 2.12).
+
+- The pkg-config files of brim_glib (gmodule-2.0, gthread-2.0) give
+  -pthread, which MIPSpro does not know: configure is given a
+  pkg-config that drops it.
+- --disable-Bsymbolic: ld32 has no -Bsymbolic-functions.
+- rsvg-convert and rsvg-view-3 are linked again by hand against the
+  staged library: libtool installs the programs with the build
+  directory in their run path (hardcode_action=immediate on IRIX, no
+  relink command).
+- No GObject introspection nor Vala bindings.
+
+431 warnings of MIPSpro: 408 are one line of rsvg-paint-server.h,
+repeated in every compilation that includes it ("int hastransform:1",
+a signed bit field of 1 bit, signed with gcc too), 18 an enum mixed with an int (cc-1185), 2 an
+unsigned compared to zero, 1 a 64-bit integer converted to a smaller
+one, 2 variables set but never used.
+
+The build script checks the run paths (/usr/brimbelle/lib32 only), the
+global errno (none), the paths of the build or of /usr/local in the
+files, the dynamic symbols (each one defined by a needed library), and
+builds the ABI test described below. librsvg-2.so keeps one path of the
+build: the font of the test suite (tests/resources/
+LiberationSans-Regular.ttf), used only after
+rsvg_handle_internal_set_testing, which the test suite calls.
+
+
+TESTS:
+------
+
+gmake check, 7 programs (TAP), on iris (Octane, R12000): 64 of 71 tests
+pass; the 7 others are the 6 drawings of rsvg-test below and its exit
+status (counted as an ERROR).
+- loading 3/3, dimensions 4/4, styles 25/25, crash 7/7, render-crash
+  1/1, errors 6/6 (the limits: billion laughs of patterns, recursive and
+  nested <use>, too many elements; 12 minutes on the Octane);
+- rsvg-test, the reference renderings (the SVG 1.1 test suite of the
+  W3C and bugs): 18 of 24 drawings equal to their PNG. The 6 others all
+  have text:
+  - 5 differ only in the antialiasing of the glyphs, or by one pixel in
+    their placement, and look the same as the reference
+    (bugs/340047, 587721-text-transform, 749415, svg1.1/masking-mask-
+    01-b, masking-path-03-b);
+  - bugs/777834-empty-text-children: text under a scale that is not
+    the same in x and y (scale(1.637, 2.401)) is drawn with the
+    advances of its glyphs too wide by the ratio of the two scales
+    (1.47), the glyphs themselves being right. See ERRORS.
+  Before the realpath fix of the patch, include-compressed and svg1.1/
+  masking-path-04-b failed too (their external file and images were
+  refused).
+
+A program built by gcc 4.7 (brim_gcc) on the staged library built by
+MIPSpro: an SVG drawn by librsvg into a Cairo surface (a red circle and
+a blue square, read back pixel by pixel), and the same SVG loaded by
+gdk-pixbuf at twice its size through the staged loader and the cache
+that gdk-pixbuf-query-loaders wrote for it: ok.
+
+With GTK 3.24.52 and the staged loader, the symbolic icons of Adwaita
+(edit-find-symbolic) are found and loaded at 16, 24 and 48 pixels.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libcroco, brim_libxml2, brim_glib with brim_gettext (libintl),
+brim_cairo, brim_pango, brim_harfbuzz, brim_fontconfig, brim_freetype,
+brim_libpng, brim_gdk_pixbuf (brim_librsvg.sw.lib); brim_gtk3 for
+rsvg-view-3 (brim_librsvg.sw.eoe); the IRIX libc and libm. No Nekoware
+nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Text under a scale that is not the same in x and y is drawn too wide
+(test bugs/777834-empty-text-children, above): its glyphs are placed
+with the advances of the larger scale. The cause is not established
+(Pango 1.48.11 here, brim_pango).
+
+librsvg is (C) its authors (AUTHORS), under the GNU Library General
+Public License, version 2 or later (the loader of gdk-pixbuf: the Lesser
+GPL, 2 or later).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.40.21 / 1  Mattieu (brimbelle)

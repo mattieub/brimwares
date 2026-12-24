@@ -1,0 +1,21 @@
+f 0755 root sys usr/brimbelle/bin/rsvg-convert usr/brimbelle/bin/rsvg-convert brim_librsvg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/rsvg-view-3 usr/brimbelle/bin/rsvg-view-3 brim_librsvg.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_librsvg.build.sh usr/brimbelle/dist/brim_librsvg.build.sh brim_librsvg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_librsvg.idb usr/brimbelle/dist/brim_librsvg.idb brim_librsvg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_librsvg.map usr/brimbelle/dist/brim_librsvg.map brim_librsvg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_librsvg.spec usr/brimbelle/dist/brim_librsvg.spec brim_librsvg.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/librsvg-2.0/librsvg/librsvg-enum-types.h usr/brimbelle/include/librsvg-2.0/librsvg/librsvg-enum-types.h brim_librsvg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/librsvg-2.0/librsvg/librsvg-features.h usr/brimbelle/include/librsvg-2.0/librsvg/librsvg-features.h brim_librsvg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/librsvg-2.0/librsvg/rsvg-cairo.h usr/brimbelle/include/librsvg-2.0/librsvg/rsvg-cairo.h brim_librsvg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/librsvg-2.0/librsvg/rsvg.h usr/brimbelle/include/librsvg-2.0/librsvg/rsvg.h brim_librsvg.sw.hdr norqs
+f 0755 root sys usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-svg.so usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader-svg.so brim_librsvg.sw.lib stripdso exitop("if test -x $rbase/usr/brimbelle/bin/gdk-pixbuf-query-loaders; then chroot $rbase /usr/brimbelle/bin/gdk-pixbuf-query-loaders --update-cache > /dev/null 2>&1; fi; true") removeop("c=$rbase/usr/brimbelle/lib32/gdk-pixbuf-2.0/2.10.0/loaders.cache; if test -f $c; then /usr/bin/awk -v RS= '!/libpixbufloader-svg[.]so/ { print; print x }' $c > $c.new && mv $c.new $c; fi; true")
+f 0644 root sys usr/brimbelle/lib32/librsvg-2.a usr/brimbelle/lib32/librsvg-2.a brim_librsvg.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/librsvg-2.so usr/brimbelle/lib32/librsvg-2.so brim_librsvg.sw.hdr symval(librsvg-2.so.3.21)
+l 0755 root sys usr/brimbelle/lib32/librsvg-2.so.3 usr/brimbelle/lib32/librsvg-2.so.3 brim_librsvg.sw.lib stripdso symval(librsvg-2.so.3.21)
+f 0755 root sys usr/brimbelle/lib32/librsvg-2.so.3.21 usr/brimbelle/lib32/librsvg-2.so.3.21 brim_librsvg.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/librsvg-2.0.pc usr/brimbelle/lib32/pkgconfig/librsvg-2.0.pc brim_librsvg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_librsvg.txt usr/brimbelle/relnotes/brim_librsvg.txt brim_librsvg.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/rsvg-convert.1 usr/brimbelle/share/man/man1/rsvg-convert.1 brim_librsvg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/thumbnailers/librsvg.thumbnailer usr/brimbelle/share/thumbnailers/librsvg.thumbnailer brim_librsvg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/src/brim_librsvg/librsvg-2.40.21-irix.patch usr/brimbelle/src/brim_librsvg/librsvg-2.40.21-irix.patch brim_librsvg.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_librsvg/librsvg-2.40.21.tar.xz usr/brimbelle/src/brim_librsvg/librsvg-2.40.21.tar.xz brim_librsvg.opt.src norqs
