@@ -46,7 +46,7 @@ diff -ruN a/README.IRIX b/README.IRIX
 +    elfdump -Dl /usr/local/bin/doas   # libcrypt.so, libm.so, libc.so.1
 +    doas id                          # invite, puis uid=0(root)
 +    doas -u nobody id                # Operation not permitted
-+    tail /var/adm/SYSLOG             # "doas: mattieu ran command ..."
++    tail /var/adm/SYSLOG             # "doas: <user> ran command ..."
 diff -ruN a/build-irix.sh b/build-irix.sh
 --- a/build-irix.sh	1970-01-01 01:00:00.000000000 +0100
 +++ b/build-irix.sh	2026-12-07 17:32:18.755991833 +0100

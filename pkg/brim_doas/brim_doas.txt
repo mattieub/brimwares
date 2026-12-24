@@ -41,7 +41,7 @@ Before using it (as root):
     characters, harmlessly; then /usr/sbin/nsadmin flush). IRIX crypt is
     DES: only the first 8 characters of a password count.
   - /etc/doas.conf (owner root, mode 0600), for instance:
-      permit mattieu as root
+      permit <user> as root
     The package installs none: without it, doas allows nothing.
 Check a configuration with: doas -C /etc/doas.conf [command]
 
