@@ -7,7 +7,7 @@ brim_netsurf
 SOURCE/VERSION:
 ---------------
 
-netsurf-all-3.11 / 3 (NetSurf 3.11 with its libraries and buildsystem)
+netsurf-all-3.11 / 4 (NetSurf 3.11 with its libraries and buildsystem)
 https://download.netsurf-browser.org/netsurf/releases/source-full/
     netsurf-all-3.11.tar.gz
 SHA-256 4dea880ff3c2f698bfd62c982b259340f9abcd7f67e6c8eb2b32c61f71644b7b
@@ -203,6 +203,17 @@ frontend, new in 3.11-3):
         GResource through gdk-pixbuf. The build script writes
         netsurf.xpm again as netsurf-icon.png with xpm2png.pl (in
         /usr/brimbelle/src/brim_netsurf, perl and Compress::Zlib).
+      gettext.c (new in 3.11-4): NetSurf translates the windows made
+        from its .ui resources (Preferences, Downloads, History,
+        Bookmarks, Cookies, the login and certificate dialogs...) by
+        defining gettext, dgettext and dcgettext, which GtkBuilder
+        calls through GLib. GLib and GTK of brimbelle are built with
+        GNU libintl, whose <libintl.h> renames them libintl_gettext...:
+        these windows showed the message keys (preferencesTitle...).
+        The libintl_ names are defined too: a string with no domain
+        (those of GtkBuilder) goes to the messages of NetSurf, one of a
+        named domain (gtk30, glib20) to libintl.so.9, found with
+        dlopen, so that GTK keeps its own translations.
 
 Built with GCC 4.7.4 of brim_gcc, brim_bash, brim_gmake, brim_perl,
 brim_bison, brim_flex, brim_m4 and brim_gperf, and for the GTK frontend
@@ -335,3 +346,4 @@ VER          PORTER
 3.11 / 1     Mattieu (brimbelle)
 3.11 / 2     Mattieu (brimbelle)
 3.11 / 3     Mattieu (brimbelle)
+3.11 / 4     Mattieu (brimbelle)

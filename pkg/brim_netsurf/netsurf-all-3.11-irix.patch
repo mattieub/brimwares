@@ -3699,3 +3699,67 @@
      <file preprocess="to-pixdata">menu_cursor.png</file>
      <file preprocess="to-pixdata">throbber/throbber0.png</file>
      <file preprocess="to-pixdata">throbber/throbber1.png</file>
+--- a/netsurf/frontends/gtk/gettext.c
++++ b/netsurf/frontends/gtk/gettext.c
+@@ -41,3 +41,61 @@
+ {
+ 	return (void *)messages_get(msgid);
+ }
++
++#ifdef __sgi
++/*
++ * brimbelle: GLib and GTK are built with GNU libintl, whose <libintl.h>
++ * renames gettext, dgettext and dcgettext to libintl_gettext...: the
++ * functions above were never called, and the windows made from the .ui
++ * resources showed their message keys. The libintl_ names are defined
++ * too (the program preempts those of libintl). The strings of GtkBuilder
++ * come with no domain (NetSurf sets none): they go to the messages of
++ * NetSurf. A named domain (gtk30, glib20...) goes to libintl itself,
++ * found with dlopen (IRIX has no RTLD_NEXT), so that GTK keeps its own
++ * translations.
++ */
++#include <dlfcn.h>
++
++static void *libintl_handle(void)
++{
++	static void *h;
++
++	if (h == NULL)
++		h = dlopen("libintl.so.9", RTLD_LAZY);
++	return h;
++}
++
++char *libintl_gettext(const char *msgid)
++{
++	return (void *)messages_get(msgid);
++}
++
++char *libintl_dgettext(const char *domainname, const char *msgid)
++{
++	static char *(*real)(const char *, const char *);
++
++	if (domainname == NULL)
++		return (void *)messages_get(msgid);
++	if (real == NULL && libintl_handle() != NULL)
++		real = (char *(*)(const char *, const char *))
++			dlsym(libintl_handle(), "libintl_dgettext");
++	/* never ourselves: that would loop */
++	if (real == libintl_dgettext)
++		real = NULL;
++	return real != NULL ? real(domainname, msgid) : (char *)msgid;
++}
++
++char *libintl_dcgettext(const char *domainname, const char *msgid, int category)
++{
++	static char *(*real)(const char *, const char *, int);
++
++	if (domainname == NULL)
++		return (void *)messages_get(msgid);
++	if (real == NULL && libintl_handle() != NULL)
++		real = (char *(*)(const char *, const char *, int))
++			dlsym(libintl_handle(), "libintl_dcgettext");
++	if (real == libintl_dcgettext)
++		real = NULL;
++	return real != NULL ? real(domainname, msgid, category) : (char *)msgid;
++}
++#endif
