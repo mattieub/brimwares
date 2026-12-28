@@ -1,0 +1,17 @@
+f 0644 root sys usr/brimbelle/dist/brim_opus.build.sh usr/brimbelle/dist/brim_opus.build.sh brim_opus.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opus.idb usr/brimbelle/dist/brim_opus.idb brim_opus.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opus.map usr/brimbelle/dist/brim_opus.map brim_opus.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opus.spec usr/brimbelle/dist/brim_opus.spec brim_opus.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/opus/opus.h usr/brimbelle/include/opus/opus.h brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/opus/opus_defines.h usr/brimbelle/include/opus/opus_defines.h brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/opus/opus_multistream.h usr/brimbelle/include/opus/opus_multistream.h brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/opus/opus_projection.h usr/brimbelle/include/opus/opus_projection.h brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/opus/opus_types.h usr/brimbelle/include/opus/opus_types.h brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libopus.a usr/brimbelle/lib32/libopus.a brim_opus.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libopus.so usr/brimbelle/lib32/libopus.so brim_opus.sw.hdr symval(libopus.so.1.1)
+l 0755 root sys usr/brimbelle/lib32/libopus.so.1 usr/brimbelle/lib32/libopus.so.1 brim_opus.sw.lib stripdso symval(libopus.so.1.1)
+f 0755 root sys usr/brimbelle/lib32/libopus.so.1.1 usr/brimbelle/lib32/libopus.so.1.1 brim_opus.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/opus.pc usr/brimbelle/lib32/pkgconfig/opus.pc brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_opus.txt usr/brimbelle/relnotes/brim_opus.txt brim_opus.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/opus.m4 usr/brimbelle/share/aclocal/opus.m4 brim_opus.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_opus/opus-1.6.1.tar.gz usr/brimbelle/src/brim_opus/opus-1.6.1.tar.gz brim_opus.opt.src norqs

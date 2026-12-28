@@ -1,0 +1,150 @@
+PACKAGE NAME:
+-------------
+
+brim_opus
+
+
+SOURCE/VERSION:
+---------------
+
+opus-1.6.1 / 1
+https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz
+SHA-256 6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
+(the one of the SHA256SUMS.txt file of that directory)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libopus.so.1.1, libopus.so.1
+                                         (brim_opus.sw.lib)
+  /usr/brimbelle/include/opus/opus.h, opus_defines.h,
+  opus_multistream.h, opus_projection.h, opus_types.h,
+  lib32/libopus.a, libopus.so, lib32/pkgconfig/opus.pc,
+  share/aclocal/opus.m4                  (brim_opus.sw.hdr)
+
+libopus, the Opus audio codec (RFC 6716, updated by RFC 8251) of
+Xiph.Org: SILK for speech, CELT for music, from 6 kbit/s to 510 kbit/s,
+8 to 48 kHz, with the multistream and ambisonics (projection) API. The
+Ogg Opus files are those of opusfile (brim_opusfile); brim_libsndfile
+and Audacious use it.
+
+The floating-point build (the default; the R1x000 have a fast FPU),
+with the run-time checks of upstream that are cheap and safe for
+production (hardening, on by default), without the deep-learning
+extensions (DRED, deep PLC, OSCE: off by default).
+
+The soname is libopus.so.1: libtool numbers the IRIX libraries one
+higher than the Linux ones (libopus.so.0 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; opus.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_opus.build.sh (brim_opus.opt.dist). No
+patch.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --disable-stack-protector --disable-doc
+  gmake CFLAGS="<the same>"
+  gmake install DESTDIR=...
+
+configure adds gcc options to CFLAGS (-fvisibility=hidden, -Wall...),
+which MIPSpro takes with a warning only: gmake is given back the CFLAGS
+above.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says. MIPSpro does not by default: !(x < 1e9f) may become x >= 1e9f,
+and x != x is taken as false. Built without it, the encoder let a NaN
+through its checks, and test_opus_encode died of SIGBUS in
+transient_analysis(), on the table lookup that the NaN indexed.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, no automatic char array initialized
+by a string that begins with NUL, no structure assignment through a
+restrict pointer (brimbelle tools/mipspro, bugs 1, 2, 5 and 6).
+The documentation (doxygen) is not built.
+
+119 warnings of MIPSpro, all looked at:
+- 107 cc-3970, "conversion from pointer to same-sized integral type",
+  on va_arg(ap, opus_int32) in the ctl functions: the va_arg macro of
+  IRIX;
+- 11 cc-1999, "jumping out of a block containing VLAs is not currently
+  implemented": MIPSpro does not free a variable-length array when a
+  break, continue or goto leaves its block (the stack grows by its size
+  each time, up to the return of the function; the code stays right).
+  In each of the 11 places the arrays are allocated before the loop
+  that the jump leaves, so the jump stays in their block and nothing is
+  lost; and opus works as well with alloca(), which frees nothing
+  before the return.
+- 1 cc-3968, a 64-bit integer converted to int in the bitrate of a
+  multistream encoder (the value fits).
+
+
+TESTS:
+------
+
+gmake check: the 16 tests passed: the CELT units (cwrs32, dft, entropy,
+laplace, mathops, mdct, mini_kfft, rotation, types), the SILK one
+(LPC_inv_pred_gain), and test_opus_api, test_opus_decode,
+test_opus_encode (with its fuzzing of the encoder settings),
+test_opus_extensions, test_opus_padding and test_opus_projection.
+
+The test vectors of RFC 6716 as updated by RFC 8251 (not in the source
+archive: https://opus-codec.org/docs/opus_testvectors-rfc8251.tar.gz,
+SHA-256 6b26a22f9ba87b2b836906a9bb7afec5f8e54d49553b1200382520ee6fedfa55):
+the 12 streams decoded at 48 kHz, mono and stereo, by opus_demo and
+compared with the reference output by opus_compare, as the README of
+opus says: all 24 outputs match the reference ("All tests have passed
+successfully", average quality 97.4 % in mono, 99.7 % in stereo). The
+build script runs them with gmake check
+when the archive is in its dl directory.
+
+The build script also links a program with the staged library, built
+like a user's: one second of a stereo sine (440 Hz left, 1 kHz right)
+encoded at 128 kbit/s in 20 ms frames and decoded back: 16370 bytes,
+a lookahead of 312 samples, and a signal to noise ratio of 42.9 dB.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+none (libm and libc of IRIX only). No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Opus is (C) 2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin,
+Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de
+Castro Lopo, Mozilla and Amazon, under a BSD-style license (see the
+COPYING file in the source archive of brim_opus.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.6.1 / 1    Mattieu (brimbelle)
