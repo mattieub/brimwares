@@ -1,0 +1,15 @@
+# brim_mpg123: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/lib(mpg|out|syn)123\.so\.[0-9.]+$	brim_mpg123.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/lib(mpg|out|syn)123\.so$	brim_mpg123.sw.hdr
+^usr/brimbelle/lib32/lib(mpg|out|syn)123\.a$	brim_mpg123.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_mpg123.sw.hdr	norqs
+^usr/brimbelle/include/	brim_mpg123.sw.hdr	norqs
+# the commands
+^usr/brimbelle/bin/	brim_mpg123.sw.eoe
+^usr/brimbelle/share/man/	brim_mpg123.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_mpg123.opt.relnotes	norqs
+^usr/brimbelle/src/brim_mpg123/.*\.patch$	brim_mpg123.opt.patches	norqs
+^usr/brimbelle/src/	brim_mpg123.opt.src	norqs
+^usr/brimbelle/dist/	brim_mpg123.opt.dist	norqs

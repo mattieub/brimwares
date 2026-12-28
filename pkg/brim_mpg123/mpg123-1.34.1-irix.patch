@@ -1,0 +1,1165 @@
+Two things of IRIX 6.5 that mpg123 does not expect:
+
+- Its printf knows no C99 size modifier: on "%zu" it prints without end
+  (mpg123 printed "Playing MPEG stream" forever). %zu, %zd and %td
+  become %lu, %ld and %ld: size_t, ssize_t and ptrdiff_t are int-sized
+  in n32, as long is (25 files, messages and debug only).
+- Its headers have everything in their default namespace (_SGI_SOURCE);
+  _POSIX_C_SOURCE or _XOPEN_SOURCE only take things away from it, and
+  more than on the systems that mpg123 asks for them for:
+  - src/resolver.c (the network streams) asks for POSIX.1-2001 for
+    getaddrinfo(), and IRIX then hides struct timeval and select(),
+    while X/Open (_XOPEN_SOURCE) would hide getaddrinfo();
+  - src/term_posix.c (the keys of mpg123 -C) asks for X/Open 600 for
+    ctermid(), and IRIX then hides struct winsize and TIOCGWINSZ.
+  Both files ask for nothing on IRIX (__sgi).
+
+--- a/src/resolver.c
++++ b/src/resolver.c
+@@ -11,7 +11,11 @@
+ */
+ 
+ /* Newer glibc is strict about this: getaddrinfo() stuff needs POSIX2K. */
++/* IRIX: its default namespace has it all, and POSIX alone hides struct
++   timeval and select() (X/Open would hide getaddrinfo()). */
++#ifndef __sgi
+ #define _POSIX_C_SOURCE 200112L
++#endif
+ 
+ #include "mpg123app.h"
+ 
+--- a/src/term_posix.c
++++ b/src/term_posix.c
+@@ -9,8 +9,12 @@
+ */
+ 
+ // ctermid
++/* IRIX: its default namespace has it all, and X/Open or POSIX hides
++   struct winsize and TIOCGWINSZ. */
++#ifndef __sgi
+ #define _XOPEN_SOURCE 600
+ #define _POSIX_C_SOURCE 200112L
++#endif
+ 
+ #include "config.h"
+ 
+--- a/src/filters.c
++++ b/src/filters.c
+@@ -63,7 +63,7 @@
+ 	// another filter.
+ 	if(!ncoeff || ncoeff%2)
+ 	{
+-		merror("Bad number of coefficients in final filter spec: %zu", ncoeff);
++		merror("Bad number of coefficients in final filter spec: %lu", ncoeff);
+ 		return 0;
+ 	} else
+ 		return ++count;
+@@ -98,7 +98,7 @@
+ 			++spec;
+ 		if(fcoeffs < 2)
+ 		{
+-			merror("Bad coefficient count for filter %zu on validated spec.", fi);
++			merror("Bad coefficient count for filter %lu on validated spec.", fi);
+ 			fl->f[fi].order = 0;
+ 			fl->f[fi].b = fl->f[fi].a = NULL;
+ 			return -1;
+@@ -136,11 +136,11 @@
+ 		fl = malloc(sizeof(*fl));
+ 		if(coeffs > UINT_MAX)
+ 		{
+-			merror("Too many filter coefficients: %zu", coeffs);
++			merror("Too many filter coefficients: %lu", coeffs);
+ 			return NULL;
+ 		}
+ 	}
+-	mdebug("%zu filters, %zu coefficients, fl=%p", count, count ? coeffs : 0, (void*)fl);
++	mdebug("%lu filters, %lu coefficients, fl=%p", count, count ? coeffs : 0, (void*)fl);
+ 	if(fl)
+ 	{
+ 		fl->count = count;
+--- a/src/libmpg123/calctables.c
++++ b/src/libmpg123/calctables.c
+@@ -84,13 +84,13 @@
+ 	if(calc)
+ 	{
+ 		if(name)
+-			printf("static unsigned char %s[%zu];\n", name, count);
++			printf("static unsigned char %s[%lu];\n", name, count);
+ 		return;
+ 	}
+ 	size_t block = 72/4;
+ 	size_t i = 0;
+ 	if(name)
+-		printf("static const unsigned char %s[%zu] = \n", name, count);
++		printf("static const unsigned char %s[%lu] = \n", name, count);
+ 	printf("%s{\n", indent);
+ 	while(i<count)
+ 	{
+@@ -139,14 +139,14 @@
+ 	if(calc)
+ 	{
+ 		if(!fixed && name)
+-			printf( "%sALIGNED(16) real %s[%zu];\n"
++			printf( "%sALIGNED(16) real %s[%lu];\n"
+ 			,	statick ? "static " : "", name, count );
+ 		return;
+ 	}
+ 	size_t block = 72/18;
+ 	size_t i = 0;
+ 	if(name)
+-		printf( "%sconst%s real %s[%zu] = \n", statick ? "static " : ""
++		printf( "%sconst%s real %s[%lu] = \n", statick ? "static " : ""
+ 		,	fixed ? "" : " ALIGNED(16)", name, count );
+ 	printf("%s{\n", indent);
+ 	while(i<count)
+@@ -171,10 +171,10 @@
+ 	if(calc)
+ 	{
+ 		if(!fixed)
+-			printf("static ALIGNED(16) real %s[%zu][%zu];\n", name, x, y);
++			printf("static ALIGNED(16) real %s[%lu][%lu];\n", name, x, y);
+ 		return;
+ 	}
+-	printf( "static const%s real %s[%zu][%zu] = \n{\n", fixed ? "" : " ALIGNED(16)"
++	printf( "static const%s real %s[%lu][%lu] = \n{\n", fixed ? "" : " ALIGNED(16)"
+ 	,	name, x, y );
+ 	for(size_t i=0; i<x; ++i)
+ 	{
+@@ -191,13 +191,13 @@
+ 	if(calc)
+ 	{
+ 		if(name)
+-			printf("static short %s[%zu];\n", name, count);
++			printf("static short %s[%lu];\n", name, count);
+ 		return;
+ 	}
+ 	size_t block = 72/8;
+ 	size_t i = 0;
+ 	if(name)
+-		printf("static const short %s[%zu] = \n", name, count);
++		printf("static const short %s[%lu] = \n", name, count);
+ 	printf("%s{\n", indent);
+ 	while(i<count)
+ 	{
+@@ -216,7 +216,7 @@
+ 	size_t block = 72/13;
+ 	size_t i = 0;
+ 	if(name)
+-		printf("static const real %s[%zu] = \n", name, count);
++		printf("static const real %s[%lu] = \n", name, count);
+ 	printf("%s{\n", indent);
+ 	while(i<count)
+ 	{
+@@ -235,13 +235,13 @@
+ 	if(calc)
+ 	{
+ 		if(name)
+-			printf("static unsigned short %s[%zu];\n", name, count);
++			printf("static unsigned short %s[%lu];\n", name, count);
+ 		return;
+ 	}
+ 	size_t block = 72/8;
+ 	size_t i = 0;
+ 	if(name)
+-		printf("static const unsigned short %s[%zu] =\n", name, count);
++		printf("static const unsigned short %s[%lu] =\n", name, count);
+ 	printf("%s{\n", indent);
+ 	while(i<count)
+ 	{
+@@ -260,10 +260,10 @@
+ {
+ 	if(calc)
+ 	{
+-		printf("static short %s[%zu][%zu];\n", name, x, y);
++		printf("static short %s[%lu][%lu];\n", name, x, y);
+ 		return;
+ 	}
+-	printf( "static const short %s[%zu][%zu] =\n{\n"
++	printf( "static const short %s[%lu][%lu] =\n{\n"
+ 	,	name, x, y );
+ 	for(size_t i=0; i<x; ++i)
+ 	{
+--- a/src/libmpg123/frame.c
++++ b/src/libmpg123/frame.c
+@@ -193,12 +193,12 @@
+ 		{
+ 			fr->err = MPG123_BAD_BUFFER;
+ 			if(NOQUIET)
+-				merror("have external buffer of size %zu, need %zu", fr->buffer.size, size);
++				merror("have external buffer of size %lu, need %lu", fr->buffer.size, size);
+ 			return MPG123_ERR;
+ 		}
+ 	}
+ 
+-	debug1("need frame buffer of %zu", size);
++	debug1("need frame buffer of %lu", size);
+ 	if(fr->buffer.rdata != NULL && fr->buffer.size != size)
+ 	{
+ 		free(fr->buffer.rdata);
+@@ -221,7 +221,7 @@
+ 
+ int attribute_align_arg mpg123_replace_buffer(mpg123_handle *mh, void *data, size_t size)
+ {
+-	debug2("replace buffer with %p size %zu", data, size);
++	debug2("replace buffer with %p size %lu", data, size);
+ 	if(mh == NULL) return MPG123_BAD_HANDLE;
+ 	/* Will accept any size, the error comes later... */
+ 	if(data == NULL)
+--- a/src/libmpg123/gapless.h
++++ b/src/libmpg123/gapless.h
+@@ -81,7 +81,7 @@
+ 		}
+ 		if(VERBOSE3)
+ 			fprintf(stderr, "\nNote: Cut frame %" PRIi64 " buffer on end of stream to %"
+-				 PRIi64 " samples, fill now %zu bytes.\n"
++				 PRIi64 " samples, fill now %lu bytes.\n"
+ 			,	fr->num, (fr->num == fr->lastframe ? fr->lastoff : 0), fr->buffer.fill);
+ 	}
+ 
+@@ -106,7 +106,7 @@
+ 
+ 		if(VERBOSE3)
+ 			fprintf(stderr, "\nNote: Cut frame %" PRIi64 
+-				" buffer on beginning of stream by %" PRIi64 " samples, fill now %zu bytes.\n"
++				" buffer on beginning of stream by %" PRIi64 " samples, fill now %lu bytes.\n"
+ 			,	fr->num, fr->firstoff, fr->buffer.fill);
+ 		/* We can only reach this frame again by seeking. And on seeking, firstoff will be recomputed.
+ 		   So it is safe to null it here (and it makes the if() decision abort earlier). */
+--- a/src/libmpg123/id3.c
++++ b/src/libmpg123/id3.c
+@@ -247,10 +247,10 @@
+ 				return entry;
+ 			} else if(id && !memcmp(id, entry->id, 4))
+ 				return entry; // Just ovewrite because of same ID.
+-			mdebug("add_id3_text: entry %zu was no match", i);
++			mdebug("add_id3_text: entry %lu was no match", i);
+ 		}
+ 	}
+-	mdebug("add_id3_text: append to list of %zu", *size);
++	mdebug("add_id3_text: append to list of %lu", *size);
+ 	// Nothing found, add new one.
+ 	mpg123_text *x = (*size < SIZE_MAX)
+ 	?	INT123_safe_reallocn(*list, sizeof(mpg123_text), (*size+1))
+@@ -370,7 +370,7 @@
+ 		sb->p[0] = (char)encoding;
+ 		memcpy(sb->p+1, source, source_size);
+ 		sb->fill = source_size+1;
+-		debug1("stored undecoded ID3 text of size %zu", source_size+1);
++		debug1("stored undecoded ID3 text of size %lu", source_size+1);
+ 		return;
+ 	}
+ 
+@@ -608,7 +608,7 @@
+ 
+ 	if(realsize < (size_t)(descr-realdata))
+ 	{
+-		if(NOQUIET) error1("Invalid frame size of %zu (too small for anything).", realsize);
++		if(NOQUIET) error1("Invalid frame size of %lu (too small for anything).", realsize);
+ 		return;
+ 	}
+ 	if(encoding > mpg123_id3_enc_max)
+@@ -661,8 +661,8 @@
+ 
+ 	if(VERBOSE4) /* Do _not_ print the verbatim text: The encoding might be funny! */
+ 	{
+-		fprintf(stderr, "Note: ID3 comm/uslt desc of length %zu.\n", xcom->description.fill);
+-		fprintf(stderr, "Note: ID3 comm/uslt text of length %zu.\n", xcom->text.fill);
++		fprintf(stderr, "Note: ID3 comm/uslt desc of length %lu.\n", xcom->description.fill);
++		fprintf(stderr, "Note: ID3 comm/uslt text of length %lu.\n", xcom->text.fill);
+ 		fprintf(stderr, "Note: ID3 comm/uslt text with language %c%c%c.\n", xcom->lang[0], xcom->lang[1], xcom->lang[2]);
+ 	}
+ 	/* Look out for RVA info only when we really deal with a straight comment. */
+@@ -853,12 +853,12 @@
+ 		}
+ 		mpg123_set_string(&descr, (char*)owner);
+ 		id_bytes = realsize - (identifier-owner);
+-		mdebug("UFID identifier with %zu bytes of owner: %s", id_bytes, descr.p);
++		mdebug("UFID identifier with %lu bytes of owner: %s", id_bytes, descr.p);
+ 	}
+ 	if(!mpg123_resize_string(&hexid, 2*id_bytes+1))
+ 	{
+ 		if(NOQUIET)
+-			merror("failed to allocate ID hex string for %zu bytes", id_bytes);
++			merror("failed to allocate ID hex string for %lu bytes", id_bytes);
+ 		goto process_binid_end;
+ 	}
+ 	// Try not to be efficient, but simple here.
+--- a/src/libmpg123/index.c
++++ b/src/libmpg123/index.c
+@@ -124,7 +124,7 @@
+ 
+ void INT123_fi_reset(struct frame_index *fi)
+ {
+-	debug1("reset with size %zu", fi->size);
++	debug1("reset with size %lu", fi->size);
+ 	fi->fill = 0;
+ 	fi->step = 1;
+ 	fi->next = fi_next(fi);
+--- a/src/libmpg123/libmpg123.c
++++ b/src/libmpg123/libmpg123.c
+@@ -954,7 +954,7 @@
+ 		if(fr->buffer.fill < needed_bytes)
+ 		{
+ 			if(VERBOSE2)
+-				fprintf( stderr, "Note: broken frame %li, filling up with %zu zeroes, from %zu\n"
++				fprintf( stderr, "Note: broken frame %li, filling up with %lu zeroes, from %lu\n"
+ 				,	(long)fr->num, (needed_bytes-fr->buffer.fill), fr->buffer.fill );
+ 
+ 			/*
+@@ -975,7 +975,7 @@
+ 		else
+ 		{
+ 			if(NOQUIET)
+-			error2("I got _more_ bytes than expected (%zu / %zu), that should not be possible!", fr->buffer.fill, needed_bytes);
++			error2("I got _more_ bytes than expected (%lu / %lu), that should not be possible!", fr->buffer.fill, needed_bytes);
+ 		}
+ 	}
+ #endif
+--- a/src/libmpg123/readers.c
++++ b/src/libmpg123/readers.c
+@@ -42,10 +42,10 @@
+ 		int ret = fr->rdat.r_read64(fr->rdat.iohandle, buf, count, &got);
+ 		if(ret<0)
+ 		{
+-			if(NOQUIET) merror("error reading %zu bytes", count);
++			if(NOQUIET) merror("error reading %lu bytes", count);
+ 			return -1;
+ 		}
+-		if(VERBOSE3) mdebug("read %zu bytes of %zu", got, count);
++		if(VERBOSE3) mdebug("read %lu bytes of %lu", got, count);
+ 		// Stupid handling, but at least some handling of never-occuring case.
+ 		return (ptrdiff_t)(got > PTRDIFF_MAX ? PTRDIFF_MAX : got);
+ 	}
+@@ -183,7 +183,7 @@
+ 	ptrdiff_t ret,cnt=0;
+ 
+ #ifdef EXTRA_DEBUG
+-	mdebug("plain fullread of %td", count);
++	mdebug("plain fullread of %ld", count);
+ #endif
+ 	/*
+ 		There used to be a check for expected file end here (length value or ID3 flag).
+@@ -527,7 +527,7 @@
+ 		buf->next = NULL; /* That shall be set to a sensible value later. */
+ 		buf->size = 0;
+ 		--bc->pool_fill;
+-		debug2("bc_alloc: picked %p from pool (fill now %zu)", (void*)buf, bc->pool_fill);
++		debug2("bc_alloc: picked %p from pool (fill now %lu)", (void*)buf, bc->pool_fill);
+ 		return buf;
+ 	}
+ 	else return buffy_new(size, bc->bufblock);
+@@ -613,7 +613,7 @@
+ 	else if(bc->first == NULL) bc->first = newbuf;
+ 
+ 	bc->last  = newbuf;
+-	debug3("bc_append: new last buffer %p with %td B (really %td)", (void*)bc->last, bc->last->size, bc->last->realsize);
++	debug3("bc_append: new last buffer %p with %ld B (really %ld)", (void*)bc->last, bc->last->size, bc->last->realsize);
+ 	return 0;
+ }
+ 
+@@ -624,7 +624,7 @@
+ 	ptrdiff_t part = 0;
+ 	if((size_t)(PTRDIFF_MAX - bc->size) < size)
+ 		return -1;
+-	debug2("bc_add: adding %zu bytes at %"PRIi64, size, (int64_t)(bc->fileoff+bc->size));
++	debug2("bc_add: adding %lu bytes at %"PRIi64, size, (int64_t)(bc->fileoff+bc->size));
+ 	if(size >=4) debug4("first bytes: %02x %02x %02x %02x", data[0], data[1], data[2], data[3]);
+ 
+ 	while(size > 0)
+@@ -635,7 +635,7 @@
+ 			part = bc->last->realsize - bc->last->size;
+ 			if(part > size) part = size;
+ 
+-			debug2("bc_add: adding %td B to existing block %p", part, (void*)bc->last);
++			debug2("bc_add: adding %ld B to existing block %p", part, (void*)bc->last);
+ 			memcpy(bc->last->data+bc->last->size, data, part);
+ 			bc->last->size += part;
+ 			size -= part;
+@@ -654,7 +654,7 @@
+ /* Common handler for "You want more than I can give." situation. */
+ static ptrdiff_t bc_need_more(struct bufferchain *bc, ptrdiff_t size)
+ {
+-	debug3("hit end, back to beginning (%td - %td < %td)", bc->size, bc->pos, size);
++	debug3("hit end, back to beginning (%ld - %ld < %ld)", bc->size, bc->pos, size);
+ 	/* go back to firstpos, undo the previous reads */
+ 	bc->pos = bc->firstpos;
+ 	return READER_MORE;
+@@ -722,7 +722,7 @@
+ 	struct buffy *b = bc->first;
+ 	/* free all buffers that are def'n'tly outdated */
+ 	/* we have buffers until filepos... delete all buffers fully below it */
+-	if(b) debug2("bc_forget: block %td pos %td", b->size, bc->pos);
++	if(b) debug2("bc_forget: block %ld pos %ld", b->size, bc->pos);
+ 	else debug("forget with nothing there!");
+ 
+ 	while(b != NULL && bc->pos >= b->size)
+@@ -733,7 +733,7 @@
+ 		bc->pos  -= b->size;
+ 		bc->size -= b->size;
+ 
+-		debug5("bc_forget: forgot %p with %td, pos=%td, size=%td, fileoff=%"PRIi64
++		debug5("bc_forget: forgot %p with %ld, pos=%ld, size=%ld, fileoff=%"PRIi64
+ 		,	(void*)b->data, b->size, bc->pos,  bc->size, bc->fileoff);
+ 
+ 		bc_free(bc, b);
+@@ -837,7 +837,7 @@
+ 	struct bufferchain *bc = &fr->rdat.buffer;
+ 	ptrdiff_t gotcount;
+ 	if(VERBOSE3)
+-		mdebug("buffered_fullread: want %zd", count);
++		mdebug("buffered_fullread: want %ld", count);
+ 	if(bc->size - bc->pos < count)
+ 	{ /* Add more stuff to buffer. If hitting end of file, adjust count. */
+ 		unsigned char readbuf[4096];
+@@ -853,7 +853,7 @@
+ 			}
+ 
+ 			if(VERBOSE3)
+-				debug1("buffered_fullread: buffering %td bytes from stream (if > 0)", got);
++				debug1("buffered_fullread: buffering %ld bytes from stream (if > 0)", got);
+ 			if(got > 0 && (ret=bc_add(bc, readbuf, got)) != 0)
+ 			{
+ 				if(NOQUIET) error1("unable to add to chain, return: %i", ret);
+@@ -872,7 +872,7 @@
+ 	}
+ 	gotcount = bc_give(bc, out, count);
+ 	if(VERBOSE3)
+-		mdebug("buffered_fullread: got %td", gotcount);
++		mdebug("buffered_fullread: got %ld", gotcount);
+ 	if(gotcount != count){ if(NOQUIET) error("gotcount != count"); return READER_ERROR; }
+ 	else return gotcount;
+ }
+--- a/src/libout123/buffer.c
++++ b/src/libout123/buffer.c
+@@ -676,7 +676,7 @@
+ 		if(mystate == play_live)
+ 		{
+ 			size_t bytes = INT123_xfermem_get_usedspace(xf);
+-			debug4( "Play or preload? Got %zu B / %zu B (%i,%i)."
++			debug4( "Play or preload? Got %lu B / %lu B (%i,%i)."
+ 			,	bytes, preload_size(ao), preloading, draining );
+ 			if(preloading)
+ 				preloading = (bytes < preload_size(ao));
+@@ -869,7 +869,7 @@
+ 						int success;
+ 
+ 						blocksize = sizeof(*fmtlist)*fmtcount;
+-						debug2("responding with %i formats (block: %zu)", fmtcount, blocksize);
++						debug2("responding with %i formats (block: %lu)", fmtcount, blocksize);
+ 						INT123_xfermem_putcmd(my_fd, XF_CMD_OK);
+ 						success =
+ 							GOOD_WRITEVAL(my_fd, fmtcount)
+@@ -986,7 +986,7 @@
+ 							mystate = ao->state;
+ 							draining = FALSE;
+ 						}
+-						debug2("buffer drained %zu / %zu", oldfill-bytes, limit);
++						debug2("buffer drained %lu / %lu", oldfill-bytes, limit);
+ 					}
+ 					else
+ 						debug("drain without playback ... not good");
+--- a/src/libout123/libout123.c
++++ b/src/libout123/libout123.c
+@@ -234,7 +234,7 @@
+ int attribute_align_arg
+ out123_set_buffer(out123_handle *ao, size_t buffer_bytes)
+ {
+-	debug2("out123_set_buffer(%p, %zu)", (void*)ao, buffer_bytes);
++	debug2("out123_set_buffer(%p, %lu)", (void*)ao, buffer_bytes);
+ 	if(!ao)
+ 		return OUT123_ERR;
+ 	ao->errcode = 0;
+@@ -683,7 +683,7 @@
+ 	size_t sum = 0;
+ 	int written;
+ 
+-	debug5( "[%ld]out123_play(%p, %p, %zu) (%i)", (long)getpid()
++	debug5( "[%ld]out123_play(%p, %p, %lu) (%i)", (long)getpid()
+ 	,	(void*)ao, bytes, count, ao ? (int)ao->state : -1 );
+ 	if(!ao)
+ 		return 0;
+@@ -752,7 +752,7 @@
+ 			}
+ 		} while(count && ao->flags & OUT123_KEEP_PLAYING);
+ 	}
+-	debug3( "out123_play(%p, %p, ...) = %zu"
++	debug3( "out123_play(%p, %p, ...) = %lu"
+ 	,	(void*)ao, bytes, sum );
+ 	return sum;
+ }
+@@ -804,7 +804,7 @@
+ 
+ void attribute_align_arg out123_ndrain(out123_handle *ao, size_t bytes)
+ {
+-	debug3("[%ld]out123_ndrain(%p, %zu)", (long)getpid(), (void*)ao, bytes);
++	debug3("[%ld]out123_ndrain(%p, %lu)", (long)getpid(), (void*)ao, bytes);
+ 	if(!ao)
+ 		return;
+ 	ao->errcode = 0;
+@@ -1511,7 +1511,7 @@
+ 	if(have_buffer(ao))
+ 	{
+ 		size_t fill = INT123_buffer_fill(ao);
+-		debug2("out123_buffered(%p) = %zu", (void*)ao, fill);
++		debug2("out123_buffered(%p) = %lu", (void*)ao, fill);
+ 		return fill;
+ 	}
+ 	else
+--- a/src/libsyn123/libsyn123.c
++++ b/src/libsyn123/libsyn123.c
+@@ -96,7 +96,7 @@
+ 		)
+ 			periods++;
+ 		spp*=periods;
+-		debug3( "samples_per_period + %f Hz = %g (%zu periods)"
++		debug3( "samples_per_period + %f Hz = %g (%lu periods)"
+ 		,	waves[i].freq, spp, periods );
+ 	}
+ 	return spp;
+@@ -127,7 +127,7 @@
+ 
+ 	/* Ensure size limit. Even it is ridiculous. */
+ 	ts = smin(ts, size_limit);
+-	debug1("table size: %zu", ts);
++	debug1("table size: %lu", ts);
+ 	return ts;
+ }
+ 
+@@ -336,7 +336,7 @@
+ , long rate, struct syn123_wave *wave )
+ {
+ 	double pps = wave->freq/rate;
+-	debug3("wave_fit_table %zu %ld %g", samples, rate, wave->freq);
++	debug3("wave_fit_table %lu %ld %g", samples, rate, wave->freq);
+ 	size_t periods = smax(round2size(pps*samples), 1);
+ 	pps = (double)periods/samples;
+ 	wave->freq = pps*rate;
+@@ -350,7 +350,7 @@
+ ,	long rate, struct syn123_wave *wave, double workbuf[bufblock] )
+ {
+ 	double pps = wave->freq/rate;
+-	debug3("wave_add_buffer %zu %ld %g", samples, rate, wave->freq);
++	debug3("wave_add_buffer %lu %ld %g", samples, rate, wave->freq);
+ 	debug4( "adding wave: %c %i @ %g Hz + %g"
+ 	,	wave->backwards ? '<' : '>', wave->id, wave->freq, wave->phase );
+ 	if(wave->backwards)
+@@ -558,7 +558,7 @@
+ {
+ 	struct syn123_sweep *sw = sh->handle;
+ 	// Working on a local offset, not touching sw->i.
+-	mdebug("computing position: (%zu + %zu) %% (%zu + %zu)", sw->i, off, sw->d, sw->post);
++	mdebug("computing position: (%lu + %lu) %% (%lu + %lu)", sw->i, off, sw->d, sw->post);
+ 	size_t pos = (sw->i + off) % (sw->d + sw->post);
+ 	int boff = 0;
+ 	while(count)
+@@ -701,7 +701,7 @@
+ 	}
+ 	// The last phase served by the sweep, and the one after that that
+ 	// tryly concludes the sweep (f==f2, not infinitesimally smaller).
+-	mdebug("computing endphase, with 2 points from %zu - 1 on", duration);
++	mdebug("computing endphase, with 2 points from %lu - 1 on", duration);
+ 	sweep_phase(sh, duration-1, sh->workbuf.f64[0], 2);
+ 	double before_endphase = sh->workbuf.f64[0][0];
+ 	sw->endphase = sh->workbuf.f64[0][1];
+@@ -875,7 +875,7 @@
+ 		while(dest_samples)
+ 		{
+ 			size_t block = smin(dest_samples, sh->samples - sh->offset);
+-			debug3("offset: %zu block: %zu out of %zu", sh->offset, block, sh->samples);
++			debug3("offset: %lu block: %lu out of %lu", sh->offset, block, sh->samples);
+ 			syn123_mono2many(cdest, (char*)sh->buf+sh->offset*samplesize
+ 			,	sh->fmt.channels, samplesize, block );
+ 			cdest  += framesize*block;
+@@ -917,7 +917,7 @@
+ 			extracted += block;
+ 		}
+ 	}
+-	debug1("extracted: %zu", extracted);
++	debug1("extracted: %lu", extracted);
+ 	return extracted*framesize;
+ }
+ 
+--- a/src/libsyn123/resample.c
++++ b/src/libsyn123/resample.c
+@@ -827,7 +827,7 @@
+ 	struct decimator_state *rd = rrd->decim+dstage;
+ 	if(!ins)
+ 		return 0;
+-	mdebug("decimating %zu samples", ins);
++	mdebug("decimating %lu samples", ins);
+ 	if(!(rd->sflags & lowpass_flow))
+ 	{
+ 		for(unsigned int c=0; c<rrd->channels; ++c)
+@@ -1514,7 +1514,7 @@
+ static size_t name( struct resample_data *rd \
+ ,	float *in, size_t ins, float *out ) \
+ { \
+-	mxdebug(#name " in %zu", ins); \
++	mxdebug(#name " in %lu", ins); \
+ 	float *iin = in; \
+ 	size_t iins = ins; \
+ 	if(!(rd->sflags & inter_flow) && ins) \
+@@ -1525,9 +1525,9 @@
+ 	for(size_t bi = 0; bi<blocks; ++bi) \
+ 	{ \
+ 		/* One batch in, two batches out. */ \
+-		mxdebug(#name " batch %zu lowpass " #lpf_2x, bi); \
++		mxdebug(#name " batch %lu lowpass " #lpf_2x, bi); \
+ 		lpf_2x(rd, in, BATCH, rd->upbuf); \
+-		mxdebug(#name " batch %zu interpol " #interpolate_2batch, bi); \
++		mxdebug(#name " batch %lu interpol " #interpolate_2batch, bi); \
+ 		nouts = interpolate_2batch(rd, rd->upbuf, out); \
+ 		outs += nouts; \
+ 		out  += nouts*rd->channels; \
+@@ -1539,7 +1539,7 @@
+ 	xdebug(#name " end interpol " #interpolate); \
+ 	nouts = interpolate(rd, rd->upbuf, 2*ins, out); \
+ 	outs += nouts; \
+-	mxdebug(#name " out %zu", outs); \
++	mxdebug(#name " out %lu", outs); \
+ 	stage_history(rd, 0, iin, iins); \
+ 	return outs; \
+ }
+@@ -1549,7 +1549,7 @@
+ static size_t name( struct resample_data *rd \
+ ,	float *in, size_t ins, float *out ) \
+ { \
+-	mxdebug(#name " in %zu", ins); \
++	mxdebug(#name " in %lu", ins); \
+ 	float *iin = in; \
+ 	size_t iins = ins; \
+ 	if(!(rd->sflags & inter_flow) && ins) \
+@@ -1559,10 +1559,10 @@
+ 	size_t blocks = ins/BATCH; \
+ 	for(size_t bi = 0; bi<blocks; ++bi) \
+ 	{ \
+-		mxdebug(#name " batch %zu lowpass " #lpf, bi); \
++		mxdebug(#name " batch %lu lowpass " #lpf, bi); \
+ 		memcpy(rd->prebuf, in, BATCH*sizeof(*in)*rd->channels); \
+ 		lpf(rd, rd->prebuf, BATCH); \
+-		mxdebug(#name " batch %zu interpol " #interpolate, bi); \
++		mxdebug(#name " batch %lu interpol " #interpolate, bi); \
+ 		nouts = interpolate(rd, rd->prebuf, BATCH, out); \
+ 		outs += nouts; \
+ 		out  += nouts*rd->channels; \
+@@ -1575,7 +1575,7 @@
+ 	xdebug(#name " end interpol " #interpolate); \
+ 	nouts = interpolate(rd, rd->prebuf, ins, out); \
+ 	outs += nouts; \
+-	mxdebug(#name " out %zu", outs); \
++	mxdebug(#name " out %lu", outs); \
+ 	stage_history(rd, 0, iin, iins); \
+ 	return outs; \
+ }
+@@ -1585,7 +1585,7 @@
+ static size_t name( struct resample_data *rd \
+ ,	float *in, size_t ins, float *out ) \
+ { \
+-	mxdebug(#name " in %zu", ins); \
++	mxdebug(#name " in %lu", ins); \
+ 	float *iin = in; \
+ 	size_t iins = ins; \
+ 	if(!(rd->sflags & inter_flow) && ins) \
+@@ -1595,14 +1595,14 @@
+ 	size_t blocks = ins/BATCH; \
+ 	for(size_t bi = 0; bi<blocks; ++bi) \
+ 	{ \
+-		mxdebug( #name " batch %zu decim %d and lowpass " #lpf \
++		mxdebug( #name " batch %lu decim %d and lowpass " #lpf \
+ 		,	bi, rd->decim_stages ); \
+ 		int fill = BATCH; \
+ 		memcpy(rd->prebuf, in, fill*sizeof(*in)*rd->channels); \
+ 		for(unsigned int ds = 0; ds<rd->decim_stages; ++ds) \
+ 			fill = decimate(rd, ds, rd->prebuf, fill); \
+ 		lpf(rd, rd->prebuf, fill); \
+-		mxdebug(#name " batch %zu interpol " #interpolate, bi); \
++		mxdebug(#name " batch %lu interpol " #interpolate, bi); \
+ 		nouts = interpolate(rd, rd->prebuf, fill, out); \
+ 		outs += nouts; \
+ 		out  += nouts*rd->channels; \
+@@ -1619,7 +1619,7 @@
+ 	xdebug(#name " end interpol " #interpolate); \
+ 	nouts = interpolate(rd, rd->prebuf, fill, out); \
+ 	outs += nouts; \
+-	mxdebug(#name " out %zu", outs); \
++	mxdebug(#name " out %lu", outs); \
+ 	stage_history(rd, 0, iin, iins); \
+ 	return outs; \
+ }
+@@ -2588,7 +2588,7 @@
+ 	// Input limit is zero if no resampler configured.
+ 	if(!samples || samples > sh->rd->input_limit)
+ 		return 0;
+-	mdebug( "calling actual resample function from %p to %p with %zu samples"
++	mdebug( "calling actual resample function from %p to %p with %lu samples"
+ 	,	(void*)src, (void*)dst, samples );
+ 	return rd->resample_func(rd, src, samples, dst);
+ }
+--- a/src/libsyn123/sampleconv.c
++++ b/src/libsyn123/sampleconv.c
+@@ -491,7 +491,7 @@
+ 		return SYN123_BAD_ENC;
+ 	size_t samples = src_bytes/srcframe;
+ 	size_t clips = 0;
+-	mdebug( "conv from %i (%i) to %i (%i), %zu into %zu bytes, dither %i/%i"
++	mdebug( "conv from %i (%i) to %i (%i), %lu into %lu bytes, dither %i/%i"
+ 	,	src_enc, MPG123_SAMPLESIZE(src_enc)
+ 	,	dst_enc, MPG123_SAMPLESIZE(dst_enc)
+ 	,	src_bytes, dst_size
+--- a/src/mpg123-id3dump.c
++++ b/src/mpg123-id3dump.c
+@@ -228,7 +228,7 @@
+ 		mpg123_picture* pic;
+ 
+ 		pic = &v2->picture[i];
+-		fprintf(stderr, "APIC type(%i, %s) mime(%s) size(%zu)\n",
++		fprintf(stderr, "APIC type(%i, %s) mime(%s) size(%lu)\n",
+ 			pic->type, pic_type(pic->type), pic->mime_type.p, pic->size);
+ 		print_lines(" ", &pic->description);
+ 	}
+--- a/src/mpg123-strip.c
++++ b/src/mpg123-strip.c
+@@ -156,7 +156,7 @@
+ 				return MPG123_ERR;
+ 			}
+ 			if(param.verbose)
+-			fprintf(stderr, "%zu: header 0x%08lx, %zu body bytes\n"
++			fprintf(stderr, "%lu: header 0x%08lx, %lu body bytes\n"
+ 			, ++count, header, bodybytes);
+ 		}
+ 	}
+@@ -165,7 +165,7 @@
+ 	fprintf(stderr, "Some error occured (non-fatal?): %s\n", mpg123_strerror(m));
+ 
+ 	if(param.verbose)
+-		fprintf(stderr, "Done with %zu MPEG frames.\n", count);
++		fprintf(stderr, "Done with %lu MPEG frames.\n", count);
+ 
+ 	return MPG123_OK;
+ }
+--- a/src/mpg123.c
++++ b/src/mpg123.c
+@@ -810,7 +810,7 @@
+ 			memcpy(prebuffer, audio, bytes);
+ 			prebuffer_fill = bytes;
+ 			bytes = 0;
+-			debug1("prebuffered %zu bytes", prebuffer_fill);
++			debug1("prebuffered %lu bytes", prebuffer_fill);
+ 		}
+ 		if(param.checkrange)
+ 		{
+@@ -1427,7 +1427,7 @@
+ 					fprintf( stderr, "Repeating %ld %s.\n"
+ 					,	plloop-1, plloop > 2 ? "times" : "time" );
+ 			}
+-			fprintf(stderr, "Playing MPEG stream %zu of %zu: ", plpos, plfill);
++			fprintf(stderr, "Playing MPEG stream %lu of %lu: ", plpos, plfill);
+ 			print_outstr(stderr, filename, 0, stderr_is_term);
+ 			fprintf(stderr, " ...\n");
+ 			if(filept->htd.icy_name.fill)
+@@ -1792,6 +1792,6 @@
+ {
+ 	size_t tot = 0;
+ 	size_t pos = playlist_pos(&tot, NULL);
+-	fprintf( aux_out, "\n[%s] track %zu frame %" PRIiMAX "\n", name
++	fprintf( aux_out, "\n[%s] track %lu frame %" PRIiMAX "\n", name
+ 	,	pos, (intmax_t)(tot >= pos ? framenum : 0) );
+ }
+--- a/src/out123.c
++++ b/src/out123.c
+@@ -772,7 +772,7 @@
+ 		{
+ 			if(verbose)
+ 			{
+-				fprintf( stderr, ME ": set up filter %zu of order %u\n"
++				fprintf( stderr, ME ": set up filter %lu of order %u\n"
+ 				,	fi, fl->f[fi].order );
+ 				fprintf(stderr, ME ": b =");
+ 				for(unsigned int ci=0; ci<=fl->f[fi].order; ++ci)
+@@ -788,14 +788,14 @@
+ 			,	mixenc, channels, 1 );
+ 			if(err)
+ 			{
+-				merror("Cannot init filter %zu: %s", fi, syn123_strerror(err));
++				merror("Cannot init filter %lu: %s", fi, syn123_strerror(err));
+ 				++err_count;
+ 			}
+ 		}
+ 		free_filterlist(fl);
+ 		if(err_count)
+ 		{
+-			merror("%zu errors during filter setup", err_count);
++			merror("%lu errors during filter setup", err_count);
+ 			safe_exit(135);
+ 		}
+ 	}
+@@ -918,7 +918,7 @@
+ 			timelimit = sweep_count * period;
+ 		if(verbose)
+ 		{
+-			fprintf( stderr, ME ": %s sweep of %zu samples (%s)\n"
++			fprintf( stderr, ME ": %s sweep of %lu samples (%s)\n"
+ 			,	sweep_type
+ 			,	(timelimit > -1 && timelimit < period) ? (size_t)timelimit : (size_t)period
+ 			,	(timelimit > -1 && timelimit < period)
+@@ -1046,7 +1046,7 @@
+ 	if(verbose)
+ 	{
+ 		if(count) for(i=0; i<count; ++i)
+-			fprintf( stderr, ME ": wave %zu: %s @ %g Hz (%g Hz) p %g\n"
++			fprintf( stderr, ME ": wave %lu: %s @ %g Hz (%g Hz) p %g\n"
+ 			,	i
+ 			,	syn123_wave_name(id ? id[i] : SYN123_WAVE_SINE)
+ 			,	freq[i], freq_real[i]
+@@ -1059,7 +1059,7 @@
+ 	if(verbose)
+ 	{
+ 		if(common)
+-			fprintf(stderr, ME ": periodic signal table of %zu samples\n", common);
++			fprintf(stderr, ME ": periodic signal table of %lu samples\n", common);
+ 		else
+ 			fprintf(stderr, ME ": live signal generation\n");
+ 	}
+@@ -1086,7 +1086,7 @@
+ 	if(byte_out_flags & byte_swap)
+ 		syn123_swap_bytes(buf, pcmframe/channels, samples*channels);
+ 
+-	mdebug("playing %zu bytes", bytes);
++	mdebug("playing %lu bytes", bytes);
+ 	check_fatal_output(out123_play(ao, buf, bytes) < (int)bytes);
+ 	if(also_stdout && INT123_unintr_fwrite(buf, pcmframe, samples, stdout) < samples)
+ 	{
+@@ -1105,7 +1105,7 @@
+ 		,	clip_limit, clip_width, waver )
+ 	:	syn123_clip(buf, enc, samples*channels);
+ 	if(verbose > 1 && clipped)
+-		fprintf(stderr, ME ": explicitly clipped %zu samples\n", clipped);
++		fprintf(stderr, ME ": explicitly clipped %lu samples\n", clipped);
+ }
+ 
+ static int had_something = 0;
+@@ -1208,7 +1208,7 @@
+ 				,	resaudio, MPG123_ENC_FLOAT_32, outsamples*sizeof(float)*channels
+ 				,	NULL, &clipped, waver ));
+ 				if(verbose > 1 && clipped)
+-					fprintf(stderr, ME ": clipped %zu samples\n", clipped);
++					fprintf(stderr, ME ": clipped %lu samples\n", clipped);
+ 				// Finally, some output!
+ 				push_output(audio, outsamples);
+ 				// Advance.
+@@ -1227,7 +1227,7 @@
+ 			check_fatal_syn("buffer conv", syn123_conv( audio, encoding, got_samples*pcmframe
+ 			,	mixaudio, mixenc, got_samples*mixframe, NULL, &clipped, waver ));
+ 			if(verbose > 1 && clipped)
+-				fprintf(stderr, ME ": clipped %zu samples\n", clipped);
++				fprintf(stderr, ME ": clipped %lu samples\n", clipped);
+ 		}
+ 	} else
+ 	{
+@@ -1257,7 +1257,7 @@
+ 			check_fatal_syn("preamp", syn123_amp (audio, encoding, got_samples*channels
+ 			,	preamp_factor, preamp_offset, &clipped, waver ));
+ 			if(verbose > 1 && clipped)
+-				fprintf(stderr, ME ": clipped %zu samples\n", clipped);
++				fprintf(stderr, ME ": clipped %lu samples\n", clipped);
+ 		}
+ 		if(do_clip)
+ 			clip(audio, encoding, got_samples);
+@@ -1335,7 +1335,7 @@
+ 		}
+ 		else if(mmcount != inputch*channels)
+ 		{
+-			merror( "Need %i mixing matrix entries, got %zu."
++			merror( "Need %i mixing matrix entries, got %lu."
+ 			,	inputch*channels, mmcount );
+ 			safe_exit(1);
+ 		} else
+@@ -1393,8 +1393,8 @@
+ 			resample_out = syn123_resample_count(inputrate, outputrate, resample_block);
+ 		}
+ 		if(verbose)
+-			fprintf( stderr, ME": resampling %zu samples @ %ld Hz"
+-				" to up to %zu samples @ %ld Hz\n", resample_block, inputrate
++			fprintf( stderr, ME": resampling %lu samples @ %ld Hz"
++				" to up to %lu samples @ %ld Hz\n", resample_block, inputrate
+ 			,	resample_out, outputrate );
+ 		if(!resample_out)
+ 		{
+--- a/src/playlist.c
++++ b/src/playlist.c
+@@ -167,7 +167,7 @@
+ 			pl.flags &= ~PL_NO_RANDOM; // The random blocking works only once.
+ 		} else
+ 		{
+-			merror("Playlist position %zu beyond end of list fill %zu!", pl.pos+1, pl.fill);
++			merror("Playlist position %lu beyond end of list fill %lu!", pl.pos+1, pl.fill);
+ 			newitem = NULL;
+ 		}
+ 	}
+@@ -203,7 +203,7 @@
+ 	/* Straight or shuffled lists can be jumped around in. */
+ 	if(pl.fill && param.shuffle < 2)
+ 	{
+-		debug3("jump %zu (%ld) + %" PRIiMAX, pl.pos, pl.loop, (intmax_t)incr);
++		debug3("jump %lu (%ld) + %" PRIiMAX, pl.pos, pl.loop, (intmax_t)incr);
+ 		if(pl.pos)
+ 			--pl.pos;
+ 		/* Now we're at the _current_ position. */
+@@ -216,7 +216,7 @@
+ 			else
+ 				pl.pos += off;
+ 		}
+-		debug2("jumped %zu (%ld)", pl.pos, pl.loop);
++		debug2("jumped %lu (%ld)", pl.pos, pl.loop);
+ 	}
+ }
+ 
+@@ -577,7 +577,7 @@
+ 			++pl.entry;
+ 			if(param.listentry < 0)
+ 			{
+-				printf("#entry %zu\n", pl.entry);
++				printf("#entry %lu\n", pl.entry);
+ 				print_outstr(stdout, pl.linebuf.p+line_offset, 0, stdout_is_term);
+ 				printf("\n");
+ 			}
+--- a/src/streamdump.c
++++ b/src/streamdump.c
+@@ -274,7 +274,7 @@
+ 			debug("re-filling buffer");
+ 			// refill buffer
+ 			mpg123_ssize_t ret = stream_read_raw(sd, sd->buf, sizeof(sd->buf));
+-			mdebug("raw read return: %zd", ret);
++			mdebug("raw read return: %ld", ret);
+ 			if(ret < 0)
+ 				return -1;
+ 			else if(ret == 0)
+--- a/src/tests/decode_fixed.c
++++ b/src/tests/decode_fixed.c
+@@ -23,7 +23,7 @@
+ 	{
+ 		if(!done)
+ 			continue;
+-		fprintf(stderr, "Got first sample %d and last sample %d out of %zu\n"
++		fprintf(stderr, "Got first sample %d and last sample %d out of %lu\n"
+ 		,	buffer[0], buffer[done/sizeof(*buffer)-1], done/sizeof(*buffer) );
+ 		INT123_unintr_write(STDOUT_FILENO, buffer, done);
+ 	}
+--- a/src/tests/resample_buffer.c
++++ b/src/tests/resample_buffer.c
+@@ -22,11 +22,11 @@
+ 	size_t outs2 = syn123_resample_count(arate, brate, ins);
+ 	size_t fillins = syn123_resample_fillcount(arate, brate, outs);
+ 	size_t fillouts = syn123_resample_count(arate, brate, fillins);
+-	printf("%zu output buffer size\n", outs);
+-	printf("%zu minimal input samples to ensure we can fill that buffer\n", ins);
+-	printf("%zu maximum output samples to result from the above\n", outs2);
+-	printf("%zu maximum input samples to not overflow that buffer\n", fillins);
+-	printf("%zu maximum output samples to result from the above\n", fillouts);
++	printf("%lu output buffer size\n", outs);
++	printf("%lu minimal input samples to ensure we can fill that buffer\n", ins);
++	printf("%lu maximum output samples to result from the above\n", outs2);
++	printf("%lu maximum input samples to not overflow that buffer\n", fillins);
++	printf("%lu maximum output samples to result from the above\n", fillouts);
+ 	int err = 0;
+ 
+ 	syn123_handle *sh = syn123_new( brate, 1, MPG123_ENC_FLOAT_32, 1024, &err);
+@@ -53,7 +53,7 @@
+ 		size_t got = syn123_read(sh, inbuf, sizeof(float)*ins);
+ 		if(got != sizeof(float)*ins)
+ 			mereturn( 1
+-			,	"unexpected byte count from generator in run %d: %zu != %zu"
++			,	"unexpected byte count from generator in run %d: %lu != %lu"
+ 			,	r, got, sizeof(float)*ins);
+ 		// Prime output buffer with some weird large number.
+ 		for(int o=0; o<(outs2+10); ++o) outbuf[o] = canary;
+@@ -63,28 +63,28 @@
+ 		if(!got || exp != got)
+ 			mereturn( 1
+ 			,	"got nothing or at least not what was expected"
+-				" in run %d: %zu != %zu"
++				" in run %d: %lu != %lu"
+ 			,	r, got, exp );
+ 		if(got < outs)
+ 			mereturn( 1
+ 			,	"got less than promised minimum output sample count"
+-				" in run %d: %zu < %zu"
++				" in run %d: %lu < %lu"
+ 			,	r, got, outs );
+ 		if(got > outs2)
+ 			mereturn( 1
+ 			,	"got more than promised maximum output sample count"
+-				" in run %d: %zu > %zu"
++				" in run %d: %lu > %lu"
+ 			,	r, got, outs2 );
+ 		size_t over = 0;
+ 		for(int o=outs2; o<(outs2+10); ++o)
+ 			if(outbuf[o] != canary)
+ 			{
+-				merror( "resample output overflow at %zu+%zu in run %d: %f != %f"
++				merror( "resample output overflow at %lu+%lu in run %d: %f != %f"
+ 				,	outs2, o-outs2, r, outbuf[o], canary );
+ 				++over;
+ 			}
+ 		if(over)
+-			mereturn(1, "%zu samples overflow in run %d", over, r);
++			mereturn(1, "%lu samples overflow in run %d", over, r);
+ 	}
+ 	printf("%d resampler runs without issue\n", buffer_runs);
+ 	printf("PASS\n");
+--- a/src/tests/seek_accuracy.c
++++ b/src/tests/seek_accuracy.c
+@@ -83,11 +83,11 @@
+ 	else fprintf(stderr, "Some failure occured! Unable to test properly!");
+ 
+ 	fprintf(stderr,"\n");
+-	fprintf(stderr,"1to1 indexed seek errors: %zu / %zu\n", errs[0], samples);
+-	fprintf(stderr,"1to1 non-indexed seek errors: %zu / %zu\n", errs[1], samples);
+-	fprintf(stderr,"NtoM indexed seek errors: %zu / %zu\n", errs_ntom[0], samples);
+-	fprintf(stderr,"NtoM non-indexed seek errors: %zu / %zu\n", errs_ntom[1], samples);
+-	fprintf(stderr,"Errors in getting first sample again: %zu\n", first_sample_errs);
++	fprintf(stderr,"1to1 indexed seek errors: %lu / %lu\n", errs[0], samples);
++	fprintf(stderr,"1to1 non-indexed seek errors: %lu / %lu\n", errs[1], samples);
++	fprintf(stderr,"NtoM indexed seek errors: %lu / %lu\n", errs_ntom[0], samples);
++	fprintf(stderr,"NtoM non-indexed seek errors: %lu / %lu\n", errs_ntom[1], samples);
++	fprintf(stderr,"Errors in getting first sample again: %lu\n", first_sample_errs);
+ 	fprintf(stderr,"\n");
+ 
+ 	if(ret == 0)
+@@ -181,7 +181,7 @@
+ 		while(so->position[posi] < pos_count+buffsamples)
+ 		{
+ 			size_t i = (so->position[posi]-pos_count)*channels;
+-			fprintf(stderr,"got sample %zu (%" PRIiMAX ")\n", posi, (intmax_t)so->position[posi]);
++			fprintf(stderr,"got sample %lu (%" PRIiMAX ")\n", posi, (intmax_t)so->position[posi]);
+ 			so->left[posi] = buff[i];
+ 			if(channels == 2)
+ 			so->right[posi] = buff[i+1];
+@@ -221,17 +221,17 @@
+ 		 ||
+ 		 got/sizeof(short) != channels )
+ 	{
+-		fprintf(stderr,"Error occured on reading sample %zu! (%s)\n", i, mpg123_strerror(m));
++		fprintf(stderr,"Error occured on reading sample %lu! (%s)\n", i, mpg123_strerror(m));
+ 		return -1;
+ 	}
+ 	if(same(buf[0], so->left[i]) && (channels == 1 || same(buf[1], so->right[i])))
+ 	{
+-		fprintf(stderr,"sample %zu PASS\n", i);
++		fprintf(stderr,"sample %lu PASS\n", i);
+ 	}
+ 	else
+ 	{
+-		if(channels == 1) fprintf(stderr,"sample %zu FAIL (%i != %i)\n", i, buf[0], so->left[i]);
+-		else fprintf(stderr,"sample %zu FAIL (%i != %i || %i != %i)\n", i, buf[0], so->left[i], buf[1], so->right[i]);
++		if(channels == 1) fprintf(stderr,"sample %lu FAIL (%i != %i)\n", i, buf[0], so->left[i]);
++		else fprintf(stderr,"sample %lu FAIL (%i != %i || %i != %i)\n", i, buf[0], so->left[i], buf[1], so->right[i]);
+ 		return -1;
+ 	}
+ 	return 0;
+--- a/src/tests/sweeper.c
++++ b/src/tests/sweeper.c
+@@ -68,7 +68,7 @@
+ 	size_t maxoutblock = syn123_resample_count( rate, maxrate
+ 	,	syn123_resample_incount(rate, maxrate, block)+1 );
+ 	size_t maxinblock  = syn123_resample_incount(rate, minrate, block);
+-	fprintf( stderr, "maxinblock %zu, maxoutblock %zu\n"
++	fprintf( stderr, "maxinblock %lu, maxoutblock %lu\n"
+ 	,	maxinblock, maxoutblock );
+ 	if(!maxoutblock || !maxinblock)
+ 		return -7;
+@@ -96,15 +96,15 @@
+ 		size_t inblock = syn123_resample_in(syn, block, &err);
+ 		if(err || inblock <= 0 || inblock > maxinblock)
+ 		{
+-			fprintf(stderr, "bad inblock: %zu (%i)\n", inblock, err);
++			fprintf(stderr, "bad inblock: %lu (%i)\n", inblock, err);
+ 			ret = -15;
+ 			break;
+ 		}
+ 		size_t outblock = syn123_resample_out(syn, inblock, &err);
+-		fprintf(stderr, "in %zu out %zu\n", inblock, outblock);
++		fprintf(stderr, "in %lu out %lu\n", inblock, outblock);
+ 		if(err || outblock <= 0 || outblock > maxoutblock || outblock < block)
+ 		{
+-			fprintf(stderr, "bad outblock: %zu (%d)\n", outblock, err);
++			fprintf(stderr, "bad outblock: %lu (%d)\n", outblock, err);
+ 			ret = -16;
+ 			break;
+ 		}
+@@ -118,7 +118,7 @@
+ 		if(outsamples != outblock)
+ 		{
+ 			fprintf( stderr, "output prediction wrong in block %"
+-				PRIiMAX": %zu != %zu\n", bi, outsamples, outblock );
++				PRIiMAX": %lu != %lu\n", bi, outsamples, outblock );
+ 			ret = -17;
+ 			break;
+ 		}
+--- a/src/tests/text.c
++++ b/src/tests/text.c
+@@ -53,7 +53,7 @@
+ 	}
+ 	else
+ 	{
+-		printf("FAIL (%zu vs. %zu)\n", sb.fill, sizeof(utf8));
++		printf("FAIL (%lu vs. %lu)\n", sb.fill, sizeof(utf8));
+ 		ret = 1;
+ 	}
+ 
+--- a/src/tests/textprint.c
++++ b/src/tests/textprint.c
+@@ -81,7 +81,7 @@
+ 	for(size_t t=0; t<test_count; ++t)
+ 	{
+ 		int lerr = 0;
+-		fprintf(stderr, "string %zu: ", t);
++		fprintf(stderr, "string %lu: ", t);
+ 		size_t w = utf8outstr(&dst, test_input[t].in, 1);
+ 		size_t l = strlen(test_input[t].ascii);
+ 		if(!dst)
+@@ -100,7 +100,7 @@
+ 		else
+ 		{
+ 			++lerr;
+-			fprintf(stderr, "(bad length %zu != %zu) ", w, l);
++			fprintf(stderr, "(bad length %lu != %lu) ", w, l);
+ 		}
+ 		err += lerr;
+ 		fprintf(stderr, "%s\n", lerr ? "FAIL" : "PASS");
+@@ -114,7 +114,7 @@
+ 	for(size_t t=0; t<test_count; ++t)
+ 	{
+ 		int lerr = 0;
+-		fprintf(stderr, "string %zu: ", t);
++		fprintf(stderr, "string %lu: ", t);
+ 		size_t w = utf8outstr(&dst, test_input[t].in, 1);
+ 		size_t l = test_input[t].chars;
+ 		if(!dst)
+@@ -133,7 +133,7 @@
+ 		else
+ 		{
+ 			++lerr;
+-			fprintf(stderr, "(bad length %zu != %zu) ", w, l);
++			fprintf(stderr, "(bad length %lu != %lu) ", w, l);
+ 		}
+ 		err += lerr;
+ 		fprintf(stderr, "%s\n", lerr ? "FAIL" : "PASS");
+@@ -153,7 +153,7 @@
+ 		for(size_t t=0; t<test_count; ++t)
+ 		{
+ 			int lerr = 0;
+-			fprintf(stderr, "string %zu: ", t);
++			fprintf(stderr, "string %lu: ", t);
+ 			size_t w = utf8outstr(&dst, test_input[t].in, 1);
+ 			size_t l = test_input[t].width;
+ 			if(!dst)
+@@ -172,7 +172,7 @@
+ 			else
+ 			{
+ 				++lerr;
+-				fprintf(stderr, "(bad length %zu != %zu) ", w, l);
++				fprintf(stderr, "(bad length %lu != %lu) ", w, l);
+ 			}
+ 			err += lerr;
+ 			fprintf(stderr, "%s\n", lerr ? "FAIL" : "PASS");

@@ -1,0 +1,32 @@
+f 0755 root sys usr/brimbelle/bin/mpg123 usr/brimbelle/bin/mpg123 brim_mpg123.sw.eoe
+f 0755 root sys usr/brimbelle/bin/mpg123-id3dump usr/brimbelle/bin/mpg123-id3dump brim_mpg123.sw.eoe
+f 0755 root sys usr/brimbelle/bin/mpg123-strip usr/brimbelle/bin/mpg123-strip brim_mpg123.sw.eoe
+f 0755 root sys usr/brimbelle/bin/out123 usr/brimbelle/bin/out123 brim_mpg123.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_mpg123.build.sh usr/brimbelle/dist/brim_mpg123.build.sh brim_mpg123.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mpg123.idb usr/brimbelle/dist/brim_mpg123.idb brim_mpg123.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mpg123.map usr/brimbelle/dist/brim_mpg123.map brim_mpg123.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_mpg123.spec usr/brimbelle/dist/brim_mpg123.spec brim_mpg123.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/fmt123.h usr/brimbelle/include/fmt123.h brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/mpg123.h usr/brimbelle/include/mpg123.h brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/out123.h usr/brimbelle/include/out123.h brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/syn123.h usr/brimbelle/include/syn123.h brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libmpg123.a usr/brimbelle/lib32/libmpg123.a brim_mpg123.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libmpg123.so usr/brimbelle/lib32/libmpg123.so brim_mpg123.sw.hdr symval(libmpg123.so.1.4)
+l 0755 root sys usr/brimbelle/lib32/libmpg123.so.1 usr/brimbelle/lib32/libmpg123.so.1 brim_mpg123.sw.lib stripdso symval(libmpg123.so.1.4)
+f 0755 root sys usr/brimbelle/lib32/libmpg123.so.1.4 usr/brimbelle/lib32/libmpg123.so.1.4 brim_mpg123.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libout123.a usr/brimbelle/lib32/libout123.a brim_mpg123.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libout123.so usr/brimbelle/lib32/libout123.so brim_mpg123.sw.hdr symval(libout123.so.1.2)
+l 0755 root sys usr/brimbelle/lib32/libout123.so.1 usr/brimbelle/lib32/libout123.so.1 brim_mpg123.sw.lib stripdso symval(libout123.so.1.2)
+f 0755 root sys usr/brimbelle/lib32/libout123.so.1.2 usr/brimbelle/lib32/libout123.so.1.2 brim_mpg123.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libsyn123.a usr/brimbelle/lib32/libsyn123.a brim_mpg123.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libsyn123.so usr/brimbelle/lib32/libsyn123.so brim_mpg123.sw.hdr symval(libsyn123.so.1.3)
+l 0755 root sys usr/brimbelle/lib32/libsyn123.so.1 usr/brimbelle/lib32/libsyn123.so.1 brim_mpg123.sw.lib stripdso symval(libsyn123.so.1.3)
+f 0755 root sys usr/brimbelle/lib32/libsyn123.so.1.3 usr/brimbelle/lib32/libsyn123.so.1.3 brim_mpg123.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libmpg123.pc usr/brimbelle/lib32/pkgconfig/libmpg123.pc brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libout123.pc usr/brimbelle/lib32/pkgconfig/libout123.pc brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libsyn123.pc usr/brimbelle/lib32/pkgconfig/libsyn123.pc brim_mpg123.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_mpg123.txt usr/brimbelle/relnotes/brim_mpg123.txt brim_mpg123.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/mpg123.1 usr/brimbelle/share/man/man1/mpg123.1 brim_mpg123.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/out123.1 usr/brimbelle/share/man/man1/out123.1 brim_mpg123.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_mpg123/mpg123-1.34.1-irix.patch usr/brimbelle/src/brim_mpg123/mpg123-1.34.1-irix.patch brim_mpg123.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_mpg123/mpg123-1.34.1.tar.bz2 usr/brimbelle/src/brim_mpg123/mpg123-1.34.1.tar.bz2 brim_mpg123.opt.src norqs
