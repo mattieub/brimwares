@@ -1,0 +1,11 @@
+# brim_opusfile: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libopus(file|url)\.so\.[0-9.]+$	brim_opusfile.sw.lib	stripdso
+# development: header, static libraries, link-time names, pkg-config
+^usr/brimbelle/lib32/libopus(file|url)\.so$	brim_opusfile.sw.hdr
+^usr/brimbelle/lib32/libopus(file|url)\.a$	brim_opusfile.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_opusfile.sw.hdr	norqs
+^usr/brimbelle/include/	brim_opusfile.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_opusfile.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_opusfile.opt.src	norqs
+^usr/brimbelle/dist/	brim_opusfile.opt.dist	norqs

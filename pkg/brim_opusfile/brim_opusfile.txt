@@ -1,0 +1,133 @@
+PACKAGE NAME:
+-------------
+
+brim_opusfile
+
+
+SOURCE/VERSION:
+---------------
+
+opusfile-0.12 / 1
+https://downloads.xiph.org/releases/opus/opusfile-0.12.tar.gz
+SHA-256 118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b
+(the one of the SHA256SUMS.txt file of that directory)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libopusfile.so.1.5, libopusurl.so.1.5 and their
+  .so.1 links                            (brim_opusfile.sw.lib)
+  /usr/brimbelle/include/opus/opusfile.h, lib32/libopusfile.a,
+  libopusurl.a, libopusfile.so, libopusurl.so,
+  lib32/pkgconfig/opusfile.pc, opusurl.pc
+                                         (brim_opusfile.sw.hdr)
+
+opusfile opens, reads and seeks in Ogg Opus files (.opus): the Ogg
+pages through brim_libogg, the packets through brim_opus, the tags
+(OpusTags, with the pictures of METADATA_BLOCK_PICTURE), chained
+streams, and seeking to the sample. Audacious will use it.
+
+libopusurl is built without HTTP (--disable-http: it would need
+OpenSSL, and the players of brimbelle read the network themselves): it
+opens file: URLs only.
+
+The sonames are libopusfile.so.1 and libopusurl.so.1: libtool numbers
+the IRIX libraries one higher than the Linux ones (.so.0 there).
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32
+(gcc), or LD_LIBRARYN32_PATH; the .pc files do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_opusfile.build.sh (brim_opusfile.opt.dist).
+No patch.
+
+Built with MIPSpro, brim_bash and brim_gmake, against brim_libogg and
+brim_opus: nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --disable-http --disable-doc
+  gmake CFLAGS="<the same>"
+  gmake install DESTDIR=...
+
+configure adds gcc options to CFLAGS (-pedantic, -Wall...), which
+MIPSpro takes with a warning only: gmake is given back the CFLAGS above.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says. MIPSpro does not by default: !(x < 1e9f) may become x >= 1e9f,
+which lets a NaN through. A decoder of any file has to see its NaN
+(the encoder of brim_opus, built without it, died of SIGBUS on one).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Wl,-rpath: the libraries find libogg.so.1 and libopus.so.1 by their
+RPATH.
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, no automatic char array initialized
+by a string that begins with NUL, no structure assignment through a
+restrict pointer (brimbelle tools/mipspro, bugs 1, 2, 5 and 6).
+The documentation (doxygen) is not built.
+
+7 warnings of MIPSpro, all cc-3970 ("conversion from pointer to
+same-sized integral type") on va_arg() in the request functions of
+http.c: the va_arg macro of IRIX.
+
+
+TESTS:
+------
+
+opusfile has no test suite. The build script links a program with the
+staged libraries, built like a user's: 3 s of a stereo sine (440 Hz
+left, 1 kHz right) encoded by brim_opus at 128 kbit/s into an Ogg Opus
+file with its OpusHead and OpusTags, then
+- opened by opusfile: 2 channels, 144000 samples, the tags, and a
+  signal to noise ratio of 42.8 dB;
+- sought to 50 ms (opusfile decodes again from the start) and to 2 s:
+  the next frame after 50 ms, and the frame 500 ms after 2 s (960
+  stereo samples each) are those of the decoding from the start (after a
+  seek opusfile decodes from 80 ms before the target, and the decoder
+  needs some more time to reach the state of a decoding from the
+  start: on this sine it is up to 0.15 off 80 ms after, exact after
+  500 ms).
+seeking_example, of the source, then seeks 1000 times to random bytes
+and 1000 times to random samples of that file, and checks the samples
+read after each seek: OK.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libogg 1.3.6-1 and brim_opus 1.6.1-1 or later; libm and libc of
+IRIX. No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+opusfile is (C) 1994-2013 the Xiph.Org Foundation and contributors,
+under a BSD-style license (see the COPYING file in the source archive
+of brim_opusfile.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.12 / 1     Mattieu (brimbelle)

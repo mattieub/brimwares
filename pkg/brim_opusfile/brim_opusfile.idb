@@ -1,0 +1,17 @@
+f 0644 root sys usr/brimbelle/dist/brim_opusfile.build.sh usr/brimbelle/dist/brim_opusfile.build.sh brim_opusfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opusfile.idb usr/brimbelle/dist/brim_opusfile.idb brim_opusfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opusfile.map usr/brimbelle/dist/brim_opusfile.map brim_opusfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_opusfile.spec usr/brimbelle/dist/brim_opusfile.spec brim_opusfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/opus/opusfile.h usr/brimbelle/include/opus/opusfile.h brim_opusfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libopusfile.a usr/brimbelle/lib32/libopusfile.a brim_opusfile.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libopusfile.so usr/brimbelle/lib32/libopusfile.so brim_opusfile.sw.hdr symval(libopusfile.so.1.5)
+l 0755 root sys usr/brimbelle/lib32/libopusfile.so.1 usr/brimbelle/lib32/libopusfile.so.1 brim_opusfile.sw.lib stripdso symval(libopusfile.so.1.5)
+f 0755 root sys usr/brimbelle/lib32/libopusfile.so.1.5 usr/brimbelle/lib32/libopusfile.so.1.5 brim_opusfile.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/libopusurl.a usr/brimbelle/lib32/libopusurl.a brim_opusfile.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libopusurl.so usr/brimbelle/lib32/libopusurl.so brim_opusfile.sw.hdr symval(libopusurl.so.1.5)
+l 0755 root sys usr/brimbelle/lib32/libopusurl.so.1 usr/brimbelle/lib32/libopusurl.so.1 brim_opusfile.sw.lib stripdso symval(libopusurl.so.1.5)
+f 0755 root sys usr/brimbelle/lib32/libopusurl.so.1.5 usr/brimbelle/lib32/libopusurl.so.1.5 brim_opusfile.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/opusfile.pc usr/brimbelle/lib32/pkgconfig/opusfile.pc brim_opusfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/opusurl.pc usr/brimbelle/lib32/pkgconfig/opusurl.pc brim_opusfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_opusfile.txt usr/brimbelle/relnotes/brim_opusfile.txt brim_opusfile.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_opusfile/opusfile-0.12.tar.gz usr/brimbelle/src/brim_opusfile/opusfile-0.12.tar.gz brim_opusfile.opt.src norqs
