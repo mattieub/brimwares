@@ -1,12 +1,15 @@
 #!/bin/sh
-# build.sh: build pango 1.48.11 (the text layout library of GTK) for
-# brim_pango with Meson (brim_meson), samu (brim_samurai) and gcc 4.7.4
-# (brim_gcc): Meson does not know MIPSpro. 1.48 is the last pango that
-# HarfBuzz 2.4.0 (brim_harfbuzz) is enough for (1.50 needs 2.6.0, which
-# g++ 4.7 cannot compile). Install it in stage/brim_pango, check it,
-# then run its tests.
+# build.sh: build pango 1.58.3 (the text layout library of GTK) for
+# brim_pango with Meson (brim_meson), samu (brim_samurai) and gcc 9.5.0
+# (brim_gcc9): Meson does not know MIPSpro, pango is C11 (gnu11). It
+# needs HarfBuzz 11.0.0 or later (brim_harfbuzz 15.2.0, built by g++ 9)
+# and fontconfig 2.17 or later (brim_fontconfig 2.18.4).
+# Install it in stage/brim_pango, check it, then run its tests.
+# build.sh [all|build|test]: "build" stops before the tests, "test" runs
+# them alone in the tree of the last build.
 set -e
-V=1.48.11
+V=1.58.3
+STEP=${1:-all}
 D=${BRIM:-$HOME/brimbelle}
 # the compilers and the tests write their temporary files in TMPDIR:
 # keep them out of /tmp
@@ -17,12 +20,77 @@ K=$D/pkg/brim_pango
 S=$D/stage/brim_pango
 B=/usr/brimbelle
 W=$D/build/pango
-PATH=$B/gcc-4.7/bin:$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+# gcc of brim_gcc9; ar is the GNU ar of brim_gcc (gcc-ar of GCC 9 needs
+# the LTO plugin, which brim_gcc9 has not)
+PATH=$B/gcc-9/bin:$B/gcc-4.7/bin:$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
-# the packages of the chain built tonight, from their stages while they
-# are not installed
-OVERLAY="brim_pixman brim_cairo brim_fribidi brim_harfbuzz"
+# HarfBuzz 15.2.0 from its stage while it is not installed
+OVERLAY="brim_harfbuzz"
 . $D/tools/overlay.sh
+
+run_tests() {
+	# the tests of pango (meson test): the attributes, the line breaking
+	# (with the break tests of Unicode in the archive), the itemizing, the
+	# layouts...
+	cd $W/pango-$V
+	# rld searches the RPATH (/usr/brimbelle/lib32) before
+	# LD_LIBRARYN32_PATH: while brim_harfbuzz 15.2.0 is not installed, the
+	# test programs would load the HarfBuzz 2.4.0 of /usr/brimbelle; the
+	# stage of brim_harfbuzz goes first in the root path of rld instead.
+	# --no-rebuild: the overlay is made again by each run of this script
+	# (new times), samu would compile everything again.
+	case " $OVUSED " in *" brim_harfbuzz "*)
+		_RLDN32_ROOT=$D/stage/brim_harfbuzz:/; export _RLDN32_ROOT ;;
+	esac
+	meson test -C _build --no-rebuild --num-processes 1 --timeout-multiplier 5 \
+		> $W/check.log 2>&1 || true
+	cp _build/meson-logs/testlog.txt $W/testlog.txt
+	egrep "^ *[0-9]+/[0-9]+ |^(Ok|Expected Fail|Fail|Unexpected Pass|Skipped|Timeout):" $W/check.log || true
+	bad=`egrep "^ *[0-9]+/[0-9]+ .* (FAIL|TIMEOUT|ERROR)" $W/check.log || true`
+	# Two tests depend on the fonts of the system, and are run again:
+	# - test-font asks for "Cantarell 11" (plain, Small-Caps, All-Small-Caps,
+	#   Unicase) and checks the description of the font it gets: without
+	#   Cantarell (not in brimbelle), fontconfig gives DejaVu Sans. It is
+	#   run again with the fonts of the tests (tests/fonts, Cantarell-VF.otf
+	#   among them) added to fontconfig: all its tests have to pass.
+	# - /pango/font/boxes/font-metrics (test-font-data) measures the
+	#   letters of a sample sentence and the digits in a font that has only
+	#   17 capitals (tests/fonts/boxes.ttf): they come from the fallback
+	#   font, DejaVu Sans here (digits of 64 px at 100 px), not that of the
+	#   system of upstream (57 px). test-font-data is run again without it:
+	#   its other tests have to pass.
+	known="pango:test-font|pango:test-font-data"
+	other=`echo "$bad" | egrep -v " ($known) " || true`
+	if [ -n "$bad" ] && [ -z "$other" ]; then
+		cat > $W/fc-tests.conf <<EOF
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <include>$B/etc/fonts/fonts.conf</include>
+  <dir>$W/pango-$V/tests/fonts</dir>
+  <cachedir>$W/fc-cache</cachedir>
+</fontconfig>
+EOF
+		ok=1
+		for t in "test-font" "test-font-data -s /pango/font/boxes/font-metrics"; do
+			# (no "$@": with no argument, the sh of IRIX gives it as one
+			# empty argument; and "|| true" in each `...`: with set -e,
+			# the sh of IRIX stops when a command in backquotes fails, as
+			# egrep -c finding nothing)
+			n=`echo $t | sed 's/ .*//'`
+			a=`echo $t | sed 's/^[^ ]*//'`
+			FONTCONFIG_FILE=$W/fc-tests.conf srcdir=$PWD/tests \
+			G_TEST_SRCDIR=$PWD/tests G_TEST_BUILDDIR=$PWD/_build/tests \
+			LC_ALL=en_US.UTF-8 _build/tests/$n -k --tap $a > $W/$n.log 2>&1 || ok=0
+			echo "$n$a, with the fonts of the tests: `egrep -c '^ok ' $W/$n.log || true` ok, `egrep -c '^not ok ' $W/$n.log || true` not ok"
+			if egrep "^not ok |^Bail out" $W/$n.log > /dev/null; then ok=0; fi
+			egrep "^ok [0-9]+ " $W/$n.log | egrep -v "# SKIP" > /dev/null || ok=0
+		done
+		if [ $ok = 1 ]; then bad=; fi
+	fi
+	if [ -n "$bad" ]; then echo "build.sh: tests failed:" >&2; echo "$bad" >&2; exit 1; fi
+}
+if [ "$STEP" = test ]; then run_tests; exit 0; fi
 
 rm -rf $W
 mkdir -p $W
@@ -38,21 +106,21 @@ if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1
 # -D_SGI_MP_SOURCE: errno is (*__oserror()), as in every brimbelle
 #   library.
 # -Doptimization=2: the release buildtype would be -O3.
-# -Dg_macro__has_attribute_flag_enum=0: the gmacros.h of brim_glib
-#   2.90.3 tests it in #if with no fallback for compilers without
-#   __has_attribute (gcc 4.7).
 # The backends: cairo (brim_cairo), FreeType and fontconfig, Xft
 #   (brim_libxft, for the programs that draw with Xft). libthai (the
-#   line breaking of Thai) is not in brimbelle, sysprof neither.
-F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE -Dg_macro__has_attribute_flag_enum=0"
-CC=gcc CFLAGS="$F" LDFLAGS="-mabi=n32 -L$B/lib32 -Wl,-rpath,$B/lib32" \
+#   line breaking of Thai) is not in brimbelle, sysprof neither. No man
+#   pages (help2man), no examples (not installed).
+F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE"
+CC=gcc AR=$B/gcc-4.7/bin/ar CFLAGS="$F" \
+LDFLAGS="-mabi=n32 -L$B/lib32 -Wl,-rpath,$B/lib32" \
 meson setup --prefix=$B --libdir=lib32 --wrap-mode=nodownload \
 	-Doptimization=2 -Ddebug=false -Db_colorout=never -Ddefault_library=both \
-	-Dintrospection=disabled -Dgtk_doc=false -Dinstall-tests=false \
+	-Dintrospection=disabled -Ddocumentation=false -Dman-pages=false \
+	-Dbuild-testsuite=true -Dbuild-examples=false \
 	-Dfontconfig=enabled -Dfreetype=enabled -Dcairo=enabled -Dxft=enabled \
 	-Dlibthai=disabled -Dsysprof=disabled \
 	_build > $W/setup.log 2>&1 || { tail -30 $W/setup.log >&2; exit 1; }
-egrep "Run-time dependency|Program help2man|Checking for function" $W/setup.log || true
+egrep "Run-time dependency|C compiler for|static linker" $W/setup.log || true
 meson compile -C _build > $W/make.log 2>&1 || { tail -30 $W/make.log >&2; exit 1; }
 echo "warnings: `grep -c 'warning:' $W/make.log || true`"
 
@@ -69,7 +137,7 @@ for f in lib32/libpango*.so.*.* bin/*; do
 	case "`file $f`" in *ELF*) ;; *) continue ;; esac
 	echo "$f:" `elfdump -L $f | egrep 'SONAME|NEEDED|RPATH' | awk '{print $3}'`
 	case "`elfdump -L $f | egrep RPATH || true`" in
-	*build*|*stage*|*overlay*) echo "build.sh: $f: bad run path" >&2; exit 1 ;;
+	*build*|*stage*|*overlay*|*gcc-*) echo "build.sh: $f: bad run path" >&2; exit 1 ;;
 	esac
 done
 for f in `find . -type f -print`; do
@@ -139,34 +207,15 @@ EOC
 c99 -n32 -mips4 -O2 -I$S$B/include/pango-1.0 `pkg-config --cflags cairo harfbuzz gobject-2.0` \
 	-o $W/abi $W/abi.c -L$S$B/lib32 -L$OV/lib32 -L$B/lib32 -lpangocairo-1.0 \
 	-lpango-1.0 -lgobject-2.0 -lglib-2.0 -lcairo -rpath $B/lib32
-(cd $W && _RLDN32_ROOT=$S:$D/build/overlay:/ ./abi) ||
+# the stages themselves in the root path of rld, not build/overlay (made
+# again by the next build script)
+(cd $W && _RLDN32_ROOT=$S:$D/stage/brim_harfbuzz:/ ./abi) ||
 	{ echo "build.sh: the ABI test failed" >&2; exit 1; }
 
-# the tests of pango (meson test): the attributes, the line breaking
-# (with the break tests of Unicode in the archive), the itemizing, the
-# layouts...
-cd $W/pango-$V
-meson test -C _build --num-processes 1 --timeout-multiplier 5 > $W/check.log 2>&1 || true
-cp _build/meson-logs/testlog.txt $W/testlog.txt
-egrep "^ *[0-9]+/[0-9]+ |^(Ok|Expected Fail|Fail|Unexpected Pass|Skipped|Timeout):" $W/check.log || true
-bad=`egrep "^ *[0-9]+/[0-9]+ .* (FAIL|TIMEOUT|ERROR)" $W/check.log || true`
-# test-font asks for "Cantarell 11" and checks that the font it gets is
-# described so (/pango/font/roundtrip/plain): without the Cantarell font
-# fontconfig gives another one. It is then run again without that test,
-# all its other tests have to pass.
-if fc-match Cantarell | grep Cantarell > /dev/null; then :; else
-	if echo "$bad" | egrep -v "pango:test-font " | grep . > /dev/null; then :; else
-		echo "no Cantarell font: test-font without /pango/font/roundtrip/plain"
-		_build/tests/test-font -k --tap -s /pango/font/roundtrip/plain > $W/test-font.log 2>&1 || true
-		egrep "^(ok|not ok) " $W/test-font.log
-		if egrep "^not ok |^Bail out" $W/test-font.log > /dev/null; then :; else
-			egrep "^ok 14 " $W/test-font.log > /dev/null && bad=
-		fi
-	fi
-fi
-if [ -n "$bad" ]; then echo "build.sh: tests failed:" >&2; echo "$bad" >&2; exit 1; fi
 cd $S$B
 mkdir -p src/brim_pango
 cp $D/dl/pango-$V.tar.xz $K/pango-$V-irix.patch src/brim_pango/
 find . \( -type f -o -type l \) -print | sort | egrep -v '/include/'
 echo "`find include -type f -print | wc -l` headers"
+
+if [ "$STEP" != build ]; then run_tests; fi

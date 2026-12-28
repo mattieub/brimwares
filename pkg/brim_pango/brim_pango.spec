@@ -1,6 +1,6 @@
-# tardist 1.48.11-1
+# tardist 1.58.3-1
 product brim_pango
-    id "pango 1.48.11 text layout library"
+    id "pango 1.58.3 text layout library"
     image sw
         id "software"
         version 1
@@ -9,10 +9,10 @@ product brim_pango
             id "shared libraries (pango, pangoft2, pangocairo, pangoxft)"
             replaces self
             prereq (
-                brim_glib.sw.lib 2026122321 maxint
+                brim_glib.sw.lib 2026122407 maxint
                 brim_gettext.sw.lib 2026122314 maxint
                 brim_fribidi.sw.lib 2026122402 maxint
-                brim_harfbuzz.sw.lib 2026122404 maxint
+                brim_harfbuzz.sw.lib 2026122820 maxint
                 brim_fontconfig.sw.lib 2026122302 maxint
                 brim_freetype.sw.lib 2026121920 maxint
                 brim_libxrender.sw.lib 2026121920 maxint
@@ -32,9 +32,9 @@ product brim_pango
             replaces self
             prereq (
                 brim_pango.sw.lib 1 maxint
-                brim_glib.sw.hdr 2026122321 maxint
+                brim_glib.sw.hdr 2026122407 maxint
                 brim_fribidi.sw.hdr 2026122402 maxint
-                brim_harfbuzz.sw.hdr 2026122404 maxint
+                brim_harfbuzz.sw.hdr 2026122820 maxint
                 brim_fontconfig.sw.hdr 2026122302 maxint
                 brim_freetype.sw.hdr 2026121920 maxint
                 brim_libxrender.sw.hdr 2026121920 maxint
