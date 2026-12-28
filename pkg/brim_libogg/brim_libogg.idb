@@ -1,0 +1,15 @@
+f 0644 root sys usr/brimbelle/dist/brim_libogg.build.sh usr/brimbelle/dist/brim_libogg.build.sh brim_libogg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libogg.idb usr/brimbelle/dist/brim_libogg.idb brim_libogg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libogg.map usr/brimbelle/dist/brim_libogg.map brim_libogg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libogg.spec usr/brimbelle/dist/brim_libogg.spec brim_libogg.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/ogg/config_types.h usr/brimbelle/include/ogg/config_types.h brim_libogg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/ogg/ogg.h usr/brimbelle/include/ogg/ogg.h brim_libogg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/ogg/os_types.h usr/brimbelle/include/ogg/os_types.h brim_libogg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libogg.a usr/brimbelle/lib32/libogg.a brim_libogg.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libogg.so usr/brimbelle/lib32/libogg.so brim_libogg.sw.hdr symval(libogg.so.1.6)
+l 0755 root sys usr/brimbelle/lib32/libogg.so.1 usr/brimbelle/lib32/libogg.so.1 brim_libogg.sw.lib stripdso symval(libogg.so.1.6)
+f 0755 root sys usr/brimbelle/lib32/libogg.so.1.6 usr/brimbelle/lib32/libogg.so.1.6 brim_libogg.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/ogg.pc usr/brimbelle/lib32/pkgconfig/ogg.pc brim_libogg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libogg.txt usr/brimbelle/relnotes/brim_libogg.txt brim_libogg.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/ogg.m4 usr/brimbelle/share/aclocal/ogg.m4 brim_libogg.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_libogg/libogg-1.3.6.tar.xz usr/brimbelle/src/brim_libogg/libogg-1.3.6.tar.xz brim_libogg.opt.src norqs

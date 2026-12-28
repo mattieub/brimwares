@@ -1,0 +1,12 @@
+# brim_libogg: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libogg\.so\.[0-9.]+$	brim_libogg.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config, ogg.m4
+^usr/brimbelle/lib32/libogg\.so$	brim_libogg.sw.hdr
+^usr/brimbelle/lib32/libogg\.a$	brim_libogg.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libogg.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libogg.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_libogg.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libogg.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_libogg.opt.src	norqs
+^usr/brimbelle/dist/	brim_libogg.opt.dist	norqs
