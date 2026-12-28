@@ -1,0 +1,49 @@
+gcc-9.5.0-libgomp-irix.patch (brimbelle)
+
+IRIX names _SC_NPROCESSORS_ONLN _SC_NPROC_ONLN: without it, libgomp
+would always use one thread. (As gcc-4.7.4-libgomp-irix.patch of
+brim_gcc.)
+
+In the 64-bit ABI, int64_t and uint64_t are long, but the IRIX
+<inttypes.h> keeps PRIu64 "llu" and PRIx64 "llx": libgomp, built with
+-Werror, stopped on a -Wformat error (env.c) in its -mabi=64 multilib.
+libgomp.h gives them "lu" and "lx" there. Right at run time either way.
+
+Apply in gcc-9.5.0 with: patch -p0 < gcc-9.5.0-libgomp-irix.patch
+
+--- libgomp/config/posix/proc.c.orig
++++ libgomp/config/posix/proc.c
+@@ -32,6 +32,12 @@
+ #include "libgomp.h"
+ #include <unistd.h>
+ #include <stdlib.h>
++
++/* IRIX names it _SC_NPROC_ONLN */
++#if !defined(_SC_NPROCESSORS_ONLN) && defined(_SC_NPROC_ONLN)
++#define _SC_NPROCESSORS_ONLN _SC_NPROC_ONLN
++#endif
++
+ #ifdef HAVE_GETLOADAVG
+ # ifdef HAVE_SYS_LOADAVG_H
+ #  include <sys/loadavg.h>
+--- libgomp/libgomp.h.orig
++++ libgomp/libgomp.h
+@@ -43,6 +43,18 @@
+ 
+ #include "config.h"
+ #include "gstdint.h"
++
++/* IRIX: in the 64-bit ABI, int64_t and uint64_t are long, but the IRIX
++   <inttypes.h> keeps the "ll" formats of n32 for them (right at run
++   time, a -Wformat error here).  */
++#if defined __sgi && defined HAVE_INTTYPES_H && _MIPS_SZLONG == 64
++# include <inttypes.h>
++# undef PRIu64
++# define PRIu64 "lu"
++# undef PRIx64
++# define PRIx64 "lx"
++#endif
++
+ #include "libgomp-plugin.h"
+ #include "gomp-constants.h"
+ 

@@ -1,0 +1,339 @@
+PACKAGE NAME:
+-------------
+
+brim_gcc9
+
+
+SOURCE/VERSION:
+---------------
+
+gcc-9.5.0 / 1
+https://ftp.gnu.org/gnu/gcc/gcc-9.5.0/gcc-9.5.0.tar.xz
+SHA-256 27769f64ef1d4cd5e2be8682c0c93f9887983e6cfd1a927ce5a0a2915a95cf8f
+
+Linked into cc1 and cc1plus (nothing of them is installed):
+https://ftp.gnu.org/gnu/gmp/gmp-5.1.3.tar.bz2
+SHA-256 752079520b4690531171d0f4532e40f08600215feefede70b24fabdc6f1ab160
+https://ftp.gnu.org/gnu/mpfr/mpfr-3.1.6.tar.bz2
+SHA-256 cf4f4b2d80abb79e820e78c8077b6725bbbb4e8f41896783c899087be0e94068
+https://ftp.gnu.org/gnu/mpc/mpc-1.0.3.tar.gz
+SHA-256 617decc6ea09889fb08ede330917a00b16809b8db88c29c31bfbb49cbf88ecc3
+
+GCC removed IRIX after 4.7. The IRIX target of this GCC 9 is the one
+of SGUG RSE (gcc 9.2.0, https://github.com/sgidevnet/sgug-rse), rebased
+onto 9.5.0 (see BUILD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / bootstrapped in three stages by brim_gcc 4.7.4-3 (see
+BUILD), n32, MIPS IV (any R5000, R8000, R10000, R12000, R14000 or R16000
+system)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle/gcc-9, beside GCC 4.7.4 of brim_gcc
+(/usr/brimbelle/gcc-4.7); both can be installed together:
+
+  bin/gcc, cpp, gcov, gcov-dump, gcov-tool, gcc-ar, gcc-nm, gcc-ranlib,
+  libexec/.../cc1, lib/gcc (libgcc, fixed IRIX headers),
+  lib32/libgomp.a and lib64/libgomp.a
+                         C compiler and OpenMP (brim_gcc9.sw.gcc)
+  bin/g++, c++, libexec/.../cc1plus, include/c++,
+  lib32 and lib64/libstdc++.a, libsupc++.a, libstdc++fs.a
+                         C++ compiler (brim_gcc9.sw.cxx)
+  share/man/man1         man pages (brim_gcc9.man.manpages, add
+                         /usr/brimbelle/gcc-9/share/man to MANPATH)
+
+Put /usr/brimbelle/gcc-9/bin in PATH to use it. Nothing is put in
+/usr/brimbelle/bin: cc stays the MIPSpro compiler, and gcc is only
+found when asked for.
+
+Assembler and linker: GCC 9 uses the GNU as 2.23.1 of brim_gcc
+(/usr/brimbelle/gcc-4.7/bin/as, brim_gcc.sw.binutils is a
+prerequisite) and the IRIX linker /usr/bin/ld (ld32 for n32, ld64 for
+64). Use the other binutils of brim_gcc (ar, nm, objdump...) and the
+IRIX strip.
+
+ABIs: n32 by default (-mips4); -mabi=64 builds 64-bit programs, with
+its own libstdc++ and libgomp in lib64. The old o32 ABI is not
+supported.
+
+Tuning: the code is scheduled for the R10000 and R12000
+(-mtune=r12000) unless -mtune is given. For an O2 with an R5000:
+-march=r5000 -mtune=r5000. The instruction set is MIPS IV (-mips4) in
+any case.
+
+Languages: C (default -std=gnu17) and C++ (default -std=gnu++14;
+-std=c++17 is complete in GCC 9, -std=c++2a partial). No Fortran, Ada,
+Go, D, Objective-C or BRIG.
+
+Libraries are static only: libgcc, libstdc++ and libgomp are linked
+into each program, which then needs only the IRIX libraries (libc,
+libm, libpthread). Do not throw C++ exceptions or pass standard library
+objects across shared libraries that each contain their own libstdc++.
+
+Threads: POSIX threads (-pthread), OpenMP 4.5 with -fopenmp. As in
+brim_gcc 4.7.4-3, -pthread defines _REENTRANT and _SGI_MP_SOURCE: every
+file of the program uses the errno of the thread. Build a program that
+is linked with libpthread with -pthread, also its files that do not use
+threads. IRIX has no thread-local storage: __thread and thread_local
+are emulated by libgcc (emutls, on pthread keys), slower than a
+variable but right.
+
+Fixed headers: GCC keeps corrected copies of some IRIX headers in
+lib/gcc/mips-sgi-irix6.5/9.5.0/include-fixed. After an IRIX update that
+changes /usr/include, rebuild them as root with
+
+  /usr/brimbelle/gcc-9/libexec/gcc/mips-sgi-irix6.5/9.5.0/install-tools/mkheaders
+
+Include directories: those of GCC, /usr/brimbelle/gcc-9/include and
+/usr/include. Neither /usr/local/include nor /usr/brimbelle/include:
+the zlib.h and iconv.h of brimbelle would hide those of IRIX without
+their libraries. A program gives its -I, -L and -rpath, as with
+MIPSpro.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gcc9.build.sh (brim_gcc9.opt.dist).
+Patches in /usr/brimbelle/src/brim_gcc9 (brim_gcc9.opt.patches):
+
+  gcc-9.5.0-irix.patch
+      The IRIX target: gcc.sgifixes.patch of SGUG RSE for GCC 9.2.0
+      rebased onto 9.5.0 (91 of its 94 hunks apply as they are; the 3
+      others are the counters of the generated fixincludes/fixincl.x).
+      Without IRIX_USING_GNU_LD (SGUG links with GNU ld, brimbelle with
+      the IRIX ld), and -pthread also defines _SGI_MP_SOURCE (as
+      gcc-4.7.4-pthread-irix.patch of brim_gcc).
+  gcc-9.5.0-libgomp-irix.patch
+      libgomp counts the CPUs with sysconf(_SC_NPROC_ONLN), the IRIX
+      name of _SC_NPROCESSORS_ONLN (as in brim_gcc).
+  gcc-9.5.0-wctype-irix.patch
+      std::ctype<wchar_t>::is() calls iswctype() with the whole mask of
+      the class: an IRIX class is several bits (as in brim_gcc).
+  gcc-9.5.0-gmp-inttypes.patch
+      GMP 5.1.3 in the tree includes <stdint.h> too (as in brim_gcc).
+  gcc-9.5.0-mips-automaton.patch
+      GCC PR target/77510: genautomata, which builds the pipeline
+      automata of the MIPS processors at the build of GCC, needs about
+      2.4 GB of memory, more than an n32 process can have; stage 1
+      stopped. The patch of Chenghua Xu posted to gcc-patches in
+      November 2020 limits the unit reservations of gs464, i6400,
+      m5100, p5600, p6600, xlp and xlr to 10 cycles: genautomata then
+      peaks at about 640 MB. It only changes the scheduling for these
+      processors (-mtune); the R10000/R12000 model is untouched.
+  gcc-9.5.0-libstdc++-irix.patch
+      Four IRIX fixes in libstdc++, found by its test suite:
+      - operator new throws std::bad_alloc for a size above PTRDIFF_MAX:
+        the IRIX malloc crashes, or returns a small block and corrupts
+        the heap, for a size within about 1 MB of SIZE_MAX.
+      - aligned operator new asks memalign() for the alignment of a
+        long at least: memalign() fails (EINVAL) below it, 4 bytes in
+        n32 and 8 in 64-bit, so std::pmr::new_delete_resource() and
+        all the std::pmr containers failed.
+      - the numbers written by streams (num_put, money_put) are
+        formatted by _xpg5_vsnprintf, the C99 vsnprintf of IRIX: the
+        vsnprintf that __builtin_vsnprintf calls returns the length
+        written when the output is truncated, and long fixed-point
+        numbers were cut (std::fixed << 1e60 gave 44 wrong characters).
+      - in_avail() and readsome() on a file: FIONREAD succeeds on a
+        regular file and gives 0, so the size of the file is used then.
+
+Bootstrapped in three stages by brim_gcc 4.7.4-3: stage 1 is built by
+it, stage 2 by stage 1, stage 3 by stage 2, with GMP, MPFR and MPC in
+the tree. The objects of stages 2 and 3 are identical (2338 compared
+again by build.sh after the comparison of gmake, the checksums of cc1
+and cc1plus excepted). No Nekoware at build time.
+
+  configure --prefix=/usr/brimbelle/gcc-9 \
+      --with-local-prefix=/usr/brimbelle/gcc-9 --with-gnu-as \
+      --with-as=/usr/brimbelle/gcc-4.7/bin/as --without-gnu-ld \
+      --with-ld=/usr/bin/ld --enable-bootstrap --with-build-config=no \
+      --disable-libssp --disable-nls --disable-lto --disable-plugin \
+      --disable-libsanitizer --disable-libitm --disable-libvtv \
+      --disable-tls --disable-shared --enable-static \
+      --enable-threads=posix --enable-libgomp --enable-obsolete \
+      --enable-checking=release --enable-languages=c,c++ \
+      --with-arch=mips4 --with-tune=r12000 --with-abi=n32
+  gmake STAGE1_CFLAGS="-g -O2" STAGE1_CXXFLAGS="-g -O2" &&
+  gmake install DESTDIR=...
+
+--disable-tls: IRIX has no thread-local storage (GCC emulates it, as
+SGUG builds it). --disable-plugin: plugins need shared libraries.
+libsanitizer, libitm and libvtv are not ported to IRIX.
+--with-build-config=no: the default, bootstrap-debug, compares the
+objects after strip, and the IRIX strip leaves relocatable objects as
+they are; stages 2 and 3 are both built with -g -O2 and compared whole.
+
+The programs are stripped with the IRIX strip -s. Not installed: info
+pages, libiberty, and the gdb pretty-printers of libstdc++.
+
+
+TESTS:
+------
+
+Smoke tests, in n32 and in 64-bit: C11 and C++17 programs (structured
+bindings, if constexpr, optional, variant, string_view, filesystem,
+to_chars, threads, async, exceptions, wide streams and wcsftime) and
+OpenMP programs build and give the right results.
+
+The test suites of GCC (dejagnu 1.6.3 of brimbelle), from December 26
+at 05:25 to December 28 at 08:39 in n32, then libgomp in 64-bit
+(-mabi=64) from 08:40 to 10:15, before the libstdc++ patch:
+
+  suite            pass   fail  xfail  unresolved  unsupported
+  gcc            102080    432    428           5         2211
+  g++            121458     22    511           0         6609
+  libstdc++       11692     43     80           3          969
+  libgomp          2334      5      2           1          258
+  libgomp, 64      2334      5      2           1          258
+
+No internal compiler error. Every failure was classified, and the
+doubtful ones were run again by hand:
+
+gcc (432 failures in 90 tests):
+- 327 in 53 tests of gcc.target/mips written for MIPS Linux: o32
+  (-mabi=32), -EL, MIPS16, microMIPS, MIPS-3D, paired-single, Loongson,
+  Octeon, the 2008 NaN, interrupt handlers, code of binutils newer than
+  GNU as 2.23 (.reloc R_MIPS_JALR, .insn, -mfpxx).
+- Denormals flushed to zero by IRIX (they pass once the FS bit is
+  cleared): c11-true_min-1, nextafter-2, pr91734, float32-tg-3,
+  float32x-tg-3, float64-tg-3, type-generic-1, ieee/20000320-1,
+  ieee/mul-subnormal-single-1.
+- The IRIX libc and libm: pr47917 (the old snprintf with -std=c99),
+  pr78965 (snprintf(NULL, 0, ...) gives -1), pr78622 (no %hhd),
+  builtin-sprintf (13 of its 365 checks, the same), pr68264 (libm sets
+  errno for a quiet NaN), builtin-logb-1 (no significandl).
+- The double-double long double: pr52451 (long double comparisons
+  raise no FE_INVALID).
+- Missed optimizations: builtin-frexp-1 and builtin-modf-1 (some calls
+  are not folded at compile time; simple ones are).
+- Code always PIC on IRIX: pic-3, pic-4, pie-3, pie-4. No visibility:
+  attr-copy-6. A static alias of a weak function (the IRIX ld):
+  localalias, which fails with brim_gcc 4.7 too.
+- Diagnostics and dumps tuned for other targets: uninit-19, warn-abs-1,
+  pr84512, ssa-dom-cse-2, ssa-store-ccp-3, spec-barrier-1,
+  builtin-has-attribute-4. Too slow, results right: c11-atomic-exec-5.
+- Defects of GCC 9 on IRIX: pr64242 -Os, pr81979, float32-basic,
+  fp-int-convert-timode-3 and -4 (see ERRORS/MISCELLANEOUS).
+
+g++ (22 failures in 7 tests): builtin-has-attribute-4, spec-barrier-1
+and type-generic-1 (as in C); anon5.C expects the message of GNU ld;
+thread_local-order2.C needs __cxa_thread_atexit of glibc (it fails on
+Solaris and HP-UX too); new39.C met the IRIX malloc (fixed by the
+libstdc++ patch).
+
+libstdc++ (43 failures): 19 are fixed by the libstdc++ patch: aligned
+new and std::pmr (8), fixed-point output (4), in_avail and readsome on
+files (7). The 24 others come from the platform: the IRIX iconv has no
+"ascii" (charset, 5); no _Exit in the IRIX libc (60612-terminate,
+60612-unexpected, thread/cons/terminate); the double-double long
+double (numeric_limits epsilon, complex more_constexpr 2); the
+classification macros of the IRIX <math.h> (c99_classification_macros,
+3); wcstod and wcstold (stod and stold of wchar_t, 2); malloc aligned
+to 8 bytes (experimental/memory_resource, 2); 3 std::future tests
+built without -pthread (see ERRORS/MISCELLANEOUS); 3 fail with brim_gcc
+4.7 too (extractors_arithmetic 12 of char and wchar_t, ctype/cons/char/1).
+
+libgomp (5 failures, 1 unresolved, the same in n32 and 64-bit):
+depend-iterator-1 (4) names a variable "end", a symbol of the IRIX ld;
+oacc reduction-4 (C++) uses creal() of the IRIX <complex.h>, which C++
+cannot link.
+
+After the libstdc++ patch, the libstdc++ tests of the areas it changes
+(new, pmr, variant, hash, num_put, money_put, the arithmetic
+inserters, sgetn, in_avail, underflow and readsome of files: about 175
+tests) ran again in n32 and in 64-bit, and new39.C, on December 28:
+
+  libstdc++, n32     265 pass, 2 fail, 38 unsupported
+  libstdc++, 64      265 pass, 2 fail, 38 unsupported
+  g++ new39.C        6 pass
+
+The 19 failures are gone; the 2 left are those of experimental/
+memory_resource (malloc aligned to 8 bytes). By hand, in n32 and 64-bit:
+std::fixed << 1e60 gives its 67 characters, std::pmr::string works,
+aligned new with an alignment of 2, operator new(SIZE_MAX - 8) throws
+std::bad_alloc, in_avail() on a file of 10 bytes gives 10.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_gcc.sw.binutils (GNU as 2.23.1). IRIX development environment:
+headers (irix_dev.sw.headers), start-up files (dev.sw.lib; dev.sw64.lib
+for -mabi=64), libm (compiler_eoe.sw.lib) and the linker
+(compiler_dev.sw.ld). No Nekoware nor freeware package is needed to
+install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+No LTO (-flto), no plugins, no sanitizers (-fsanitize), no transactional
+memory (-fgnu-tm), no national language support (messages in English),
+no -fstack-protector (libssp).
+
+ld32 warns "libm.so is not used for resolving any symbol" when g++
+links a program that does not use libm (g++ always adds -lm): it is
+harmless.
+
+Link with -pthread any C++ program that uses std::call_once, and so
+std::promise, std::future or std::async, even without threads: the IRIX
+libc has no pthread_once of its own.
+
+IRIX starts programs with denormals flushed to zero (the FS bit of the
+FPU), with any compiler; clear it with set_fpc_csr() (<sys/fpu.h>) when
+a program needs IEEE denormals.
+
+The IRIX printf knows neither the z, the t nor the hh length modifier
+of C99 (%zu, %td, %hhd).
+
+With a strict standard (-std=c99, -std=c11...), the IRIX <stdio.h>
+gives the old snprintf and vsnprintf, which return the length written
+when the output is truncated. The GNU modes (gnu99, gnu11, gnu17, the
+default) give the C99 ones (_xpg5_snprintf, _xpg5_vsnprintf).
+
+In 64-bit, the IRIX <inttypes.h> defines PRIu64 as "llu" and PRIx64 as
+"llx" while uint64_t is unsigned long: -Wformat warns about them
+(harmless, both are 64 bits).
+
+malloc, and so operator new, align blocks to 8 bytes, while
+max_align_t and long double want 16. No MIPS IV instruction needs more
+than 8: only code that checks the alignment notices.
+
+wcstod and wcstold of the IRIX libc corrupt the heap for numbers longer
+than about 100 characters (the next malloc crashes), and so
+std::stod and std::stold of wchar_t strings; strtod is right.
+
+The IRIX libc has no _Exit (use _exit), and its iconv does not know the
+name "ascii" (-finput-charset=ascii fails).
+
+Four defects of GCC 9 on IRIX, found by the test suites; none is on by
+default and no package of brimbelle meets them:
+- __builtin_setjmp and __builtin_longjmp, the builtins of GCC, break
+  the stack at -Os (they work at -O2; the setjmp and longjmp of the
+  libc are not concerned).
+- -freorder-blocks-and-partition (off by default) makes code that the
+  IRIX ld refuses (FATAL 23: Relocation entry has bad type).
+- An unprototyped (K&R) function gets a wrong value for a _Float32
+  parameter.
+- Converting an __int128 to a floating type ignores the rounding mode
+  FE_UPWARD.
+
+GCC is (C) the Free Software Foundation, GNU GPL version 3; libgcc,
+libstdc++ and libgomp have the GCC Runtime Library Exception (programs
+built with them may use any license). See COPYING* in the source
+archives of brim_gcc9.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+9.5.0 / 1    Mattieu (brimbelle)

@@ -25,7 +25,10 @@ line.
 - **MIPSpro first.** C is compiled by MIPSpro 7.4.4m (`c99`). gcc 4.7.4
   (`brim_gcc`, itself bootstrapped natively) is used only where MIPSpro
   cannot do the job: C++11, or projects built with Meson, which does not
-  know MIPSpro. With gcc, C is always compiled as C99 or later.
+  know MIPSpro. gcc 9.5.0 (`brim_gcc9`, bootstrapped by gcc 4.7) is
+  kept for the packages that really need C++14, C++17 or C11: GCC 4.7
+  is the last release that supports IRIX. With gcc, C is always
+  compiled as C99 or later.
 - **The tests really pass.** The test suite of each package is run on
   IRIX. Its release notes give the numbers, and explain every failure or
   skipped test that remains. Libraries built by gcc are also checked by
@@ -55,6 +58,7 @@ pkg/brim_NAME/
     brim_NAME.txt         release notes (build, tests, known issues)
     brim_NAME.idb         the file list of the last package
     brim_NAME.instver     its inst version
+    README.md             how the port was made (the larger packages)
 tools/
     mkdist.sh             check a stage and make its tardist
     overlay.sh            build against packages not installed yet

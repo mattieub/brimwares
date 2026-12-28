@@ -1,0 +1,93 @@
+--- gcc-9.5.0/libstdc++-v3/libsupc++/new_op.cc
++++ gcc-9.5.0/libstdc++-v3/libsupc++/new_op.cc
+@@ -47,6 +47,14 @@
+   if (__builtin_expect (sz == 0, false))
+     sz = 1;
+ 
++#ifdef __sgi
++  /* The IRIX malloc does not fail for a size close to SIZE_MAX: it
++     crashes, or returns a small block.  No object can be larger than
++     PTRDIFF_MAX.  */
++  if (__builtin_expect (sz > __PTRDIFF_MAX__, false))
++    _GLIBCXX_THROW_OR_ABORT(bad_alloc());
++#endif
++
+   while ((p = malloc (sz)) == 0)
+     {
+       new_handler handler = std::get_new_handler ();
+--- gcc-9.5.0/libstdc++-v3/libsupc++/new_opa.cc
++++ gcc-9.5.0/libstdc++-v3/libsupc++/new_opa.cc
+@@ -89,6 +89,12 @@
+   if (al < sizeof(int))
+     al = sizeof(int);
+ #endif
++#ifdef __sgi
++  // The IRIX memalign fails (EINVAL) for an alignment smaller than a
++  // long: 4 bytes in n32, 8 in 64.
++  if (al < sizeof(long))
++    al = sizeof(long);
++#endif
+   return memalign (al, sz);
+ }
+ #else // !HAVE__ALIGNED_MALLOC && !HAVE_POSIX_MEMALIGN && !HAVE_MEMALIGN
+@@ -128,6 +134,13 @@
+   if (__builtin_expect (sz == 0, false))
+     sz = 1;
+ 
++#ifdef __sgi
++  /* As in operator new (std::size_t): the IRIX malloc and memalign do
++     not fail for a size close to SIZE_MAX.  */
++  if (__builtin_expect (sz > __PTRDIFF_MAX__, false))
++    _GLIBCXX_THROW_OR_ABORT(bad_alloc());
++#endif
++
+ #if _GLIBCXX_HAVE_ALIGNED_ALLOC
+ # if defined _AIX || defined __APPLE__
+   /* AIX 7.2.0.0 aligned_alloc incorrectly has posix_memalign's requirement
+--- gcc-9.5.0/libstdc++-v3/config/locale/generic/c_locale.h
++++ gcc-9.5.0/libstdc++-v3/config/locale/generic/c_locale.h
+@@ -42,6 +42,16 @@
+ 
+ #define _GLIBCXX_NUM_CATEGORIES 0
+ 
++#if defined __sgi && _GLIBCXX_USE_C99_STDIO
++// __builtin_vsnprintf calls vsnprintf, which in the IRIX libc returns the
++// number of characters written when the output is truncated, not the
++// length of the whole output.  The C99 vsnprintf of IRIX is
++// _xpg5_vsnprintf, which <stdio.h> names vsnprintf in some modes only.
++extern "C" int __glibcxx_irix_vsnprintf(char*, __SIZE_TYPE__, const char*,
++					__builtin_va_list)
++  __asm__("_xpg5_vsnprintf");
++#endif
++
+ namespace std _GLIBCXX_VISIBILITY(default)
+ {
+ _GLIBCXX_BEGIN_NAMESPACE_VERSION
+@@ -71,7 +81,11 @@
+     __builtin_va_start(__args, __fmt);
+ 
+ #if _GLIBCXX_USE_C99_STDIO && !_GLIBCXX_HAVE_BROKEN_VSNPRINTF
++# ifdef __sgi
++    const int __ret = __glibcxx_irix_vsnprintf(__out, __size, __fmt, __args);
++# else
+     const int __ret = __builtin_vsnprintf(__out, __size, __fmt, __args);
++# endif
+ #else
+     const int __ret = __builtin_vsprintf(__out, __fmt, __args);
+ #endif
+--- gcc-9.5.0/libstdc++-v3/config/io/basic_file_stdio.cc
++++ gcc-9.5.0/libstdc++-v3/config/io/basic_file_stdio.cc
+@@ -366,7 +366,13 @@
+     // Pipes and sockets.
+     int __num = 0;
+     int __r = ioctl(this->fd(), FIONREAD, &__num);
++#ifdef __sgi
++    // On IRIX, FIONREAD succeeds on a regular file and gives 0: its size
++    // is found below.
++    if (!__r && __num > 0)
++#else
+     if (!__r && __num >= 0)
++#endif
+       return __num;
+ #endif
+ #endif
