@@ -1,0 +1,12 @@
+# brim_libvorbis: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libvorbis(|enc|file)\.so\.[0-9.]+$	brim_libvorbis.sw.lib	stripdso
+# development: headers, static libraries, link-time names, pkg-config, vorbis.m4
+^usr/brimbelle/lib32/libvorbis(|enc|file)\.so$	brim_libvorbis.sw.hdr
+^usr/brimbelle/lib32/libvorbis(|enc|file)\.a$	brim_libvorbis.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libvorbis.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libvorbis.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_libvorbis.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libvorbis.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_libvorbis.opt.src	norqs
+^usr/brimbelle/dist/	brim_libvorbis.opt.dist	norqs
