@@ -4,6 +4,8 @@ MIPSpro 7.4.4m miscompilations found while porting for brimbelle
 Bugs 1, 2 and 5 give wrong code at every optimization level (-O0 included)
 and without any diagnostic. Check new C99 code for them before building it
 with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
+Bugs 3, 4, 6 and 7 come at -O2 and -O3 only, also without diagnostic:
+run the finders of 6 and 7, and compile at -O1 the files they hit.
 
 1. C99 designated initializers in an array of aggregates
 
@@ -129,13 +131,43 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
    *tv = otv only where gnulib replaces struct timeval, which it does
    not on IRIX, and otv is filled through its address there.
 
+7. A member of an automatic structure tested again after a call, at -O2
+
+   if (t.m == K && ...) { ... f (&t) ... }, then a test of t.m that only
+   decides a branch (if (t.m == K2) return 1; return 0;), where t is an
+   automatic structure: at -O2 and -O3 the second test decides on the
+   value that the first one gave (t.m == K), not on the value that f()
+   stored through &t. The same with !t.m or t.m < K as the first test.
+   Right at -O1 and -O0; right when t is a global or is reached through
+   a pointer, when the test of t.m is not the first operand of && or
+   gives no value (t.m != K, t.m == a variable), when the if has a
+   single test, and when t.m is used for more than the branch
+   (return t.m). The 64 ABI is wrong too. No option tried avoids it
+   (-OPT:alias=any, -OPT:goto=OFF, -OPT:Olimit=0, -WOPT:copy=off).
+   Broke libksba 1.9.2, whose parsers read a tag into an automatic
+   struct tag_info ti, skip an end tag with if (ti.class ==
+   CLASS_UNIVERSAL && !ti.tag && !ti.is_constructed) { read the next
+   tag into ti }, and test ti.class again: the parser of signed messages
+   missed the certificates of a message with its content (its test
+   t-cms-parser: "Invalid CMS object" on rsa-sample1.p7s). brim_libksba
+   compiles the five files that the finder lists at -O1.
+     stale-member.c
+     findstalemember.pl FILE...  finds the candidates (an automatic t of
+                              the function, the if with its first test on
+                              t.m, &t in its body, and t.m read after
+                              the if; K may be a variable, which is
+                              right). Compile a file with a real case at
+                              -O1.
+   The finder, run on the sources of the GnuPG stack (8 packages),
+   found only the five files of libksba.
+
 check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
 notbool prints the expected values next to the results.
 split-struct-arg prints "second" wrong (garbage after 15.) and "direct"
 right. nul-string-init prints the expected bytes next to the results.
 restrict-struct-copy prints "last_copy" wrong (zeros) and the two others
-right.
+right. stale-member prints WRONG (0 for 1).
 
 Also in this directory:
      cyclecounter.c           size and resolution of the IRIX free-running
