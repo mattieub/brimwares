@@ -1,0 +1,79 @@
+PACKAGE NAME:
+-------------
+
+brim_perl_file_sharedir_install
+
+
+SOURCE/VERSION:
+---------------
+
+File-ShareDir-Install-0.14 / 1
+https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz
+SHA-256 8f9533b198f2d4a9a5288cbc7d224f7679ad05a7a8573745599789428bc5aea0
+(its SHA-512 is that of the sources file of Fedora)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: Perl only (brim_perl 5.44.0)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir/Install.pm
+                                  (brim_perl_file_sharedir_install.sw.eoe)
+  /usr/brimbelle/share/man/man3/File::ShareDir::Install.3
+                           (brim_perl_file_sharedir_install.man.manpages)
+
+File::ShareDir::Install installs the shared files of a Perl distribution
+(a share/ directory: data, encoding maps, templates) under auto/share in
+the module directories, where File::ShareDir (brim_perl_file_sharedir)
+finds them. It is needed to build such a distribution: the Makefile.PL
+of XML::Parser (brim_perl_xml_parser) uses it. The modules are in the
+site directory of brim_perl (it has no vendor directory).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_perl_file_sharedir_install.build.sh
+(brim_perl_file_sharedir_install.opt.dist) and tools/perlmod.sh of the
+brimbelle sources: perl Makefile.PL INSTALLDIRS=site (the MakeMaker of
+brim_perl) and gmake (brim_gmake). No patch.
+
+The build script checks the paths of the build or of /usr/local in the
+files.
+
+
+TESTS:
+------
+
+gmake test on iris (Octane, R12000): 4 test files, 39 tests, all pass.
+
+A Makefile.PL that installs a share directory with the staged module:
+its file is put in blib/lib/auto/share/dist/<distribution>: ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+File::ShareDir::Install is (C) 2009 Philip Gwyn, under the same terms as
+Perl 5 (the Artistic License or the GNU General Public License, version
+1 or later).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.14 / 1     Mattieu (brimbelle)

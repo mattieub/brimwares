@@ -1,0 +1,8 @@
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir_install.build.sh usr/brimbelle/dist/brim_perl_file_sharedir_install.build.sh brim_perl_file_sharedir_install.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir_install.idb usr/brimbelle/dist/brim_perl_file_sharedir_install.idb brim_perl_file_sharedir_install.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir_install.map usr/brimbelle/dist/brim_perl_file_sharedir_install.map brim_perl_file_sharedir_install.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir_install.spec usr/brimbelle/dist/brim_perl_file_sharedir_install.spec brim_perl_file_sharedir_install.opt.dist norqs
+f 0644 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir/Install.pm usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir/Install.pm brim_perl_file_sharedir_install.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_perl_file_sharedir_install.txt usr/brimbelle/relnotes/brim_perl_file_sharedir_install.txt brim_perl_file_sharedir_install.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man3/File::ShareDir::Install.3 usr/brimbelle/share/man/man3/File::ShareDir::Install.3 brim_perl_file_sharedir_install.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_perl_file_sharedir_install/File-ShareDir-Install-0.14.tar.gz usr/brimbelle/src/brim_perl_file_sharedir_install/File-ShareDir-Install-0.14.tar.gz brim_perl_file_sharedir_install.opt.src norqs
