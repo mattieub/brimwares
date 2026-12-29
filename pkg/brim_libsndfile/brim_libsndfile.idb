@@ -1,0 +1,32 @@
+f 0755 root sys usr/brimbelle/bin/sndfile-cmp usr/brimbelle/bin/sndfile-cmp brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-concat usr/brimbelle/bin/sndfile-concat brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-convert usr/brimbelle/bin/sndfile-convert brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-deinterleave usr/brimbelle/bin/sndfile-deinterleave brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-info usr/brimbelle/bin/sndfile-info brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-interleave usr/brimbelle/bin/sndfile-interleave brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-metadata-get usr/brimbelle/bin/sndfile-metadata-get brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-metadata-set usr/brimbelle/bin/sndfile-metadata-set brim_libsndfile.sw.eoe
+f 0755 root sys usr/brimbelle/bin/sndfile-salvage usr/brimbelle/bin/sndfile-salvage brim_libsndfile.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_libsndfile.build.sh usr/brimbelle/dist/brim_libsndfile.build.sh brim_libsndfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libsndfile.idb usr/brimbelle/dist/brim_libsndfile.idb brim_libsndfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libsndfile.map usr/brimbelle/dist/brim_libsndfile.map brim_libsndfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libsndfile.spec usr/brimbelle/dist/brim_libsndfile.spec brim_libsndfile.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/sndfile.h usr/brimbelle/include/sndfile.h brim_libsndfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/sndfile.hh usr/brimbelle/include/sndfile.hh brim_libsndfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libsndfile.a usr/brimbelle/lib32/libsndfile.a brim_libsndfile.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libsndfile.so usr/brimbelle/lib32/libsndfile.so brim_libsndfile.sw.hdr symval(libsndfile.so.2.37)
+l 0755 root sys usr/brimbelle/lib32/libsndfile.so.2 usr/brimbelle/lib32/libsndfile.so.2 brim_libsndfile.sw.lib stripdso symval(libsndfile.so.2.37)
+f 0755 root sys usr/brimbelle/lib32/libsndfile.so.2.37 usr/brimbelle/lib32/libsndfile.so.2.37 brim_libsndfile.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/sndfile.pc usr/brimbelle/lib32/pkgconfig/sndfile.pc brim_libsndfile.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libsndfile.txt usr/brimbelle/relnotes/brim_libsndfile.txt brim_libsndfile.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-cmp.1 usr/brimbelle/share/man/man1/sndfile-cmp.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-concat.1 usr/brimbelle/share/man/man1/sndfile-concat.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-convert.1 usr/brimbelle/share/man/man1/sndfile-convert.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-deinterleave.1 usr/brimbelle/share/man/man1/sndfile-deinterleave.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-info.1 usr/brimbelle/share/man/man1/sndfile-info.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-interleave.1 usr/brimbelle/share/man/man1/sndfile-interleave.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-metadata-get.1 usr/brimbelle/share/man/man1/sndfile-metadata-get.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-metadata-set.1 usr/brimbelle/share/man/man1/sndfile-metadata-set.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/sndfile-salvage.1 usr/brimbelle/share/man/man1/sndfile-salvage.1 brim_libsndfile.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libsndfile/libsndfile-1.2.2-irix.patch usr/brimbelle/src/brim_libsndfile/libsndfile-1.2.2-irix.patch brim_libsndfile.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libsndfile/libsndfile-1.2.2.tar.xz usr/brimbelle/src/brim_libsndfile/libsndfile-1.2.2.tar.xz brim_libsndfile.opt.src norqs

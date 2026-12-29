@@ -1,0 +1,27 @@
+IRIX 6.5 has no strnlen() (POSIX.1-2008), which src/common.c uses in
+its own printf (psf_log_printf, "%.*s"): MIPSpro took it for an
+implicit declaration, an error in brimbelle. A static sf_strnlen()
+takes its place on IRIX (__sgi).
+
+--- a/src/common.c
++++ b/src/common.c
+@@ -35,6 +35,19 @@
+ #include "sfendian.h"
+ #include "common.h"
+ 
++#ifdef __sgi
++/* IRIX 6.5 has no strnlen (POSIX.1-2008). */
++static size_t
++sf_strnlen (const char *s, size_t maxlen)
++{	size_t n = 0 ;
++
++	while (n < maxlen && s [n] != 0)
++		n++ ;
++	return n ;
++} /* sf_strnlen */
++#define strnlen sf_strnlen
++#endif
++
+ #define	INITIAL_HEADER_SIZE	256
+ 
+ /* Allocate and initialize the SF_PRIVATE struct. */

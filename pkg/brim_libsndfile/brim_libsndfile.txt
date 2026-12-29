@@ -1,0 +1,162 @@
+PACKAGE NAME:
+-------------
+
+brim_libsndfile
+
+
+SOURCE/VERSION:
+---------------
+
+libsndfile-1.2.2 / 1
+https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz
+SHA-256 3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e
+(computed here: the release publishes no checksum file)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libsndfile.so.2.37, libsndfile.so.2
+                                         (brim_libsndfile.sw.lib)
+  /usr/brimbelle/bin/sndfile-info, sndfile-convert, sndfile-cmp,
+  sndfile-concat, sndfile-interleave, sndfile-deinterleave,
+  sndfile-metadata-get, sndfile-metadata-set, sndfile-salvage
+                                         (brim_libsndfile.sw.eoe)
+  /usr/brimbelle/include/sndfile.h, sndfile.hh, lib32/libsndfile.a,
+  libsndfile.so, lib32/pkgconfig/sndfile.pc
+                                         (brim_libsndfile.sw.hdr)
+  /usr/brimbelle/share/man/man1/sndfile-*.1
+                                         (brim_libsndfile.man.manpages)
+
+libsndfile reads and writes files of sampled sound through one
+interface: WAV, AIFF, AU, CAF, RF64, Wave64, raw and some twenty other
+formats, in PCM, float, A-law, mu-law, IMA and MS ADPCM, GSM 6.10, G.72x
+and other encodings; FLAC (through brim_flac), Ogg Vorbis (brim_libvorbis)
+and Ogg Opus (brim_opus). sndfile-info describes a file, sndfile-convert
+converts between formats, the other commands compare, join, split and
+interleave files, read and write their metadata, and salvage the audio
+of WAV files longer than 4 GB (into Wave64). Audacious will use it.
+
+Not built: MP3 (libsndfile needs LAME as well as mpg123 for it, and
+brimbelle has no LAME; MP3 has its own package, brim_mpg123), and the
+ALSA output (Linux). sndfile-play is not installed: it has no audio
+output for IRIX and only prints "Playing sound not supported on this
+platform".
+
+The soname is libsndfile.so.2: libtool numbers the IRIX libraries one
+higher than the Linux ones (libsndfile.so.1 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; sndfile.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libsndfile.build.sh (brim_libsndfile.opt.dist)
+and /usr/brimbelle/src/brim_libsndfile/libsndfile-1.2.2-irix.patch
+(brim_libsndfile.opt.patches).
+
+Built with MIPSpro, brim_bash, brim_gmake, brim_perl and brim_python3
+(the tests), against brim_libogg, brim_libvorbis, brim_flac and
+brim_opus: nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  /usr/sbin/patch -p1 < libsndfile-1.2.2-irix.patch
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CXX=CC \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --disable-mpeg --disable-sqlite --disable-alsa
+  gmake CFLAGS="<the same CFLAGS>"
+  gmake install DESTDIR=...
+
+The patch: IRIX 6.5 has no strnlen() (POSIX.1-2008), which src/common.c
+uses in its own printf ("%.*s"); a static sf_strnlen() takes its place
+on IRIX (__sgi). Not a bug of libsndfile.
+
+configure adds gcc options to CFLAGS (-Wall, -Wpointer-arith...), which
+MIPSpro takes with a warning each, and -Wall with hundreds of remarks:
+gmake is given back the CFLAGS above.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says. MIPSpro does not by default: !(x < 1e9f) may become x >= 1e9f,
+which lets a NaN through. A decoder of any file has to see its NaN
+(the encoder of brim_opus, built without it, died of SIGBUS on one).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Wl,-rpath: libsndfile and the commands find libFLAC, libvorbis, libopus
+and libogg by their RPATH. libtool cannot relink the programs against
+the libraries in DESTDIR on IRIX: the build script runs the relink
+command of each wrapper itself, against the staged library.
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, no automatic char array initialized
+by a string that begins with NUL, no structure assignment through a
+restrict pointer (brimbelle tools/mipspro, bugs 1, 2, 5 and 6).
+The HTML documentation (share/doc) is not installed.
+
+170 warnings of MIPSpro, all looked at: 129 cc-3968 (a 64-bit integer
+converted to a 32-bit one, as with gcc, which does not warn), 39 cc-3970
+(the va_arg macro of IRIX converts a pointer to an integer, in the
+printf and header functions of common.c), 2 cc-1552 (a variable set
+but never used).
+
+
+TESTS:
+------
+
+gmake check: every group passes ("passed common tests", ..., the tests
+on WAV, AIFF, AU, CAF, FLAC, Ogg Vorbis, Ogg Opus, RF64 and the other
+formats, stdio/pipe/virtual I/O, the binary header and metadata checks
+with brim_python3: 31 groups), with one test skipped and no MPEG test
+(not built).
+
+The test skipped is the lossy comparison of Ogg Opus at 12 kHz
+(lossy_comp_test ogg_opus): with libopus 1.6 one sample is off its
+margin (sample 839: -396 for -1053), the same values as on Linux. An
+encoder change of libopus 1.6 is the cause (libsndfile issue 1107, open,
+https://github.com/libsndfile/libsndfile/issues/1107); the build script
+skips that test only.
+
+The build script also links a program with the staged library, built
+like a user's: 2 s of a stereo signal written and read back as WAV,
+AIFF and FLAC (16 bits: identical, sample for sample), as Ogg Vorbis
+(SNR 39.3 dB) and as Ogg Opus (SNR 45.0 dB); then sndfile-info reads
+the five files (96000 frames, 2 s each).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libogg 1.3.6-1, brim_libvorbis 1.3.7-1, brim_flac 1.5.0-1 and
+brim_opus 1.6.1-1 or later; libm and libc of IRIX. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libsndfile is (C) 1999-2019 Erik de Castro Lopo, maintained since
+version 1.0.30 by the libsndfile team; the GSM 6.10 code is by Jutta
+Degener and Carsten Bormann, the G.72x code was released to the public
+domain by Sun Microsystems. The library is under the GNU LGPL 2.1 or
+later (COPYING), the commands under a BSD license (the head of each
+source file). Both are in the source archive of brim_libsndfile.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.2.2 / 1    Mattieu (brimbelle)

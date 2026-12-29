@@ -1,0 +1,15 @@
+# brim_libsndfile: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libsndfile\.so\.[0-9.]+$	brim_libsndfile.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libsndfile\.so$	brim_libsndfile.sw.hdr
+^usr/brimbelle/lib32/libsndfile\.a$	brim_libsndfile.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libsndfile.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libsndfile.sw.hdr	norqs
+# the commands
+^usr/brimbelle/bin/	brim_libsndfile.sw.eoe
+^usr/brimbelle/share/man/	brim_libsndfile.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libsndfile.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libsndfile/.*\.patch$	brim_libsndfile.opt.patches	norqs
+^usr/brimbelle/src/	brim_libsndfile.opt.src	norqs
+^usr/brimbelle/dist/	brim_libsndfile.opt.dist	norqs
