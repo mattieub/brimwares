@@ -1,0 +1,212 @@
+--- neon-0.37.1.orig/src/ne_openssl.c
++++ neon-0.37.1/src/ne_openssl.c
+@@ -88,11 +88,15 @@
+ #define ASN1_STRING_type(as_) ((as_)->type)
+ #endif
+ 
+-#if OPENSSL_VERSION_NUMBER >= 0x10101000
++#if OPENSSL_VERSION_NUMBER >= 0x10101000 && !defined(LIBRESSL_VERSION_NUMBER)
+ /* OpenSSL 1.1.1 has STORE. */
+ #define HAVE_OPENSSL111
+ #include <openssl/store.h>
+ #include <openssl/ui.h>
++#elif defined(LIBRESSL_VERSION_NUMBER)
++/* LibreSSL gives OPENSSL_VERSION_NUMBER 0x20000000L but has no STORE
++ * (openssl/store.h): no client certificates from URIs; its
++ * TLS_client_method and TLS_server_method are its own. */
+ #else
+ /* Backwards compatibility for <1.1.1. */
+ #define TLS_client_method SSLv23_client_method
+@@ -255,10 +259,20 @@
+ #ifdef HAVE_TIMEGM
+     /* BSD/GNU; convert directly to GMT */
+     return timegm(&tm);
+-#elif defined(HAVE_TIMEZONE) && !defined(HAVE_ASN1_TIME_TO_TM)
+-    /* ASN1_TIME_to_tm already converts to GMT, otherwise
+-     * use the timezone global offset to do so. */
+-    return mktime(&tm) - timezone;
++#elif defined(HAVE_TIMEZONE)
++    /* Without timegm (IRIX): tm holds UTC, from ASN1_TIME_to_tm as from
++     * the code above, and mktime takes it for local time: standard time,
++     * tm_isdst being 0, so the offset of standard time (timezone, set by
++     * tzset, before mktime is called) puts it back. (With
++     * HAVE_ASN1_TIME_TO_TM this fell to the mktime below: the times of
++     * certificates were off by the offset of the time zone.) */
++    {
++        time_t t;
++
++        tzset();
++        t = mktime(&tm);
++        return t == (time_t)-1 ? t : t - timezone;
++    }
+ #else
+     return mktime(&tm);
+ #endif
+@@ -761,6 +775,21 @@
+ {
+     if (ctx->client_cert) ne_ssl_clicert_free(ctx->client_cert);
+     ctx->client_cert = ne_ssl_clicert_copy(cc);
++#ifdef LIBRESSL_VERSION_NUMBER
++    /* The TLS 1.3 client of LibreSSL never calls the client_cert_cb
++     * (provide_client_cert): it sends only a certificate already set in
++     * the SSL_CTX, so set it there too. (A certificate given by a
++     * provider, from that callback, is still sent with TLS 1.2 only.) */
++    if (ctx->client_cert->pkey
++        && (SSL_CTX_use_certificate(ctx->ctx,
++                                    ctx->client_cert->cert.subject) != 1
++            || SSL_CTX_use_PrivateKey(ctx->ctx,
++                                      ctx->client_cert->pkey) != 1)) {
++        NE_DEBUG(NE_DBG_SSL, "ssl: Could not set the client certificate "
++                 "in the context.\n");
++        ERR_clear_error();
++    }
++#endif
+ }
+ 
+ void ne_ssl_context_trustdefca(ne_ssl_context *ctx)
+@@ -1032,7 +1061,18 @@
+     return cc;
+ }
+ 
+-#endif
++#else /* !HAVE_OPENSSL111 */
++
++/* as neon after 0.37.1: fail rather than leave the function of the API
++ * undefined */
++ne_ssl_client_cert *ne_ssl_clicert_fromuri(const char *uri,
++                                           unsigned int flags)
++{
++    errno = ENOTSUP;
++    return NULL;
++}
++
++#endif /* HAVE_OPENSSL111 */
+ 
+ #ifdef HAVE_PAKCHOIS
+ static ne_ssl_client_cert *clicert_from_keypair(X509 *cert, EVP_PKEY *key)
+@@ -1297,6 +1337,10 @@
+     unsigned int vlen;
+     const char *arg;
+ 
++    /* no (or no known) algorithm in flags: EVP_DigestInit() of OpenSSL
++     * fails with a NULL type, that of LibreSSL calls through it */
++    if (md == NULL) return NULL;
++
+     ctx = EVP_MD_CTX_new();
+     if (!ctx) return NULL;
+ 
+--- neon-0.37.1.orig/src/ne_socket.c
++++ neon-0.37.1/src/ne_socket.c
+@@ -2206,6 +2206,28 @@
+ #if defined(HAVE_OPENSSL)
+     STACK_OF(X509) *chain = SSL_get_peer_cert_chain(sock_ssl(sock));
+ 
++#ifdef LIBRESSL_VERSION_NUMBER
++    /* LibreSSL keeps the chain of the peer for the handshake only: when
++     * the session is resumed it is empty, and only the leaf certificate
++     * is kept, in the session. (OpenSSL keeps the chain in the
++     * session.) The leaf is enough: it is compared with the certificate
++     * of the first connection. */
++    if ((chain == NULL || sk_X509_num(chain) == 0)
++        && SSL_session_reused(sock_ssl(sock))) {
++        X509 *leaf = SSL_get_peer_certificate(sock_ssl(sock));
++
++        if (leaf) {
++            STACK_OF(X509) *one = sk_X509_new_null();
++
++            if (one && sk_X509_push(one, leaf))
++                ret = ne__ssl_make_chain(one); /* copies the certificate */
++            if (one) sk_X509_free(one);
++            X509_free(leaf);
++            if (ret) return ret;
++        }
++    }
++#endif
++
+     if (chain == NULL || sk_X509_num(chain) == 0) {
+         set_error(sock, _("SSL server did not present certificate"));
+         return NULL;
+--- neon-0.37.1.orig/test/common/child.c
++++ neon-0.37.1/test/common/child.c
+@@ -88,7 +88,7 @@
+ int lookup_localhost(void)
+ {
+ #ifdef USE_GETADDRINFO
+-    struct addrinfo hints = {}, *results, *rp;
++    struct addrinfo hints = {0}, *results, *rp; /* {}: GNU C, C23 */
+ #endif
+ 
+     if (lh.family != AF_UNSPEC)
+--- neon-0.37.1.orig/test/makekeys.sh
++++ neon-0.37.1/test/makekeys.sh
+@@ -5,8 +5,16 @@
+ 
+ OPENSSL=@OPENSSL@
+ CONF=${srcdir}/openssl.conf
+-REQ="${OPENSSL} req -config ${CONF}"
+-CA="${OPENSSL} ca -config ${CONF} -batch"
++# (LibreSSL does not expand ${ENV::NAME} in configuration files: for
++# each command, a copy of openssl.conf with the values of CADIR, REQDN
++# and STRMASK put in)
++envconf() {
++	perl -pe 's/\$\{ENV::(\w+)\}|\$ENV::(\w+)/$ENV{defined $1 ? $1 : $2}/g' ${CONF} > ./openssl-env.conf
++}
++ossl_req() { envconf && ${OPENSSL} req -config ./openssl-env.conf "$@"; }
++ossl_ca() { envconf && ${OPENSSL} ca -config ./openssl-env.conf -batch "$@"; }
++REQ=ossl_req
++CA=ossl_ca
+ # MKCERT makes a self-signed cert
+ MKCERT="${REQ} -x509 -new -days 900"
+ 
+@@ -15,8 +23,17 @@
+ CADIR=./ca
+ export REQDN STRMASK CADIR
+ 
++# (IRIX: no "date -d", which is GNU; the dates of this script, in UTC as
++# the Z says. And no -rand below: the openssl of LibreSSL has not that
++# option, and seeds itself.)
+ asn1date() {
+-	date -d "$1" "+%y%m%d%H%M%SZ"
++	perl -e '
++		my %o = ("2 days ago" => -2, "yesterday" => -1, "tomorrow" => 1,
++			"2 days" => 2, "1 year" => 365, "2 years" => 730);
++		defined(my $d = $o{$ARGV[0]}) or die "asn1date: $ARGV[0]\n";
++		my @t = gmtime(time + $d * 86400);
++		printf "%02d%02d%02d%02d%02d%02dZ\n", $t[5] % 100, $t[4] + 1, @t[3, 2, 1, 0];
++	' "$1"
+ }
+ 
+ openssl version 1>&2
+@@ -28,14 +45,14 @@
+     mkdir $i
+     touch $i/index.txt
+     echo 01 > $i/serial
+-    ${OPENSSL} genrsa -rand ${srcdir}/../configure 2048 > $i/key.pem
++    ${OPENSSL} genrsa 2048 > $i/key.pem
+ done
+ 
+-${OPENSSL} genrsa -rand ${srcdir}/../configure 2048 > client.key
+-${OPENSSL} genrsa -aes128 -passout pass:foobar -rand ${srcdir}/../configure 2048 > enclient.key
+-${OPENSSL} genrsa -rand ${srcdir}/../configure 2048 > server.key
++${OPENSSL} genrsa 2048 > client.key
++${OPENSSL} genrsa -aes128 -passout pass:foobar 2048 > enclient.key
++${OPENSSL} genrsa 2048 > server.key
+ 
+-${OPENSSL} dsaparam -genkey -rand ${srcdir}/../configure 1024 > client.dsap
++${OPENSSL} dsaparam -genkey 1024 > client.dsap
+ ${OPENSSL} gendsa client.dsap > clientdsa.key
+ 
+ ${MKCERT} -key ca/key.pem -out ca/cert.pem <<EOF
+--- neon-0.37.1.orig/test/xmlreq.c
++++ neon-0.37.1/test/xmlreq.c
+@@ -117,7 +117,9 @@
+   0x00, 0x72, 0x00, 0x3e, 0x00, 0x0a
+ };
+ 
+-#define SL(s_) s_, strlen(s_)
++/* the length of a literal: strlen() is no constant expression (gcc
++ * folds it, MIPSpro does not, in this static initializer) */
++#define SL(s_) s_, (sizeof(s_) - 1)
+ 
+ static int success(void)
+ {

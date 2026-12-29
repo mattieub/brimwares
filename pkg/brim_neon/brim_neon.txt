@@ -1,0 +1,226 @@
+PACKAGE NAME:
+-------------
+
+brim_neon
+
+
+SOURCE/VERSION:
+---------------
+
+neon-0.37.1 / 1
+https://notroj.github.io/neon/neon-0.37.1.tar.gz
+SHA-256 a99b7262525a454d1065cf76dd17240fd808dfc4ef15636990ff83a5d0d9e740
+(no checksum is published beside it; the SHA-512 of the archive is the
+one of the neon package of Fedora, src.fedoraproject.org/rpms/neon,
+file "sources")
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libneon.so.28.1, libneon.so.28,
+  share/locale/*/LC_MESSAGES/neon.mo     (brim_neon.sw.lib)
+  /usr/brimbelle/include/neon/*.h, lib32/libneon.a, libneon.so,
+  lib32/pkgconfig/neon.pc, bin/neon-config
+                                         (brim_neon.sw.hdr)
+  /usr/brimbelle/share/man/man1/neon-config.1, man3/ne_*.3 (147 pages
+  of the API)                            (brim_neon.man.manpages)
+
+neon is an HTTP and WebDAV client library: HTTP/1.1 with persistent
+connections, TLS (through LibreSSL, brim_libressl), Basic and Digest
+authentication, proxies (HTTP, SOCKS 4, 4A and 5), redirections,
+compressed bodies (zlib), the ICY protocol of internet radios, and
+WebDAV (properties, locks, ACLs) with an XML parser (expat,
+brim_expat). The neon transport of Audacious (brim_audacious_plugins)
+uses it, for internet radios and files of web servers.
+
+TLS: an address is checked against the certificates of brim_libressl,
+/usr/brimbelle/etc/ssl/cert.pem, built into the library for
+ne_ssl_trust_default_ca() (SSL_CERT_FILE does not change it); the
+locks of LibreSSL make it safe with threads (neon-config --support
+ts_ssl). Not with LibreSSL: client certificates from URIs
+(ne_ssl_clicert_fromuri(), PKCS#11 and the like: the STORE API of
+OpenSSL 1.1.1), which fails with ENOTSUP. A client certificate (PKCS#12
+file) set with ne_ssl_set_clicert() is sent with TLS 1.2 and 1.3; one
+given on request by a provider (ne_ssl_provide_clicert()) only with
+TLS 1.2 (ne_ssl_set_protovers()): the TLS 1.3 client of LibreSSL never
+asks for it (see TESTS).
+
+Not built: GSSAPI (Kerberos), NTLM (Libntlm), libproxy and pakchois
+(PKCS#11): none of them is in brimbelle.
+
+The soname is libneon.so.28: libtool numbers the IRIX libraries one
+higher than the Linux ones (libneon.so.27 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; neon.pc and neon-config do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_neon.build.sh (brim_neon.opt.dist). Patch
+in /usr/brimbelle/src/brim_neon (brim_neon.opt.patches):
+
+  neon-0.37.1-irix.patch
+      src/ne_openssl.c: the STORE API of OpenSSL 1.1.1 (openssl/store.h)
+      was taken for any OPENSSL_VERSION_NUMBER from 0x10101000, which
+      LibreSSL gives (0x20000000L) without having it: not with
+      LibreSSL; ne_ssl_clicert_fromuri() then fails with ENOTSUP, as in
+      neon after 0.37.1, instead of being left undefined. And
+      ne_strhash() and ne_vstrhash() return NULL when the flags name
+      no known algorithm, as with OpenSSL, before EVP_DigestInit(): with
+      a NULL type, that of OpenSSL fails, that of LibreSSL calls
+      through it (the string tests died of SIGSEGV).
+      Without timegm() (IRIX has none), the validity times of
+      certificates, which ASN1_TIME_to_tm() gives in UTC, went through
+      mktime() as local times: off by the offset of the time zone (an
+      hour, in Paris; the ssl test cert_validity). mktime() with
+      tm_isdst 0, of standard time, minus timezone, after tzset():
+      checked on IRIX in winter, in summer, in the hour skipped in
+      spring and around the hour repeated in autumn, in five zones
+      (Paris, New York, Los Angeles, UTC, New Zealand).
+      The client certificate given by ne_ssl_set_clicert() is also set
+      in the SSL_CTX: the TLS 1.3 client of LibreSSL never calls the
+      certificate callback of OpenSSL (client_cert_cb), and sent no
+      client certificate at all (five ssl tests).
+      src/ne_socket.c: LibreSSL keeps the certificate chain of the
+      server for the handshake only: on a resumed session
+      SSL_get_peer_cert_chain() is empty, and neon failed with "SSL
+      server did not present certificate" on the second connection;
+      the leaf certificate kept in the session instead, which neon
+      compares with that of the first connection (OpenSSL keeps the
+      chain in the session).
+      test/common/child.c: an empty initializer {} (GNU C, C23), an
+      error for MIPSpro: {0}.
+      test/xmlreq.c: strlen() of string literals in a static
+      initializer, which gcc folds and MIPSpro refuses (cc-1059):
+      sizeof - 1.
+      test/makekeys.sh, which makes the keys and certificates of the
+      SSL tests: no "-rand FILE" (not an option of the openssl of
+      LibreSSL, which seeds itself), the dates by perl, in UTC (the Z
+      of their format), instead of "date -d", which is GNU, and for
+      each openssl command a copy of openssl.conf with the values of
+      its ${ENV::NAME} put in (LibreSSL does not expand them).
+      (Only the first two files are in the library: the others are in
+      its test suite.)
+
+Built with MIPSpro, brim_bash and brim_gmake, against brim_libressl,
+brim_expat, brim_zlib and brim_gettext: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --enable-shared --enable-static --with-ssl=openssl \
+      --with-ca-bundle=/usr/brimbelle/etc/ssl/cert.pem --with-expat \
+      --without-gssapi --without-libntlm --without-libproxy \
+      --without-pakchois --disable-ld-version-script
+  gmake
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--disable-ld-version-script: the ld of IRIX has no GNU version scripts.
+Checked before the build (brimbelle tools/mipspro): no "!" on a (bool)
+cast, no automatic array initialized by a string that begins with NUL,
+no structure assignment through a restrict pointer, no designated
+initializers in arrays of aggregates.
+
+7 warnings of MIPSpro in the library, all looked at: 3 cc-3970 (a
+pointer converted to an integer of the same size: the va_arg() of
+MIPSpro, for char * arguments, in ne_string.c and ne_openssl.c),
+2 cc-1552 (variables set but not used, ne_dates.c and ne_auth.c),
+1 cc-3968 (ne_dates.c: the offset of a time zone, held in an off_t of
+64 bits, added to a time_t of 32 bits) and 1 cc-1188 (a meaningless
+qualifier on a cast type, ne_auth.c).
+
+
+TESTS:
+------
+
+The test suite of neon (gmake check, the build script with CHECK=1;
+KEEP_GOING=1 runs every program): 400 tests in 20 programs, against
+servers of their own on the loopback, with keys and certificates made
+by the openssl of brim_libressl: 392 pass, 5 are skipped, 3 fail.
+
+  passed   uri-tests 15/15, string-tests 38/38, session 9/9, auth 22/22,
+           basic 13/13, stubs 1/1, redirect 3/3, compress 5/5 (zlib),
+           xml 5/5, xmlreq 4/4 (expat), twooh7 2/2, oldacl 4/4,
+           acl3744 4/4, props 6/6, lock 17/17 (WebDAV)
+  skipped  util-tests md5_read; socket and socket-ssl addr_failures
+           (resolver failures are not tested); socket-ssl
+           ssl_session_id ("zero-length session ID, cannot test
+           further"); ssl clicert_uri (no STORE, see above)
+  failed   request fail_excess_1xx (73 of 74 pass), ssl
+           client_cert_provided and cc_provided_dnames (60 of 63 pass;
+           socket-ssl 52 of 54, socket 50 of 51, util-tests 9 of 10,
+           with those skipped)
+
+fail_excess_1xx: the server sends "100 Continue" without end, and neon
+must give up after its 2 second read timeout with "Timed out reading
+interim responses"; it fails with "connection timed out" when the test
+programs write their debug logs (the default of run.sh), and passes
+with TEST_NODEBUG=1 (2 runs each). The cause is the TCP of IRIX over
+IPv6, on which the test servers listen ("localhost" is ::1): with a
+reader slower than the writer, a connection over ::1 stalls for about
+3 seconds (tcpstall.pl, in the recipe: 3.167 s with a read every
+300 microseconds; 0.004 s over 127.0.0.1), longer than the read
+timeout of the test.
+
+client_cert_provided, cc_provided_dnames: a client certificate given
+on request, by a provider (ne_ssl_provide_clicert()), from the
+certificate callback of OpenSSL, which the TLS 1.3 client of LibreSSL
+never calls (see above): those two tests use the default
+protocols, TLS 1.3 here. A
+certificate set beforehand with ne_ssl_set_clicert() is sent (the
+patch; the tests client_cert_pkcs12, ccert_unencrypted,
+client_cert_ca pass).
+
+Before the patch of the library, the ssl tests cert_validity (times
+off by an hour), client_cert_pkcs12, ccert_unencrypted, client_cert_ca
+(no client certificate sent) and session_cache (resumed session)
+failed too, and string-tests died of SIGSEGV.
+
+The neon transport of Audacious (brim_audacious_plugins 4.6.2-2) was
+tested with it: a FLAC file from a server on 127.0.0.1, and an
+internet radio over HTTPS (see brim_audacious_plugins.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libressl (libssl, libcrypto, the certificates), brim_expat,
+brim_zlib, brim_gettext (libintl: the translations of the messages);
+libc of IRIX. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+neon is (C) 1999-2026 Joe Orton and others; the library is under the
+GNU Library General Public License, version 2 or later (src/COPYING.LIB,
+in the source archive of brim_neon.opt.src); its test suite, not
+installed, is under the GNU GPL.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.37.1 / 1   Mattieu (brimbelle)

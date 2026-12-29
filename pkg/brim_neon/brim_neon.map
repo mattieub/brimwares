@@ -1,0 +1,17 @@
+# brim_neon: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the translations of
+# its error messages
+^usr/brimbelle/lib32/libneon\.so\.[0-9.]+$	brim_neon.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_neon.sw.lib	norqs
+# development: headers, static library, link-time name, pkg-config,
+# neon-config
+^usr/brimbelle/lib32/libneon\.so$	brim_neon.sw.hdr
+^usr/brimbelle/lib32/libneon\.a$	brim_neon.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_neon.sw.hdr	norqs
+^usr/brimbelle/include/	brim_neon.sw.hdr	norqs
+^usr/brimbelle/bin/neon-config$	brim_neon.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_neon.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_neon.opt.relnotes	norqs
+^usr/brimbelle/src/brim_neon/.*\.patch$	brim_neon.opt.patches	norqs
+^usr/brimbelle/src/	brim_neon.opt.src	norqs
+^usr/brimbelle/dist/	brim_neon.opt.dist	norqs
