@@ -1,0 +1,8 @@
+# brim_autoconf: file -> subsystem (first match wins)
+# the scripts (Perl), and the macros and Perl modules they use
+^usr/brimbelle/bin/	brim_autoconf.sw.eoe	norqs
+^usr/brimbelle/share/autoconf/	brim_autoconf.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_autoconf.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_autoconf.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_autoconf.opt.src	norqs
+^usr/brimbelle/dist/	brim_autoconf.opt.dist	norqs

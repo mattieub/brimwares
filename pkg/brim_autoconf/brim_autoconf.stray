@@ -1,0 +1,14 @@
+# brim_autoconf: files that name /usr/local without depending on it (see mkdist.sh)
+# the default prefix of the configure scripts that autoconf makes, and an
+# example of AC_PREFIX_PROGRAM
+^usr/brimbelle/share/autoconf/autoconf/general\.m4$
+# the frozen macros (general.m4, libs.m4... in one file)
+^usr/brimbelle/share/autoconf/autoconf/autoconf\.m4f$
+# AC_PATH_X: the usual directories of X11 that configure looks in
+^usr/brimbelle/share/autoconf/autoconf/libs\.m4$
+# examples in comments (_AC_LINKER_OPTION)
+^usr/brimbelle/share/autoconf/autoconf/fortran\.m4$
+# AC_FUNC_GETLOADAVG: -L/usr/local/lib for the libgetloadavg of AIX
+^usr/brimbelle/share/autoconf/autoconf/functions\.m4$
+# the generic installation instructions (the default prefix)
+^usr/brimbelle/share/autoconf/INSTALL$
