@@ -26,7 +26,7 @@ export PATH
 A=
 [ "$1" = again ] && A=1
 # the packages that may be built but not installed yet
-OVERLAY="brim_audacious brim_flac brim_libsndfile"
+OVERLAY="brim_audacious brim_flac brim_libsndfile brim_neon"
 if [ -n "$A" ]; then
 	# the build tree depends on the files of the overlay of its first run:
 	# the same overlay again, from stages that have not changed since
@@ -87,7 +87,10 @@ cd $P
 # includes X11/keysym.h for XK_Num_Lock, which no other header of IRIX
 # brings; src/xsf/desmume/mem.h: on a big-endian host, T1ReadQuad()
 # shifted bytes as int by up to 56 bits (gcc: "left shift count >= width
-# of type"), losing the four high ones: made 64-bit first.
+# of type"), losing the four high ones: made 64-bit first;
+# src/sdlout/sdlout.cc asked SDL 2 for AUDIO_S16 (little-endian) for
+# samples in native byte order: AUDIO_S16SYS (on IRIX, SDL swapped every
+# sample for the irix driver: noise only).
 if [ -f $K/$P-irix.patch ]; then
 	/usr/sbin/patch -p1 -s < $K/$P-irix.patch
 	find . -name "*.orig" -print | xargs rm -f
@@ -95,17 +98,18 @@ fi
 
 # -D_SGI_MP_SOURCE, -I$B/include, -Doptimization=2: as brim_audacious.
 # -Dqt=false: no Qt in brimbelle. -Dmpris2=false: no session bus.
-# -Dlyrics=false: it needs json-glib; -Dneon=false, -Dwavpack=false:
-# neither library is in brimbelle. The other plugins whose library is
-# missing (libcdio, FluidSynth, FFmpeg, libsamplerate...) are left out
-# by meson.build itself.
+# -Dlyrics=false: it needs json-glib. -Dwavpack=false: WavPack is not in
+# brimbelle. -Dneon=true: the HTTP and HTTPS transport (brim_neon), for
+# the internet radios and the files of web servers. The other plugins
+# whose library is missing (libcdio, FluidSynth, FFmpeg, libsamplerate...)
+# are left out by meson.build itself.
 F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE -I$B/include"
 CC=gcc CXX=g++ AR=$B/gcc-4.7/bin/ar CFLAGS="$F" CXXFLAGS="$F" \
 LDFLAGS="-mabi=n32 -L$B/lib32 -Wl,-rpath,$B/lib32" \
 meson setup --prefix=$B --libdir=lib32 --wrap-mode=nodownload \
 	-Doptimization=2 -Ddebug=false -Db_colorout=never \
 	-Dqt=false -Dgtk=true -Dmpris2=false -Dlyrics=false \
-	-Dneon=false -Dwavpack=false \
+	-Dneon=true -Dwavpack=false \
 	_build > $W/setup.log 2>&1 || { tail -30 $W/setup.log >&2; exit 1; }
 # the summary of meson.build: which plugins are built
 sed -n "/^audacious-plugins /,\$p" $W/setup.log | egrep -v "^ *\$" || true

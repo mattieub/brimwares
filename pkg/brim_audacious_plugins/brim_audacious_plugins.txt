@@ -7,7 +7,7 @@ brim_audacious_plugins
 SOURCE/VERSION:
 ---------------
 
-audacious-plugins-4.6.2 / 1
+audacious-plugins-4.6.2 / 2
 https://distfiles.audacious-media-player.org/audacious-plugins-4.6.2.tar.bz2
 SHA-256 c295c65bdaae71775b4fa9eb206799c627b383c4f45444d637c714196daf8077
 (as in audacious-plugins-4.6.2.sha256sum, published beside the tarball)
@@ -24,7 +24,7 @@ R10000, R12000, R14000 or R16000 system), tuned for the R12000
 INSTALLATION:
 -------------
 
-  /usr/brimbelle/lib32/audacious/*/*.so (47 plugins),
+  /usr/brimbelle/lib32/audacious/*/*.so (48 plugins),
   share/audacious/Skins (the skins of the Winamp Classic interface),
   share/locale/*/LC_MESSAGES/audacious-plugins.mo
                                          (brim_audacious_plugins.sw.eoe)
@@ -54,12 +54,14 @@ from /usr/brimbelle/lib32/audacious):
                   (Last.fm, brim_curl), search tool, song change, status
                   icon
   playlists       M3U, PLS, XSPF, ASX, ASX 3, audpl
-  transport       GIO (local files: the other URIs of GIO need GVfs,
-                  which is not in brimbelle)
+  transport       neon (HTTP and HTTPS, brim_neon: internet radios,
+                  with their titles, and files of web servers; new in
+                  4.6.2-2), GIO (local files: the other URIs of GIO need
+                  GVfs, which is not in brimbelle)
 
 Not built, their library being missing on IRIX or in brimbelle: Qt
 (every Qt plugin), ALSA, PulseAudio, PipeWire, JACK, OSS, sndio
-(outputs), neon (HTTP streams), libmms, libcdio (audio CD), FFmpeg,
+(outputs), libmms, libcdio (audio CD), FFmpeg,
 FluidSynth (MIDI), libmodplug, libopenmpt, AdPlug, libsidplayfp, FAAD2
 (AAC), WavPack, libcue (cue sheets), libsamplerate (resampler, speed
 and pitch), SoX resampler, libbs2b, libnotify, LIRC, json-glib (lyrics),
@@ -73,8 +75,11 @@ On IRIX:
   rate is shared by every program on the system: with
   SDL_AUDIO_IRIX_KEEP_RATE=1 in the environment, SDL converts to the
   rate of the device instead (see brim_sdl2);
-- no HTTP: Audacious plays files (and the URIs of GIO), not internet
-  radio (neon is not in brimbelle);
+- HTTP and HTTPS through neon: an https:// address is checked against
+  the certificates of brim_libressl (/usr/brimbelle/etc/ssl/cert.pem,
+  built into brim_neon: SSL_CERT_FILE does not change it); the proxy
+  is set in the preferences (Network); mms:// (libmms) is not
+  supported;
 - the global hotkeys: the defaults are the media keys of PC keyboards
   (XF86AudioPlay...), which no SGI keyboard has: they bind nothing,
   and the keys are chosen in the preferences of the plugin.
@@ -94,6 +99,18 @@ See /usr/brimbelle/dist/brim_audacious_plugins.build.sh
       values of that header, when it is missing (__has_include).
       src/hotkey/grab.cc: includes X11/keysym.h, for XK_Num_Lock and
       XK_Scroll_Lock, which no other header of IRIX brings.
+      src/sdlout/sdlout.cc (new in 4.6.2-2): the SDL output gives SDL 2
+      its samples in native byte order (FMT_S16_NE) but asked for
+      AUDIO_S16, which SDL 2 defines as AUDIO_S16LSB, little-endian. On
+      a big-endian host SDL then swapped the bytes of every sample for
+      the device: the irix driver of brim_sdl2 played noise only, with
+      no music to hear, in every format. AUDIO_S16SYS, native, instead
+      (the SDL 3 code of the plugin was right). A bug of Audacious on
+      every big-endian system.
+      src/xsf/desmume/mem.h: on a big-endian host, T1ReadQuad() of
+      DeSmuME (2SF files) shifted bytes as int by up to 56 bits (gcc:
+      "left shift count >= width of type"), losing the four high ones:
+      they are made 64-bit first.
 
 Built with Meson (brim_meson), samu (brim_samurai) and gcc 9.5.0
 (brim_gcc9), as brim_audacious, against its stage (and those of
@@ -104,14 +121,14 @@ with the prefix, is put back to /usr/brimbelle/lib32/audacious.
   meson setup --prefix=/usr/brimbelle --libdir=lib32 \
       --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
       -Db_colorout=never -Dqt=false -Dgtk=true -Dmpris2=false \
-      -Dlyrics=false -Dneon=false -Dwavpack=false _build
+      -Dlyrics=false -Dneon=true -Dwavpack=false _build
 
 (the compilers, CFLAGS, CXXFLAGS and LDFLAGS of brim_audacious). The
 plugins whose library is missing are left out by meson.build itself;
-the lyrics viewer, neon, WavPack and MPRIS 2 have to be turned off
-(they require their library).
+the lyrics viewer, WavPack and MPRIS 2 have to be turned off (they
+require their library), neon turned on (it is off by default).
 
-The build gives 2546 warnings of gcc: 2538 "visibility attribute not
+The build gives 2577 warnings of gcc: 2569 "visibility attribute not
 supported in this configuration; ignored" (as brim_audacious: the
 headers of Audacious mark its functions with a visibility, which IRIX
 has not), and 8 "defined but not used" for the four OV_CALLBACKS_*
@@ -136,9 +153,32 @@ MP3 (madplug) input plugins, the SDL output and the GTK interface were
 tested with the player: the decoded samples identical to those of
 libsndfile, flac and mpg123, within 1 of vorbisfile and opusfile (the
 results are in brim_audacious.txt). The other plugins load: the scan
-of the first start opens each one, and all 47 are in the
+of the first start opens each one, and all 48 are in the
 plugin-registry it writes (in ~/.config/audacious); they were not
 tried.
+
+Those tests could not see the bug of the SDL output fixed in 4.6.2-2:
+the disk driver of SDL writes the samples in whatever format the
+program names, without converting them, so the samples of the file
+were right though the format was wrong. Through the irix driver, which
+converts them to the big-endian format of the Audio Library, 4.6.2-1
+played noise only.
+
+For 4.6.2-2, the same files went through the irix driver of SDL, as
+Audacious plays them (headless), into a file instead of the device:
+aldump.so (aldump.c, in the recipe), first in the list of rld, takes
+the place of alWriteFrames() of the Audio Library and writes what the
+device would get, at the pace of the output, without sound. Every
+sample identical to the decoders of brimbelle for WAV, FLAC and the MP3
+(stopped 9 ms before its end), within 1 for Ogg Vorbis and Opus; the
+FLAC file through HTTP and the neon plugin, from a server on the
+loopback (one GET), identical too. An internet radio through HTTPS
+(FIP, https://icecast.radiofrance.fr/fip-midfi.mp3, MP3 at 48 kHz, the
+certificates of brim_libressl), for 30 s: 25 s of samples, and music
+(the mean step from one sample to the next is 0.16 of the mean level;
+noise, or samples with their bytes swapped, give 1 or more). The GTK
+interface on the screen of iris, then stopped by SIGTERM: no core
+dump.
 
 
 KNOWN DEPENDENCIES:
@@ -148,7 +188,8 @@ brim_audacious 4.6.2-1, brim_gtk3, brim_glib with brim_gettext
 (libintl), brim_pango, brim_harfbuzz, brim_cairo, brim_atk,
 brim_gdk_pixbuf, brim_sdl2, brim_flac, brim_libsndfile, brim_libogg,
 brim_libvorbis, brim_opusfile (and brim_opus), brim_mpg123,
-brim_libxml2, brim_zlib, brim_curl; libX11, libGL (eoe.sw.gfx: the
+brim_libxml2, brim_zlib, brim_curl, brim_neon (with brim_libressl and
+brim_expat); libX11, libGL (eoe.sw.gfx: the
 OpenGL spectrum analyzer), libpthread, libm and libc of IRIX. No
 Nekoware nor freeware package is needed to install or run it.
 
@@ -161,7 +202,7 @@ developers, under the 2-clause BSD license (COPYING); each plugin is
 under its own terms, given in its sources: the 2-clause BSD license
 (the GTK interface, the SDL output, Opus, ASX, audpl...), the GNU GPL
 version 2 or later (the hotkeys, libsndfile, FileWriter, M3U, PLS,
-XSPF, Vortex Tracker, the tone generator...), the GNU GPL version 3
+XSPF, Vortex Tracker, the tone generator, neon...), the GNU GPL version 3
 or later (FLAC, the Winamp Classic interface, song change, playback
 history), the GNU LGPL 2.1 or later (Game Music Emu, in the console
 plugin), the GNU GPL (DeSmuME, in the xsf plugin).
@@ -173,3 +214,6 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 4.6.2 / 1    Mattieu (brimbelle)
+4.6.2 / 2    Mattieu (brimbelle): the SDL output plays in native byte
+             order (noise only before, on IRIX); the neon transport
+             (HTTP, HTTPS)

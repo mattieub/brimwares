@@ -45,6 +45,7 @@ f 0755 root sys usr/brimbelle/lib32/audacious/Input/xsf.so usr/brimbelle/lib32/a
 f 0755 root sys usr/brimbelle/lib32/audacious/Output/filewriter.so usr/brimbelle/lib32/audacious/Output/filewriter.so brim_audacious_plugins.sw.eoe stripdso
 f 0755 root sys usr/brimbelle/lib32/audacious/Output/sdlout.so usr/brimbelle/lib32/audacious/Output/sdlout.so brim_audacious_plugins.sw.eoe stripdso
 f 0755 root sys usr/brimbelle/lib32/audacious/Transport/gio.so usr/brimbelle/lib32/audacious/Transport/gio.so brim_audacious_plugins.sw.eoe stripdso
+f 0755 root sys usr/brimbelle/lib32/audacious/Transport/neon.so usr/brimbelle/lib32/audacious/Transport/neon.so brim_audacious_plugins.sw.eoe stripdso
 f 0755 root sys usr/brimbelle/lib32/audacious/Visualization/blur_scope.so usr/brimbelle/lib32/audacious/Visualization/blur_scope.so brim_audacious_plugins.sw.eoe stripdso
 f 0755 root sys usr/brimbelle/lib32/audacious/Visualization/cairo-spectrum.so usr/brimbelle/lib32/audacious/Visualization/cairo-spectrum.so brim_audacious_plugins.sw.eoe stripdso
 f 0755 root sys usr/brimbelle/lib32/audacious/Visualization/gl-spectrum.so usr/brimbelle/lib32/audacious/Visualization/gl-spectrum.so brim_audacious_plugins.sw.eoe stripdso

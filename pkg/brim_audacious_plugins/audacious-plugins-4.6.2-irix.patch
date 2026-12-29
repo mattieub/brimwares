@@ -33,6 +33,21 @@
  
  #include <gdk/gdk.h>
  #include <gdk/gdkx.h>
+--- audacious-plugins-4.6.2.orig/src/sdlout/sdlout.cc
++++ audacious-plugins-4.6.2/src/sdlout/sdlout.cc
+@@ -247,7 +247,11 @@
+ #else
+     SDL_AudioSpec spec = {0};
+     spec.freq = rate;
+-    spec.format = AUDIO_S16;
++    /* the samples are FMT_S16_NE, native byte order: AUDIO_S16 of SDL 2
++     * is AUDIO_S16LSB, and on a big-endian host (IRIX) SDL swapped every
++     * sample for the device (noise only); SDL_AUDIO_S16 of SDL 3, above,
++     * is native */
++    spec.format = AUDIO_S16SYS;
+     spec.channels = chan;
+     spec.samples = 4096;
+     spec.callback = callback;
 --- audacious-plugins-4.6.2.orig/src/xsf/desmume/mem.h
 +++ audacious-plugins-4.6.2/src/xsf/desmume/mem.h
 @@ -80,7 +80,9 @@

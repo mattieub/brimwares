@@ -1,4 +1,4 @@
-# tardist 4.6.2-1
+# tardist 4.6.2-2
 product brim_audacious_plugins
     id "Audacious 4.6.2 plugins (GTK 3 interfaces, codecs, SDL output)"
     image sw
@@ -29,6 +29,7 @@ product brim_audacious_plugins
                 brim_libxml2.sw.lib 2026122322 maxint
                 brim_zlib.sw.lib 2026121610 maxint
                 brim_curl.sw.lib 2026121614 maxint
+                brim_neon.sw.lib 2026122910 maxint
             )
             exp brim_audacious_plugins.sw.eoe
         endsubsys
