@@ -27,8 +27,12 @@ line.
   cannot do the job: C++11, or projects built with Meson, which does not
   know MIPSpro. gcc 9.5.0 (`brim_gcc9`, bootstrapped by gcc 4.7) is
   kept for the packages that really need C++14, C++17 or C11: GCC 4.7
-  is the last release that supports IRIX. With gcc, C is always
-  compiled as C99 or later.
+  is the last release that supports IRIX. Before the compiler of a C
+  package is chosen, the constructions of GNU C, C11 and C23 that
+  MIPSpro refuses are counted with the finders of `tools/mipspro/`:
+  when they are in more than a few files, or one of them would need
+  code to be restructured, the package needs C11 in that sense, and
+  gcc 9 builds it. With gcc, C is always compiled as C99 or later.
 - **The tests really pass.** The test suite of each package is run on
   IRIX. Its release notes give the numbers, and explain every failure or
   skipped test that remains. Libraries built by gcc are also checked by

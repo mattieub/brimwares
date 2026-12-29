@@ -95,6 +95,12 @@ with MIPSpro c99/cc; build it with gcc where they cannot be avoided.
                               begins with "\0 or "\x00, outside a static
                               declaration; check each hit: a literal
                               passed to a function is right)
+     findnulauto.pl FILE...   keeps only the real cases among them: in a
+                              function and not static, a char array
+                              (ARRAY) or a member of an initializer
+                              (INIT: hit if the member is a char array,
+                              right if it is a pointer). Found the fuzz
+                              tests of libxslt 1.1.45 (brim_libxslt)
 
 6. A structure assignment through a restrict pointer, at -O2
 
@@ -175,10 +181,36 @@ Other MIPSpro pitfalls (not miscompilations):
   an escape sequence (its UTF-8 test failed, and its unit test with
   it), and sent "e[?2004h" to the terminal instead of the bracketed
   paste mode. Write "\033"; -diag_error 1189 makes it an error.
-- GNU C extensions refused (with an error): an empty initializer
-  ("(const unsigned char[]){}", Irssi), and ", ##__VA_ARGS__" (the
-  comma that GNU C drops when a variadic macro gets no argument: a
-  call without one is an error, "not enough arguments").
+- Constructions of GNU C, C11 and C23 refused (with an error); the
+  finders list them (FILE...; check each hit):
+  - an empty initializer, = {} or a { } element (often the end of a
+    table), cc-3940 or cc-1029, and an empty compound literal ("(const
+    unsigned char[]){}", Irssi): write { 0 }, the same zeros.
+      findemptyinit.pl FILE...
+  - a table whose entries are all under #if for other processors (x86,
+    ARM, PPC...): empty on MIPS (cc-3940); and a structure whose members
+    all are (cc-1166). Give the table an entry that is always there and
+    that its loops leave out, the structure an unused member
+    (brim_libgcrypt). No finder: the build shows them.
+  - an anonymous structure or union member (C11), cc-1565 "has no
+    field" at each use: name it, or make the members of a union plain
+    ones where the code never relies on their sharing storage
+    (brim_libgcrypt, brim_gnupg).
+      findanonmember.pl FILE...
+  - the initializer of a static object that uses a const variable
+    (static const u32 b = a * 2, a a const u32), cc-1028: gcc 9.5
+    accepts it, gcc 4.7 refuses it too. In a function, make the object
+    automatic (still computed at build time).
+      findconstinit.pl FILE...
+  - a ?: without its middle operand (a ?: b), and __thread (cc-1065:
+    IRIX has no thread-local storage; gcc emulates it).
+  - ", ##__VA_ARGS__" (the comma that GNU C drops when a variadic macro
+    gets no argument: a call without one is an error, "not enough
+    arguments").
+  When a build stops on one of them, build again with MAKEFLAGS=-k
+  (gmake -k): the errors of every file come at once, and not one per
+  try. Before the compiler of a package is chosen, count the hits of
+  these finders (see the README of brimbelle: MIPSpro first).
 
 IRIX libc pitfalls met in C99 code (whatever the compiler):
 - printf does not know %jd, %zu, %td (it may print garbage, crash or
