@@ -1,0 +1,108 @@
+PACKAGE NAME:
+-------------
+
+brim_perl_xml_parser
+
+
+SOURCE/VERSION:
+---------------
+
+XML-Parser-2.61 / 1
+https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-Parser-2.61.tar.gz
+SHA-256 d9ff14ec95b1437c28e98767a5999d294f5e37f07447b72c0932d30ab1e74311
+(its SHA-512 is that of the sources file of Fedora)
+
+2.61 fixes an out-of-bounds read with a crafted encoding map, and no
+longer loads encoding maps from the current directory (the encoding
+name comes from the document).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000: the compiler
+and options of brim_perl 5.44.0 (its Config.pm)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/irix-n32-64int/XML/Parser.pm,
+  XML/Parser/Expat.pm, XML/Parser/Style/*.pm, XML/Parser/LWPExternEnt.pl
+                                             (brim_perl_xml_parser.sw.eoe)
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/irix-n32-64int/auto/XML/
+    Parser/Expat/Expat.so                    (brim_perl_xml_parser.sw.eoe)
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/irix-n32-64int/auto/share/
+    dist/XML-Parser: the encoding maps (.enc: ISO-8859-2 to -5, -7 to -9
+    and -15, Windows-1250 to -1252 and -1255, IBM866, KOI8-R, Big5,
+    EUC-KR, EUC-JP and Shift-JIS variants)
+                                             (brim_perl_xml_parser.sw.eoe)
+  /usr/brimbelle/share/man/man3/XML::Parser*.3
+                                      (brim_perl_xml_parser.man.manpages)
+
+XML::Parser is the Perl interface to expat (brim_expat): stream or tree
+parsing of XML, with handlers. intltool (brim_intltool) needs it. The
+modules are in the site directory of brim_perl (it has no vendor
+directory).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_perl_xml_parser.build.sh
+(brim_perl_xml_parser.opt.dist) and tools/perlmod.sh of the brimbelle
+sources: perl Makefile.PL INSTALLDIRS=site (the MakeMaker of brim_perl),
+with the expat of brim_expat (EXPATLIBPATH, EXPATINCPATH) and a run path
+/usr/brimbelle/lib32 for Expat.so, then gmake (brim_gmake). No patch.
+File::ShareDir, File::ShareDir::Install and Class::Inspector are taken
+from their stage when they are not installed (tools/perlstage.sh).
+
+The check of Makefile.PL (Devel::CheckLib) runs a program linked to
+libexpat.so.2 with no run path: LD_LIBRARYN32_PATH=/usr/brimbelle/lib32
+is given to Makefile.PL only.
+
+MIPSpro gives 13 warnings: 6 in the headers of Perl (pad.h, inline.h,
+as for every XS module), 7 in Expat.xs (statements not reached, integer
+conversions): none is a fault.
+
+The build script checks: the paths of the build or of /usr/local in the
+files (ELF files stripped as gendist ships them), the run path of
+Expat.so, errno (Expat.so uses the errno of brim_perl), and that every
+symbol of Expat.so is defined by perl or the libraries it needs.
+
+
+TESTS:
+------
+
+gmake test on iris (Octane, R12000): 68 test files, 745 tests, all
+pass; 2 files are skipped (they need IO::String and LWP::UserAgent).
+
+The staged module: a UTF-8 document with accents and attributes
+(elements, attributes, text, Tree style), a mismatched tag (the error
+and its line), an ISO-8859-15 document (euro sign and accents, by the
+installed encoding map) and the version of expat (2.11.0): ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl, brim_expat, brim_perl_file_sharedir (and
+brim_perl_class_inspector). No Nekoware nor freeware package is needed
+to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+XML::Parser is (C) 1998-2000 Larry Wall and Clark Cooper, under the same
+terms as Perl 5 (the Artistic License or the GNU General Public License,
+version 1 or later).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.61 / 1     Mattieu (brimbelle)

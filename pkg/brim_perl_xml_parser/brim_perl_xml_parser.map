@@ -1,0 +1,9 @@
+# brim_perl_xml_parser: file -> subsystem (first match wins)
+# the module, in the site directory of brim_perl (and its shared files,
+# in auto/share)
+^usr/brimbelle/lib/perl5/.*\.so$	brim_perl_xml_parser.sw.eoe
+^usr/brimbelle/lib/perl5/	brim_perl_xml_parser.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_perl_xml_parser.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_perl_xml_parser.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_perl_xml_parser.opt.src	norqs
+^usr/brimbelle/dist/	brim_perl_xml_parser.opt.dist	norqs
