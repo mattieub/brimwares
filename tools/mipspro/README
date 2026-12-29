@@ -169,6 +169,16 @@ Other MIPSpro pitfalls (not miscompilations):
   The warning also comes when the jump stays in the block of the array
   (then nothing is lost): look at each one, an array declared in the
   body of the loop left may overflow the stack (brim_opus: none is).
+- The escape "\e" of GNU C (ESC, 27) is read as "e" (101), with only a
+  warning (cc-1189, "The indicated character escape sequence is
+  unrecognized"): Irssi took every ASCII text with an "e" for one with
+  an escape sequence (its UTF-8 test failed, and its unit test with
+  it), and sent "e[?2004h" to the terminal instead of the bracketed
+  paste mode. Write "\033"; -diag_error 1189 makes it an error.
+- GNU C extensions refused (with an error): an empty initializer
+  ("(const unsigned char[]){}", Irssi), and ", ##__VA_ARGS__" (the
+  comma that GNU C drops when a variadic macro gets no argument: a
+  call without one is an error, "not enough arguments").
 
 IRIX libc pitfalls met in C99 code (whatever the compiler):
 - printf does not know %jd, %zu, %td (it may print garbage, crash or
