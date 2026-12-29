@@ -1,0 +1,15 @@
+# brim_libtiff: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libtiff\.so\.[0-9.]+$	brim_libtiff.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/libtiff\.so$	brim_libtiff.sw.hdr
+^usr/brimbelle/lib32/libtiff\.a$	brim_libtiff.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libtiff.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libtiff.sw.hdr	norqs
+# the tools
+^usr/brimbelle/bin/	brim_libtiff.sw.eoe
+^usr/brimbelle/share/man/	brim_libtiff.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libtiff.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libtiff/.*\.patch$	brim_libtiff.opt.patches	norqs
+^usr/brimbelle/src/	brim_libtiff.opt.src	norqs
+^usr/brimbelle/dist/	brim_libtiff.opt.dist	norqs

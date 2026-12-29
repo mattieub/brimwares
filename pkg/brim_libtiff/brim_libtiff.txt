@@ -1,0 +1,174 @@
+PACKAGE NAME:
+-------------
+
+brim_libtiff
+
+
+SOURCE/VERSION:
+---------------
+
+tiff-4.7.2 / 1
+https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz
+SHA-256 672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a
+(libtiff publishes GPG signatures only; the SHA-512 of the archive is
+that of the tiff package of Alpine Linux, which builds from this file)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libtiff.so.7.0, libtiff.so.7
+                                         (brim_libtiff.sw.lib)
+  /usr/brimbelle/bin/tiffinfo, tiffdump, tiffcp, tiffset, tiffsplit,
+  tiffcmp, tiffcrop, tiff2pdf, tiff2ps, tiff2rgba, tiff2bw, tiffdither,
+  tiffmedian, pal2rgb, ppm2tiff, raw2tiff, fax2tiff, fax2ps
+                                         (brim_libtiff.sw.eoe)
+  /usr/brimbelle/include/tiff.h, tiffconf.h, tiffio.h, tiffvers.h,
+  lib32/libtiff.a, libtiff.so, lib32/pkgconfig/libtiff-4.pc
+                                         (brim_libtiff.sw.hdr)
+  /usr/brimbelle/share/man/man1 (18 pages), man3 (59 pages)
+                                         (brim_libtiff.man.manpages)
+
+libtiff reads and writes TIFF images: every kind of TIFF (bilevel,
+grey, palette, RGB, CMYK, YCbCr, CIE Lab, LogLuv, 1 to 64 bits per
+sample, integer and floating point, strips and tiles, several images
+in a file, BigTIFF), with the codecs: none, CCITT Group 3 and 4,
+PackBits, LZW, ThunderScan, NeXT, LogLuv, Deflate (brim_zlib), Pixar
+log, JPEG (brim_libjpeg, and the old JPEG of TIFF 6.0, read only) and
+LZMA2 (brim_xz), and the Microsoft Document Imaging variant. The
+tools inspect TIFF files (tiffinfo, tiffdump, tiffcmp), change them
+(tiffcp: codecs, tiles, strips; tiffset, tiffsplit, tiffcrop), convert
+them to PDF, PostScript, RGBA, grey or dithered bilevel, and convert to
+TIFF from PPM, raw data, palettes and fax files. mtPaint and Little CMS
+(brim_lcms2) use libtiff.
+
+Not built: the libdeflate, JBIG, LERC, Zstandard and WebP codecs (their
+libraries are not in brimbelle: libtiff cannot decode an image
+compressed with them), libtiffxx (the C++ streams
+interface, which nothing of brimbelle uses) and tiffgt (it needs GLUT).
+
+The soname is libtiff.so.7: libtool numbers the IRIX libraries one
+higher than the Linux ones (libtiff.so.6 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libtiff-4.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libtiff.build.sh (brim_libtiff.opt.dist)
+and /usr/brimbelle/src/brim_libtiff/tiff-4.7.2-irix.patch
+(brim_libtiff.opt.patches).
+
+Built with MIPSpro, brim_bash and brim_gmake, against brim_zlib,
+brim_libjpeg and brim_xz: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  /usr/sbin/patch -p1 < tiff-4.7.2-irix.patch
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --disable-ld-version-script --disable-cxx --disable-opengl \
+      --without-x --disable-libdeflate --disable-jbig --disable-lerc \
+      --disable-zstd --disable-webp --disable-sphinx --disable-contrib \
+      --with-zlib-include-dir=/usr/brimbelle/include \
+      --with-zlib-lib-dir=/usr/brimbelle/lib32 \
+      --with-jpeg-include-dir=/usr/brimbelle/include \
+      --with-jpeg-lib-dir=/usr/brimbelle/lib32 \
+      --with-lzma-include-dir=/usr/brimbelle/include \
+      --with-lzma-lib-dir=/usr/brimbelle/lib32
+  gmake
+  gmake install DESTDIR=...
+
+The patch: libtiff/tif_lzma.c tests "#if LZMA_VERSION >= 50040000",
+and LZMA_VERSION (lzma/version.h) is made with UINT32_C(), which the
+stdint.h of IRIX defines as a cast, (uint_least32_t)(x): the
+preprocessor cannot evaluate it (MIPSpro: cc-1059, "a function call is
+not allowed in a constant expression"). The test compares
+LZMA_VERSION_MAJOR and LZMA_VERSION_MINOR instead.
+
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says (MIPSpro does not by default); floating-point images and the
+LogLuv codec may hold any value.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--disable-ld-version-script: the ld of IRIX has no GNU version scripts
+(the symbols of libtiff are not versioned).
+libtool cannot relink the programs against the library in DESTDIR on
+IRIX: the build script runs the relink command of each wrapper itself,
+against the staged library.
+Checked before the build (brimbelle tools/mipspro): no "!" on a (bool)
+cast, no automatic array initialized by a string that begins with NUL
+(one hit, a literal given to memcmp(), is right), no structure
+assignment through a restrict pointer, no designated initializers in
+arrays of aggregates.
+The man pages are the prebuilt ones of the archive; the HTML
+documentation (share/doc) is not installed.
+
+251 warnings of MIPSpro, all looked at: 248 cc-3970 (a pointer
+converted to an integer of the same size: the variadic TIFFSetField()
+and TIFFGetField() of tif_dir.c and tif_aux.c, and the codecs that
+hook them), 2 cc-3968 (a 64-bit integer converted to a 32-bit one,
+in tif_dirread.c and tiff2pdf.c), 1 cc-1552 (a variable set but never
+used, in tiffcrop.c).
+
+
+TESTS:
+------
+
+gmake check (the test scripts run by brim_bash): all 108 tests pass.
+- 21 programs of the API: the reading and writing of tags (ASCII,
+  short, long, signed, rationals, custom and EXIF directories, transfer
+  functions), strips, rewriting and appending, deferred loading and
+  writing of strip offsets, directory handling (enlargement, loops in
+  the IFD chain, open options), raw decoding, RGBA images;
+- 87 scripts on the images of the test suite: the CCITT Group 3 and 4
+  decoders (3), Deflate with extra data after the last strip, tiffcp
+  (13: the codecs and predictors), tiff2rgba (15), tiffcrop (41:
+  extract, flip, rotate), tiff2ps (4), tiff2bw (3), tiff2pdf, tiffinfo,
+  tiffdump, ppm2tiff (PBM, PGM, PPM), fax2tiff.
+
+The build script also runs the staged tools: an RGB image of 301 x 203
+pixels (gradients and noise), written uncompressed by ppm2tiff and
+copied by tiffcp to LZW, Deflate and LZMA2, each with and without the
+horizontal predictor, and to PackBits, then back uncompressed: tiffcmp
+finds the same pixels each time; copied to JPEG (quality 75), read by
+tiffinfo and decoded by tiff2rgba.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_zlib, brim_libjpeg, brim_xz (liblzma); libm and libc of IRIX. No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libtiff is (C) 1988-1997 Sam Leffler and 1991-1997 Silicon Graphics,
+Inc., and its later authors, under the BSD-like license of LICENSE.md
+(in the source archive of brim_libtiff.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.7.2 / 1    Mattieu (brimbelle)

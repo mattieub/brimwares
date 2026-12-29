@@ -1,0 +1,24 @@
+--- tiff-4.7.2.orig/libtiff/tif_lzma.c
++++ tiff-4.7.2/libtiff/tif_lzma.c
+@@ -95,7 +95,9 @@
+             return "no progress is possible (stream is truncated or corrupt)";
+         case LZMA_PROG_ERROR:
+             return "programming error";
+-#if LZMA_VERSION >= 50040000 /* 5.4.0 */
++/* (not LZMA_VERSION: it is made with UINT32_C(), a cast in the stdint.h
++ * of IRIX, which #if cannot evaluate) */
++#if LZMA_VERSION_MAJOR > 5 || (LZMA_VERSION_MAJOR == 5 && LZMA_VERSION_MINOR >= 4) /* 5.4.0 */
+         case LZMA_SEEK_NEEDED:
+         case LZMA_RET_INTERNAL1:
+         case LZMA_RET_INTERNAL2:
+@@ -397,7 +399,9 @@
+             case LZMA_DATA_ERROR:
+             case LZMA_BUF_ERROR:
+             case LZMA_PROG_ERROR:
+-#if LZMA_VERSION >= 50040000 /* 5.4.0 */
++/* (not LZMA_VERSION: it is made with UINT32_C(), a cast in the stdint.h
++ * of IRIX, which #if cannot evaluate) */
++#if LZMA_VERSION_MAJOR > 5 || (LZMA_VERSION_MAJOR == 5 && LZMA_VERSION_MINOR >= 4) /* 5.4.0 */
+             case LZMA_SEEK_NEEDED:
+             case LZMA_RET_INTERNAL1:
+             case LZMA_RET_INTERNAL2:
