@@ -1,0 +1,177 @@
+PACKAGE NAME:
+-------------
+
+brim_mtpaint
+
+
+SOURCE/VERSION:
+---------------
+
+mtPaint-3.50.14 / 1
+https://github.com/wjaguar/mtPaint (the development tree: the snapshot
+of commit 8304376e8861a8a603371b0f188db30f9cafdc17 of 2026-03-05,
+version 3.50.14 in its configure, the way to 3.51; the last release,
+3.50 of 2020-12-31, is older than many fixes of the tree, among them
+the GIF code that no longer needs giflib)
+https://github.com/wjaguar/mtPaint/archive/8304376e8861a8a603371b0f188db30f9cafdc17.tar.gz
+SHA-256 1062ec6c9fddb5a402b0c22e958f28814cc128428d03e8fa9d71c9982b985256
+(GitHub makes the archive from the commit; the commit names the tree)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 4.7.4 (brim_gcc), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/mtpaint, share/applications/mtpaint.desktop,
+  share/pixmaps/mtpaint.png,
+  share/locale/*/LC_MESSAGES/mtpaint.mo   (brim_mtpaint.sw.eoe)
+  /usr/lib/filetype/install/mtpaint.ftr
+  /usr/lib/filetype/install/iconlib/mtpaint.fti
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/mtPaint
+  /usr/lib/desktop/iconcatalog/pages/C/MediaTools/mtPaint
+                                          (brim_mtpaint.sw.desktop)
+  /usr/brimbelle/share/man/man1/mtpaint.1 (brim_mtpaint.man.manpages)
+
+mtPaint is a painting program for pixel art and for photos: indexed
+images of up to 256 colours or RGB, with alpha, selection and mask
+channels, layers, animation frames, palette tools, effects (blur,
+unsharp mask, isometric transformations...), text (FreeType), and a
+script language that drives every menu and dialog (Image > Scripts, or
+mtpaint --cmd for scripts without the window). It reads and writes PNG
+(and APNG), JPEG, TIFF, GIF, BMP, XPM, XBM, LSS16, TGA, PCX, PBM, PPM,
+PAM and its own PMM, reads PGM, imports SVG (through the SVG loader of
+gdk-pixbuf, brim_librsvg), and applies the ICC profiles of the images
+(LittleCMS 2). mtpaint FILE... opens files (several make a list to
+choose from); mtpaint -v FILE... opens them as a viewer; mtpaint --help
+lists the options. The handbook is not in the source: it is on
+https://mtpaint.sourceforge.net/handbook/ (chapter 10: scripting).
+
+On IRIX:
+- the settings are in ~/.mtpaint (MTPAINT_INI names another file), the
+  font index of the text tool in ~/.mtpaint_fonts;
+- the font directories of the text tool (FreeType): at its first use,
+  mtPaint takes those of /usr/brimbelle/etc/fonts/fonts.conf (the patch,
+  below): /usr/brimbelle/share/fonts (DejaVu), the Type1 and CID fonts of
+  IRIX (/usr/lib/X11/fonts/Type1, CID), and ~/.fonts; the Font Directories
+  tab of Edit > Paste Text (FreeType) changes them;
+- File > Export Animated GIF and the GIF of Layers > Configure Animation
+  are made by gifsicle, and shown by gifview (Gifsicle, by Eddie Kohler),
+  which brimbelle has not: those fail; mtPaint reads and writes GIF, PNG
+  and APNG files by itself;
+- the temporary files (the image given to the programs of File >
+  Actions) go in $TMPDIR (else $TMP, $TEMP, then /var/tmp, the P_tmpdir
+  of IRIX), in a directory made by tempnam() and mkdir() (IRIX has no
+  mkdtemp()).
+
+The desktop: the mtPaint icon is in the Applications and MediaTools
+pages of the Icon Catalog, beside the image tools of IRIX. Images
+dropped on it, or selected with it and opened, are opened (several make
+a list). The badge (mtpaint.fti) is drawn by mkfti.pl (src/brim_mtpaint)
+after the icon of mtPaint: its three pencils, red, yellow and blue. The
+exit operation of brim_mtpaint.sw.desktop compiles the desktop database
+again (make -u in /usr/lib/filetype); the desktops that are running see
+the icon after they reread it (or at the next login).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_mtpaint.build.sh (brim_mtpaint.opt.dist):
+the configure of mtPaint (its own, not autoconf) under bash, and gmake
+(brim_gmake), with gcc -mabi=n32 -mips4 -mtune=r12000 -O2 -std=gnu99
+-D_SGI_MP_SOURCE (errno of the threads)
+-Werror=implicit-function-declaration, and:
+  gtk3 lcms2 tiff jpeg nojp2 nowebp intl man cflags thread
+(GTK 3 as Debian and Arch; no OpenJPEG, JasPer nor libwebp in brimbelle:
+no JPEG 2000 nor WebP). -liconv is added to the link: the text tool
+(src/font.c) calls iconv(), which the iconv.h of brim_libiconv names
+libiconv(), and configure does not look for it (glibc has iconv in its
+libc). configure finds no mkdtemp(), which IRIX has not (below). Its
+summary says "System GNU/Linux": a name only, nothing depends on it.
+
+The patch /usr/brimbelle/src/brim_mtpaint/mtpaint-3.50.14-irix.patch
+(brim_mtpaint.opt.patches):
+- src/font.c: the font directories of the text tool are read from
+  /etc/X11/xorg.conf, else /etc/fonts/fonts.conf, which IRIX has not; on
+  IRIX (__sgi), /usr/brimbelle/etc/fonts/fonts.conf (brim_fontconfig)
+  after them;
+- src/font.c (the font directories) and src/fpick.c (the file picker):
+  the struct dirent of IRIX has no d_type (nor DT_DIR): without DT_DIR,
+  the directories are told by stat() alone, as on Windows (stat() was
+  called already, d_type was only a shortcut).
+
+7 warnings of gcc (-Wall): 2 for MAXNAMELEN, which mtPaint defines
+(2048) after the sys/param.h of IRIX (256): its own value is the one
+used; 5 variables "may be used uninitialized": in png.c and memory.c
+they are set on every path that reads them; in spawn.c (the quoting of
+a file name for a program of File > Actions) v is read without a value
+only for an empty name.
+
+The build script checks the run path (/usr/brimbelle/lib32 only), the
+global errno (none), the paths of the build or of /usr/local in the
+files, the dynamic symbols (each one defined by a needed library), and
+the file type rule (fftr, no error nor warning).
+
+
+TESTS:
+------
+
+mtPaint has no test suite. mtptest.sh (src/brim_mtpaint, with
+imgcmp.pl), run by the build script on the staged program, checks its
+file formats against the ImageVision tools of IRIX (imgcopy), whose
+readers and writers owe nothing to mtPaint nor to the brimbelle
+libraries, with test images of 61 x 37 pixels (odd sizes, for the
+padding of the rows) whose three bytes differ in each pixel (a swap of
+red and blue, or of the bytes, would show). On iris (Octane, R12000),
+all pass:
+- PNG, TIFF, BMP and PPM written by mtPaint and read by imgcopy, and
+  written by imgcopy and read by mtPaint: the same pixels;
+- TGA, PCX, PAM and PMM (mtPaint's own format) written and read back by
+  mtPaint: the same pixels;
+- JPEG (lossy, quality 85): written by mtPaint, a mean difference of
+  3.48 with the source as imgcopy reads it, 3.78 as mtPaint reads it
+  (out of 255); the two readers differ by 1.74 on average (libjpeg 10 of
+  brim_libjpeg and the older libjpeg of the ImageVision Library scale
+  the chroma up otherwise), and by 1.78 on a JPEG written by imgcopy;
+- an image of 64 colours made indexed by mtPaint (exact palette), saved
+  as GIF, XPM and indexed PNG: read by imgcopy and by mtPaint, the same
+  pixels; a GIF written by imgcopy, read by mtPaint as imgcopy reads it
+  back (the GIF writer of imgcopy itself moves the colours by up to 4);
+- an SVG icon (gnome-mplayer.svg) opened through gdk-pixbuf and the
+  loader of brim_librsvg: an image of 48 x 48 pixels;
+- with DISPLAY=:0: mtPaint shows an image of 256 x 160 pixels; in a
+  shot of its window (scrsave) the image is found at 100 %, its 40960
+  pixels the same; no message, no core.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_gtk3, brim_glib with brim_gettext (libintl), brim_libiconv,
+brim_cairo, brim_pango, brim_harfbuzz, brim_atk, brim_gdk_pixbuf,
+brim_freetype, brim_lcms2, brim_libtiff, brim_libjpeg, brim_libpng,
+brim_zlib; libX11, libpthread, libm and libc of IRIX. SVG files are
+opened through the loader of brim_librsvg, if installed. No Nekoware
+nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+mtPaint is (C) Mark Tyler and Dmitry Groshev, under the GNU General
+Public License, version 3 or later (COPYING).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.50.14 / 1  Mattieu (brimbelle)

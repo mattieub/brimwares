@@ -1,0 +1,36 @@
+--- mtPaint-3.50.14.orig/src/font.c
++++ mtPaint-3.50.14/src/font.c
+@@ -600,7 +600,7 @@
+ 
+ 		if (stat(full_name, &sc.buf) < 0) continue;	// Get file details
+ 
+-#ifdef WIN32
++#if defined(WIN32) || !defined(DT_DIR) /* No d_type in IRIX */
+ 		if (S_ISDIR(sc.buf.st_mode))
+ #else
+ 		if ((ep->d_type == DT_DIR) || S_ISDIR(sc.buf.st_mode))
+@@ -1476,7 +1476,12 @@
+ 			fclose(fp);
+ 		}
+ 
+-		if (!new_dirs && (fp = fopen("/etc/fonts/fonts.conf", "r")))
++		if (!new_dirs && ((fp = fopen("/etc/fonts/fonts.conf", "r"))
++#ifdef __sgi
++			/* IRIX has neither file: the fontconfig of brimbelle */
++			|| (fp = fopen("/usr/brimbelle/etc/fonts/fonts.conf", "r"))
++#endif
++			))
+ 		{
+ 			char *s1, *s2;
+ 
+--- mtPaint-3.50.14.orig/src/fpick.c
++++ mtPaint-3.50.14/src/fpick.c
+@@ -399,7 +399,7 @@
+ 
+ 		if (!dt->show_hidden && (ep->d_name[0] == '.')) continue;
+ 
+-#ifdef WIN32
++#if defined(WIN32) || !defined(DT_DIR) /* No d_type in IRIX */
+ 		subdir = S_ISDIR(buf.st_mode);
+ #else
+ 		subdir = (ep->d_type == DT_DIR) || S_ISDIR(buf.st_mode);

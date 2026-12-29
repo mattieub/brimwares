@@ -1,0 +1,20 @@
+# mtPaint: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/mtpaint.fti
+# (brim_mtpaint). Drop image files on the icon, or select them with it
+# and open it, to edit them (several files make a list to choose from).
+
+TYPE mtPaintExecutable
+    MATCH       glob("mtpaint");
+    LEGEND      mtPaint painting program (GTK)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/mtpaint.fti");
+    }
