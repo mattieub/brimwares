@@ -1,0 +1,168 @@
+PACKAGE NAME:
+-------------
+
+brim_libksba
+
+
+SOURCE/VERSION:
+---------------
+
+libksba-1.9.2 / 1
+https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2
+SHA-256 c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122
+SHA-1 1497507924e97df73437ad842b52de9e28c0493d, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(libksba-1.9.2.tar.bz2.sig), checked with the gpgv of brim_gnupg against
+the release keys in g10/distsigkey.gpg of the GnuPG sources, gives good
+signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D 2840 571B
+4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key, AC8E 115B
+F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libksba.so.9.2, libksba.so.9
+                                         (brim_libksba.sw.lib)
+  /usr/brimbelle/include/ksba.h, lib32/libksba.so, bin/ksba-config,
+  lib32/pkgconfig/ksba.pc, share/aclocal/ksba.m4
+                                         (brim_libksba.sw.hdr)
+
+libksba is the X.509 library of GnuPG: it reads and writes the
+certificates, the CMS messages (S/MIME), the certificate revocation
+lists, the OCSP messages and the certificate requests, for gpgsm and
+dirmngr. Part of the GnuPG stack of brimbelle: brim_libgpg_error,
+brim_npth, brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_pinentry, brim_gnupg (install them in that order).
+
+The soname is libksba.so.9: libtool numbers the IRIX libraries one
+higher than the Linux ones (libksba.so.8 there).
+
+Programs linked with the shared library need -Wl,-rpath,
+/usr/brimbelle/lib32 (gcc) or -rpath /usr/brimbelle/lib32 (MIPSpro),
+or LD_LIBRARYN32_PATH; ksba.pc and ksba-config do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libksba.build.sh (brim_libksba.opt.dist).
+Patch in /usr/brimbelle/src/brim_libksba (brim_libksba.opt.patches):
+
+  libksba-1.9.2-irix.patch
+      src/util.c: _ksba_sexp_from_buffer(), which makes the canonical
+      S-expressions of the keys and signatures read from certificates,
+      CRLs and CMS messages, wrote their length with sprintf ("%zu"):
+      the printf of the IRIX libc knows no z length modifier and
+      crashes on it (SIGSEGV: the tests cert-basic, t-crl-parser and
+      t-cms-parser crashed). "%lu" and an unsigned long instead (a
+      size_t is 32 bits in n32). The other %zu of libksba go through
+      the estream printf of libgpg-error, which knows them.
+
+Five files are compiled at -O1: src/cert.c, cms-parser.c, cms.c, crl.c
+and ocsp.c. MIPSpro -O2 keeps a stale member of an automatic structure
+(bug 7 of brimbelle tools/mipspro, found with libksba): these parsers
+read a tag into ti, skip an end tag with if (ti.class ==
+CLASS_UNIVERSAL && ...) { read the next tag into ti }, and test
+ti.class again, which at -O2 still saw the end tag. The parser of
+signed messages then missed the certificates of a message with its
+content (t-cms-parser failed on samples/rsa-sample1.p7s: "Invalid CMS
+object"). tools/mipspro/findstalemember.pl lists these five files, and
+no other file of the GnuPG stack.
+
+Built with MIPSpro 7.4.4m (c99), against brim_libgpg_error, with
+brim_bash and brim_gmake: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-static \
+      --disable-dependency-tracking \
+      --with-libgpg-error-prefix=/usr/brimbelle
+  gmake -C src cert.lo cms-parser.lo cms.lo crl.lo ocsp.lo \
+      CFLAGS="($F with -O1 for -O2)"
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+MIPSpro, as all the GnuPG packages (their sources were checked with the
+finders of brimbelle tools/mipspro: see brim_libgpg_error.txt); the
+options are those of brim_libgpg_error.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(the build script checks it with tools/errnocheck.sh).
+The build script checks the run path, the soname and the NEEDED entries
+of the library (libgpg-error.so.1, libc.so.1), that it does not use the
+global errno, that every symbol it needs is defined, and that no path
+of the build nor /usr/local is left (ksba-config and ksba.pc, built
+before brim_libgpg_error was installed, had the paths of its stage: the
+build script replaces them).
+
+1911 warnings of MIPSpro, none of them a fault:
+  1704 cc-1185 (enumerated type mixed with another type): 1660 of
+       them in src/asn1-tables.c, the ASN.1 tables that asn1-gentables
+       writes with integers (the type of each node and the class in its
+       flags, two enumerated types); the others set an enumerated
+       member to 0 or to bits of the DER data, or return one as an int
+   201 cc-1164, cc-1515, cc-1119, cc-1140 (char * and unsigned char *
+       mixed, in an argument, an assignment, a return value or an
+       initializer): libksba keeps its DER data and S-expressions as
+       unsigned char and hands them to the string functions of libc
+     4 cc-3968 (64-bit integer to a smaller one): in the tests t-reader
+       and t-ocsp, the size of a file (st_size, an off_t of 64 bits)
+       kept in a size_t
+     2 cc-1552 (variable set, never used): der-parser.c and the test
+       t-der-builder
+
+
+TESTS:
+------
+
+The test suite of libksba (gmake check): 7 of 7 pass: cert-basic,
+t-crl-parser, t-dnparser, t-oid, t-reader, t-cms-parser, t-der-builder
+(certificates, CRLs and CMS messages of tests/samples parsed and
+checked, distinguished names, OIDs, DER built).
+
+libksba was tested with gpgsm and dirmngr, with the test suites of
+GnuPG (see brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgpg_error; libc of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libksba is (C) 2001-2006, 2010-2015, 2018-2026 g10 Code GmbH, (C)
+2001-2003, 2007 Free Software Foundation, Inc. and (C) 2000, 2001 Fabio
+Fiorina (AUTHORS); the library and its header are under the GNU Lesser
+General Public License, version 3 or later, or the GNU General Public
+License, version 2 or later, or both (COPYING.LGPLv3, COPYING.GPLv2);
+the manual, the build system and the tests under the GNU General Public
+License, version 3 or later (COPYING.GPLv3); the ASN.1 module of CMS
+under the terms of the Internet Society (AUTHORS). All in the source
+archive of brim_libksba.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.9.2 / 1    Mattieu (brimbelle)

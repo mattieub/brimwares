@@ -1,0 +1,22 @@
+libksba 1.9.2 on IRIX 6.5 (brim_libksba)
+
+src/util.c: _ksba_sexp_from_buffer() (the canonical S-expressions of
+keys and signatures, from certificates, CRLs and CMS messages) wrote the
+length with sprintf ("%zu"): the printf of the IRIX libc knows no z
+length modifier and crashes on it (SIGSEGV, with gcc as with MIPSpro: a
+crash of the tests cert-basic, t-crl-parser and t-cms-parser). "%lu"
+and an unsigned long instead (a size_t is 32 bits on n32). The other %zu
+of libksba go through the estream printf of libgpg-error, which knows
+them.
+
+--- a/src/util.c
++++ b/src/util.c
+@@ -324,7 +324,7 @@
+       gpg_err_set_errno (ERANGE);
+       return NULL;
+     }
+-  sprintf (numbuf,"(%zu:", length);
++  sprintf (numbuf,"(%lu:", (unsigned long)length);
+   numbuflen = strlen (numbuf);
+   p = xtrymalloc (numbuflen + length + 2);
+   if (!p)

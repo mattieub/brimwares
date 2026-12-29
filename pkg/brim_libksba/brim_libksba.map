@@ -1,0 +1,14 @@
+# brim_libksba: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libksba\.so\.[0-9.]+$	brim_libksba.sw.lib	stripdso
+# development: header, link-time name, ksba-config, pkg-config, the
+# m4 macros of the configure scripts
+^usr/brimbelle/lib32/libksba\.so$	brim_libksba.sw.hdr
+^usr/brimbelle/bin/ksba-config$	brim_libksba.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libksba.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libksba.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_libksba.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libksba.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libksba/.*\.patch$	brim_libksba.opt.patches	norqs
+^usr/brimbelle/src/	brim_libksba.opt.src	norqs
+^usr/brimbelle/dist/	brim_libksba.opt.dist	norqs

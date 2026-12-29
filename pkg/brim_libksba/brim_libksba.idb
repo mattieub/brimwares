@@ -1,0 +1,14 @@
+f 0755 root sys usr/brimbelle/bin/ksba-config usr/brimbelle/bin/ksba-config brim_libksba.sw.hdr norqs
+f 0644 root sys usr/brimbelle/dist/brim_libksba.build.sh usr/brimbelle/dist/brim_libksba.build.sh brim_libksba.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libksba.idb usr/brimbelle/dist/brim_libksba.idb brim_libksba.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libksba.map usr/brimbelle/dist/brim_libksba.map brim_libksba.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libksba.spec usr/brimbelle/dist/brim_libksba.spec brim_libksba.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/ksba.h usr/brimbelle/include/ksba.h brim_libksba.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libksba.so usr/brimbelle/lib32/libksba.so brim_libksba.sw.hdr symval(libksba.so.9.2)
+l 0755 root sys usr/brimbelle/lib32/libksba.so.9 usr/brimbelle/lib32/libksba.so.9 brim_libksba.sw.lib stripdso symval(libksba.so.9.2)
+f 0755 root sys usr/brimbelle/lib32/libksba.so.9.2 usr/brimbelle/lib32/libksba.so.9.2 brim_libksba.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/ksba.pc usr/brimbelle/lib32/pkgconfig/ksba.pc brim_libksba.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libksba.txt usr/brimbelle/relnotes/brim_libksba.txt brim_libksba.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/ksba.m4 usr/brimbelle/share/aclocal/ksba.m4 brim_libksba.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_libksba/libksba-1.9.2-irix.patch usr/brimbelle/src/brim_libksba/libksba-1.9.2-irix.patch brim_libksba.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libksba/libksba-1.9.2.tar.bz2 usr/brimbelle/src/brim_libksba/libksba-1.9.2.tar.bz2 brim_libksba.opt.src norqs
