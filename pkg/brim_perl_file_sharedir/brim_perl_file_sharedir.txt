@@ -1,0 +1,84 @@
+PACKAGE NAME:
+-------------
+
+brim_perl_file_sharedir
+
+
+SOURCE/VERSION:
+---------------
+
+File-ShareDir-1.118 / 1
+https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-ShareDir-1.118.tar.gz
+SHA-256 3bb2a20ba35df958dc0a4f2306fc05d903d8b8c4de3c8beefce17739d281c958
+(its SHA-512 is that of the sources file of Fedora)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: Perl only (brim_perl 5.44.0)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir.pm
+                                          (brim_perl_file_sharedir.sw.eoe)
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/dist/File-ShareDir,
+  auto/share/module/File-ShareDir: its own sample files (as upstream)
+                                          (brim_perl_file_sharedir.sw.eoe)
+  /usr/brimbelle/share/man/man3/File::ShareDir.3
+                                   (brim_perl_file_sharedir.man.manpages)
+
+File::ShareDir finds the shared files of a Perl distribution or module
+(installed under auto/share by File::ShareDir::Install). XML::Parser
+(brim_perl_xml_parser) finds its encoding maps with it. The modules are
+in the site directory of brim_perl (it has no vendor directory).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_perl_file_sharedir.build.sh
+(brim_perl_file_sharedir.opt.dist) and tools/perlmod.sh of the brimbelle
+sources: perl Makefile.PL INSTALLDIRS=site (the MakeMaker of brim_perl)
+and gmake (brim_gmake). No patch. Class::Inspector and
+File::ShareDir::Install are taken from their stage when they are not
+installed (tools/perlstage.sh).
+
+The build script checks the paths of the build or of /usr/local in the
+files.
+
+
+TESTS:
+------
+
+gmake test on iris (Octane, R12000): 7 test files, 92 tests, all pass.
+(The test of the prerequisites lists the optional List::MoreUtils and
+Params::Util as missing: they are not needed.)
+
+The staged module on itself: dist_dir and dist_file of File-ShareDir
+give its directory and its sample.txt in the stage: ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl, brim_perl_class_inspector. No Nekoware nor freeware package
+is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+File::ShareDir is (C) 2005-2011 Adam Kennedy and 2014-2018 Jens
+Rehsack, under the same terms as Perl 5 (the Artistic License or the GNU
+General Public License, version 1 or later).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.118 / 1    Mattieu (brimbelle)

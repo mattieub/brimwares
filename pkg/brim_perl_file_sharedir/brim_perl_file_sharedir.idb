@@ -1,0 +1,11 @@
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir.build.sh usr/brimbelle/dist/brim_perl_file_sharedir.build.sh brim_perl_file_sharedir.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir.idb usr/brimbelle/dist/brim_perl_file_sharedir.idb brim_perl_file_sharedir.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir.map usr/brimbelle/dist/brim_perl_file_sharedir.map brim_perl_file_sharedir.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_file_sharedir.spec usr/brimbelle/dist/brim_perl_file_sharedir.spec brim_perl_file_sharedir.opt.dist norqs
+f 0755 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir.pm usr/brimbelle/lib/perl5/site_perl/5.44.0/File/ShareDir.pm brim_perl_file_sharedir.sw.eoe norqs
+f 0755 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/dist/File-ShareDir/sample.txt usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/dist/File-ShareDir/sample.txt brim_perl_file_sharedir.sw.eoe norqs
+f 0755 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/dist/File-ShareDir/subdir/sample.txt usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/dist/File-ShareDir/subdir/sample.txt brim_perl_file_sharedir.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/module/File-ShareDir/test_file.txt usr/brimbelle/lib/perl5/site_perl/5.44.0/auto/share/module/File-ShareDir/test_file.txt brim_perl_file_sharedir.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_perl_file_sharedir.txt usr/brimbelle/relnotes/brim_perl_file_sharedir.txt brim_perl_file_sharedir.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man3/File::ShareDir.3 usr/brimbelle/share/man/man3/File::ShareDir.3 brim_perl_file_sharedir.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_perl_file_sharedir/File-ShareDir-1.118.tar.gz usr/brimbelle/src/brim_perl_file_sharedir/File-ShareDir-1.118.tar.gz brim_perl_file_sharedir.opt.src norqs

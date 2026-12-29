@@ -1,0 +1,9 @@
+# brim_perl_file_sharedir: file -> subsystem (first match wins)
+# the module, in the site directory of brim_perl (and its shared files,
+# in auto/share)
+^usr/brimbelle/lib/perl5/.*\.so$	brim_perl_file_sharedir.sw.eoe
+^usr/brimbelle/lib/perl5/	brim_perl_file_sharedir.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_perl_file_sharedir.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_perl_file_sharedir.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_perl_file_sharedir.opt.src	norqs
+^usr/brimbelle/dist/	brim_perl_file_sharedir.opt.dist	norqs
