@@ -1,0 +1,26 @@
+# brim_audacious: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/libaud(core|gui|tag)\.so\.[0-9.]+$	brim_audacious.sw.lib	stripdso
+^usr/brimbelle/bin/audacious$	brim_audacious.sw.eoe
+^usr/brimbelle/share/applications/	brim_audacious.sw.eoe	norqs
+# the icons in the hicolor theme (brim_hicolor_icon_theme), which has no
+# icon cache: GTK finds them in their directories
+^usr/brimbelle/share/icons/	brim_audacious.sw.eoe	norqs
+^usr/brimbelle/share/locale/	brim_audacious.sw.eoe	norqs
+# AUTHORS and COPYING, shown by the About dialog
+^usr/brimbelle/share/audacious/	brim_audacious.sw.eoe	norqs
+# development: headers, link-time names, pkg-config
+^usr/brimbelle/lib32/libaud(core|gui|tag)\.so$	brim_audacious.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_audacious.sw.hdr	norqs
+^usr/brimbelle/include/	brim_audacious.sw.hdr	norqs
+# the icon of the IRIX desktop: the file type rule (the desktop database
+# is compiled again after the installation), its badge, and the links in
+# the Applications and MediaTools pages of the Icon Catalog
+^usr/lib/filetype/install/audacious\.ftr$	brim_audacious.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/audacious\.fti$	brim_audacious.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/(Applications|MediaTools)/Audacious$	brim_audacious.sw.desktop
+^usr/brimbelle/share/man/	brim_audacious.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_audacious.opt.relnotes	norqs
+^usr/brimbelle/src/brim_audacious/.*\.patch$	brim_audacious.opt.patches	norqs
+^usr/brimbelle/src/	brim_audacious.opt.src	norqs
+^usr/brimbelle/dist/	brim_audacious.opt.dist	norqs

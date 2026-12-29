@@ -1,0 +1,227 @@
+PACKAGE NAME:
+-------------
+
+brim_audacious
+
+
+SOURCE/VERSION:
+---------------
+
+audacious-4.6.2 / 1
+https://distfiles.audacious-media-player.org/audacious-4.6.2.tar.bz2
+SHA-256 af4c68b7dd09304d382df18616aecd843c8efa4e4eef31bfc76abce465271c83
+(as in audacious-4.6.2.sha256sum, published beside the tarball)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libaudcore.so.6.0.0, libaudgui.so.7.0.0,
+  libaudtag.so.4.0.0 and their links     (brim_audacious.sw.lib)
+  /usr/brimbelle/bin/audacious,
+  share/applications/audacious.desktop,
+  share/icons/hicolor/*/apps/audacious.png (16 to 256 pixels) and
+  share/icons/hicolor/scalable/apps/audacious.svg,
+  share/audacious/AUTHORS and COPYING (shown by the About dialog),
+  share/locale/*/LC_MESSAGES/audacious.mo
+                                         (brim_audacious.sw.eoe)
+  /usr/brimbelle/include/audacious, include/libaudcore,
+  include/libaudgui, lib32/libaud*.so, lib32/pkgconfig/audacious.pc
+                                         (brim_audacious.sw.hdr)
+  /usr/lib/filetype/install/audacious.ftr
+  /usr/lib/filetype/install/iconlib/audacious.fti
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/Audacious
+  /usr/lib/desktop/iconcatalog/pages/C/MediaTools/Audacious
+                                         (brim_audacious.sw.desktop)
+  /usr/brimbelle/share/man/man1/audacious.1
+                                         (brim_audacious.man.manpages)
+
+Audacious is a music player: playlists (several, in tabs), the tags
+and pictures of the files, an equalizer, effects, visualizations, and
+the playing of files one after the other without a gap. This package
+is the player and its libraries; all that it plays with is in
+brim_audacious_plugins 4.6.2-1, which is needed: the interfaces (GTK
+and Winamp Classic), the decoders (FLAC, Ogg Vorbis, Opus, MP3,
+libsndfile...), the output (SDL, which plays through the Audio Library
+of IRIX), the effects and the playlist formats. Without it, audacious
+has no interface and no output.
+
+  audacious                  the GTK interface
+  audacious FILE...          plays the files (playlist "Now Playing")
+  audacious -e FILE...       adds them to the playlist
+  audacious -H FILE...       without interface (stop it with ^C)
+  audacious --help           the other options
+
+On IRIX:
+- the settings, playlists and the list of plugins are in
+  ~/.config/audacious;
+- no D-Bus: no audtool (the remote control), no MPRIS; each audacious
+  runs on its own, a second one does not hand its files to the first;
+- Audacious finds its plugins and data at the paths of its build
+  (/usr/brimbelle/lib32/audacious, /usr/brimbelle/share/audacious): on
+  Linux it reads /proc/self/exe to follow a moved installation, IRIX
+  has no such link;
+- -q (quit at the end of the playlist) cuts the end of the last song,
+  up to the half second of the output buffer: the quit discards what
+  the output has not played yet
+  (playback_stop() then output_flush(), on every system);
+- gcc 9 links libstdc++ statically (brim_gcc9 builds no shared one):
+  libaudcore, libaudgui, libaudtag, audacious and each plugin of
+  brim_audacious_plugins hold their own copy, the same code. The
+  public headers of libaudcore use std::mutex, std::condition_variable,
+  std::function and std::vector; the only exception thrown is
+  std::bad_alloc, which nothing catches (no catch in libaudcore,
+  libaudgui, libaudtag or audacious);
+- the icons are in the hicolor theme (brim_hicolor_icon_theme), which
+  has no icon cache in brimbelle: GTK finds them in their directories.
+
+The desktop: the Audacious icon is in the Applications and MediaTools
+pages of the Icon Catalog. Sound files dropped on it, or selected with
+it and opened, are played (several make the playlist). The badge
+(audacious.fti) is drawn by mkfti.pl (src/brim_audacious) after the
+icon of Audacious: a black disc, a light grey one inside, and the black
+"a". The exit operation of brim_audacious.sw.desktop compiles the
+desktop database again (make -u in /usr/lib/filetype); the desktops
+that are running see the icon after they reread it (or at the next
+login).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_audacious.build.sh
+(brim_audacious.opt.dist). Patch in /usr/brimbelle/src/brim_audacious
+(brim_audacious.opt.patches):
+
+  audacious-4.6.2-irix.patch
+      src/libaudcore/vfs.h: the stdio.h of IRIX defines feof() as a
+      macro, in C++ too. vfs.h #undefs it before the method
+      VFSFile::feof(), but on IRIX stdio.h may come after vfs.h
+      (inttypes.h includes wchar.h, which includes stdio.h), and the
+      macro comes back: vfs.h includes stdio.h itself first.
+      src/libaudcore/stringbuf.cc: IRIX has no MAP_ANON: the stacks of
+      the string buffers are private mappings of /dev/zero.
+      src/libaudcore/audio.cc: the fenv.h of IRIX declares fegetround()
+      and fesetround() without extern "C": g++ calls them by their C++
+      names, which libm has not, and rld refuses audacious when it
+      starts ("unresolvable symbol _Z10fegetroundv"). fenv.h is
+      included in extern "C".
+      src/libaudcore/plugin-load.cc: the libc of IRIX has no
+      __cxa_atexit, so gcc registers the destructor of a static object
+      of a function with atexit() (-fuse-cxa-atexit is off), and the
+      handler stays when the plugin is closed: audacious quit, closed
+      its plugins, and exit() called into unmapped memory (SIGSEGV in
+      _exithandle, seen when the GTK interface quit). On IRIX the
+      plugins stay mapped until exit(), as in a build for Valgrind.
+
+Built with Meson (brim_meson), samu (brim_samurai) and gcc 9.5.0
+(brim_gcc9): Audacious is C++17, which MIPSpro does not know. ar is the
+GNU ar of brim_gcc. Nothing of Nekoware or freeware is used to build
+it.
+
+  PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -I/usr/brimbelle/include"
+  CC=gcc CXX=g++ AR=/usr/brimbelle/gcc-4.7/bin/ar CFLAGS="$F" \
+  CXXFLAGS="$F" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Db_colorout=never -Ddbus=false -Dqt=false -Dgtk=true \
+      -Dlibarchive=false "-Dbuildstamp=brimbelle 4.6.2-1" _build
+  meson compile -C _build
+  meson install -C _build --destdir ...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-I/usr/brimbelle/include: gcc 9 does not look there by itself, and
+Meson finds libintl (brim_gettext) only with it: without it, no
+translations (the build script checks that it is found).
+-Doptimization=2: the release buildtype would be -O3. -Ddbus=false:
+no session bus on IRIX; -Dqt=false: no Qt in brimbelle;
+-Dlibarchive=false: libarchive (playing from archives) is not in
+brimbelle. Not installed: the man page of audtool (not built without
+D-Bus) and the AppStream file (share/metainfo, which nothing reads on
+IRIX).
+
+The build gives 446 warnings of gcc, all "visibility attribute not
+supported in this configuration; ignored": Audacious marks the
+functions of its libraries with a symbol visibility, which IRIX has
+not (every global symbol is exported).
+
+The build script checks the run path (/usr/brimbelle/lib32 only), the
+global errno (none), the dynamic symbols (each one defined by a needed
+library: the check that found fegetround), audacious --version, and
+the file type rule (fftr, no error nor warning).
+
+
+TESTS:
+------
+
+Audacious has no test suite. On iris (Octane, R12000, X server in
+TrueColor 24), the staged brim_audacious and brim_audacious_plugins,
+with brim_flac and brim_libsndfile staged (audtest.sh and dec16.c, in
+the recipe of brim_audacious_plugins). Before its installation
+Audacious finds no plugin (it looks only at the paths of its build):
+for the test, a copy of libaudcore.so.6, first in the root path of
+rld, has those two paths replaced by links to the stages, of the same
+length.
+- Headless (-H), the SDL output writing into a file
+  (SDL_AUDIODRIVER=disk), the signed 16-bit samples that Audacious
+  hands to SDL, compared with decoders of brimbelle. A test signal of
+  10 s (stereo, 440 and 660 Hz with noise, about -6 dB): in WAV (the
+  sndfile plugin) and in FLAC (flac -8), every sample of the signal
+  identical; in Ogg Vorbis (44.1 kHz) and Ogg Opus (48 kHz), encoded by
+  sndfile-convert, against vorbisfile and opusfile decoding the same
+  files (to float, rounded, by dec16): no sample differs by more than 1
+  (the rounding). An MP3 of 3 min 21 s of a music collection (44.1 kHz,
+  stereo), against mpg123 -s: every sample identical (audacious was
+  stopped, by SIGTERM, 9 ms before the end of the song). After each
+  of the other files the output ends with silence: the buffer of the
+  output drained (see -q above).
+- The GTK interface on the screen of iris (no sound:
+  SDL_AUDIODRIVER=dummy), the FLAC file given on the command line: the
+  window, its menus and toolbar, the playlist "Now Playing" with the
+  file (its title, and 0:10, read by the FLAC plugin), drawn by GTK 3;
+  4Dwm frames it (WM_NAME "Audacious"). Stopped by SIGTERM, it quits
+  without a core dump (before the fix of plugin-load.cc, SIGSEGV in
+  _exithandle).
+- audacious --version: "Audacious 4.6.2 (brimbelle 4.6.2-1)".
+Not tested: the sound through the Audio Library (the irix driver of
+brim_sdl2, tested with that package), the Winamp Classic interface,
+the chiptune decoders (console, psf2, xsf, vtx), the effects and
+visualizations.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_audacious_plugins (to play anything), brim_gtk3, brim_glib with
+brim_gettext (libintl) and brim_libiconv, brim_pango, brim_harfbuzz,
+brim_cairo, brim_atk, brim_gdk_pixbuf, brim_hicolor_icon_theme;
+libpthread, libm and libc of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Audacious is (C) 2001-2026 the Audacious developers and others (the
+list is in AUTHORS), under the 2-clause BSD license (COPYING).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.6.2 / 1    Mattieu (brimbelle)

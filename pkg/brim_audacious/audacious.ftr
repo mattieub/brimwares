@@ -1,0 +1,20 @@
+# Audacious: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/audacious.fti
+# (brim_audacious). Drop sound files on the icon, or select them with it
+# and open it, to play them (several files make the playlist).
+
+TYPE AudaciousExecutable
+    MATCH       glob("audacious") || glob("Audacious");
+    LEGEND      Audacious music player (GTK)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/audacious.fti");
+    }

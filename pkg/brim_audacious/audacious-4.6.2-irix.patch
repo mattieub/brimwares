@@ -1,0 +1,88 @@
+--- audacious-4.6.2.orig/src/libaudcore/audio.cc
++++ audacious-4.6.2/src/libaudcore/audio.cc
+@@ -17,10 +17,19 @@
+  * the use of this software.
+  */
+ 
+-#include <fenv.h>
+ #include <math.h>
+ #include <stdint.h>
+ 
++// The fenv.h of IRIX declares fegetround() and the others without
++// extern "C": called from C++ by their mangled names, which libm has not
++#ifdef __sgi
++extern "C" {
++#endif
++#include <fenv.h>
++#ifdef __sgi
++}
++#endif
++
+ #define WANT_AUD_BSWAP
+ #include "audio.h"
+ #include "templates.h"
+--- audacious-4.6.2.orig/src/libaudcore/plugin-load.cc
++++ audacious-4.6.2/src/libaudcore/plugin-load.cc
+@@ -121,7 +121,11 @@
+         loaded.header->cleanup();
+     }
+ 
+-#ifndef VALGRIND_FRIENDLY
++/* IRIX: the plugins stay mapped until exit(). libc has no __cxa_atexit,
++ * so gcc registers the destructor of a function-local static object
++ * with atexit(): after the plugin is closed, exit() would call into
++ * unmapped memory (SIGSEGV in _exithandle). */
++#if !defined(VALGRIND_FRIENDLY) && !defined(__sgi)
+     g_module_close(loaded.module);
+ #endif
+ }
+--- audacious-4.6.2.orig/src/libaudcore/stringbuf.cc
++++ audacious-4.6.2/src/libaudcore/stringbuf.cc
+@@ -31,7 +31,12 @@
+ #include <windows.h>
+ #else
+ #include <sys/mman.h>
+-#ifndef MAP_ANONYMOUS
++#if !defined(MAP_ANONYMOUS) && !defined(MAP_ANON)
++// IRIX has no anonymous mappings: a private mapping of /dev/zero is one
++#include <fcntl.h>
++#include <unistd.h>
++#define MAP_DEV_ZERO
++#elif !defined(MAP_ANONYMOUS)
+ #define MAP_ANONYMOUS MAP_ANON
+ #endif
+ #endif
+@@ -112,6 +117,19 @@
+ 
+         if (!stack)
+             throw std::bad_alloc();
++#elif defined(MAP_DEV_ZERO)
++        int fd = open("/dev/zero", O_RDWR);
++        stack = (StringStack *)MAP_FAILED;
++        if (fd >= 0)
++        {
++            stack = (StringStack *)mmap(nullptr, sizeof(StringStack),
++                                        PROT_READ | PROT_WRITE, MAP_PRIVATE,
++                                        fd, 0);
++            close(fd);
++        }
++
++        if (stack == MAP_FAILED)
++            throw std::bad_alloc();
+ #else
+         stack = (StringStack *)mmap(nullptr, sizeof(StringStack),
+                                     PROT_READ | PROT_WRITE,
+--- audacious-4.6.2.orig/src/libaudcore/vfs.h
++++ audacious-4.6.2/src/libaudcore/vfs.h
+@@ -82,6 +82,11 @@
+ 
+ #endif // WANT_VFS_STDIO_COMPAT
+ 
++// The stdio.h of IRIX defines feof() as a macro, in C++ too: include it
++// here, so that the #undef below holds even where stdio.h comes later
++// (through inttypes.h and wchar.h on IRIX).
++#include <stdio.h>
++
+ // #undef POSIX functions/macros to avoid name conflicts
+ #undef fread
+ #undef fseek
