@@ -1,0 +1,250 @@
+PACKAGE NAME:
+-------------
+
+brim_libgpg_error
+
+
+SOURCE/VERSION:
+---------------
+
+libgpg-error-1.62 / 1
+https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.62.tar.bz2
+SHA-256 d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7
+SHA-1 fde1b3ac3dbbca3971069528d22e3627d67615c5, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(libgpg-error-1.62.tar.bz2.sig), checked with the gpgv of brim_gnupg
+against the release keys in g10/distsigkey.gpg of the GnuPG sources,
+gives good signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D
+2840 571B 4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key,
+AC8E 115B F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgpg-error.so.1.0, libgpg-error.so.1,
+  bin/gpg-error, share/locale/*/LC_MESSAGES/libgpg-error.mo
+  (21 languages)                         (brim_libgpg_error.sw.lib)
+  /usr/brimbelle/include/gpg-error.h, gpgrt.h, lib32/libgpg-error.so,
+  lib32/pkgconfig/gpg-error.pc, bin/gpgrt-config,
+  share/aclocal/gpg-error.m4, gpgrt.m4, bin/yat2m
+                                         (brim_libgpg_error.sw.hdr)
+  /usr/brimbelle/share/man/man1/gpgrt-config.1
+                                        (brim_libgpg_error.man.manpages)
+
+libgpg-error holds the error codes shared by all the GnuPG programs and
+libraries (libgcrypt, libassuan, libksba, ntbTLS, pinentry, GnuPG) and
+their texts, in 21 languages, and gpgrt, the runtime of GnuPG: estream
+(its stdio, with its own printf), locks, logging, argument parsing,
+process spawning, base64, string lists, name-value files. The first
+package of the GnuPG stack of brimbelle: brim_libgpg_error, brim_npth,
+brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_pinentry, brim_gnupg (install them in that order).
+
+gpg-error prints the symbol and the text of an error code
+(gpg-error 8, gpg-error GPG_ERR_BAD_SIGNATURE).
+yat2m makes manual pages from texinfo (the pages of brim_gnupg are
+made with it).
+
+The library initializes itself when it is loaded (rld calls
+gpg_err_init, as a constructor would with gcc: see BUILD), so that what
+a program writes to an estream is flushed at exit.
+
+The soname is libgpg-error.so.1: libtool numbers the IRIX libraries one
+higher than the Linux ones (libgpg-error.so.0 there).
+
+The locks: as on GNU/Linux, the library is not linked with libpthread
+and refers to the pthread functions weakly. In a program with
+libpthread (gpg-agent, dirmngr: all the threaded programs of GnuPG,
+through npth) the locks are those of libpthread; in a program without
+it (pthread_cancel(), which the libc of IRIX does not have, is then
+unresolved) no lock is taken, as there is a single thread.
+
+gpgrt-config is a bash script (#!/usr/brimbelle/bin/bash): it uses $( ),
+which the sh of IRIX knows only with _XPG=1 (see BUILD); the configure
+scripts of the other GnuPG packages run it, through the macros of
+gpg-error.m4 and gpgrt.m4.
+
+The messages are in the language of the environment (LC_ALL,
+LC_MESSAGES or LANG: fr_FR.ISO8859-15 for French), through the libintl
+of brim_gettext.
+
+Programs linked with the shared library need -Wl,-rpath,/usr/brimbelle/
+lib32 (gcc) or -rpath /usr/brimbelle/lib32 (MIPSpro), or
+LD_LIBRARYN32_PATH; gpg-error.pc and gpgrt-config do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libgpg_error.build.sh
+(brim_libgpg_error.opt.dist). Patch in /usr/brimbelle/src/
+brim_libgpg_error (brim_libgpg_error.opt.patches):
+
+  libgpg-error-1.62-irix.patch
+      src/Makefile.am, src/Makefile.in: mkerrcodes.h (the errno values
+      of the system, through the preprocessor) was made with
+      "$(CPP) -P", which for GNU cpp only drops the line markers; for
+      MIPSpro (c99 -E), -P writes the output into a .i file instead:
+      the table came out empty, and mkerrcodes.c did not compile.
+      Without -P (only the GPG_ERR_ lines are kept anyway).
+      src/sysutils.c: gpgrt_setenv (NAME, NULL, 1) removes NAME from the
+      environment. Without setenv() nor unsetenv() (IRIX has neither)
+      it called putenv ("NAME"), which removes NAME in GNU libc only:
+      IRIX keeps it, and the environment changes of
+      gpgrt_process_spawn() ("NAME": remove it in the child) did
+      nothing (the test t-spawn: "GNUPGHOME failed"). The entries of
+      NAME are taken out of environ instead.
+      src/visibility.c: _gpgrt_log_assert() called _gpgrt__log_assert()
+      with three arguments when GPGRT_HAVE_MACRO_FUNCTION is not defined
+      (it is for gcc only), but the function has four whatever the
+      compiler: an error for MIPSpro (cc-1162). The fourth is passed in
+      both cases (unused without GPGRT_HAVE_MACRO_FUNCTION).
+      src/Makefile.in: libgpg-error initializes itself in a
+      constructor (gpg_err_init, __attribute__ ((constructor)) of gcc;
+      on Windows, DllMain), and gpgrt_init() of gpg-error.h does nothing
+      when the compiler has no constructors. MIPSpro has none: the
+      library was never initialized, its atexit handler, which flushes
+      the estreams, was never registered, and what a program wrote to
+      es_stdout without a flush was lost at exit (gpgconf --list-dirs
+      printed nothing, and the test suites of GnuPG found no program).
+      libgpg-error.so is linked with -Wl,-init,gpg_err_init: rld calls
+      it when the library is loaded, before main, as for a constructor.
+
+The build script also makes the first line of src/gpgrt-config.in and
+src/gpg-error-config-test.sh.in #!/usr/brimbelle/bin/bash, instead of
+#!@INSTALLSHELLPATH@, which configure sets to /bin/sh (and to
+/usr/xpg4/bin/sh on Solaris, for the same reason): both use $( ), which
+the sh of IRIX reads as text (the self test of gpg-error-config failed:
+"Confirm gpg-error-config works... no").
+
+Built with MIPSpro 7.4.4m (c99), brim_bash and brim_gmake, against
+brim_gettext: nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  ac_cv_func_getdents64=no \
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-static \
+      --disable-dependency-tracking --disable-languages
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+The documentation is built for yat2m and the page of gpgrt-config; the
+info manual (gpgrt.info) is not shipped (no info reader in brimbelle).
+
+MIPSpro, as all the GnuPG packages of brimbelle (MIPSpro first). Their
+sources were checked with the finders of brimbelle tools/mipspro
+(README) for the bugs of MIPSpro 7.4 that give no diagnostic: no
+designated initializer in an array of aggregates is built (bug 1: only
+in the libdns of dirmngr, which brim_gnupg leaves out), no ! on a (bool)
+cast (bug 2), no automatic array set from a string that begins with NUL
+(bug 5), no structure copied through a restrict pointer (bug 6). The
+optimizer bugs (3, 4) have no finder: the test suites run at -O2.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread,
+as in every brimbelle library (the build script checks it with
+tools/errnocheck.sh). -diag_error 1035,1196,1189: #error, an implicit
+declaration (a function that IRIX has not, or declares elsewhere: an
+error at the build and not a crash at run time) and the "\e" escape of
+GNU C (read as "e" by MIPSpro) are errors. -OPT:IEEE_NaN_inf=ON:
+comparisons with NaN and infinity as IEEE 754 says, as in every
+brimbelle library.
+ac_cv_func_getdents64=no: IRIX has getdents64(), but the code that uses
+it (the highest open descriptor, before a spawn) reads /proc/self/fd
+with O_DIRECTORY, both of Linux: getrlimit() instead.
+--disable-languages: no bindings (Common Lisp).
+libtool cannot relink bin/gpg-error against the library in DESTDIR on
+IRIX: the build script links it again from its relink command, with
+/usr/brimbelle/lib32 as its only run path (brimbelle tools/
+stagecheck.sh).
+The build script checks the run path, the soname and the NEEDED entries
+of each object, that no object uses the global errno, that every
+symbol they need is defined, and that no path of the build nor
+/usr/local is left (but in gpgrt.m4: the default prefix of a configure
+script run without --prefix).
+
+177 warnings of MIPSpro, none of them a problem (read one by one): 112
+cc-1185, an enumerated type mixed with another type (error codes,
+gpg_err_code_t, returned as 0 or combined with integers, as the library
+means them); 43 cc-3970, a pointer converted to an integer of the same
+size: the va_arg macro of IRIX (<stdarg.h> aligns the
+argument pointer as an integer; yat2m included), the %p of estream printf and SUN_LEN; 9
+cc-3968, a 64-bit integer converted to a smaller one: a digit (value %
+10) stored in a char by estream printf, the offsets of memory streams (a
+size_t: a memory stream is smaller than 4 GiB on n32), and rlim_max in
+an int (2500 on IRIX; an unlimited value gives -1, which the code
+replaces by a fallback); 7 cc-1209, a constant controlling expression:
+gpgrt_assert (!"bug") on cases that cannot happen, and use_pthread_p(),
+the address of the weak pthread_cancel, which MIPSpro does test at run
+time (a small test program prints "absent" without libpthread and
+"present" with it); 5 cc-1552 and cc-1174, unused variables (mkheader.c,
+a build tool, t-printf.c, and the flags of --quiet and --debug of yat2m,
+set and never read); 1 cc-1140, a void * that initializes a function
+pointer (init.c: the volatile pointer to memset used to wipe memory), of
+the same size and representation on IRIX.
+
+
+
+TESTS:
+------
+
+The test suite of libgpg-error (gmake check): 15 of 15 pass: t-version,
+t-strerror, t-syserror, t-lock (threads), t-printf (estream printf),
+t-poll, t-b64, t-argparse, t-logging, t-stringutils, t-malloc, t-spawn
+(process spawning, with environment changes: it failed before the
+patch), t-strlist, t-name-value, and the self test of gpgrt-config
+against gpg-error-config.
+
+A test of the staged library and tool (gpgetest.c, in
+brim_libgpg_error.opt.src): the version check, error codes and sources
+and their texts, gpg_strerror_r(), the mapping to and from errno (the
+errno of the thread), gpgrt_bsprintf() (%s %d %6.2f %llx), a lock and a
+trylock, gpgrt_strlist_tokenize(), and the French text of an error from
+the translations of the stage ("Mauvaise signature", in
+fr_FR.ISO8859-15); gpg-error GPG_ERR_BAD_SIGNATURE, and gpgrt-config
+--modversion gpg-error; yat2m --version; and a line that gpgetest writes
+on its estream stdout without a flush, last: it must reach the output at
+exit ("estream: flushed at exit", lost before the -init of the patch,
+when gpgconf printed nothing). All passed.
+
+The other GnuPG packages were built and tested against this one (their
+test suites, and those of GnuPG: see brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_gettext (libintl: the translations); brim_bash for gpgrt-config
+(brim_libgpg_error.sw.hdr); libc and libm of IRIX. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libgpg-error is (C) 2001-2026 g10 Code GmbH, 1995-2017 Free Software
+Foundation, 1998-2006, 2008-2017 Werner Koch and others (AUTHORS); the
+library is under the GNU Lesser General Public License, version 2.1 or
+later (COPYING.LIB), its tools under the GNU GPL, version 2 or later,
+with an exception (in the source archive of brim_libgpg_error.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.62 / 1     Mattieu (brimbelle)

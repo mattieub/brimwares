@@ -1,0 +1,41 @@
+f 0755 root sys usr/brimbelle/bin/gpg-error usr/brimbelle/bin/gpg-error brim_libgpg_error.sw.lib
+f 0755 root sys usr/brimbelle/bin/gpgrt-config usr/brimbelle/bin/gpgrt-config brim_libgpg_error.sw.hdr norqs
+f 0755 root sys usr/brimbelle/bin/yat2m usr/brimbelle/bin/yat2m brim_libgpg_error.sw.hdr
+f 0644 root sys usr/brimbelle/dist/brim_libgpg_error.build.sh usr/brimbelle/dist/brim_libgpg_error.build.sh brim_libgpg_error.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgpg_error.idb usr/brimbelle/dist/brim_libgpg_error.idb brim_libgpg_error.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgpg_error.map usr/brimbelle/dist/brim_libgpg_error.map brim_libgpg_error.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgpg_error.spec usr/brimbelle/dist/brim_libgpg_error.spec brim_libgpg_error.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/gpg-error.h usr/brimbelle/include/gpg-error.h brim_libgpg_error.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/gpgrt.h usr/brimbelle/include/gpgrt.h brim_libgpg_error.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libgpg-error.so usr/brimbelle/lib32/libgpg-error.so brim_libgpg_error.sw.hdr symval(libgpg-error.so.1.0)
+l 0755 root sys usr/brimbelle/lib32/libgpg-error.so.1 usr/brimbelle/lib32/libgpg-error.so.1 brim_libgpg_error.sw.lib stripdso symval(libgpg-error.so.1.0)
+f 0755 root sys usr/brimbelle/lib32/libgpg-error.so.1.0 usr/brimbelle/lib32/libgpg-error.so.1.0 brim_libgpg_error.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/gpg-error.pc usr/brimbelle/lib32/pkgconfig/gpg-error.pc brim_libgpg_error.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libgpg_error.txt usr/brimbelle/relnotes/brim_libgpg_error.txt brim_libgpg_error.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/gpg-error.m4 usr/brimbelle/share/aclocal/gpg-error.m4 brim_libgpg_error.sw.hdr norqs
+f 0644 root sys usr/brimbelle/share/aclocal/gpgrt.m4 usr/brimbelle/share/aclocal/gpgrt.m4 brim_libgpg_error.sw.hdr norqs
+f 0644 root sys usr/brimbelle/share/locale/cs/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/cs/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/da/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/da/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/de/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/de/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/eo/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/eo/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/es/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/es/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/fr/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/fr/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/hu/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/hu/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/it/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/it/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/ja/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/ja/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/nl/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/nl/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/pl/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/pl/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/pt/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/pt/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/ro/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/ro/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/ru/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/ru/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/sr/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/sr/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/sv/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/sv/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/tr/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/tr/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/uk/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/uk/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/vi/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/vi/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/libgpg-error.mo usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/libgpg-error.mo brim_libgpg_error.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgrt-config.1 usr/brimbelle/share/man/man1/gpgrt-config.1 brim_libgpg_error.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_libgpg_error/gpgetest.c usr/brimbelle/src/brim_libgpg_error/gpgetest.c brim_libgpg_error.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_libgpg_error/libgpg-error-1.62-irix.patch usr/brimbelle/src/brim_libgpg_error/libgpg-error-1.62-irix.patch brim_libgpg_error.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libgpg_error/libgpg-error-1.62.tar.bz2 usr/brimbelle/src/brim_libgpg_error/libgpg-error-1.62.tar.bz2 brim_libgpg_error.opt.src norqs

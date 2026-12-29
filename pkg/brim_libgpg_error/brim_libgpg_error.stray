@@ -1,0 +1,4 @@
+# brim_libgpg_error: files that name /usr/local without depending on it (see mkdist.sh)
+# the default prefix of a configure script run without --prefix, in the
+# macros that find gpgrt-config
+^usr/brimbelle/share/aclocal/gpgrt\.m4$

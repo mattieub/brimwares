@@ -1,0 +1,20 @@
+# brim_libgpg_error: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the translations of
+# its messages, the gpg-error tool
+^usr/brimbelle/lib32/libgpg-error\.so\.[0-9.]+$	brim_libgpg_error.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_libgpg_error.sw.lib	norqs
+^usr/brimbelle/bin/gpg-error$	brim_libgpg_error.sw.lib
+# development: headers, link-time name, pkg-config, gpgrt-config (a bash
+# script), yat2m and the m4 macros of the configure scripts
+^usr/brimbelle/lib32/libgpg-error\.so$	brim_libgpg_error.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_libgpg_error.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libgpg_error.sw.hdr	norqs
+^usr/brimbelle/bin/gpgrt-config$	brim_libgpg_error.sw.hdr	norqs
+# yat2m, the maker of the manual pages of GnuPG (from its texinfo)
+^usr/brimbelle/bin/yat2m$	brim_libgpg_error.sw.hdr
+^usr/brimbelle/share/aclocal/	brim_libgpg_error.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_libgpg_error.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libgpg_error.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libgpg_error/.*\.patch$	brim_libgpg_error.opt.patches	norqs
+^usr/brimbelle/src/	brim_libgpg_error.opt.src	norqs
+^usr/brimbelle/dist/	brim_libgpg_error.opt.dist	norqs

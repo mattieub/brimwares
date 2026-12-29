@@ -1,0 +1,105 @@
+libgpg-error 1.62 on IRIX 6.5 (brim_libgpg_error)
+
+src/Makefile.am, src/Makefile.in: mkerrcodes.h (the errno values of the
+system, through the preprocessor) is made with "$(CPP) -P", which for
+GNU cpp only drops the line markers; for MIPSpro (c99 -E), -P writes the
+output into a .i file instead: the table came out empty, and
+mkerrcodes.c did not compile. Without -P: the line markers are dropped
+anyway (only the GPG_ERR_ lines are kept).
+
+src/Makefile.in: libgpg-error initializes itself in a constructor
+(gpg_err_init, __attribute__ ((constructor)) of gcc; on Windows,
+DllMain), and gpgrt_init() of gpg-error.h does nothing when the
+compiler has no constructors. MIPSpro has none: the library was never
+initialized, its atexit handler, which flushes the estreams, was never
+registered, and what a program wrote to es_stdout without a flush was
+lost at exit (gpgconf --list-dirs printed nothing, and the test suites
+of GnuPG found no program). libgpg-error.so is linked with
+-Wl,-init,gpg_err_init: rld calls it when the library is loaded, before
+main, as for a constructor.
+
+src/sysutils.c: gpgrt_setenv (NAME, NULL, 1) removes NAME from the
+environment. Without setenv/unsetenv (IRIX has neither) it called
+putenv ("NAME"), which removes NAME in GNU libc only; IRIX keeps it. So
+the environment changes of gpgrt_process_spawn ("NAME" = remove) did
+nothing (t-spawn: "GNUPGHOME failed"). Take the entries of NAME out of
+environ instead.
+
+src/visibility.c: _gpgrt_log_assert() calls _gpgrt__log_assert() with
+three arguments when GPGRT_HAVE_MACRO_FUNCTION is not defined (it is for
+gcc 2.5 and later only), but its prototype (gpgrt-int.h) and its
+definition (logging.c) have four whatever the compiler: an error for
+MIPSpro (cc-1162). The fourth, func, is passed in both cases (logging.c
+does not use it without GPGRT_HAVE_MACRO_FUNCTION).
+
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -250,7 +250,7 @@
+ # It is correct to use $(CPP).  We want the host's idea of the error codes.
+ mkerrcodes.h: Makefile mkerrcodes.awk
+ 	$(AWK) -f $(srcdir)/mkerrcodes1.awk $(srcdir)/errnos.in >_$@
+-	$(CPP) $(CPPFLAGS) -P _$@ | grep GPG_ERR_ | \
++	$(CPP) $(CPPFLAGS) _$@ | grep GPG_ERR_ | \
+                $(AWK) -f $(srcdir)/mkerrcodes.awk >$@
+ 	-rm _$@
+ 
+--- a/src/Makefile.in
++++ b/src/Makefile.in
+@@ -657,7 +657,7 @@
+ socklibs = @GPG_ERROR_CONFIG_LIBS_PRIVATE@
+ @HAVE_LD_VERSION_SCRIPT_FALSE@libgpg_error_vers_opt = 
+ @HAVE_LD_VERSION_SCRIPT_TRUE@libgpg_error_vers_opt = -Wl,--version-script=$(srcdir)/gpg-error.vers
+-libgpg_error_la_LDFLAGS = \
++libgpg_error_la_LDFLAGS = -Wl,-init,gpg_err_init \
+   -no-undefined $(export_symbols) $(libgpg_error_vers_opt) \
+   $(extra_ltoptions) -version-info \
+   @LIBGPG_ERROR_LT_CURRENT@:@LIBGPG_ERROR_LT_REVISION@:@LIBGPG_ERROR_LT_AGE@
+@@ -1697,7 +1697,7 @@
+ # It is correct to use $(CPP).  We want the host's idea of the error codes.
+ mkerrcodes.h: Makefile mkerrcodes.awk
+ 	$(AWK) -f $(srcdir)/mkerrcodes1.awk $(srcdir)/errnos.in >_$@
+-	$(CPP) $(CPPFLAGS) -P _$@ | grep GPG_ERR_ | \
++	$(CPP) $(CPPFLAGS) _$@ | grep GPG_ERR_ | \
+                $(AWK) -f $(srcdir)/mkerrcodes.awk >$@
+ 	-rm _$@
+ 
+--- a/src/sysutils.c
++++ b/src/sysutils.c
+@@ -228,14 +228,18 @@
+ 
+     if (!value && overwrite)
+       {
+-        if (getenv (name))
+-          {
+-            buf = _gpgrt_strdup (name);
+-            if (!buf)
+-              return _gpg_err_code_from_syserror ();
+-            if (putenv (buf))
+-              return -1;
+-          }
++        /* No unsetenv (IRIX), and putenv ("NAME") does not remove NAME
++         * there: it is a GNU libc extension.  Take the entries of NAME
++         * out of environ.  */
++        extern char **environ;
++        size_t n = strlen (name);
++        char **ep, **dp;
++
++        for (ep = dp = environ; ep && *ep; ep++)
++          if (strncmp (*ep, name, n) || (*ep)[n] != '=')
++            *dp++ = *ep;
++        if (environ)
++          *dp = NULL;
+       }
+     else if (overwrite || !getenv (name))
+       {
+--- a/src/visibility.c
++++ b/src/visibility.c
+@@ -1114,7 +1114,7 @@
+ #ifdef GPGRT_HAVE_MACRO_FUNCTION
+   _gpgrt__log_assert (expr, file, line, func);
+ #else
+-  _gpgrt__log_assert (expr, file, line);
++  _gpgrt__log_assert (expr, file, line, func);
+ #endif
+ }
+ 
