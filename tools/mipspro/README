@@ -179,6 +179,14 @@ Other MIPSpro pitfalls (not miscompilations):
   (cc-1196): always build with -diag_error 1035,1196, or configure tests
   give wrong answers.
 - No __attribute__, no ##__VA_ARGS__ with zero arguments, no -idirafter.
+- No -imacros nor -include, and the build goes on without them: the
+  driver drops -imacros with a warning only ("Unrecognized option"), and
+  -include without a word; the macros of the file are not defined (the
+  gpgscm of brim_gnupg lost its scheme-config.h). Give them as -D options,
+  or include the file at the top of each source.
+- The replacements of what IRIX lacks (timegm, setenv...) are code that
+  GNU/Linux never compiles: expect errors there, an undeclared function
+  (the gettime.c of brim_gnupg).
 - ld32 ignores unknown options: configure tests of linker options pass.
 - The front end (fec) crashes, "Segmentation fault in phase Scope
   Setup", on nested compound literals in a static initializer
@@ -239,6 +247,14 @@ Other MIPSpro pitfalls (not miscompilations):
   - ", ##__VA_ARGS__" (the comma that GNU C drops when a variadic macro
     gets no argument: a call without one is an error, "not enough
     arguments").
+  - an array of size 0 (the "struct hack" of GNU C: the last member of a
+    structure, its elements allocated past its end), cc-1094 "The
+    constant array dimension size is not a positive integral type":
+    size 1 keeps the offset of the member (check that nothing counts on
+    the size of the structure), or the [] of C99 where the structure is
+    not a member of a structure or a union (in the gpgscm of brim_gnupg,
+    it is).
+      findzeroarray.pl FILE...
   When a build stops on one of them, build again with MAKEFLAGS=-k
   (gmake -k): the errors of every file come at once, and not one per
   try. Before the compiler of a package is chosen, count the hits of
