@@ -14,10 +14,15 @@
 # or not (to build again in the tree of a first run made on the overlay:
 # the same files, with the same times, under the same paths).
 # Sets OV (the prefix in the overlay) and OVUSED (the packages taken
-# from their stage).
-OV=$D/build/overlay/usr/brimbelle
+# from their stage); exports OVROOT, the overlay (for _RLDN32_ROOT).
+# OVROOT, if set, is the overlay to make instead of build/overlay: each
+# run makes its overlay anew, so two builds at the same time (the chain
+# and build/tmp/urgent.sh, which sets build/overlay-q) need one each.
+OVROOT=${OVROOT:-$D/build/overlay}
+export OVROOT
+OV=$OVROOT/usr/brimbelle
 OVUSED=
-rm -rf $D/build/overlay
+rm -rf $OVROOT
 mkdir -p $OV/lib32/pkgconfig $OV/share/pkgconfig $OV/bin
 for _p in $OVERLAY; do
 	# no inst version yet (not packaged): taken from its stage
