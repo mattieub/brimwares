@@ -1,0 +1,11 @@
+l 0755 root sys usr/brimbelle/bin/pinentry usr/brimbelle/bin/pinentry brim_pinentry.sw.eoe symval(pinentry-curses)
+f 0755 root sys usr/brimbelle/bin/pinentry-curses usr/brimbelle/bin/pinentry-curses brim_pinentry.sw.eoe
+f 0755 root sys usr/brimbelle/bin/pinentry-tty usr/brimbelle/bin/pinentry-tty brim_pinentry.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_pinentry.build.sh usr/brimbelle/dist/brim_pinentry.build.sh brim_pinentry.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pinentry.idb usr/brimbelle/dist/brim_pinentry.idb brim_pinentry.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pinentry.map usr/brimbelle/dist/brim_pinentry.map brim_pinentry.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pinentry.spec usr/brimbelle/dist/brim_pinentry.spec brim_pinentry.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_pinentry.txt usr/brimbelle/relnotes/brim_pinentry.txt brim_pinentry.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/src/brim_pinentry/pinentry-1.3.3-irix.patch usr/brimbelle/src/brim_pinentry/pinentry-1.3.3-irix.patch brim_pinentry.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_pinentry/pinentry-1.3.3.tar.bz2 usr/brimbelle/src/brim_pinentry/pinentry-1.3.3.tar.bz2 brim_pinentry.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_pinentry/pintest.exp usr/brimbelle/src/brim_pinentry/pintest.exp brim_pinentry.opt.src norqs

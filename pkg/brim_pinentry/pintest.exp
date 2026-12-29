@@ -1,0 +1,56 @@
+# pintest.exp PROGRAM: a test of pinentry-curses or pinentry-tty in a
+# pseudo-terminal (expect, brim_expect): the Assuan commands that
+# gpg-agent sends, a passphrase typed in the dialog, and its return.
+# Prints "pintest: ok" if the passphrase comes back, else "pintest: FAILED".
+set timeout 30
+set prog [lindex $argv 0]
+set env(TERM) xterm
+set env(LC_ALL) C
+set pass "brim-s3cret"
+proc fail {what} {
+	puts "\npintest: FAILED ($what)"
+	exit 1
+}
+spawn $prog
+set tty $spawn_out(slave,name)
+expect {
+	"OK Pleased to meet you" {}
+	timeout { fail "no greeting" }
+	eof { fail "exit before the greeting" }
+}
+foreach cmd [list "OPTION ttyname=$tty" "OPTION ttytype=xterm" \
+		"SETTITLE brim_pinentry" "SETDESC A test of brim_pinentry" \
+		"SETPROMPT Passphrase:"] {
+	send "$cmd\r"
+	expect {
+		-re "\nOK\[^\n]*\n" {}
+		-re "\nERR\[^\n]*" { fail "$cmd: $expect_out(0,string)" }
+		timeout { fail "$cmd: no answer" }
+	}
+}
+send "GETPIN\r"
+# the dialog (curses) or the prompt (tty)
+expect {
+	"Passphrase:" {}
+	timeout { fail "no prompt" }
+	eof { fail "exit at GETPIN" }
+}
+sleep 1
+send "$pass\r"
+expect {
+	-re "D $pass\r?\n" {}
+	-re "\nERR\[^\n]*" { fail "GETPIN: $expect_out(0,string)" }
+	timeout { fail "the passphrase did not come back" }
+	eof { fail "exit after the passphrase" }
+}
+expect {
+	-re "OK\[^\n]*\n" {}
+	timeout { fail "no OK after the passphrase" }
+}
+send "BYE\r"
+expect {
+	eof {}
+	timeout { fail "no exit after BYE" }
+}
+puts "\npintest: ok"
+exit 0

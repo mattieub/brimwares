@@ -1,0 +1,167 @@
+PACKAGE NAME:
+-------------
+
+brim_pinentry
+
+
+SOURCE/VERSION:
+---------------
+
+pinentry-1.3.3 / 1
+https://gnupg.org/ftp/gcrypt/pinentry/pinentry-1.3.3.tar.bz2
+SHA-256 c2970f16d6afb66ecddfca767d743936c86239bff936eed7fd7597a678414b63
+SHA-1 70dabf5032b1f9810521f35ca1770e99d0cf3d0c, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(pinentry-1.3.3.tar.bz2.sig), checked with the gpgv of brim_gnupg
+against the release keys in g10/distsigkey.gpg of the GnuPG sources,
+gives a good signature by Werner Koch (dist signing 2020, 6DAA 6E64 A76D
+2840 571B 4902 5288 97B8 2640 3ADA).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/pinentry, pinentry-curses, pinentry-tty
+                                         (brim_pinentry.sw.eoe)
+
+pinentry is the dialog in which gpg-agent asks for a passphrase or a
+PIN: gpg-agent runs it when a secret key is used (signing, decryption)
+or made, and talks to it over the Assuan protocol. Part of the GnuPG
+stack of brimbelle: brim_libgpg_error, brim_npth, brim_libassuan,
+brim_libksba, brim_libgcrypt, brim_ntbtls, brim_pinentry, brim_gnupg
+(install them in that order).
+
+  pinentry-curses  a dialog drawn in the terminal (xterm, winterm, the
+                   console), with brim_ncurses
+  pinentry-tty     a plain prompt, for a terminal that curses cannot
+                   draw on
+  pinentry         a link to pinentry-curses: the program that
+                   brim_gnupg runs (--with-pinentry-pgm)
+
+gpg-agent opens the dialog on the terminal of gpg, which it learns from
+GPG_TTY: put
+    GPG_TTY=`tty`; export GPG_TTY
+in ~/.profile (sh, ksh, bash), or setenv GPG_TTY `tty` in ~/.cshrc
+(csh, tcsh). Without it, a gpg-agent started from another terminal
+draws the dialog there, or fails ("Inappropriate ioctl for device").
+For pinentry-tty, put "pinentry-program /usr/brimbelle/bin/pinentry-tty"
+in ~/.gnupg/gpg-agent.conf, then gpgconf --kill gpg-agent.
+
+No graphical pinentry: GTK 2, Qt, FLTK and EFL are not in brimbelle,
+and the GNOME 3 one needs gcr. Under X, gpg-agent draws the curses
+dialog in the xterm of gpg.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pinentry.build.sh (brim_pinentry.opt.dist).
+Patch in /usr/brimbelle/src/brim_pinentry (brim_pinentry.opt.patches):
+
+  pinentry-1.3.3-irix.patch
+      secmem/util.c: the escape "\e" of GNU C (ESC) is read by MIPSpro
+      as a plain "e", with only a warning (cc-1189): the underlining
+      around the debug messages would be printed as "e[4m" and "e[24m"
+      (the build makes it an error, -diag_error 1189). "\033" instead.
+      tty/pinentry-tty.c: a ?: without its middle operand (GNU C), an
+      error for MIPSpro: the operand is written out.
+
+Built with MIPSpro 7.4.4m (c99), against brim_libgpg_error,
+brim_libassuan, brim_ncurses (ncursesw) and brim_libiconv, with
+brim_bash and brim_gmake: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking \
+      --with-libgpg-error-prefix=/usr/brimbelle \
+      --with-libassuan-prefix=/usr/brimbelle \
+      --enable-pinentry-curses --disable-fallback-curses \
+      --enable-pinentry-tty --disable-pinentry-gtk2 \
+      --disable-pinentry-gnome3 --disable-libsecret \
+      --disable-pinentry-qt5 --disable-pinentry-qt --disable-pinentry-qt4 \
+      --disable-pinentry-tqt --disable-pinentry-fltk \
+      --disable-pinentry-efl --disable-pinentry-emacs \
+      --disable-inside-emacs --with-libiconv-prefix=/usr/brimbelle
+  gmake
+  gmake install DESTDIR=...
+
+MIPSpro, as all the GnuPG packages (their sources were checked with the
+finders of brimbelle tools/mipspro: see brim_libgpg_error.txt and, for
+bug 7, brim_libksba.txt; none hits pinentry); the options are those of
+brim_libgpg_error.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(the build script checks it with tools/errnocheck.sh).
+The build script checks the run paths and the NEEDED entries of the
+programs (pinentry-curses: libassuan.so.10, libgpg-error.so.1,
+libncursesw.so.6, libiconv.so.3, libc.so.1; pinentry-tty the same
+without libncursesw), that they do not use the global errno, that every
+symbol they need is defined, and that no path of the build nor
+/usr/local is left. The info manual is not installed (no info reader in
+brimbelle): see https://www.gnupg.org/documentation/manuals/pinentry/
+
+11 warnings of MIPSpro, none of them a fault:
+     3 cc-1552 (variable set, never used): pinentry.c, pinentry-curses.c
+       and pinentry-tty.c
+     3 cc-1275 (a typedef declared again, with the same type): ulong,
+       in secmem/util.h and in the headers of IRIX
+     2 cc-3970 (pointer converted to an integer of the same size): the
+       offset of a member in secmem.c, and argparse.c
+     2 cc-1209 (constant controlling expression): assert (!"...") in
+       pinentry-curses.c, the usual way to make an assertion that
+       always fails
+     1 cc-1515 (char * given to an unsigned char *): pinentry.c
+
+
+TESTS:
+------
+
+pinentry has no test suite. Two tests of the staged programs:
+- the Assuan protocol on their standard input and output: each gives
+  its version (1.3.3) and its flavor (curses, tty), takes an option and
+  ends its session;
+- a passphrase typed in each dialog, in a pseudo-terminal
+  (pintest.exp, with brim_expect; in brim_pinentry.opt.src): the
+  commands of gpg-agent (OPTION ttyname, SETTITLE, SETDESC, SETPROMPT),
+  GETPIN, the dialog drawn (the frame, the text and the field of
+  pinentry-curses; the prompt of pinentry-tty), the passphrase typed,
+  and its return to the Assuan side: both pass.
+
+pinentry was tested with gpg-agent (see brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgpg_error, brim_libassuan, brim_ncurses, brim_libiconv; libc of
+IRIX. No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+pinentry is (C) 1999 Robert Bihlmeyer, (C) 2001-2004, 2007-2008, 2010,
+2015-2017, 2021 g10 Code GmbH and the other holders listed in AUTHORS,
+under the GNU General Public License, version 2 or later (COPYING), in
+the source archive of brim_pinentry.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.3.3 / 1    Mattieu (brimbelle)

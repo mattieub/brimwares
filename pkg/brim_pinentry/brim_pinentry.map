@@ -1,0 +1,7 @@
+# brim_pinentry: file -> subsystem (first match wins)
+# the dialogs, and the link pinentry that gpg-agent runs
+^usr/brimbelle/bin/pinentry(-curses|-tty)?$	brim_pinentry.sw.eoe
+^usr/brimbelle/relnotes/	brim_pinentry.opt.relnotes	norqs
+^usr/brimbelle/src/brim_pinentry/.*\.patch$	brim_pinentry.opt.patches	norqs
+^usr/brimbelle/src/	brim_pinentry.opt.src	norqs
+^usr/brimbelle/dist/	brim_pinentry.opt.dist	norqs

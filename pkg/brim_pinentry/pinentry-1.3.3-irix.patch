@@ -1,0 +1,36 @@
+pinentry 1.3.3 on IRIX 6.5 with MIPSpro (brim_pinentry)
+
+secmem/util.c: the escape "\e" of GNU C (ESC) is read by MIPSpro as a
+plain "e", with only a warning (cc-1189): the underlining around the
+debug messages would be printed as "e[4m" and "e[24m" (the build makes
+it an error, -diag_error 1189). "\033" instead.
+
+tty/pinentry-tty.c: a ?: without its middle operand (GNU C), an error
+for MIPSpro: the operand is written out.
+
+--- a/secmem/util.c
++++ b/secmem/util.c
+@@ -70,9 +70,9 @@
+ 
+   if (debug) {
+     va_start(va, fmt);
+-    fprintf(stderr, "\e[4m");
++    fprintf(stderr, "\033[4m");
+     ret = vfprintf(stderr, fmt, va);
+-    fprintf(stderr, "\e[24m");
++    fprintf(stderr, "\033[24m");
+     va_end(va);
+     return ret;
+   } else
+--- a/tty/pinentry-tty.c
++++ b/tty/pinentry-tty.c
+@@ -468,7 +468,8 @@
+ 	  else
+ 	    dump_error_text (ttyfo,
+ 			     pinentry->repeat_error_string
+-			     ?: "Passphrases don't match.");
++			     ? pinentry->repeat_error_string
++			     : "Passphrases don't match.");
+ 
+ 	  secmem_free (passphrase2);
+ 	}
