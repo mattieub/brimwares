@@ -1,4 +1,4 @@
-# tardist 3.50.14-1
+# tardist 3.50.14-2
 product brim_mtpaint
     id "mtPaint 3.50.14 painting program (GTK 3)"
     image sw

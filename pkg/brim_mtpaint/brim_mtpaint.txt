@@ -7,7 +7,7 @@ brim_mtpaint
 SOURCE/VERSION:
 ---------------
 
-mtPaint-3.50.14 / 1
+mtPaint-3.50.14 / 2
 https://github.com/wjaguar/mtPaint (the development tree: the snapshot
 of commit 8304376e8861a8a603371b0f188db30f9cafdc17 of 2026-03-05,
 version 3.50.14 in its configure, the way to 3.51; the last release,
@@ -77,7 +77,10 @@ a list). The badge (mtpaint.fti) is drawn by mkfti.pl (src/brim_mtpaint)
 after the icon of mtPaint: its three pencils, red, yellow and blue. The
 exit operation of brim_mtpaint.sw.desktop compiles the desktop database
 again (make -u in /usr/lib/filetype); the desktops that are running see
-the icon after they reread it (or at the next login).
+the icon after they reread it (or at the next login). The rule matches
+the program (mtpaint) and its links in the Icon Catalog (mtPaint): in
+3.50.14-1 it matched only mtpaint, and the Icon Catalog showed the
+plain icon of a program.
 
 
 BUILD:
@@ -175,3 +178,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 3.50.14 / 1  Mattieu (brimbelle)
+3.50.14 / 2  Mattieu (brimbelle): the badge in the Icon Catalog

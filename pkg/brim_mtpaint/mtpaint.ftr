@@ -4,7 +4,7 @@
 # and open it, to edit them (several files make a list to choose from).
 
 TYPE mtPaintExecutable
-    MATCH       glob("mtpaint");
+    MATCH       glob("mtpaint") || glob("mtPaint");
     LEGEND      mtPaint painting program (GTK)
     SUPERTYPE   Executable
     CMD OPEN    $LEADER $REST
