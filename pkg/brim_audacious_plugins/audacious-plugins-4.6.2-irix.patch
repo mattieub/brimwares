@@ -1,0 +1,48 @@
+--- audacious-plugins-4.6.2.orig/src/hotkey/grab.cc
++++ audacious-plugins-4.6.2/src/hotkey/grab.cc
+@@ -34,6 +34,7 @@
+  * USA.
+  */
+ 
++#include <X11/keysym.h> /* XK_Num_Lock: on IRIX, no other header gives it */
+ #include <gdk/gdkx.h>
+ #include <gtk/gtk.h>
+ 
+--- audacious-plugins-4.6.2.orig/src/hotkey/plugin.cc
++++ audacious-plugins-4.6.2/src/hotkey/plugin.cc
+@@ -34,7 +34,22 @@
+  * USA.
+  */
+ 
++#if __has_include(<X11/XF86keysym.h>)
+ #include <X11/XF86keysym.h>
++#else
++/* IRIX has no XF86keysym.h: the keysyms of the media keys, as it has
++ * them. No key of an SGI keyboard gives them: the default hotkeys bind
++ * nothing (add_hotkey() skips a keysym without a key), and the keys are
++ * chosen in the preferences. */
++#define XF86XK_AudioLowerVolume 0x1008FF11
++#define XF86XK_AudioMute 0x1008FF12
++#define XF86XK_AudioRaiseVolume 0x1008FF13
++#define XF86XK_AudioPlay 0x1008FF14
++#define XF86XK_AudioStop 0x1008FF15
++#define XF86XK_AudioPrev 0x1008FF16
++#define XF86XK_AudioNext 0x1008FF17
++#define XF86XK_AudioPause 0x1008FF31
++#endif
+ 
+ #include <gdk/gdk.h>
+ #include <gdk/gdkx.h>
+--- audacious-plugins-4.6.2.orig/src/xsf/desmume/mem.h
++++ audacious-plugins-4.6.2/src/xsf/desmume/mem.h
+@@ -80,7 +80,9 @@
+ inline uint64_t T1ReadQuad(const uint8_t *const mem, uint32_t addr)
+ {
+ #ifdef WORDS_BIGENDIAN
+-	return (mem[addr + 7] << 56) | (mem[addr + 6] << 48) | (mem[addr + 5] << 40) | (mem[addr + 4] << 32) | (mem[addr + 3] << 24) | (mem[addr + 2] << 16) | (mem[addr + 1] << 8)  | mem[addr];
++	/* big-endian hosts (IRIX): the bytes made 64-bit before the shift;
++	 * shifted as int, the four high ones were lost */
++	return (static_cast<uint64_t>(mem[addr + 7]) << 56) | (static_cast<uint64_t>(mem[addr + 6]) << 48) | (static_cast<uint64_t>(mem[addr + 5]) << 40) | (static_cast<uint64_t>(mem[addr + 4]) << 32) | (static_cast<uint64_t>(mem[addr + 3]) << 24) | (mem[addr + 2] << 16) | (mem[addr + 1] << 8)  | mem[addr];
+ #else
+ 	return *reinterpret_cast<const uint64_t *>(mem + addr);
+ #endif

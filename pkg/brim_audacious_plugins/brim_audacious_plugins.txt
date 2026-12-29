@@ -1,0 +1,175 @@
+PACKAGE NAME:
+-------------
+
+brim_audacious_plugins
+
+
+SOURCE/VERSION:
+---------------
+
+audacious-plugins-4.6.2 / 1
+https://distfiles.audacious-media-player.org/audacious-plugins-4.6.2.tar.bz2
+SHA-256 c295c65bdaae71775b4fa9eb206799c627b383c4f45444d637c714196daf8077
+(as in audacious-plugins-4.6.2.sha256sum, published beside the tarball)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/audacious/*/*.so (47 plugins),
+  share/audacious/Skins (the skins of the Winamp Classic interface),
+  share/locale/*/LC_MESSAGES/audacious-plugins.mo
+                                         (brim_audacious_plugins.sw.eoe)
+
+The plugins of Audacious (brim_audacious 4.6.2-1, which loads them
+from /usr/brimbelle/lib32/audacious):
+
+  interfaces      GTK (gtkui, the default), Winamp Classic (skins)
+  input           FLAC (flacng, brim_flac), Ogg Vorbis (vorbis,
+                  brim_libvorbis), Opus (opus, brim_opusfile), MP3 and
+                  MPEG audio (madplug: the mpg123 plugin, brim_mpg123),
+                  libsndfile (sndfile: WAV, AIFF, AU, CAF, W64...,
+                  brim_libsndfile), Game Music Emu (console: NSF, SPC,
+                  GBS, VGM...), PSF/PSF2 (psf2), Nintendo DS 2SF
+                  (xsf), Vortex Tracker (vtx), the metronome and the
+                  tone generator
+  output          SDL (sdlout: brim_sdl2, whose irix driver plays
+                  through the Audio Library), FileWriter (WAV, FLAC,
+                  Ogg Vorbis files)
+  effects         background music, bitcrusher, compressor, crossfade,
+                  crystalizer, echo, LADSPA host, channel mixer,
+                  silence removal, extra stereo, voice removal
+  visualization   blur scope, spectrum analyzer (cairo), OpenGL
+                  spectrum analyzer, VU meter
+  general         album art, delete files, file browser, global hotkeys
+                  (X11), playback history, playlist manager, scrobbler
+                  (Last.fm, brim_curl), search tool, song change, status
+                  icon
+  playlists       M3U, PLS, XSPF, ASX, ASX 3, audpl
+  transport       GIO (local files: the other URIs of GIO need GVfs,
+                  which is not in brimbelle)
+
+Not built, their library being missing on IRIX or in brimbelle: Qt
+(every Qt plugin), ALSA, PulseAudio, PipeWire, JACK, OSS, sndio
+(outputs), neon (HTTP streams), libmms, libcdio (audio CD), FFmpeg,
+FluidSynth (MIDI), libmodplug, libopenmpt, AdPlug, libsidplayfp, FAAD2
+(AAC), WavPack, libcue (cue sheets), libsamplerate (resampler, speed
+and pitch), SoX resampler, libbs2b, libnotify, LIRC, json-glib (lyrics),
+D-Bus (MPRIS 2), libXcomposite (on-screen display), LAME (MP3 in
+FileWriter).
+
+On IRIX:
+- the output: SDL (Output > Audio Settings), the only one that plays;
+  the IRIX driver of brim_sdl2 sets the output device to the sample
+  rate of the song and puts the previous rate back when it closes; the
+  rate is shared by every program on the system: with
+  SDL_AUDIO_IRIX_KEEP_RATE=1 in the environment, SDL converts to the
+  rate of the device instead (see brim_sdl2);
+- no HTTP: Audacious plays files (and the URIs of GIO), not internet
+  radio (neon is not in brimbelle);
+- the global hotkeys: the defaults are the media keys of PC keyboards
+  (XF86AudioPlay...), which no SGI keyboard has: they bind nothing,
+  and the keys are chosen in the preferences of the plugin.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_audacious_plugins.build.sh
+(brim_audacious_plugins.opt.dist). Patch in
+/usr/brimbelle/src/brim_audacious_plugins
+(brim_audacious_plugins.opt.patches):
+
+  audacious-plugins-4.6.2-irix.patch
+      src/hotkey/plugin.cc: the keysyms of the media keys come from
+      X11/XF86keysym.h, which IRIX has not: defined there, with the
+      values of that header, when it is missing (__has_include).
+      src/hotkey/grab.cc: includes X11/keysym.h, for XK_Num_Lock and
+      XK_Scroll_Lock, which no other header of IRIX brings.
+
+Built with Meson (brim_meson), samu (brim_samurai) and gcc 9.5.0
+(brim_gcc9), as brim_audacious, against its stage (and those of
+brim_flac and brim_libsndfile) through tools/overlay.sh when they are
+not installed: the plugin_dir of audacious.pc, which overlay.sh moves
+with the prefix, is put back to /usr/brimbelle/lib32/audacious.
+
+  meson setup --prefix=/usr/brimbelle --libdir=lib32 \
+      --wrap-mode=nodownload -Doptimization=2 -Ddebug=false \
+      -Db_colorout=never -Dqt=false -Dgtk=true -Dmpris2=false \
+      -Dlyrics=false -Dneon=false -Dwavpack=false _build
+
+(the compilers, CFLAGS, CXXFLAGS and LDFLAGS of brim_audacious). The
+plugins whose library is missing are left out by meson.build itself;
+the lyrics viewer, neon, WavPack and MPRIS 2 have to be turned off
+(they require their library).
+
+The build gives 2546 warnings of gcc: 2538 "visibility attribute not
+supported in this configuration; ignored" (as brim_audacious: the
+headers of Audacious mark its functions with a visibility, which IRIX
+has not), and 8 "defined but not used" for the four OV_CALLBACKS_*
+structures that vorbisfile.h (brim_libvorbis) defines static, in the
+two files of the vorbis plugin that include it. Without the patch,
+mem.h of DeSmuME gave 60 more ("left shift count >= width of type").
+
+The build script checks the run path of each plugin (/usr/brimbelle/
+lib32 only), the global errno (none), and the dynamic symbols (each
+one defined by a needed library, those of Audacious, brim_flac and
+brim_libsndfile from the overlay).
+
+
+TESTS:
+------
+
+See brim_audacious: the staged player and plugins were tested
+together (audtest.sh and dec16.c, in the recipe of this package).
+
+The WAV (sndfile), FLAC (flacng), Ogg Vorbis (vorbis), Opus (opus) and
+MP3 (madplug) input plugins, the SDL output and the GTK interface were
+tested with the player: the decoded samples identical to those of
+libsndfile, flac and mpg123, within 1 of vorbisfile and opusfile (the
+results are in brim_audacious.txt). The other plugins load: the scan
+of the first start opens each one, and all 47 are in the
+plugin-registry it writes (in ~/.config/audacious); they were not
+tried.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_audacious 4.6.2-1, brim_gtk3, brim_glib with brim_gettext
+(libintl), brim_pango, brim_harfbuzz, brim_cairo, brim_atk,
+brim_gdk_pixbuf, brim_sdl2, brim_flac, brim_libsndfile, brim_libogg,
+brim_libvorbis, brim_opusfile (and brim_opus), brim_mpg123,
+brim_libxml2, brim_zlib, brim_curl; libX11, libGL (eoe.sw.gfx: the
+OpenGL spectrum analyzer), libpthread, libm and libc of IRIX. No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The build system of the plugins is (C) 2001-2026 the Audacious
+developers, under the 2-clause BSD license (COPYING); each plugin is
+under its own terms, given in its sources: the 2-clause BSD license
+(the GTK interface, the SDL output, Opus, ASX, audpl...), the GNU GPL
+version 2 or later (the hotkeys, libsndfile, FileWriter, M3U, PLS,
+XSPF, Vortex Tracker, the tone generator...), the GNU GPL version 3
+or later (FLAC, the Winamp Classic interface, song change, playback
+history), the GNU LGPL 2.1 or later (Game Music Emu, in the console
+plugin), the GNU GPL (DeSmuME, in the xsf plugin).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+4.6.2 / 1    Mattieu (brimbelle)

@@ -1,0 +1,10 @@
+# brim_audacious_plugins: file -> subsystem (first match wins)
+# the plugins (shared objects that audacious loads)
+^usr/brimbelle/lib32/audacious/.*\.so$	brim_audacious_plugins.sw.eoe	stripdso
+# the skins of the Winamp Classic interface, the translations
+^usr/brimbelle/share/audacious/	brim_audacious_plugins.sw.eoe	norqs
+^usr/brimbelle/share/locale/	brim_audacious_plugins.sw.eoe	norqs
+^usr/brimbelle/relnotes/	brim_audacious_plugins.opt.relnotes	norqs
+^usr/brimbelle/src/brim_audacious_plugins/.*\.patch$	brim_audacious_plugins.opt.patches	norqs
+^usr/brimbelle/src/	brim_audacious_plugins.opt.src	norqs
+^usr/brimbelle/dist/	brim_audacious_plugins.opt.dist	norqs
