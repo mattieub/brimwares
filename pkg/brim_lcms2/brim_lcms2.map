@@ -1,0 +1,14 @@
+# brim_lcms2: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/liblcms2\.so\.[0-9.]+$	brim_lcms2.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config
+^usr/brimbelle/lib32/liblcms2\.so$	brim_lcms2.sw.hdr
+^usr/brimbelle/lib32/liblcms2\.a$	brim_lcms2.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_lcms2.sw.hdr	norqs
+^usr/brimbelle/include/	brim_lcms2.sw.hdr	norqs
+# the utilities
+^usr/brimbelle/bin/	brim_lcms2.sw.eoe
+^usr/brimbelle/share/man/	brim_lcms2.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_lcms2.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_lcms2.opt.src	norqs
+^usr/brimbelle/dist/	brim_lcms2.opt.dist	norqs

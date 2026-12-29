@@ -1,0 +1,23 @@
+f 0755 root sys usr/brimbelle/bin/jpgicc usr/brimbelle/bin/jpgicc brim_lcms2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/linkicc usr/brimbelle/bin/linkicc brim_lcms2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/psicc usr/brimbelle/bin/psicc brim_lcms2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/tificc usr/brimbelle/bin/tificc brim_lcms2.sw.eoe
+f 0755 root sys usr/brimbelle/bin/transicc usr/brimbelle/bin/transicc brim_lcms2.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_lcms2.build.sh usr/brimbelle/dist/brim_lcms2.build.sh brim_lcms2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_lcms2.idb usr/brimbelle/dist/brim_lcms2.idb brim_lcms2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_lcms2.map usr/brimbelle/dist/brim_lcms2.map brim_lcms2.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_lcms2.spec usr/brimbelle/dist/brim_lcms2.spec brim_lcms2.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/lcms2.h usr/brimbelle/include/lcms2.h brim_lcms2.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/lcms2_plugin.h usr/brimbelle/include/lcms2_plugin.h brim_lcms2.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/liblcms2.a usr/brimbelle/lib32/liblcms2.a brim_lcms2.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/liblcms2.so usr/brimbelle/lib32/liblcms2.so brim_lcms2.sw.hdr symval(liblcms2.so.3.20)
+l 0755 root sys usr/brimbelle/lib32/liblcms2.so.3 usr/brimbelle/lib32/liblcms2.so.3 brim_lcms2.sw.lib stripdso symval(liblcms2.so.3.20)
+f 0755 root sys usr/brimbelle/lib32/liblcms2.so.3.20 usr/brimbelle/lib32/liblcms2.so.3.20 brim_lcms2.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/lcms2.pc usr/brimbelle/lib32/pkgconfig/lcms2.pc brim_lcms2.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_lcms2.txt usr/brimbelle/relnotes/brim_lcms2.txt brim_lcms2.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man1/jpgicc.1 usr/brimbelle/share/man/man1/jpgicc.1 brim_lcms2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/linkicc.1 usr/brimbelle/share/man/man1/linkicc.1 brim_lcms2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/psicc.1 usr/brimbelle/share/man/man1/psicc.1 brim_lcms2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/tificc.1 usr/brimbelle/share/man/man1/tificc.1 brim_lcms2.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/transicc.1 usr/brimbelle/share/man/man1/transicc.1 brim_lcms2.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_lcms2/lcms2-2.20.tar.gz usr/brimbelle/src/brim_lcms2/lcms2-2.20.tar.gz brim_lcms2.opt.src norqs

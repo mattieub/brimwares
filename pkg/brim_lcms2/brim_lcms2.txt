@@ -1,0 +1,172 @@
+PACKAGE NAME:
+-------------
+
+brim_lcms2
+
+
+SOURCE/VERSION:
+---------------
+
+lcms2-2.20 / 1
+https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.tar.gz
+SHA-256 18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9
+(no checksum is published; the archive of the release on GitHub and the
+one on SourceForge, downloads.sourceforge.net/project/lcms/lcms/2.20/,
+are the same file)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/liblcms2.so.3.20, liblcms2.so.3
+                                         (brim_lcms2.sw.lib)
+  /usr/brimbelle/bin/transicc, linkicc, psicc, tificc, jpgicc
+                                         (brim_lcms2.sw.eoe)
+  /usr/brimbelle/include/lcms2.h, lcms2_plugin.h, lib32/liblcms2.a,
+  liblcms2.so, lib32/pkgconfig/lcms2.pc  (brim_lcms2.sw.hdr)
+  /usr/brimbelle/share/man/man1/transicc.1, linkicc.1, psicc.1,
+  tificc.1, jpgicc.1                     (brim_lcms2.man.manpages)
+
+Little CMS is a colour management engine: it reads ICC profiles (v2
+and v4) and transforms colours between them (RGB, CMYK, grey, Lab, XYZ
+and others, 8 and 16 bits, half and full floating point), with the
+rendering intents, black point compensation, soft proofing and gamut
+checks, and it builds profiles and device links. mtPaint and the
+image programs of the plan (GIMP) use it.
+
+The utilities: transicc converts colour values given on the command
+line or its input, linkicc writes a device link profile from a chain of
+profiles, psicc writes the PostScript colour space (CSA) or rendering
+dictionary (CRD) of a profile, tificc converts TIFF images (through
+brim_libtiff) and jpgicc JPEG images (through brim_libjpeg) between
+profiles, embedded or given. Built-in profiles stand for files:
+*sRGB, *Lab (D50), *LabD65, *XYZ, *Gray22, *Gray30, *oklab and others
+(see transicc(1)).
+
+Not built: the fast_float and threaded plugins (GPL 3; "use only if
+GPL", says configure, and nothing of brimbelle asks for them).
+
+The soname is liblcms2.so.3: libtool numbers the IRIX libraries one
+higher than the Linux ones (liblcms2.so.2 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; lcms2.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_lcms2.build.sh (brim_lcms2.opt.dist).
+No patch.
+
+Built with MIPSpro, brim_bash and brim_gmake; the utilities against
+brim_libjpeg, brim_libtiff and brim_zlib: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CXX=CC \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS="-I/usr/brimbelle/include -DCMS_PTR_ALIGNMENT=8" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static
+  gmake
+  gmake install DESTDIR=...
+
+(the build script takes libtiff from its stage, through tools/overlay.sh,
+when brim_libtiff is not installed yet)
+
+-DCMS_PTR_ALIGNMENT=8: the sub-allocator of the contexts (cmserr.c)
+aligns its blocks to sizeof(void *), which is 4 in n32, and puts doubles
+in them; IRIX does not fix up an unaligned access: the test suite died
+of SIGBUS (a double loaded from an address 4 mod 8, in
+cmsSetAdaptationStateTHR(), on contexts made by cmsCreateContext() and
+cmsDupContext()).
+lcms2_internal.h lets the build set this alignment, for the same reason
+on SPARC. Only the library is concerned: the installed headers do not
+use it.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says (MIPSpro does not by default); the floating-point pipelines test
+for them, and a profile may hold any value.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+liblcms2 needs only libm and libpthread (configure links the JPEG and
+TIFF libraries to jpgicc and tificc only).
+libtool cannot relink the programs against the library in DESTDIR on
+IRIX: the build script runs the relink command of each wrapper itself,
+against the staged library.
+Checked before the build (brimbelle tools/mipspro): no "!" on a (bool)
+cast, no automatic array initialized by a string that begins with NUL,
+no structure assignment through a restrict pointer, no designated
+initializers in arrays of aggregates.
+
+10 warnings of MIPSpro, all looked at: in the library, 2 cc-3970 (a
+pointer converted to an integer of the same size, cmslut.c) and 1
+cc-1001 (cmspcs.c does not end with a new line); in the utilities, 3
+cc-1275 (typedefs of jpgicc.c that libjpeg already declares, the same),
+2 cc-1552 (variables set but not used), 1 cc-1185 (an enum given an
+int) and 1 cc-3604 (Help() of linkicc, which exits, has no return).
+
+
+TESTS:
+------
+
+gmake check (testcms, linked with the static library): all 161 checks
+pass: the base types, the 15.16 and 8.8 fixed point, the interpolations
+(1 to 8 dimensions, reverse), Lab, LCh, XYZ and xyY and the V2 and V4
+encodings of Lab, the curves (gamma, parametric, tables, their joins),
+pipelines of 1 to 6 stages, the formatters (integer, floating point,
+half), multilocalized Unicode, named colours, the creation of profiles,
+the error reports on bad profiles and transforms, the transforms
+(matrix-shaper in 8, 16 bits and floating point, grey, Lab, proofing,
+gamut check, CMYK with black preservation, planar and with strides,
+OkLab), the detection of black point and total ink, the CGATS parser
+(with junk and overflows), the PostScript generator, MD5, the contexts
+(memory, alarm codes, adaptation state) and the plugins
+(interpolation, curves, formatters, tag and MPE types, optimization,
+intents, full transform, mutex, header). Then the speed tests, on the
+R12000 at 400 MHz: 1.78 megapixels a second for 8 bits through CLUT
+profiles, 1.75 for 16 bits (the figures are informative).
+
+Built without -DCMS_PTR_ALIGNMENT=8 (see BUILD), testcms died of SIGBUS
+at the adaptation state check of the contexts.
+
+The build script also runs the staged utilities: transicc converts the
+red of sRGB to Lab (54.2896, 80.8144, 69.8897; the expected values are
+54.29, 80.80, 69.89), and through a device link sRGB -> Lab written by
+linkicc (54.2901, 80.8132, 69.8911); psicc writes the PostScript colour
+space of sRGB; tificc converts an RGB TIFF to CIE Lab (tiffinfo reads
+"CIE L*a*b*"), jpgicc an RGB JPEG file, which djpeg reads.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libtiff, brim_libjpeg and brim_zlib (the utilities only);
+libpthread, libm and libc of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Little CMS is (C) 1998-2026 Marti Maria Saguer, under the MIT license
+(LICENSE, in the source archive of brim_lcms2.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.20 / 1     Mattieu (brimbelle)
