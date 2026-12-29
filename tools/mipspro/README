@@ -142,8 +142,11 @@ run the finders of 6 and 7, and compile at -O1 the files they hit.
    a pointer, when the test of t.m is not the first operand of && or
    gives no value (t.m != K, t.m == a variable), when the if has a
    single test, and when t.m is used for more than the branch
-   (return t.m). The 64 ABI is wrong too. No option tried avoids it
-   (-OPT:alias=any, -OPT:goto=OFF, -OPT:Olimit=0, -WOPT:copy=off).
+   (return t.m). Right too when the second test is against K again
+   (t.m == K): it takes another constant (t.m == K2, t.m > K2). The
+   other operands of && may be anything (a global variable). The 64 ABI
+   is wrong too. No option tried avoids it (-OPT:alias=any,
+   -OPT:goto=OFF, -OPT:Olimit=0, -WOPT:copy=off).
    Broke libksba 1.9.2, whose parsers read a tag into an automatic
    struct tag_info ti, skip an end tag with if (ti.class ==
    CLASS_UNIVERSAL && !ti.tag && !ti.is_constructed) { read the next
@@ -159,7 +162,11 @@ run the finders of 6 and 7, and compile at -O1 the files they hit.
                               right). Compile a file with a real case at
                               -O1.
    The finder, run on the sources of the GnuPG stack (8 packages),
-   found only the five files of libksba.
+   found only the five files of libksba; on the 59 MIPSpro packages of
+   brimbelle built before them, 15 candidates and no real case (read
+   one by one: the member is tested against K again or not at all, or
+   the call cannot change it, or the path from the call leaves the
+   function or goes back to the head of a loop).
 
 check.sh builds and runs the tests with c99 -O2. In the designated-init
 tests each value should sit at its own index (9@9; MIPSpro gives 9@4);
@@ -179,6 +186,14 @@ Other MIPSpro pitfalls (not miscompilations):
   (cc-1196): always build with -diag_error 1035,1196, or configure tests
   give wrong answers.
 - No __attribute__, no ##__VA_ARGS__ with zero arguments, no -idirafter.
+- No constructors (__attribute__ ((constructor)) is of gcc), and
+  nothing says so: a library that initializes itself in one is never
+  initialized. libgpg-error (brim_libgpg_error) registers there the
+  atexit handler that flushes its streams: what GnuPG wrote to its
+  stdout without a flush was lost at exit (gpgconf printed nothing).
+  Link the DSO with -Wl,-init,FUNCTION (and -Wl,-fini,FUNCTION for a
+  destructor): rld calls FUNCTION when it loads the DSO, before main
+  (brim_sdl12compat, brim_libgpg_error).
 - No -imacros nor -include, and the build goes on without them: the
   driver drops -imacros with a warning only ("Unrecognized option"), and
   -include without a word; the macros of the file are not defined (the
@@ -266,13 +281,22 @@ IRIX libc pitfalls met in C99 code (whatever the compiler):
 - snprintf/vsnprintf predate C99: with a size of 0 they return -1, and
   with a short buffer the number of bytes written, not the length
   needed. Code that sizes a buffer with vsnprintf(NULL, 0, ...) loses
-  the message (brim_pkgconf: every error and warning).
+  the message (brim_pkgconf: every error and warning; the gpgscm of
+  brim_gnupg: every function of its ffi.c, an assert of size == written
+  passed, -1 == -1). Find them with
+      egrep -n "v?snprintf *\( *(NULL|0) *, *0" FILE...
   The hidden _xpg5_vsnprintf of libc (used by libevent) returns the
   length needed with a short buffer, but still -1 with NULL, 0, and
-  does not know %zu either.
+  does not know %zu either; stdio.h gives it, and _xpg5_snprintf, as
+  vsnprintf and snprintf only with _XOPEN_SOURCE 500 or more (see which
+  an object calls with nm -Bu).
 - dirname() and basename() are in libgen (-lgen); configure scripts
   often miss it, and a shared library then fails at run time.
 - fputc(-1, f) writes 0xff but returns EOF (-1), not 255: code that
   passes a whole word to fputc and takes EOF for an error stops on a
   byte that is not an error (the test generator of brim_flac). Pass
   (c & 0xff).
+- mktime() returns -1 for a time before 1970, and also for 1970-01-01
+  00:00:00 under TZ=UTC once TZ held a zone with summer time before (as
+  the timegm replacements do: put TZ=UTC, mktime(), put TZ back).
+  Compute timegm from the fields instead (brim_gnupg, common/gettime.c).
