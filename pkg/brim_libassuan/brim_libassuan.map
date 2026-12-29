@@ -1,0 +1,14 @@
+# brim_libassuan: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libassuan\.so\.[0-9.]+$	brim_libassuan.sw.lib	stripdso
+# development: header, link-time name, libassuan-config, pkg-config, the
+# m4 macros of the configure scripts
+^usr/brimbelle/lib32/libassuan\.so$	brim_libassuan.sw.hdr
+^usr/brimbelle/bin/libassuan-config$	brim_libassuan.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libassuan.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libassuan.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_libassuan.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libassuan.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libassuan/.*\.patch$	brim_libassuan.opt.patches	norqs
+^usr/brimbelle/src/	brim_libassuan.opt.src	norqs
+^usr/brimbelle/dist/	brim_libassuan.opt.dist	norqs

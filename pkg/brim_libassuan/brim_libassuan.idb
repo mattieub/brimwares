@@ -1,0 +1,14 @@
+f 0755 root sys usr/brimbelle/bin/libassuan-config usr/brimbelle/bin/libassuan-config brim_libassuan.sw.hdr norqs
+f 0644 root sys usr/brimbelle/dist/brim_libassuan.build.sh usr/brimbelle/dist/brim_libassuan.build.sh brim_libassuan.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libassuan.idb usr/brimbelle/dist/brim_libassuan.idb brim_libassuan.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libassuan.map usr/brimbelle/dist/brim_libassuan.map brim_libassuan.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libassuan.spec usr/brimbelle/dist/brim_libassuan.spec brim_libassuan.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/assuan.h usr/brimbelle/include/assuan.h brim_libassuan.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libassuan.so usr/brimbelle/lib32/libassuan.so brim_libassuan.sw.hdr symval(libassuan.so.10.2)
+l 0755 root sys usr/brimbelle/lib32/libassuan.so.10 usr/brimbelle/lib32/libassuan.so.10 brim_libassuan.sw.lib stripdso symval(libassuan.so.10.2)
+f 0755 root sys usr/brimbelle/lib32/libassuan.so.10.2 usr/brimbelle/lib32/libassuan.so.10.2 brim_libassuan.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libassuan.pc usr/brimbelle/lib32/pkgconfig/libassuan.pc brim_libassuan.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libassuan.txt usr/brimbelle/relnotes/brim_libassuan.txt brim_libassuan.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/libassuan.m4 usr/brimbelle/share/aclocal/libassuan.m4 brim_libassuan.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_libassuan/libassuan-3.0.2-irix.patch usr/brimbelle/src/brim_libassuan/libassuan-3.0.2-irix.patch brim_libassuan.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libassuan/libassuan-3.0.2.tar.bz2 usr/brimbelle/src/brim_libassuan/libassuan-3.0.2.tar.bz2 brim_libassuan.opt.src norqs

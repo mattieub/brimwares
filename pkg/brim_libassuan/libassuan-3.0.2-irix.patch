@@ -1,0 +1,34 @@
+libassuan 3.0.2 on IRIX 6.5 (brim_libassuan)
+
+Without setenv() (IRIX has neither setenv nor unsetenv), src/setenv.c
+(from GNU libc: it edits environ) gives _assuan_setenv,
+_assuan_unsetenv and _assuan_clearenv, but src/assuan-defs.h declares
+the first only: unsetenv() of assuan-pipe-connect.c was an implicit
+declaration (cc-1196), an error with -diag_error 1196.
+
+src/assuan-handler.c: the end of std_cmd_table is an empty initializer,
+{ } (GNU C and C23), an error for MIPSpro (C99): { NULL }, the same
+zeros (the table ends at the first NULL name).
+
+--- a/src/assuan-defs.h
++++ b/src/assuan-defs.h
+@@ -431,6 +431,8 @@
+ #define unsetenv _assuan_unsetenv
+ #define clearenv _assuan_clearenv
+ int setenv (const char *name, const char *value, int replace);
++int unsetenv (const char *name);
++int clearenv (void);
+ #endif
+ 
+ 
+--- a/src/assuan-handler.c
++++ b/src/assuan-handler.c
+@@ -414,7 +414,7 @@
+ #if HAVE_W32_SYSTEM
+   { "SENDFD",  w32_handler_sendfd, w32_help_sendfd, 1 },
+ #endif
+-  { } };
++  { NULL } };
+ 
+ 
+ /**
