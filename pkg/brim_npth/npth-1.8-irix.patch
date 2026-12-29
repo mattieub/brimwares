@@ -1,0 +1,16 @@
+npth 1.8 on IRIX 6.5 (brim_npth)
+
+src/npth-sigev.c calls pthread_atfork(), which IRIX declares in
+<unistd.h> (1003.1c additions), not in <pthread.h>: an implicit
+declaration (cc-1196), an error with -diag_error 1196.
+
+--- a/src/npth-sigev.c
++++ b/src/npth-sigev.c
+@@ -56,6 +56,7 @@
+ #endif
+ 
+ #include <signal.h>
++#include <unistd.h>   /* pthread_atfork (IRIX: not in <pthread.h>) */
+ #include <assert.h>
+ 
+ #include "npth.h"

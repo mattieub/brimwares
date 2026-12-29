@@ -1,0 +1,13 @@
+# brim_npth: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libnpth\.so\.[0-9.]+$	brim_npth.sw.lib	stripdso
+# development: header, link-time name, pkg-config, the m4 macros of the
+# configure scripts
+^usr/brimbelle/lib32/libnpth\.so$	brim_npth.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_npth.sw.hdr	norqs
+^usr/brimbelle/include/	brim_npth.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_npth.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_npth.opt.relnotes	norqs
+^usr/brimbelle/src/brim_npth/.*\.patch$	brim_npth.opt.patches	norqs
+^usr/brimbelle/src/	brim_npth.opt.src	norqs
+^usr/brimbelle/dist/	brim_npth.opt.dist	norqs

@@ -1,0 +1,143 @@
+PACKAGE NAME:
+-------------
+
+brim_npth
+
+
+SOURCE/VERSION:
+---------------
+
+npth-1.8 / 1
+https://gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2
+SHA-256 8bd24b4f23a3065d6e5b26e98aba9ce783ea4fd781069c1b35d149694e90ca3e
+SHA-1 6f60ce8540453e120d715f269d0c7cfd9e0b0d24, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(npth-1.8.tar.bz2.sig), checked with the gpgv of brim_gnupg against the
+release keys in g10/distsigkey.gpg of the GnuPG sources, gives good
+signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D 2840 571B
+4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key, AC8E 115B
+F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libnpth.so.1.0, libnpth.so.1
+                                         (brim_npth.sw.lib)
+  /usr/brimbelle/include/npth.h, lib32/libnpth.so,
+  lib32/pkgconfig/npth.pc, share/aclocal/npth.m4
+                                         (brim_npth.sw.hdr)
+
+nPth ("new portable threads") is the thread library of GnuPG: POSIX
+threads (libpthread of IRIX) of which one runs at a time, under a lock
+that the calls which may block (read, write, select, sleep, accept,
+connect, waitpid...: npth_read() and the like) release and take again.
+gpg-agent and dirmngr (brim_gnupg) serve their clients with it. Part of
+the GnuPG stack of brimbelle: brim_libgpg_error, brim_npth,
+brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_pinentry, brim_gnupg (install them in that order).
+
+IRIX has neither pselect() nor ppoll(): npth_pselect() and npth_ppoll()
+emulate them, as nPth does on any such system, by setting the signal
+mask around select() and poll(). That emulation is not free of races:
+a signal that comes between the change of the mask and the select() is
+seen at the next wake up of the thread. The main loop of gpg-agent
+waits in npth_pselect() for its clients and its signals (SIGHUP: read
+the options again; SIGTERM: end): such a signal may then wait for the
+next client or the next expiry of a cached passphrase. gpgconf --kill
+and gpgconf --reload talk to the agent over its socket, without signals,
+and are not concerned.
+Neither pthread_mutex_timedlock() nor the timed rwlocks are in IRIX:
+npth_mutex_timedlock() and npth_rwlock_timed*lock() poll with the try
+functions, as nPth does on such systems.
+
+The soname is libnpth.so.1: libtool numbers the IRIX libraries one
+higher than the Linux ones (libnpth.so.0 there).
+
+Programs linked with the shared library need libpthread too (npth.pc:
+-lnpth -lpthread), and -Wl,-rpath,/usr/brimbelle/lib32 (gcc) or -rpath
+/usr/brimbelle/lib32 (MIPSpro), or LD_LIBRARYN32_PATH; npth.pc does not
+add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_npth.build.sh (brim_npth.opt.dist). Patch
+in /usr/brimbelle/src/brim_npth (brim_npth.opt.patches):
+
+  npth-1.8-irix.patch
+      src/npth-sigev.c calls pthread_atfork(), which IRIX declares in
+      <unistd.h> (with the 1003.1c additions), not in <pthread.h>: an
+      implicit declaration (cc-1196), an error with -diag_error 1196.
+      It includes <unistd.h>.
+
+Built with MIPSpro 7.4.4m (c99), brim_bash and brim_gmake: nothing of
+Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-static \
+      --disable-dependency-tracking
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+MIPSpro, as all the GnuPG packages (their sources were checked with the
+finders of brimbelle tools/mipspro: see brim_libgpg_error.txt); the
+options are those of brim_libgpg_error.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(the build script checks it with tools/errnocheck.sh).
+The build script checks the run path, the soname and the NEEDED entries
+of the library (libpthread.so, libm.so), that it does not use the
+global errno, that every symbol it needs is defined, and that no path
+of the build nor /usr/local is left.
+
+No warning of MIPSpro (the #warning of nPth on its emulations of
+pselect() and ppoll(), see above, is given to gcc only).
+
+
+TESTS:
+------
+
+The test suite of nPth (gmake check): 4 of 4 pass: t-mutex, t-thread,
+t-cond, t-fork (npth_init() in the child of a fork, as daemons do).
+
+gpg-agent and dirmngr were tested with it, with the test suites of
+GnuPG (see brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+libpthread, libc and libm of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+nPth is (C) 2011, 2012, 2014, 2015, 2017, 2024 g10 Code GmbH; it is
+under the GNU Lesser General Public License, version 2.1 or later
+(COPYING.LIB, in the source archive of brim_npth.opt.src).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.8 / 1      Mattieu (brimbelle)

@@ -1,0 +1,13 @@
+f 0644 root sys usr/brimbelle/dist/brim_npth.build.sh usr/brimbelle/dist/brim_npth.build.sh brim_npth.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_npth.idb usr/brimbelle/dist/brim_npth.idb brim_npth.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_npth.map usr/brimbelle/dist/brim_npth.map brim_npth.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_npth.spec usr/brimbelle/dist/brim_npth.spec brim_npth.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/npth.h usr/brimbelle/include/npth.h brim_npth.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libnpth.so usr/brimbelle/lib32/libnpth.so brim_npth.sw.hdr symval(libnpth.so.1.0)
+l 0755 root sys usr/brimbelle/lib32/libnpth.so.1 usr/brimbelle/lib32/libnpth.so.1 brim_npth.sw.lib stripdso symval(libnpth.so.1.0)
+f 0755 root sys usr/brimbelle/lib32/libnpth.so.1.0 usr/brimbelle/lib32/libnpth.so.1.0 brim_npth.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/npth.pc usr/brimbelle/lib32/pkgconfig/npth.pc brim_npth.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_npth.txt usr/brimbelle/relnotes/brim_npth.txt brim_npth.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/npth.m4 usr/brimbelle/share/aclocal/npth.m4 brim_npth.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_npth/npth-1.8-irix.patch usr/brimbelle/src/brim_npth/npth-1.8-irix.patch brim_npth.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_npth/npth-1.8.tar.bz2 usr/brimbelle/src/brim_npth/npth-1.8.tar.bz2 brim_npth.opt.src norqs
