@@ -1,0 +1,9 @@
+# brim_perl_class_inspector: file -> subsystem (first match wins)
+# the module, in the site directory of brim_perl (and its shared files,
+# in auto/share)
+^usr/brimbelle/lib/perl5/.*\.so$	brim_perl_class_inspector.sw.eoe
+^usr/brimbelle/lib/perl5/	brim_perl_class_inspector.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_perl_class_inspector.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_perl_class_inspector.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_perl_class_inspector.opt.src	norqs
+^usr/brimbelle/dist/	brim_perl_class_inspector.opt.dist	norqs

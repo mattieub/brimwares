@@ -1,0 +1,78 @@
+PACKAGE NAME:
+-------------
+
+brim_perl_class_inspector
+
+
+SOURCE/VERSION:
+---------------
+
+Class-Inspector-1.36 / 1
+https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Class-Inspector-1.36.tar.gz
+SHA-256 cc295d23a472687c24489d58226ead23b9fdc2588e522f0b5f0747741700694e
+(its SHA-512 is that of the sources file of Fedora)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: Perl only (brim_perl 5.44.0)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib/perl5/site_perl/5.44.0/Class/Inspector.pm,
+  Class/Inspector/Functions.pm        (brim_perl_class_inspector.sw.eoe)
+  /usr/brimbelle/share/man/man3/Class::Inspector.3,
+  Class::Inspector::Functions.3  (brim_perl_class_inspector.man.manpages)
+
+Class::Inspector tells about the Perl classes: whether one is installed
+or loaded, its file, its functions and methods. File::ShareDir
+(brim_perl_file_sharedir) needs it. The modules are in the site
+directory of brim_perl (it has no vendor directory).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_perl_class_inspector.build.sh
+(brim_perl_class_inspector.opt.dist) and tools/perlmod.sh of the
+brimbelle sources: perl Makefile.PL INSTALLDIRS=site (the MakeMaker of
+brim_perl) and gmake (brim_gmake). No patch.
+
+The build script checks the paths of the build or of /usr/local in the
+files.
+
+
+TESTS:
+------
+
+gmake test on iris (Octane, R12000): 6 test files, 86 tests, all pass;
+1 file is skipped (it needs Devel::Hide).
+
+The staged module on itself: loaded, its file (in the stage), and its
+functions "functions", "installed" and "loaded" listed: ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Class::Inspector is (C) 2002-2019 Adam Kennedy, under the same terms as
+Perl 5 (the Artistic License or the GNU General Public License, version
+1 or later).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.36 / 1     Mattieu (brimbelle)

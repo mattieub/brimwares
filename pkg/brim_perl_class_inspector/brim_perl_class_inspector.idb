@@ -1,0 +1,10 @@
+f 0644 root sys usr/brimbelle/dist/brim_perl_class_inspector.build.sh usr/brimbelle/dist/brim_perl_class_inspector.build.sh brim_perl_class_inspector.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_class_inspector.idb usr/brimbelle/dist/brim_perl_class_inspector.idb brim_perl_class_inspector.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_class_inspector.map usr/brimbelle/dist/brim_perl_class_inspector.map brim_perl_class_inspector.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_perl_class_inspector.spec usr/brimbelle/dist/brim_perl_class_inspector.spec brim_perl_class_inspector.opt.dist norqs
+f 0644 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/Class/Inspector.pm usr/brimbelle/lib/perl5/site_perl/5.44.0/Class/Inspector.pm brim_perl_class_inspector.sw.eoe norqs
+f 0644 root sys usr/brimbelle/lib/perl5/site_perl/5.44.0/Class/Inspector/Functions.pm usr/brimbelle/lib/perl5/site_perl/5.44.0/Class/Inspector/Functions.pm brim_perl_class_inspector.sw.eoe norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_perl_class_inspector.txt usr/brimbelle/relnotes/brim_perl_class_inspector.txt brim_perl_class_inspector.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Class::Inspector.3 usr/brimbelle/share/man/man3/Class::Inspector.3 brim_perl_class_inspector.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man3/Class::Inspector::Functions.3 usr/brimbelle/share/man/man3/Class::Inspector::Functions.3 brim_perl_class_inspector.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_perl_class_inspector/Class-Inspector-1.36.tar.gz usr/brimbelle/src/brim_perl_class_inspector/Class-Inspector-1.36.tar.gz brim_perl_class_inspector.opt.src norqs
