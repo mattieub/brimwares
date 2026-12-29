@@ -1,0 +1,100 @@
+PACKAGE NAME:
+-------------
+
+brim_intltool
+
+
+SOURCE/VERSION:
+---------------
+
+intltool-0.51.0 / 1
+https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+SHA-256 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
+(its MD5 is that of the sources file of Fedora)
+
+With the 4 patches of Fedora (intltool 0.51.0), in
+/usr/brimbelle/src/brim_intltool (brim_intltool.opt.src).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: Perl only (brim_perl 5.44.0)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/intltool-merge, intltool-extract, intltool-update,
+  intltool-prepare, intltoolize                  (brim_intltool.sw.eoe)
+  /usr/brimbelle/share/aclocal/intltool.m4,
+  /usr/brimbelle/share/intltool/Makefile.in.in   (brim_intltool.sw.eoe)
+  /usr/brimbelle/share/man/man8/intltool*.8      (brim_intltool.man.manpages)
+
+intltool puts the translations of the po/ files of a program into its
+.desktop, XML, GSettings schemas and other data files (intltool-merge),
+and gets their strings for the translators (intltool-extract,
+intltool-update, which run xgettext and msgmerge of brim_gettext). Many
+GNOME programs of before meson need it to build: Gnumeric
+(brim_gnumeric) does.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_intltool.build.sh (brim_intltool.opt.dist):
+configure and gmake (brim_bash, brim_gmake). XML::Parser and the modules
+it needs are taken from their stage when they are not installed
+(tools/perlstage.sh).
+
+The patches of Fedora:
+- intltool-perl5.26-regex-fixes.patch (from Debian): the unescaped "{"
+  of the regular expressions of intltool-update, an error since Perl
+  5.30;
+- intltool-merge-Create-cache-file-atomically.patch and
+  intltool-cache-race.patch: the cache of intltool-merge, when parallel
+  makes write it;
+- intltool_distcheck-fix.patch: intltool-update -m in a build directory
+  apart from the sources.
+
+The build script checks the paths of the build or of /usr/local in the
+files.
+
+
+TESTS:
+------
+
+gmake check on iris (Octane, R12000): the self test of intltool passes.
+
+The staged tools with a French po file: intltool-merge -d of a .desktop
+file (Name[fr]=Tableur, and Comment[fr]="Editer des tableaux" with its E
+acute), intltool-merge -x of an XML file (summary xml:lang="fr", by
+XML::Parser) and intltool-extract (N_("Edit tables") in the .h file):
+ok.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl, brim_perl_xml_parser (and brim_perl_file_sharedir,
+brim_perl_class_inspector), brim_gettext (xgettext, msgmerge, msgfmt).
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+intltool is no longer developed upstream: the programs that moved to
+meson use the ITS rules of gettext instead (msgfmt --desktop, --xml).
+
+intltool is (C) the Free Software Foundation and its authors, under the
+GNU General Public License, version 2 or later (with an exception for
+the files it puts into the packages that use it).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.51.0 / 1   Mattieu (brimbelle)

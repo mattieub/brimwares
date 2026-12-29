@@ -1,0 +1,10 @@
+# brim_intltool: file -> subsystem (first match wins)
+# the tools (Perl scripts), the macros of aclocal and the template of
+# po/Makefile.in.in of intltoolize
+^usr/brimbelle/bin/intltool	brim_intltool.sw.eoe	norqs
+^usr/brimbelle/share/aclocal/	brim_intltool.sw.eoe	norqs
+^usr/brimbelle/share/intltool/	brim_intltool.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_intltool.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_intltool.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_intltool.opt.src	norqs
+^usr/brimbelle/dist/	brim_intltool.opt.dist	norqs
