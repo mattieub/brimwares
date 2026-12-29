@@ -1,0 +1,110 @@
+--- a/docs/perl.txt
++++ b/docs/perl.txt
+@@ -14,7 +14,7 @@
+ scripts.
+ 
+ Scripts should be placed to ~/.irssi/scripts/ or
+-/usr/local/lib/irssi/scripts/ (or depending on where irssi was
++/usr/brimbelle/share/irssi/scripts/ (or depending on where irssi was
+ installed) directories. After that /RUN script_name should work, you
+ don't need to add the .pl suffix.
+ 
+--- a/src/core/recode.c
++++ b/src/core/recode.c
+@@ -108,7 +108,7 @@
+ 	str_is_utf8 = 0;
+ 	if (!str_is_ascii(str))
+ 		str_is_utf8 = g_utf8_validate(str, len, NULL);
+-	else if (!strchr(str, '\e'))
++	else if (!strchr(str, '\033'))
+ 		str_is_utf8 = 1;
+ 	autodetect = settings_get_bool("recode_autodetect_utf8");
+ 
+--- a/src/fe-common/core/printtext.h
++++ b/src/fe-common/core/printtext.h
+@@ -32,14 +32,16 @@
+ 
+ /* printformat(...) = printformat_format(MODULE_NAME, ...)
+ 
+-   Irssi requires a C99 pre-processor with __VA_ARGS__ support  */
+-#  define printformat(server, target, level, formatnum, ...) \
+-	printformat_module(MODULE_NAME, server, target, level, formatnum, ##__VA_ARGS__)
+-#  define printformat_window(window, level, formatnum, ...) \
+-	printformat_module_window(MODULE_NAME, window, level, formatnum, ##__VA_ARGS__)
+-#  define printformat_dest(dest, formatnum, ...) \
+-	printformat_module_dest(MODULE_NAME, dest, formatnum, ##__VA_ARGS__)
+-#  define printformat_gui(formatnum, ...) \
+-	printformat_module_gui(MODULE_NAME, formatnum, ##__VA_ARGS__)
++   Irssi requires a C99 pre-processor with __VA_ARGS__ support; the
++   format number is part of the variable arguments, which so are never
++   empty: no ", ##__VA_ARGS__" (a GNU extension, which MIPSpro has not) */
++#  define printformat(server, target, level, ...) \
++	printformat_module(MODULE_NAME, server, target, level, __VA_ARGS__)
++#  define printformat_window(window, level, ...) \
++	printformat_module_window(MODULE_NAME, window, level, __VA_ARGS__)
++#  define printformat_dest(dest, ...) \
++	printformat_module_dest(MODULE_NAME, dest, __VA_ARGS__)
++#  define printformat_gui(...) \
++	printformat_module_gui(MODULE_NAME, __VA_ARGS__)
+ 
+ #endif
+--- a/src/fe-text/statusbar-config.c
++++ b/src/fe-text/statusbar-config.c
+@@ -194,15 +194,17 @@
+ 	}
+ }
+ 
+-#define skip_corrupt_config(parent, node, index, format, ...)	\
++/* (no arguments after the format: none of its uses has any, and MIPSpro
++   has not the ", ##__VA_ARGS__" of GNU C) */
++#define skip_corrupt_config(parent, node, index, format)		\
+ 	if ((node)->type != NODE_TYPE_BLOCK) {			\
+ 		if ((node)->key == NULL) {				\
+ 			g_critical("Expected %s node at `.." format "/%s[%d]' was of %s type. Corrupt config?", \
+-				   "block", ##__VA_ARGS__, (parent)->key, (index), \
++				   "block", (parent)->key, (index), \
+ 				   (node)->type == NODE_TYPE_LIST ? "list" : "scalar"); \
+ 		} else {						\
+ 			g_critical("Expected %s node at `.." format "/%s/%s' was of %s type. Corrupt config?", \
+-				   "block", ##__VA_ARGS__, (parent)->key, (node)->key, \
++				   "block", (parent)->key, (node)->key, \
+ 				   (node)->type == NODE_TYPE_LIST ? "list" : "scalar"); \
+ 		}							\
+ 		continue;						\
+--- a/src/fe-text/terminfo-core.c
++++ b/src/fe-text/terminfo-core.c
+@@ -399,9 +399,9 @@
+ static void term_dec_set_bracketed_paste_mode(int enable)
+ {
+ 	if (enable)
+-		tputs("\e[?2004h", 0, term_putchar);
++		tputs("\033[?2004h", 0, term_putchar);
+ 	else
+-		tputs("\e[?2004l", 0, term_putchar);
++		tputs("\033[?2004l", 0, term_putchar);
+ }
+ 
+ static void term_fill_capabilities(TERM_REC *term)
+--- a/src/fe-text/textbuffer-formats.c
++++ b/src/fe-text/textbuffer-formats.c
+@@ -268,7 +268,9 @@
+ 
+ 	/* the line will be inserted into the view with textbuffer_view_insert_line by
+ 	   gui-printtext.c:view_add_eol */
+-	insert_after = textbuffer_insert(buffer, insert_after, (const unsigned char[]){}, 0, info);
++	/* (an array of one byte, none of it used: the empty initializer "{}"
++	   of GNU C is not in C99, and MIPSpro refuses it) */
++	insert_after = textbuffer_insert(buffer, insert_after, (const unsigned char[]){ 0 }, 0, info);
+ 
+ 	/* the TEXT_BUFFER_FORMAT_REC and meta pointer is now owned by the textbuffer */
+ 	info->format = LINE_INFO_FORMAT_SET;
+--- a/tests/irc/flood/test-796.c
++++ b/tests/irc/flood/test-796.c
+@@ -48,6 +48,7 @@
+ void fe_common_irc_deinit(void);
+ 
+ typedef struct {
++	int unused; /* (C has no empty structure: MIPSpro refuses one) */
+ } ServerDestroyFloodData;
+ 
+ #define MODULE_NAME "tests"

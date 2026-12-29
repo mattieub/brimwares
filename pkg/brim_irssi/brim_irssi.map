@@ -1,0 +1,21 @@
+# brim_irssi: file -> subsystem (first match wins)
+# irssi, its default configuration (read when ~/.irssi/config does not
+# exist), its Perl modules (Irssi.pm and the XS modules, for its
+# scripts), the proxy module (/LOAD proxy), the help, scripts, themes and
+# documents
+^usr/brimbelle/bin/irssi$	brim_irssi.sw.eoe
+^usr/brimbelle/etc/irssi\.conf$	brim_irssi.sw.eoe	config(suggest) norqs
+^usr/brimbelle/lib/perl5/.*\.so$	brim_irssi.sw.eoe
+^usr/brimbelle/lib/perl5/	brim_irssi.sw.eoe	norqs
+^usr/brimbelle/lib32/irssi/	brim_irssi.sw.eoe
+^usr/brimbelle/share/irssi/	brim_irssi.sw.eoe	norqs
+^usr/brimbelle/share/doc/irssi/	brim_irssi.sw.eoe	norqs
+# development: the headers and the pkg-config file of Irssi, for modules
+# built apart from it
+^usr/brimbelle/include/	brim_irssi.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_irssi.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_irssi.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_irssi.opt.relnotes	norqs
+^usr/brimbelle/src/brim_irssi/.*\.patch$	brim_irssi.opt.patches	norqs
+^usr/brimbelle/src/	brim_irssi.opt.src	norqs
+^usr/brimbelle/dist/	brim_irssi.opt.dist	norqs
