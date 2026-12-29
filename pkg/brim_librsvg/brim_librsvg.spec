@@ -1,4 +1,4 @@
-# tardist 2.40.21-1
+# tardist 2.40.21-2
 product brim_librsvg
     id "librsvg 2.40.21 SVG rendering library"
     image sw
@@ -14,8 +14,8 @@ product brim_librsvg
                 brim_glib.sw.lib 2026122407 maxint
                 brim_gettext.sw.lib 2026122314 maxint
                 brim_cairo.sw.lib 2026122403 maxint
-                brim_pango.sw.lib 2026122404 maxint
-                brim_harfbuzz.sw.lib 2026122404 maxint
+                brim_pango.sw.lib 2026122820 maxint
+                brim_harfbuzz.sw.lib 2026122820 maxint
                 brim_fontconfig.sw.lib 2026122302 maxint
                 brim_freetype.sw.lib 2026121920 maxint
                 brim_libpng.sw.lib 2026121702 maxint
@@ -28,7 +28,7 @@ product brim_librsvg
             replaces self
             prereq (
                 brim_librsvg.sw.lib 1 maxint
-                brim_gtk3.sw.lib 2026122411 maxint
+                brim_gtk3.sw.lib 2026122418 maxint
             )
             exp brim_librsvg.sw.eoe
         endsubsys

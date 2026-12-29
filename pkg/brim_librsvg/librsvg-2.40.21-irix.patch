@@ -64,3 +64,20 @@
  
      xerr = xmlCtxtGetLastError (ctxt);
      if (xerr) {
+--- librsvg-2.40.21.orig/rsvg-path.c
++++ librsvg-2.40.21/rsvg-path.c
+@@ -709,7 +709,13 @@
+ 
+     for (i = 0; data[i] != '\0'; i++) {
+         c = data[i];
+-        if ((c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.') {
++        if (ctx->cmd == 'a' && (ctx->param == 3 || ctx->param == 4) &&
++            (c == '0' || c == '1')) {
++            /* the large-arc and sweep flags of an arc are one character
++               each, and need no separator ("a1 1 0 00-1.02 1", as the
++               optimized icons of Adwaita have them): not one number */
++            rsvg_path_end_of_number (ctx, c - '0', 1, 1, 0);
++        } else if ((c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.') {
+             /* digit */
+             i += rsvg_parse_number(ctx, data + i) - 1;
+         } else if (c == 'z' || c == 'Z') {

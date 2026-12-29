@@ -19,3 +19,5 @@ f 0644 root sys usr/brimbelle/share/man/man1/rsvg-convert.1 usr/brimbelle/share/
 f 0644 root sys usr/brimbelle/share/thumbnailers/librsvg.thumbnailer usr/brimbelle/share/thumbnailers/librsvg.thumbnailer brim_librsvg.sw.eoe norqs
 f 0644 root sys usr/brimbelle/src/brim_librsvg/librsvg-2.40.21-irix.patch usr/brimbelle/src/brim_librsvg/librsvg-2.40.21-irix.patch brim_librsvg.opt.patches norqs
 f 0644 root sys usr/brimbelle/src/brim_librsvg/librsvg-2.40.21.tar.xz usr/brimbelle/src/brim_librsvg/librsvg-2.40.21.tar.xz brim_librsvg.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_librsvg/rsvgsum.c usr/brimbelle/src/brim_librsvg/rsvgsum.c brim_librsvg.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_librsvg/svgnorm.pl usr/brimbelle/src/brim_librsvg/svgnorm.pl brim_librsvg.opt.src norqs

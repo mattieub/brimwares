@@ -31,7 +31,9 @@ cd librsvg-$V
 # the patch: librsvg 2.40 against the headers of libxml2 2.15
 # (brim_libxml2): parser.h in place of SAX.h, and the const xmlError of
 # libxml2 2.12; the realpath of IRIX, which does not allocate the path
-# (rsvg_allow_load refused every file an SVG refers to)
+# (rsvg_allow_load refused every file an SVG refers to); the flags of an
+# arc written without separators ("a1 1 0 00-1.02 1", in the icons of
+# Adwaita), which the path parser read as one number
 patch -p1 < $K/librsvg-$V-irix.patch > $W/patch.log 2>&1 || { cat $W/patch.log >&2; exit 1; }
 # -D_SGI_MP_SOURCE: errno is (*__oserror()), as in every brimbelle
 #   library.
@@ -219,7 +221,43 @@ egrep '^"' $W/loaders.cache | sed 3q
 (cd $W && GDK_PIXBUF_MODULE_FILE=$W/loaders.cache _RLDN32_ROOT=$S:$D/build/overlay:/ ./abi $W/abi.svg) ||
 	{ echo "build.sh: the ABI test failed" >&2; exit 1; }
 
+# the path data as the optimizers write it: each SVG drawn by the staged
+# library as it is, and written out in full by svgnorm.pl (a space
+# between every number, the arc flags apart); rsvgsum gives a hash of
+# the pixels of each drawing, and the two must be the same. The SVGs:
+# the play icon of Adwaita, and every SVG of the Adwaita theme if
+# brim_adwaita_icon_theme is installed (373 of its 547 SVGs differed
+# before the arc fix of the patch: their symbolic icons were garbled).
+$B/gcc-4.7/bin/gcc -mabi=n32 -mips4 -O2 -std=gnu99 -D_SGI_MP_SOURCE \
+	-I$S$B/include/librsvg-2.0 `$W/pkg-config --cflags gdk-pixbuf-2.0 cairo glib-2.0` \
+	-o $W/rsvgsum $K/rsvgsum.c -L$S$B/lib32 -L$OV/lib32 -L$B/lib32 -lrsvg-2 \
+	-lgdk_pixbuf-2.0 -lcairo -lgobject-2.0 -lglib-2.0 -Wl,-rpath,$B/lib32
+rm -rf $W/icons
+mkdir $W/icons
+cat > $W/icons/play.svg <<'EOS'
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path fill="#474747" d="M5.022 3a1 1 0 00-1.02 1v8a1 1 0 001.496.87l6.999-4a1 1 0 000-1.74l-6.999-4A1 1 0 005.022 3zm.98 2.725L9.982 8l-3.98 2.275z"/></svg>
+EOS
+A=$B/share/icons/Adwaita/scalable
+{ echo $W/icons/play.svg; if [ -d $A ]; then find $A -name '*.svg' -print | sort; fi; } > $W/icons/list
+n=0
+while read f; do
+	n=`expr $n + 1`
+	perl $K/svgnorm.pl $f > $W/icons/n$n.svg || { echo "build.sh: svgnorm.pl $f failed" >&2; exit 1; }
+	echo $W/icons/n$n.svg
+done < $W/icons/list > $W/icons/nlist
+_RLDN32_ROOT=$S:$D/build/overlay:/ $W/rsvgsum < $W/icons/list > $W/icons/a.sum
+_RLDN32_ROOT=$S:$D/build/overlay:/ $W/rsvgsum < $W/icons/nlist > $W/icons/b.sum
+if egrep ' ERROR ' $W/icons/a.sum $W/icons/b.sum; then
+	echo "build.sh: SVG files not loaded" >&2; exit 1
+fi
+paste -d ' ' $W/icons/a.sum $W/icons/b.sum | awk '$2 != $4 { print $1 }' > $W/icons/diff
+echo "paths: `wc -l < $W/icons/list | tr -d ' '` SVGs, `wc -l < $W/icons/diff | tr -d ' '` drawn otherwise once written out"
+if [ -s $W/icons/diff ]; then
+	sed 's|.*/||' $W/icons/diff | sed 20q >&2
+	echo "build.sh: the path parser reads the compact paths wrong" >&2; exit 1
+fi
+
 mkdir -p src/brim_librsvg
-cp $D/dl/librsvg-$V.tar.xz $K/librsvg-$V-irix.patch src/brim_librsvg/
+cp $D/dl/librsvg-$V.tar.xz $K/librsvg-$V-irix.patch $K/rsvgsum.c $K/svgnorm.pl src/brim_librsvg/
 find . \( -type f -o -type l \) -print | sort | egrep -v '/include/'
 echo "`find include -type f -print | wc -l` headers"
