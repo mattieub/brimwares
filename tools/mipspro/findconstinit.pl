@@ -16,7 +16,7 @@ for my $f (@ARGV) {
 	$t =~ s{("(?:\\.|[^"\\\n])*")|'(?:\\.|[^'\\\n])*'|/\*.*?\*/|//[^\n]*}{
 		defined $1 ? '""' : $& =~ /^'/ ? "'c'" : do { (my $x = $&) =~ tr/\n//cd; $x }
 	}gse;
-	$t =~ s{^[ \t]*#[^\n]*(?:\\\n[^\n]*)*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
+	$t =~ s{^[ \t]*#(?:\\\n|[^\n])*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
 	my @lines = split /\n/, $t, -1;
 	# the const scalar variables with an initializer
 	my %c;

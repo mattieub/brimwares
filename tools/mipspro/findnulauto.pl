@@ -20,7 +20,7 @@ for my $f (@ARGV) {
 	$t =~ s{("(?:\\.|[^"\\\n])*")|'(?:\\.|[^'\\\n])*'|/\*.*?\*/|//[^\n]*}{
 		defined $1 ? $1 : $& =~ /^'/ ? "'c'" : do { (my $x = $&) =~ tr/\n//cd; $x }
 	}gse;
-	$t =~ s{^[ \t]*#[^\n]*(?:\\\n[^\n]*)*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
+	$t =~ s{^[ \t]*#(?:\\\n|[^\n])*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
 	my $line = 1;
 	my @stack;		# brace kinds: func, block, init, agg
 	my $stmt = "";		# text of the statement so far

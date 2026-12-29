@@ -15,7 +15,7 @@ for my $f (@ARGV) {
 	$t =~ s{("(?:\\.|[^"\\\n])*")|'(?:\\.|[^'\\\n])*'|/\*.*?\*/|//[^\n]*}{
 		defined $1 ? '""' : $& =~ /^'/ ? "'c'" : do { (my $x = $&) =~ tr/\n//cd; $x }
 	}gse;
-	$t =~ s{^[ \t]*#[^\n]*(?:\\\n[^\n]*)*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
+	$t =~ s{^[ \t]*#(?:\\\n|[^\n])*}{ (my $x = $&) =~ tr/\n//cd; $x }gme;
 	my @stack;		# agg (struct or union body) or blk
 	my $line = 1;
 	my $pending = 0;	# struct/union seen, its { may follow
