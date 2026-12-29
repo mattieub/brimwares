@@ -1,0 +1,16 @@
+# brim_flac: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libFLAC\.so\.[0-9.]+$	brim_flac.sw.lib	stripdso
+# development: headers, static library, link-time name, pkg-config, libFLAC.m4
+^usr/brimbelle/lib32/libFLAC\.so$	brim_flac.sw.hdr
+^usr/brimbelle/lib32/libFLAC\.a$	brim_flac.sw.hdr	nostrip norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_flac.sw.hdr	norqs
+^usr/brimbelle/include/	brim_flac.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_flac.sw.hdr	norqs
+# the commands
+^usr/brimbelle/bin/	brim_flac.sw.eoe
+^usr/brimbelle/share/man/	brim_flac.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_flac.opt.relnotes	norqs
+^usr/brimbelle/src/brim_flac/.*\.patch$	brim_flac.opt.patches	norqs
+^usr/brimbelle/src/	brim_flac.opt.src	norqs
+^usr/brimbelle/dist/	brim_flac.opt.dist	norqs

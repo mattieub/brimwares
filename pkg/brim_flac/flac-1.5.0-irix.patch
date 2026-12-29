@@ -1,0 +1,266 @@
+Two refusals of MIPSpro 7.4.4m, and two tests that IRIX stops; none is
+a bug of flac:
+
+- src/libFLAC/bitwriter.c: MIPSpro refuses an external function defined
+  "inline" that calls a static function (cc-3580: "an entity with
+  internal linkage cannot be referenced within an inline function with
+  external linkage"), though bitwriter.h declares it first without
+  inline: C99 then makes it an external definition, to which that
+  constraint (6.7.4) does not apply. The 7 public functions of
+  bitwriter.c lose the "inline", a hint for the calls from bitwriter.c
+  itself only.
+- src/share/Makefile.in: "-I DIR", with a space, for a DIR that does
+  not exist (src/share/replaygain_synthesis/include), is a lone -I to
+  the MIPSpro driver, which then leaves /usr/include out of the search:
+  <string.h> was not found (cc-1005). "-IDIR" is ignored when DIR does
+  not exist, as by gcc.
+- src/test_streams/main.c (only built for "make check"): the test
+  streams are written byte by byte by fputc(x, f), with x the whole
+  sample or word, and a return of EOF taken as an error. The fputc of
+  IRIX writes 0xff for -1, but then returns EOF (-1), not 255, and
+  test_flac.sh stopped at "Generating streams" (rt-2-16-signed-4777.raw:
+  its first sample was -1). The bytes go through put_byte(), which
+  passes fputc the byte only.
+- test/test_seeking.sh: "tail -c 750000" counts from the end of the
+  file, and the tail of IRIX keeps such a tail in a buffer of limited
+  size (tail(1)): noise-secondhalf.raw had 262142 bytes, not 750000, and
+  flac refused it ("got partial sample"). "tail -c +N" counts from the
+  start, without that buffer, and gives the same 750000 bytes.
+
+--- a/src/libFLAC/bitwriter.c
++++ b/src/libFLAC/bitwriter.c
+@@ -272,7 +272,7 @@
+ 	(void)bw;
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_zeroes(FLAC__BitWriter *bw, uint32_t bits)
++FLAC__bool FLAC__bitwriter_write_zeroes(FLAC__BitWriter *bw, uint32_t bits)
+ {
+ 	uint32_t n;
+ 
+@@ -351,7 +351,7 @@
+ 	return true;
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_raw_uint32(FLAC__BitWriter *bw, FLAC__uint32 val, uint32_t bits)
++FLAC__bool FLAC__bitwriter_write_raw_uint32(FLAC__BitWriter *bw, FLAC__uint32 val, uint32_t bits)
+ {
+ 	/* check that unused bits are unset */
+ 	if((bits < 32) && (val>>bits != 0))
+@@ -360,7 +360,7 @@
+ 	return FLAC__bitwriter_write_raw_uint32_nocheck(bw, val, bits);
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_raw_int32(FLAC__BitWriter *bw, FLAC__int32 val, uint32_t bits)
++FLAC__bool FLAC__bitwriter_write_raw_int32(FLAC__BitWriter *bw, FLAC__int32 val, uint32_t bits)
+ {
+ 	/* zero-out unused bits */
+ 	if(bits < 32)
+@@ -369,7 +369,7 @@
+ 	return FLAC__bitwriter_write_raw_uint32_nocheck(bw, (FLAC__uint32)val, bits);
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_raw_uint64(FLAC__BitWriter *bw, FLAC__uint64 val, uint32_t bits)
++FLAC__bool FLAC__bitwriter_write_raw_uint64(FLAC__BitWriter *bw, FLAC__uint64 val, uint32_t bits)
+ {
+ 	/* this could be a little faster but it's not used for much */
+ 	if(bits > 32) {
+@@ -381,7 +381,7 @@
+ 		return FLAC__bitwriter_write_raw_uint32(bw, (FLAC__uint32)val, bits);
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_raw_int64(FLAC__BitWriter *bw, FLAC__int64 val, uint32_t bits)
++FLAC__bool FLAC__bitwriter_write_raw_int64(FLAC__BitWriter *bw, FLAC__int64 val, uint32_t bits)
+ {
+ 	FLAC__uint64 uval = val;
+ 	/* zero-out unused bits */
+@@ -390,7 +390,7 @@
+ 	return FLAC__bitwriter_write_raw_uint64(bw, uval, bits);
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_raw_uint32_little_endian(FLAC__BitWriter *bw, FLAC__uint32 val)
++FLAC__bool FLAC__bitwriter_write_raw_uint32_little_endian(FLAC__BitWriter *bw, FLAC__uint32 val)
+ {
+ 	/* this doesn't need to be that fast as currently it is only used for vorbis comments */
+ 
+@@ -406,7 +406,7 @@
+ 	return true;
+ }
+ 
+-inline FLAC__bool FLAC__bitwriter_write_byte_block(FLAC__BitWriter *bw, const FLAC__byte vals[], uint32_t nvals)
++FLAC__bool FLAC__bitwriter_write_byte_block(FLAC__BitWriter *bw, const FLAC__byte vals[], uint32_t nvals)
+ {
+ 	uint32_t i;
+ 
+--- a/src/share/Makefile.in
++++ b/src/share/Makefile.in
+@@ -446,7 +446,7 @@
+ 	utf8/utf8.c
+ 
+ replaygain_analysis_libreplaygain_analysis_la_SOURCES = replaygain_analysis/replaygain_analysis.c
+-replaygain_synthesis_libreplaygain_synthesis_la_CFLAGS = -I $(top_srcdir)/src/share/replaygain_synthesis/include
++replaygain_synthesis_libreplaygain_synthesis_la_CFLAGS = -I$(top_srcdir)/src/share/replaygain_synthesis/include
+ replaygain_synthesis_libreplaygain_synthesis_la_SOURCES = replaygain_synthesis/replaygain_synthesis.c
+ all: all-am
+ 
+--- a/src/test_streams/main.c
++++ b/src/test_streams/main.c
+@@ -42,11 +42,17 @@
+ 
+ static FLAC__bool is_big_endian_host;
+ 
++/* the byte of c: the fputc of IRIX writes 0xff for -1 but returns EOF */
++static int put_byte(FLAC__uint64 c, FILE *f)
++{
++	return fputc((int)(c & 0xff), f) == EOF? EOF : 0;
++}
++
+ 
+ static FLAC__bool write_little_endian_unsigned(FILE *f, FLAC__uint32 x, size_t bytes)
+ {
+ 	while(bytes) {
+-		if(fputc(x, f) == EOF)
++		if(put_byte(x, f) == EOF)
+ 			return false;
+ 		x >>= 8;
+ 		bytes--;
+@@ -62,8 +68,8 @@
+ static FLAC__bool write_little_endian_uint16(FILE *f, FLAC__uint16 x)
+ {
+ 	return
+-		fputc(x, f) != EOF &&
+-		fputc(x >> 8, f) != EOF
++		put_byte(x, f) != EOF &&
++		put_byte(x >> 8, f) != EOF
+ 	;
+ }
+ 
+@@ -75,9 +81,9 @@
+ static FLAC__bool write_little_endian_uint24(FILE *f, FLAC__uint32 x)
+ {
+ 	return
+-		fputc(x, f) != EOF &&
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x >> 16, f) != EOF
++		put_byte(x, f) != EOF &&
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x >> 16, f) != EOF
+ 	;
+ }
+ 
+@@ -89,10 +95,10 @@
+ static FLAC__bool write_little_endian_uint32(FILE *f, FLAC__uint32 x)
+ {
+ 	return
+-		fputc(x, f) != EOF &&
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x >> 16, f) != EOF &&
+-		fputc(x >> 24, f) != EOF
++		put_byte(x, f) != EOF &&
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x >> 16, f) != EOF &&
++		put_byte(x >> 24, f) != EOF
+ 	;
+ }
+ 
+@@ -108,14 +114,14 @@
+ static FLAC__bool write_little_endian_uint64(FILE *f, FLAC__uint64 x)
+ {
+ 	return
+-		fputc(x, f) != EOF &&
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x >> 16, f) != EOF &&
+-		fputc(x >> 24, f) != EOF &&
+-		fputc(x >> 32, f) != EOF &&
+-		fputc(x >> 40, f) != EOF &&
+-		fputc(x >> 48, f) != EOF &&
+-		fputc(x >> 56, f) != EOF
++		put_byte(x, f) != EOF &&
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x >> 16, f) != EOF &&
++		put_byte(x >> 24, f) != EOF &&
++		put_byte(x >> 32, f) != EOF &&
++		put_byte(x >> 40, f) != EOF &&
++		put_byte(x >> 48, f) != EOF &&
++		put_byte(x >> 56, f) != EOF
+ 	;
+ }
+ #if defined(_MSC_VER)
+@@ -127,7 +133,7 @@
+ 	if(bytes < 4)
+ 		x = (uint32_t)x << 8*(4-bytes);
+ 	while(bytes) {
+-		if(fputc(x>>24, f) == EOF)
++		if(put_byte(x>>24, f) == EOF)
+ 			return false;
+ 		x = (uint32_t)x << 8;
+ 		bytes--;
+@@ -138,8 +144,8 @@
+ static FLAC__bool write_big_endian_uint16(FILE *f, FLAC__uint16 x)
+ {
+ 	return
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x, f) != EOF
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x, f) != EOF
+ 	;
+ }
+ 
+@@ -156,9 +162,9 @@
+ static FLAC__bool write_big_endian_uint24(FILE *f, FLAC__uint32 x)
+ {
+ 	return
+-		fputc(x >> 16, f) != EOF &&
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x, f) != EOF
++		put_byte(x >> 16, f) != EOF &&
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x, f) != EOF
+ 	;
+ }
+ #endif
+@@ -174,10 +180,10 @@
+ static FLAC__bool write_big_endian_uint32(FILE *f, FLAC__uint32 x)
+ {
+ 	return
+-		fputc(x >> 24, f) != EOF &&
+-		fputc(x >> 16, f) != EOF &&
+-		fputc(x >> 8, f) != EOF &&
+-		fputc(x, f) != EOF
++		put_byte(x >> 24, f) != EOF &&
++		put_byte(x >> 16, f) != EOF &&
++		put_byte(x >> 8, f) != EOF &&
++		put_byte(x, f) != EOF
+ 	;
+ }
+ 
+@@ -816,7 +822,7 @@
+ 		}
+ 	}
+ 	for(i = true_size; i < padded_size; i++)
+-		if(fputc(0, f) == EOF)
++		if(put_byte(0, f) == EOF)
+ 			goto foo;
+ 
+ 	fclose(f);
+@@ -962,7 +968,7 @@
+ 		}
+ 	}
+ 	for(i = true_size; i < padded_size; i++)
+-		if(fputc(0, f) == EOF)
++		if(put_byte(0, f) == EOF)
+ 			goto foo;
+ 
+ 	fclose(f);
+--- a/test/test_seeking.sh
++++ b/test/test_seeking.sh
+@@ -138,7 +138,8 @@
+ 
+ 	echo "generating chained Ogg FLAC files for seeking:"
+ 	# need to generate a second set with a different serial number
+-	tail -c 750000 noise.raw > noise-secondhalf.raw
++	n=`wc -c < noise.raw`
++	tail -c +`expr $n - 749999` noise.raw > noise-secondhalf.raw
+ 	run_flac --verify --force --silent --force-raw-format --endian=big --sign=signed --sample-rate=44100 --bps=16 --channels=2 --blocksize=576 --output-name=small2.oga --ogg noise-secondhalf.raw || die "ERROR generating Ogg FLAC file"
+ 
+ 	cat small.oga small2.oga > chained.oga

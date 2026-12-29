@@ -1,0 +1,26 @@
+f 0755 root sys usr/brimbelle/bin/flac usr/brimbelle/bin/flac brim_flac.sw.eoe
+f 0755 root sys usr/brimbelle/bin/metaflac usr/brimbelle/bin/metaflac brim_flac.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_flac.build.sh usr/brimbelle/dist/brim_flac.build.sh brim_flac.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flac.idb usr/brimbelle/dist/brim_flac.idb brim_flac.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flac.map usr/brimbelle/dist/brim_flac.map brim_flac.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_flac.spec usr/brimbelle/dist/brim_flac.spec brim_flac.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/FLAC/all.h usr/brimbelle/include/FLAC/all.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/assert.h usr/brimbelle/include/FLAC/assert.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/callback.h usr/brimbelle/include/FLAC/callback.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/export.h usr/brimbelle/include/FLAC/export.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/format.h usr/brimbelle/include/FLAC/format.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/metadata.h usr/brimbelle/include/FLAC/metadata.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/ordinals.h usr/brimbelle/include/FLAC/ordinals.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/stream_decoder.h usr/brimbelle/include/FLAC/stream_decoder.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/FLAC/stream_encoder.h usr/brimbelle/include/FLAC/stream_encoder.h brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/lib32/libFLAC.a usr/brimbelle/lib32/libFLAC.a brim_flac.sw.hdr nostrip norqs
+l 0755 root sys usr/brimbelle/lib32/libFLAC.so usr/brimbelle/lib32/libFLAC.so brim_flac.sw.hdr symval(libFLAC.so.15.0)
+l 0755 root sys usr/brimbelle/lib32/libFLAC.so.15 usr/brimbelle/lib32/libFLAC.so.15 brim_flac.sw.lib stripdso symval(libFLAC.so.15.0)
+f 0755 root sys usr/brimbelle/lib32/libFLAC.so.15.0 usr/brimbelle/lib32/libFLAC.so.15.0 brim_flac.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/flac.pc usr/brimbelle/lib32/pkgconfig/flac.pc brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_flac.txt usr/brimbelle/relnotes/brim_flac.txt brim_flac.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/libFLAC.m4 usr/brimbelle/share/aclocal/libFLAC.m4 brim_flac.sw.hdr norqs
+f 0644 root sys usr/brimbelle/share/man/man1/flac.1 usr/brimbelle/share/man/man1/flac.1 brim_flac.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/metaflac.1 usr/brimbelle/share/man/man1/metaflac.1 brim_flac.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_flac/flac-1.5.0-irix.patch usr/brimbelle/src/brim_flac/flac-1.5.0-irix.patch brim_flac.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_flac/flac-1.5.0.tar.xz usr/brimbelle/src/brim_flac/flac-1.5.0.tar.xz brim_flac.opt.src norqs

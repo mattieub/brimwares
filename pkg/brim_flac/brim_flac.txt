@@ -1,0 +1,180 @@
+PACKAGE NAME:
+-------------
+
+brim_flac
+
+
+SOURCE/VERSION:
+---------------
+
+flac-1.5.0 / 1
+https://downloads.xiph.org/releases/flac/flac-1.5.0.tar.xz
+SHA-256 f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920
+(the one of the SHA256SUMS.txt file of that directory)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libFLAC.so.15.0, libFLAC.so.15
+                                         (brim_flac.sw.lib)
+  /usr/brimbelle/bin/flac, metaflac      (brim_flac.sw.eoe)
+  /usr/brimbelle/include/FLAC/, lib32/libFLAC.a, libFLAC.so,
+  lib32/pkgconfig/flac.pc, share/aclocal/libFLAC.m4
+                                         (brim_flac.sw.hdr)
+  /usr/brimbelle/share/man/man1/flac.1, metaflac.1
+                                         (brim_flac.man.manpages)
+
+FLAC, the Free Lossless Audio Codec: libFLAC encodes and decodes FLAC
+streams, native (.flac) or in Ogg (.oga, through brim_libogg); flac
+encodes WAV, AIFF, RF64, Wave64 and raw files and decodes them back
+bit for bit, and with -j N encodes with N threads (the pthreads of
+IRIX); metaflac reads and edits the metadata (tags, pictures, cue
+sheets, seek tables, ReplayGain). brim_libsndfile uses libFLAC, and
+Audacious will.
+
+libFLAC++ (the C++ interface) is not built: the CC of MIPSpro has no
+C++11, and nothing of brimbelle needs it.
+
+The soname is libFLAC.so.15: libtool numbers the IRIX libraries one
+higher than the Linux ones (libFLAC.so.14 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; flac.pc does not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_flac.build.sh (brim_flac.opt.dist) and
+/usr/brimbelle/src/brim_flac/flac-1.5.0-irix.patch (brim_flac.opt.patches).
+
+Built with MIPSpro, brim_bash, brim_gmake and brim_perl (the test
+scripts), against brim_libogg: nothing of Nekoware or freeware is used
+to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  /usr/sbin/patch -p1 < flac-1.5.0-irix.patch
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CXX=CC \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --enable-static \
+      --disable-cpplibs --disable-stack-smash-protection \
+      --disable-fortify-source --disable-doxygen-docs --disable-examples \
+      --disable-version-from-git --disable-oggtest \
+      --with-ogg-libraries=/usr/brimbelle/lib32 \
+      --with-ogg-includes=/usr/brimbelle/include
+  gmake
+  gmake install DESTDIR=...
+
+The patch (none of it a bug of flac):
+- src/libFLAC/bitwriter.c: MIPSpro refuses an external function defined
+  "inline" that calls a static function (cc-3580), though bitwriter.h
+  declares it first without inline, which C99 allows: the 7 public
+  functions of bitwriter.c lose the "inline", a hint for the calls from
+  bitwriter.c itself only.
+- src/share/Makefile.in: "-I DIR", with a space, for a DIR that does
+  not exist, is a lone -I to the MIPSpro driver, which then leaves
+  /usr/include out of the search (string.h was not found): -IDIR.
+- src/test_streams/main.c, the generator of the test streams (built for
+  gmake check only): the fputc of IRIX writes 0xff for -1 but returns
+  EOF, not 255, and the generator took it for an error; its bytes go
+  through put_byte(), which passes fputc the byte only.
+- test/test_seeking.sh: "tail -c 750000" counts from the end of the
+  file, and the tail of IRIX keeps such a tail in a buffer of limited
+  size: the file had 262142 bytes, and flac refused it ("got partial
+  sample"). "tail -c +N", from the start, has no such limit.
+
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says. MIPSpro does not by default: !(x < 1e9f) may become x >= 1e9f,
+which lets a NaN through. A decoder of any file has to see its NaN
+(the encoder of brim_opus, built without it, died of SIGBUS on one).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-Wl,-rpath: libFLAC and the programs find libogg.so.1 by their RPATH.
+libtool cannot relink the programs against the libraries in DESTDIR on
+IRIX: the build script runs the relink command of each wrapper itself,
+against the staged library.
+Checked before the build: no C99 designated initializers in arrays of
+aggregates, no "!" on a (bool) cast, no automatic char array initialized
+by a string that begins with NUL, no structure assignment through a
+restrict pointer (brimbelle tools/mipspro, bugs 1, 2, 5 and 6).
+The HTML documentation (share/doc) is not installed.
+
+64 warnings of MIPSpro, all looked at: 50 cc-3968 (a 64-bit integer
+converted to a 32-bit one, in the residuals of lpc.c and fixed.c and
+in the decoder: the same conversion as with gcc, which does not warn),
+8 cc-1185 (an enum given an int), 6 cc-1188 (a const on the type of a
+cast).
+
+
+TESTS:
+------
+
+gmake check (FLAC__TEST_LEVEL=1; the test scripts are #!/bin/sh -e and
+use $( ), which the sh of IRIX takes only with _XPG=1: the build script
+runs them with brim_bash): every script passes.
+- test_libFLAC: the API of libFLAC (bit reader and writer, encoders,
+  decoders, metadata editing, native and Ogg), big-endian host;
+- test_grabbag: pictures and cue sheets;
+- test_flac (1044 checks), test_metaflac, test_replaygain;
+- test_seeking: random seeks in native and Ogg FLAC files, chained
+  Ogg FLAC;
+- test_streams: 4861 streams encoded and decoded back, bit for bit:
+  8 to 32 bits, 1 and 2 channels, every level and option, block sizes
+  from 16, corrupted files;
+- test_compression: the sizes of the 9 levels.
+test_libFLAC++ is not run (libFLAC++ is not built). test_flac and the
+scripts after it were run again, in the same build tree, after the
+fixes of the patch (put_byte() and tail -c +N).
+
+The build script also runs the staged programs: a WAV file of 3 s of
+stereo noise and tones, in 16 and 24 bits, encoded at levels 0, 5 and 8,
+at level 8 with 2 threads, and in Ogg FLAC, then decoded: all 10
+decoded files identical to the input, byte for byte; metaflac sets a
+tag and reads it back.
+
+120 FLAC files of a music collection (1 in 71 of 8514; 113 in 16 bits,
+7 in 24 bits, 44.1 and 48 kHz, stereo), tested with the staged flac
+-t: the decoded audio of the 114 that have an MD5 signature matches it.
+109 pass as they are. 5 end with bytes after their last frame (an ID3v1
+tag in 4 of them, which FLAC does not allow): flac -t stops there with
+LOST_SYNC, after the last sample (the count of samples of STREAMINFO),
+and their audio decoded with -F matches its MD5. 6 have no MD5 in
+their STREAMINFO and decode without error.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libogg 1.3.6-1 or later; libpthread, libm and libc of IRIX. No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+FLAC is (C) 2001-2009 Josh Coalson and 2011-2025 the Xiph.Org
+Foundation. libFLAC is under the BSD-like license of Xiph.Org (see
+COPYING.Xiph), flac and metaflac under the GNU GPL (COPYING.GPL), the
+documentation under the GNU FDL (COPYING.FDL): those files are in the
+source archive of brim_flac.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.5.0 / 1    Mattieu (brimbelle)

@@ -152,7 +152,23 @@ Other MIPSpro pitfalls (not miscompilations):
   is taken as true without a test, and a comparison may be turned into
   its opposite (!(x >= 1.0) into x < 1.0). Code that computes with NaN
   (isnan written x != x, the XPath of brim_libxml2: 0 div 0) needs
-  -OPT:IEEE_NaN_inf=ON.
+  -OPT:IEEE_NaN_inf=ON. So does any decoder of audio or images: built
+  without it, the encoder of brim_opus let a NaN through its checks and
+  died of SIGBUS on the table lookup that the NaN indexed.
+- An external inline definition that calls a static function is refused
+  (cc-3580), even after a declaration without inline (which C99 allows):
+  remove the inline (the bitwriter.c of brim_flac).
+- "-I DIR", with a space, for a DIR that does not exist, is taken by the
+  driver as a lone -I: /usr/include goes out of the search path, and
+  string.h is not found (cc-1005). "-IDIR" for the same DIR is ignored
+  without harm (the src/share/Makefile.in of brim_flac).
+- A variable-length array is not freed when a break, continue or goto
+  leaves its block (cc-1999, "jumping out of a block containing VLAs is
+  not currently implemented"): the stack grows by the size of the array
+  each time, up to the return of the function; the results stay right.
+  The warning also comes when the jump stays in the block of the array
+  (then nothing is lost): look at each one, an array declared in the
+  body of the loop left may overflow the stack (brim_opus: none is).
 
 IRIX libc pitfalls met in C99 code (whatever the compiler):
 - printf does not know %jd, %zu, %td (it may print garbage, crash or
@@ -166,3 +182,7 @@ IRIX libc pitfalls met in C99 code (whatever the compiler):
   does not know %zu either.
 - dirname() and basename() are in libgen (-lgen); configure scripts
   often miss it, and a shared library then fails at run time.
+- fputc(-1, f) writes 0xff but returns EOF (-1), not 255: code that
+  passes a whole word to fputc and takes EOF for an error stops on a
+  byte that is not an error (the test generator of brim_flac). Pass
+  (c & 0xff).
