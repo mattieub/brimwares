@@ -1,0 +1,528 @@
+libgcrypt 1.12.5 on IRIX 6.5 with MIPSpro (brim_libgcrypt)
+
+Constructions of GNU C, C11 or C23 that MIPSpro (C99) refuses:
+
+cipher/cipher-poly1305.c, cipher/stribog.c, tests/basic.c: an empty
+initializer, = {} or the { } that ends a table of test vectors (GNU C
+and C23): { 0 }, the same zeros.
+
+src/hwfeatures.c, tests/basic.c: the table of hardware features (and
+that of the vector registers in basic.c) has entries for x86, ARM, PPC,
+s390x and RISC-V only, all under #if: on MIPS it is empty, which C does
+not allow (cc-3940). Each table ends with an entry that is always there
+and that the loops leave out: the same tables as before, empty on MIPS.
+
+random/jitterentropy.h: struct jent_notime_ctx has its members under
+JENT_CONF_ENABLE_INTERNAL_TIMER only, an empty structure without it
+(GNU C; cc-1166): an unused int member otherwise.
+
+cipher/gostr3411-94.c, cipher/stribog.c: the contexts of GOST R 34.11-94
+and Streebog hold the hash state and its bytes in an anonymous union
+(C11 and GNU C; cc-1565 "has no field" at their uses): the union is
+named u, the same layout, and its members are reached through it.
+
+cipher/sntrup761.c: F3_freeze() and Fq_freeze() have static const
+variables set from other const variables, which is not a constant
+expression in C (gcc 9.5 accepts it, gcc 4.7 refuses it too): cc-1028.
+They are automatic const variables instead: the same values, which the
+compiler still computes at build time.
+
+src/fips.c, src/global.c: the context of the FIPS service indicator and
+of the rejection flags is a __thread variable, and without thread-local
+storage the file stopped with #error. MIPSpro has no __thread (IRIX has
+no thread-local storage; gcc emulates it): a plain static variable
+instead, one context for the process. It is read and written in FIPS
+mode only (fips_mode() is checked first; outside it, only
+GCRYCTL_FIPS_REJECT_NON_FIPS sets the flags, and no GnuPG program calls
+it). As a FIPS mode whose indicator is not per thread would be a false
+one, FIPS mode is locked out without thread-local storage: neither the
+system (LIBGCRYPT_FORCE_FIPS_MODE, /etc/gcrypt/fips_enabled,
+/proc/sys/crypto/fips_enabled) nor the application
+(GCRYCTL_FORCE_FIPS_MODE, which returns GPG_ERR_NOT_SUPPORTED) can turn
+it on.
+
+tests/t-thread-local.c: the test of the __thread storage class declares
+its variable __thread whatever configure found, and did not compile.
+Without HAVE_GCC_STORAGE_CLASS__THREAD the variable is a plain one and
+the test is skipped (77).
+
+A function that gcc alone sees declared:
+
+mpi/mpi-internal.h: _gcry_mpih_add_1_lli() (in mpi-inline.h, which only
+gcc includes; mpi-inline.c compiles it out of line for the other
+compilers) had no prototype, unlike the other functions of
+mpi-inline.h: an implicit declaration in mpih-pow.c (cc-1196), an error
+with -diag_error 1196. It is declared next to _gcry_mpih_add_1.
+
+The printf of IRIX:
+
+tests/t-rsa-pss.c: snprintf of the C library with %zd, on which the
+printf of IRIX crashes (it knows no z length modifier): %ld and a long.
+
+--- a/cipher/cipher-poly1305.c
++++ b/cipher/cipher-poly1305.c
+@@ -56,7 +56,7 @@
+ static void
+ poly1305_do_padding (gcry_cipher_hd_t c, u32 ctr[2])
+ {
+-  static const byte zero_padding_buf[15] = {};
++  static const byte zero_padding_buf[15] = { 0 };
+   u32 padding_count;
+ 
+   /* Padding to 16 byte boundary. */
+--- a/cipher/gostr3411-94.c
++++ b/cipher/gostr3411-94.c
+@@ -38,7 +38,7 @@
+   union {
+     u32 h[8];
+     byte result[32];
+-  };
++  } u;
+   u32 sigma[8];
+   u32 len;
+   int cryptopro;
+@@ -54,7 +54,7 @@
+ 
+   (void)flags;
+ 
+-  memset (hd->h, 0, 32);
++  memset (hd->u.h, 0, 32);
+   memset (hd->sigma, 0, 32);
+ 
+   hd->bctx.nblocks = 0;
+@@ -274,7 +274,7 @@
+ 
+   for (i = 0; i < 8; i++)
+     m[i] = buf_get_le32(data + i*4);
+-  burn = do_hash_step (hd, hd->h, m);
++  burn = do_hash_step (hd, hd->u.h, m);
+   do_add (hd->sigma, m);
+ 
+   return /* burn_stack */ burn + 3 * sizeof(void*) + 32 + 2 * sizeof(void*);
+@@ -339,10 +339,10 @@
+       nblocks >>= 24;
+     }
+ 
+-  do_hash_step (hd, hd->h, l);
+-  do_hash_step (hd, hd->h, hd->sigma);
++  do_hash_step (hd, hd->u.h, l);
++  do_hash_step (hd, hd->u.h, hd->sigma);
+   for (i = 0; i < 8; i++)
+-    hd->h[i] = le_bswap32(hd->h[i]);
++    hd->u.h[i] = le_bswap32(hd->u.h[i]);
+ }
+ 
+ static byte *
+@@ -350,7 +350,7 @@
+ {
+   GOSTR3411_CONTEXT *hd = context;
+ 
+-  return hd->result;
++  return hd->u.result;
+ }
+ 
+ static const unsigned char asn[6] = /* Object ID is 1.2.643.2.2.3 */
+--- a/cipher/sntrup761.c
++++ b/cipher/sntrup761.c
+@@ -375,10 +375,10 @@
+ {
+   /* Bias by multiple of three so that reduction is done on non-negative
+      value.  Multiply-shift quotient is exact for values below 2^17. */
+-  static const u32 max_s16 = 0x7fff;
+-  static const u32 max_s16_round_up_3 = (max_s16 + (3 - 1)) / 3 * 3;
+-  static const u32 mod3_shift = 17;
+-  static const u32 mod3_mul = (1U << mod3_shift) / 3 + 1;
++  const u32 max_s16 = 0x7fff;
++  const u32 max_s16_round_up_3 = (max_s16 + (3 - 1)) / 3 * 3;
++  const u32 mod3_shift = 17;
++  const u32 mod3_mul = (1U << mod3_shift) / 3 + 1;
+   u32 biased = x + 1 + max_s16_round_up_3;
+   u32 quot = (biased * mod3_mul) >> mod3_shift;
+ 
+@@ -399,10 +399,10 @@
+   /* Bias by multiple of q so that reduction is done on non-negative value.
+      Callers stay within +-2*q12*q12, where multiply-shift quotient is
+      exact. */
+-  static const u32 max_fq = 2 * q12 * q12;
+-  static const u32 max_fq_round_up_q = (max_fq + (q - 1)) / q * q;
+-  static const u32 modq_shift = 36;
+-  static const u32 modq_mul = (u32)(((u64)1 << modq_shift) / q + 1);
++  const u32 max_fq = 2 * q12 * q12;
++  const u32 max_fq_round_up_q = (max_fq + (q - 1)) / q * q;
++  const u32 modq_shift = 36;
++  const u32 modq_mul = (u32)(((u64)1 << modq_shift) / q + 1);
+   u32 biased = x + q12 + max_fq_round_up_q;
+   u32 quot = (u32)(((u64)biased * modq_mul) >> modq_shift);
+ 
+--- a/cipher/stribog.c
++++ b/cipher/stribog.c
+@@ -36,7 +36,7 @@
+   {
+     u64 h[8];
+     unsigned char result[64];
+-  };
++  } u;
+   u64 N[8];
+   u64 Sigma[8];
+ } STRIBOG_CONTEXT;
+@@ -1216,7 +1216,7 @@
+   STRIBOG_CONTEXT *hd = context;
+ 
+   stribog_init_512 (context, flags);
+-  memset (hd->h, 1, 64);
++  memset (hd->u.h, 1, 64);
+ }
+ 
+ static void
+@@ -1229,7 +1229,7 @@
+   for (i = 0; i < 8; i++)
+     M[i] = buf_get_le64(data + i * 8);
+ 
+-  g (hd->h, M, hd->N);
++  g (hd->u.h, M, hd->N);
+   l = hd->N[0];
+   hd->N[0] += count;
+   if (hd->N[0] < l)
+@@ -1286,7 +1286,7 @@
+ stribog_final (void *context)
+ {
+   STRIBOG_CONTEXT *hd = context;
+-  u64 Z[8] = {};
++  u64 Z[8] = { 0 };
+   int i;
+ 
+   /* PAD. It does not count towards message length */
+@@ -1298,11 +1298,11 @@
+   i = 64;
+   transform_bits (hd, hd->bctx.buf, hd->bctx.count * 8);
+ 
+-  g (hd->h, hd->N, Z);
+-  g (hd->h, hd->Sigma, Z);
++  g (hd->u.h, hd->N, Z);
++  g (hd->u.h, hd->Sigma, Z);
+ 
+   for (i = 0; i < 8; i++)
+-    hd->h[i] = le_bswap64(hd->h[i]);
++    hd->u.h[i] = le_bswap64(hd->u.h[i]);
+ 
+   hd->bctx.count = 0;
+ 
+@@ -1314,7 +1314,7 @@
+ {
+   STRIBOG_CONTEXT *hd = context;
+ 
+-  return hd->result;
++  return hd->u.result;
+ }
+ 
+ static byte *
+@@ -1322,7 +1322,7 @@
+ {
+   STRIBOG_CONTEXT *hd = context;
+ 
+-  return hd->result + 32;
++  return hd->u.result + 32;
+ }
+ 
+ static const gcry_md_oid_spec_t oid_spec_stribog256[] =
+--- a/mpi/mpi-internal.h
++++ b/mpi/mpi-internal.h
+@@ -189,6 +189,10 @@
+ /*-- mpih-add.c --*/
+ mpi_limb_t _gcry_mpih_add_1(mpi_ptr_t res_ptr,  mpi_ptr_t s1_ptr,
+ 			 mpi_size_t s1_size, mpi_limb_t s2_limb );
++/* defined in mpi-inline.h, as _gcry_mpih_add_1 (compiled out of line by
++   mpi-inline.c for the compilers other than gcc) */
++mpi_limb_t _gcry_mpih_add_1_lli (mpi_ptr_t s1_ptr, mpi_size_t s1_size,
++                                 mpi_limb_t s2_limb);
+ mpi_limb_t _gcry_mpih_add_n( mpi_ptr_t res_ptr, mpi_ptr_t s1_ptr,
+ 			  mpi_ptr_t s2_ptr,  mpi_size_t size);
+ mpi_limb_t _gcry_mpih_add(mpi_ptr_t res_ptr, mpi_ptr_t s1_ptr, mpi_size_t s1_size,
+--- a/random/jitterentropy.h
++++ b/random/jitterentropy.h
+@@ -396,6 +396,8 @@
+ #ifdef JENT_CONF_ENABLE_INTERNAL_TIMER
+ 	pthread_attr_t notime_pthread_attr;	/* pthreads library */
+ 	pthread_t notime_thread_id;		/* pthreads thread ID */
++#else
++	int unused;				/* a structure needs a member in C */
+ #endif
+ };
+ 
+--- a/src/fips.c
++++ b/src/fips.c
+@@ -79,7 +79,12 @@
+   0, GCRY_FIPS_FLAG_REJECT_DEFAULT
+ };
+ #else
+-#error libgcrypt requires thread-local storage to support FIPS mode
++/* No thread-local storage (IRIX, MIPSpro): one context for the process.
++   It is used in FIPS mode only (fips_mode () is checked first), which
++   brim_libgcrypt does not support.  */
++static struct gcry_thread_context the_tc = {
++  0, GCRY_FIPS_FLAG_REJECT_DEFAULT
++};
+ #endif
+ 
+ void
+@@ -239,6 +244,7 @@
+     }
+   done = 1;
+ 
++#ifdef HAVE_GCC_STORAGE_CLASS__THREAD
+   /* If the calling application explicitly requested fipsmode, do so.  */
+   if (force)
+     {
+@@ -252,6 +258,15 @@
+       gcry_assert (!_gcry_no_fips_mode_required);
+       goto leave;
+     }
++#else
++  /* Without thread-local storage the threads would share the_tc (the
++     service indicator and the rejection flags): no FIPS mode, whatever
++     the application (GCRYCTL_FORCE_FIPS_MODE, refused in global.c) or
++     the system (LIBGCRYPT_FORCE_FIPS_MODE, /etc/gcrypt/fips_enabled,
++     /proc/sys/crypto/fips_enabled) asks.  */
++  (void)force;
++  (void)check_fips_system_setting;
++#endif
+ 
+   /* Fips not not requested, set flag.  */
+   _gcry_no_fips_mode_required = 1;
+--- a/src/global.c
++++ b/src/global.c
+@@ -741,6 +741,11 @@
+          the library has already been initialized into fips mode, a
+          selftest is triggered.  It is not possible to put the libraty
+          into fips mode after having passed the initialization. */
++#ifndef HAVE_GCC_STORAGE_CLASS__THREAD
++      /* No FIPS mode without thread-local storage (see fips.c).  */
++      rc = GPG_ERR_NOT_SUPPORTED;
++      break;
++#endif
+       _gcry_set_preferred_rng_type (0);
+       if (!_gcry_global_any_init_done)
+         {
+--- a/src/hwfeatures.c
++++ b/src/hwfeatures.c
+@@ -131,8 +131,14 @@
+     { HWF_RISCV_ZVKSED,        "riscv-zvksed" },
+     { HWF_RISCV_ZVKSH,         "riscv-zvksh" },
+ #endif
++    /* Always there: on an architecture without any of the features
++       above the table would be empty, which C does not allow.  Not a
++       feature: HWFLIST_SIZE leaves it out.  */
++    { 0, NULL }
+   };
+ 
++#define HWFLIST_SIZE (DIM (hwflist) - 1)
++
+ /* A bit vector with the hardware features which shall not be used.
+    This variable must be set prior to any initialization.  */
+ static unsigned int disabled_hw_features;
+@@ -181,7 +187,7 @@
+         disabled_hw_features = ~0;
+       else
+         {
+-          for (i=0; i < DIM (hwflist); i++)
++          for (i=0; i < HWFLIST_SIZE; i++)
+             {
+               n2 = strlen (hwflist[i].desc);
+               if (n1 == n2 && !strncmp (hwflist[i].desc, name, n2))
+@@ -190,7 +196,7 @@
+                   break;
+                 }
+             }
+-          if (!(i < DIM (hwflist)))
++          if (!(i < HWFLIST_SIZE))
+             return GPG_ERR_INV_NAME;
+         }
+       name += n1;
+@@ -215,7 +221,7 @@
+ const char *
+ _gcry_enum_hw_features (int idx, unsigned int *r_feature)
+ {
+-  if (idx < 0 || idx >= DIM (hwflist))
++  if (idx < 0 || idx >= HWFLIST_SIZE)
+     return NULL;
+   if (r_feature)
+     *r_feature = hwflist[idx].flag;
+--- a/tests/basic.c
++++ b/tests/basic.c
+@@ -319,8 +319,10 @@
+ #elif defined(CLUTTER_VECTOR_REGISTER_PPC)
+       { "ppc-arch_2_07:", &have_vectors, 1, 0 },
+ #endif
++      /* Always there, left out of the loop (an empty table is not C).  */
++      { NULL, NULL, 0, 0 }
+     };
+-  static int hwf_init = ((int)DIM(hwfeatures) == 0);
++  static int hwf_init = ((int)DIM(hwfeatures) - 1 == 0);
+ 
+   if (!hwf_init)
+     {
+@@ -329,7 +331,7 @@
+ 	{
+ 	  int i;
+ 
+-	  for (i = 0; i < (int)DIM(hwfeatures); i++)
++	  for (i = 0; i < (int)DIM(hwfeatures) - 1; i++)
+ 	    {
+ 	      int have = (strstr(hwflist, hwfeatures[i].match) != NULL);
+ 	      hwfeatures[i].have = have;
+@@ -1023,7 +1025,7 @@
+ 	    0, /* test default key length of 128-bits */
+ 	    8,
+ 	    "\x93\x14\x28\x87\xee\x3b\xe1\x5c" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       /* Test vector from Linux kernel for key length of 448 bits */
+@@ -1037,7 +1039,7 @@
+ 	    56,
+ 	    8,
+ 	    "\xc0\x45\x04\x01\x2e\x4e\x1f\x53" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+ #endif /* USE_BLOWFISH */
+@@ -1050,7 +1052,7 @@
+ 	    8,
+ 	    8,
+ 	    "\xca\xaa\xaf\x4d\xea\xf1\xdb\xae" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       /* Weak-key testing */
+@@ -1061,7 +1063,7 @@
+ 	    8,
+ 	    8,
+ 	    "\xca\xaa\xaf\x4d\xea\xf1\xdb\xae" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+ #endif /* USE_DES */
+@@ -1075,7 +1077,7 @@
+ 	    32,
+ 	    "\x5e\xc8\x14\x3d\xe5\x09\xcf\xf7\xb5\x17\x9f\x8f\x47\x4b\x86\x19"
+ 	    "\x2f\x1d\x30\x5a\x7f\xb1\x7d\xf9\x85\xf8\x1c\x84\x82\x19\x23\x04" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_SM4,
+@@ -1087,7 +1089,7 @@
+ 	    32,
+ 	    "\xc5\x87\x68\x97\xe4\xa5\x9b\xbb\xa7\x2a\x10\xc8\x38\x72\x24\x5b"
+ 	    "\x12\xdd\x90\xbc\x2d\x20\x06\x92\xb5\x29\xa4\x15\x5a\xc9\xe6\x00" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+ #endif /* USE_SM4 */
+@@ -1099,7 +1101,7 @@
+ 	    16,
+ 	    16,
+ 	    "\xd7\x18\xfb\xd6\xab\x64\x4c\x73\x9d\xa9\x5f\x3b\xe6\x45\x17\x78" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_ARIA128,
+@@ -1187,7 +1189,7 @@
+ 	    "\x84\xdb\xb8\x42\x06\xcd\xb1\x6e\xd1\x75\x4e\x77\xa1\xf2\x43\xfd"
+ 	    "\x08\x69\x53\xf7\x52\xcc\x1e\x46\xc7\xc7\x94\xae\x85\x53\x7d\xca"
+ 	    "\xec\x8d\xd7\x21\xf5\x5c\x93\xb6\xed\xfe\x2a\xde\xa4\x38\x73\xe8" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_ARIA192,
+@@ -1198,7 +1200,7 @@
+ 	    24,
+ 	    16,
+ 	    "\x26\x44\x9c\x18\x05\xdb\xe7\xaa\x25\xa4\x68\xce\x26\x3a\x9e\x79" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_ARIA192,
+@@ -1287,7 +1289,7 @@
+ 	    "\x15\x2f\x33\x86\x1e\x9d\x04\x0c\x83\xb5\xeb\x40\xcd\x88\xea\x49"
+ 	    "\x97\x57\x09\xdc\x62\x93\x65\xa1\x89\xf7\x8a\x3e\xc4\x03\x45\xfc"
+ 	    "\x6a\x5a\x30\x7a\x8f\x9a\x44\x13\x09\x1e\x00\x7e\xca\x56\x45\xa0" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_ARIA256,
+@@ -1298,7 +1300,7 @@
+ 	    32,
+ 	    16,
+ 	    "\xf9\x2b\xd7\xc7\x9f\xb7\x2e\x2f\x2b\x8f\x80\xc1\x97\x2d\x24\xfc" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+       { GCRY_CIPHER_ARIA256,
+@@ -1387,7 +1389,7 @@
+ 	    "\x6a\x27\xed\x79\xf5\xb1\xdd\x13\xec\xd6\x04\xb0\x7a\x48\x88\x5a"
+ 	    "\x3a\xfa\x06\x27\xa0\xe4\xe6\x0a\x3c\x70\x3a\xf2\x92\xf1\xba\xa7"
+ 	    "\x7b\x70\x2f\x16\xc5\x4a\xa7\x4b\xc7\x27\xea\x95\xc7\x46\x8b\x00" },
+-	  { }
++	  { 0 }
+ 	}
+       },
+ #endif /* USE_ARIA */
+--- a/tests/t-rsa-pss.c
++++ b/tests/t-rsa-pss.c
+@@ -156,7 +156,7 @@
+ 
+ 
+ #define DATA_TMPL_NO_SALT "(data(flags pss)(hash %s %b)(salt-length 1:0))"
+-#define DATA_TMPL_WITH_SALT "(data(flags pss)(hash %%s %%b)(salt-length %zd:%zd)(random-override %%b))"
++#define DATA_TMPL_WITH_SALT "(data(flags pss)(hash %%s %%b)(salt-length %ld:%ld)(random-override %%b))"
+ 
+ static void
+ one_test_sexp (const char *n, const char *e, const char *d,
+@@ -296,9 +296,9 @@
+       size_t len_digits;
+       char number[21];
+ 
+-      len_digits = snprintf (number, sizeof (number), "%zd", buflen2);
++      len_digits = snprintf (number, sizeof (number), "%ld", (long)buflen2);
+       snprintf (data_tmpl, len_data_tmpl, DATA_TMPL_WITH_SALT,
+-                len_digits, buflen2);
++                (long)len_digits, (long)buflen2);
+     }
+   else
+     strcpy (data_tmpl, DATA_TMPL_NO_SALT);
+--- a/tests/t-thread-local.c
++++ b/tests/t-thread-local.c
+@@ -58,7 +58,11 @@
+ 
+ #define N_THREADS 19
+ 
++#ifdef HAVE_GCC_STORAGE_CLASS__THREAD
+ static __thread unsigned long t;
++#else
++static unsigned long t;  /* not run: see main */
++#endif
+ 
+ struct thread_arg_s
+ {
+@@ -190,6 +194,10 @@
+   xgcry_control ((GCRYCTL_ENABLE_QUICK_RANDOM, 0));
+   xgcry_control ((GCRYCTL_INITIALIZATION_FINISHED, 0));
+ 
++#ifndef HAVE_GCC_STORAGE_CLASS__THREAD
++  /* No __thread storage class with this compiler: skipped.  */
++  return 77;
++#endif
+   check_thread_local ();
+ 
+   return !!error_count;

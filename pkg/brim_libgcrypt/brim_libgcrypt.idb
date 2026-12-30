@@ -1,0 +1,18 @@
+f 0755 root sys usr/brimbelle/bin/dumpsexp usr/brimbelle/bin/dumpsexp brim_libgcrypt.sw.lib
+f 0755 root sys usr/brimbelle/bin/hmac256 usr/brimbelle/bin/hmac256 brim_libgcrypt.sw.lib
+f 0755 root sys usr/brimbelle/bin/libgcrypt-config usr/brimbelle/bin/libgcrypt-config brim_libgcrypt.sw.hdr norqs
+f 0755 root sys usr/brimbelle/bin/mpicalc usr/brimbelle/bin/mpicalc brim_libgcrypt.sw.lib
+f 0644 root sys usr/brimbelle/dist/brim_libgcrypt.build.sh usr/brimbelle/dist/brim_libgcrypt.build.sh brim_libgcrypt.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgcrypt.idb usr/brimbelle/dist/brim_libgcrypt.idb brim_libgcrypt.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgcrypt.map usr/brimbelle/dist/brim_libgcrypt.map brim_libgcrypt.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_libgcrypt.spec usr/brimbelle/dist/brim_libgcrypt.spec brim_libgcrypt.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/gcrypt.h usr/brimbelle/include/gcrypt.h brim_libgcrypt.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libgcrypt.so usr/brimbelle/lib32/libgcrypt.so brim_libgcrypt.sw.hdr symval(libgcrypt.so.21.0)
+l 0755 root sys usr/brimbelle/lib32/libgcrypt.so.21 usr/brimbelle/lib32/libgcrypt.so.21 brim_libgcrypt.sw.lib stripdso symval(libgcrypt.so.21.0)
+f 0755 root sys usr/brimbelle/lib32/libgcrypt.so.21.0 usr/brimbelle/lib32/libgcrypt.so.21.0 brim_libgcrypt.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/libgcrypt.pc usr/brimbelle/lib32/pkgconfig/libgcrypt.pc brim_libgcrypt.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_libgcrypt.txt usr/brimbelle/relnotes/brim_libgcrypt.txt brim_libgcrypt.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/libgcrypt.m4 usr/brimbelle/share/aclocal/libgcrypt.m4 brim_libgcrypt.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_libgcrypt/gcrypttest.c usr/brimbelle/src/brim_libgcrypt/gcrypttest.c brim_libgcrypt.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_libgcrypt/libgcrypt-1.12.5-irix.patch usr/brimbelle/src/brim_libgcrypt/libgcrypt-1.12.5-irix.patch brim_libgcrypt.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_libgcrypt/libgcrypt-1.12.5.tar.bz2 usr/brimbelle/src/brim_libgcrypt/libgcrypt-1.12.5.tar.bz2 brim_libgcrypt.opt.src norqs

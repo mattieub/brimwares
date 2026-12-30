@@ -1,0 +1,246 @@
+PACKAGE NAME:
+-------------
+
+brim_libgcrypt
+
+
+SOURCE/VERSION:
+---------------
+
+libgcrypt-1.12.5 / 1
+https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.bz2
+SHA-256 e44f3071bd66b6b06b7982af42bef28001984f7ea240f9fa74b575202686cbdd
+SHA-1 5e9a5daccde04a5b10c844d04847efb25e5dcc16, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(libgcrypt-1.12.5.tar.bz2.sig), checked with the gpgv of brim_gnupg
+against the release keys in g10/distsigkey.gpg of the GnuPG sources,
+gives good signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D
+2840 571B 4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key,
+AC8E 115B F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgcrypt.so.21.0, libgcrypt.so.21,
+  bin/dumpsexp, hmac256, mpicalc         (brim_libgcrypt.sw.lib)
+  /usr/brimbelle/include/gcrypt.h, lib32/libgcrypt.so,
+  bin/libgcrypt-config, lib32/pkgconfig/libgcrypt.pc,
+  share/aclocal/libgcrypt.m4             (brim_libgcrypt.sw.hdr)
+
+libgcrypt is the cryptographic library of GnuPG: its ciphers (AES,
+Camellia, ChaCha20, Twofish, Serpent, ...), hashes (SHA-1, SHA-2,
+SHA-3, BLAKE2, ...), MACs and key derivation functions, its public key
+algorithms (RSA, DSA, ElGamal, the elliptic curves of OpenPGP and X.509,
+Ed25519 and Curve25519 among them, and ML-KEM and ML-DSA), and its
+random number generator. gpg, gpg-agent, gpgsm, dirmngr and ntbTLS use
+it. Part of the GnuPG stack of brimbelle: brim_libgpg_error, brim_npth,
+brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_pinentry, brim_gnupg (install them in that order).
+
+dumpsexp (S-expressions of libgcrypt in a readable form), hmac256
+(HMAC-SHA-256 of files) and mpicalc (a calculator of big numbers, in
+reverse Polish notation) are its tools.
+
+PLAIN C. libgcrypt has accelerated code for x86, ARM, PowerPC, s390x and
+RISC-V only; on MIPS every algorithm is its C code. The arithmetic of
+big numbers is the generic C code too (--disable-asm: the assembler of
+libgcrypt for IRIX, mpi/mips3, is written for 64-bit limbs, and a limb
+is an unsigned long, 32 bits in n32), with 64-bit products of MIPS IV
+(dmultu). On an Octane at 400 MHz (bench-slope of its tests): SHA-1 26
+MiB/s, SHA-256 12, SHA-512 18, SHA3-256 6, BLAKE2b-512 27; AES 8 MiB/s
+(CBC, CTR), 5.5 in GCM; ChaCha20 22, 9 with Poly1305.
+
+INLINING. The inliner of MIPSpro stops inlining into a function once it
+has passed a size, without a word (-INLINE:list=ON shows "exceeds hard
+function size limit"): in the unrolled transforms of the hashes, the
+static inline rotations and byte loads of bithelp.h and bufhelp.h became
+calls, 619 in the transform of SHA-256, which took 88 cycles a byte.
+They are inlined everywhere with
+    -INLINE:must=rol,ror,rotr64,buf_get_be32,buf_get_le32,buf_get_le64,\
+    buf_put_le32,Sum0,Sum1
+(one word):
+SHA-256 takes 31 cycles a byte (2.8 times faster), SHA-1 and SHA-512 13
+and 8 % less, and AES, ChaCha20 and SHA-3, which did not have the calls,
+the same. The other algorithms that had them (BLAKE2, SM3, RIPEMD-160
+and the cipher Serpent) are inlined too.
+
+THE RANDOM GENERATOR reads /dev/random and /dev/urandom of IRIX (the
+random module "linux" of libgcrypt: Linux in name only; IRIX has no
+getentropy()), and the jitter entropy collector of libgcrypt is an
+extra source of its DRBG (compiled without optimization, -O0, as its
+authors require).
+
+NO FIPS MODE. The FIPS service indicator of libgcrypt is per thread (a
+__thread variable): MIPSpro has no thread-local storage (nor IRIX), so
+the indicator is one for the process, and FIPS mode, which would then
+report a false indicator, is locked out: neither the system
+(LIBGCRYPT_FORCE_FIPS_MODE, /etc/gcrypt/fips_enabled) nor a program
+(GCRYCTL_FORCE_FIPS_MODE, which returns GPG_ERR_NOT_SUPPORTED) can turn
+it on. GnuPG does not use FIPS mode.
+
+The soname is libgcrypt.so.21: libtool numbers the IRIX libraries one
+higher than the Linux ones (libgcrypt.so.20 there).
+
+Programs linked with the shared library need -Wl,-rpath,
+/usr/brimbelle/lib32 (gcc) or -rpath /usr/brimbelle/lib32 (MIPSpro),
+or LD_LIBRARYN32_PATH; libgcrypt.pc and libgcrypt-config do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libgcrypt.build.sh (brim_libgcrypt.opt.dist).
+Patch in /usr/brimbelle/src/brim_libgcrypt (brim_libgcrypt.opt.patches):
+
+  libgcrypt-1.12.5-irix.patch
+      Constructions of GNU C, C11 or C23 that MIPSpro (C99) refuses:
+      - cipher/cipher-poly1305.c, cipher/stribog.c, tests/basic.c: an
+        empty initializer, = {} or the { } that ends a table of test
+        vectors: { 0 }, the same zeros.
+      - src/hwfeatures.c, tests/basic.c: the table of hardware features
+        (and that of the vector registers in basic.c) has entries for
+        x86, ARM, PPC, s390x and RISC-V only, all under #if: empty on
+        MIPS, which C does not allow (cc-3940). Each table ends with an
+        entry that is always there and that the loops leave out.
+      - random/jitterentropy.h: struct jent_notime_ctx is empty without
+        the internal timer of the jitter collector (cc-1166): an unused
+        int member then.
+      - cipher/gostr3411-94.c, cipher/stribog.c: the hash state of GOST
+        R 34.11-94 and Streebog is in an anonymous union (cc-1565): the
+        union is named u, the same layout.
+      - cipher/sntrup761.c: static const variables set from other const
+        variables, not a constant expression in C (cc-1028): automatic
+        const variables, the same values.
+      - src/fips.c, src/global.c: the FIPS service indicator is a
+        __thread variable, and the file stopped with #error without
+        thread-local storage: a plain static variable, and FIPS mode
+        locked out (see above).
+      - tests/t-thread-local.c: the test of __thread is skipped (77)
+        without it.
+      mpi/mpi-internal.h: _gcry_mpih_add_1_lli() had no prototype for
+      the compilers other than gcc: an implicit declaration in
+      mpih-pow.c (cc-1196), an error with -diag_error 1196.
+      tests/t-rsa-pss.c: snprintf with %zd, on which the printf of IRIX
+      crashes (it knows no z length modifier): %ld and a long.
+
+Built with MIPSpro 7.4.4m (c99), against brim_libgpg_error, with
+brim_bash and brim_gmake: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -INLINE:must=rol,ror,rotr64,buf_get_be32,buf_get_le32,buf_get_le64,\
+      buf_put_le32,Sum0,Sum1 -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-static \
+      --disable-dependency-tracking \
+      --with-libgpg-error-prefix=/usr/brimbelle --enable-random=linux \
+      --disable-asm --disable-doc
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+MIPSpro, as all the GnuPG packages; the options are those of
+brim_libgpg_error, with -INLINE:must (see INLINING above; the option is
+one word, without the line break written here). The sources were checked
+before the build with the finders of the bugs of MIPSpro (brimbelle
+tools/mipspro); the constructions above were found by the build
+(MAKEFLAGS=-k: the errors of all files at once), and three finders were
+written from them (findemptyinit.pl, findanonmember.pl,
+findconstinit.pl). The README of brimbelle now counts these
+constructions before a compiler is chosen: with 11 files to patch for
+MIPSpro, libgcrypt would be built with gcc 9 by that rule. It stays with
+MIPSpro, as the rest of the GnuPG stack.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(the build script checks it with tools/errnocheck.sh).
+The build script checks the run paths, the soname and the NEEDED
+entries, that nothing uses the global errno, that every symbol needed
+is defined, and that no path of the build nor /usr/local is left.
+
+2218 warnings of MIPSpro, none of them a fault (each kind looked at):
+  1384 cc-3968 (64-bit integer to a smaller one): the byte and word
+       helpers of the ciphers and hashes (bufhelp.h, bithelp.h,
+       cipher-internal.h) store a 64-bit word byte by byte
+       (out[0] = val >> 56) and swap its halves
+   455 cc-1185 (enumerated type mixed with another type): error codes
+       and the other enumerated types set from 0 or an int, or
+       returned as one
+   351 cc-3970 (pointer converted to an integer of the same size): the
+       constant-time selections of pointers (const-time.h) and the
+       offset tables of OCB (bulkhelp.h) handle pointers as uintptr_t
+    16 cc-1552 (variable set, never used) and 5 cc-1551 (a variable
+       never set, cast to void to silence gcc)
+     4 cc-3604 (no return at the end of a function): each ends in a
+       call that does not return (exit, pthread_exit, log_bug) or in
+       an if/else chain whose branches all return
+     1 cc-1999 (a jump out of a block with variable-length arrays): in
+       the McEliece key generation, a break that leaves a loop, not
+       the block of the arrays (nothing is lost)
+     2 cc-1164, cc-1140 (a const qualifier, and a void * given to a
+       pointer to a function, in an argument and an initializer)
+
+
+TESTS:
+------
+
+The test suite of libgcrypt (gmake check), on iris (Octane, R12000 at
+400 MHz; about two hours): 40 of 43 pass: the known answers of the
+ciphers, hashes, MACs, KDFs and public key algorithms (RSA, DSA, the
+curves, Ed25519, Ed448, X25519, X448), the post-quantum ML-KEM, ML-DSA
+and sntrup761, the key generation, the DRBG, the FIPS service
+indicator, basic again with the hardware features disabled, and the
+benchmarks in their quick mode. 3 are skipped: t-thread-local (no
+thread-local storage, see the patch), hashtest-6g and hashtest-256g
+(they hash 6 and 256 GiB: only with RUN_LARGE_DATA_TESTS).
+The package was built and tested in one run, from the archive and the
+patch, with -INLINE:must (the suite took about two hours).
+
+A test of the staged library (gcrypttest.c, in brim_libgcrypt.opt.src),
+by published known answers: SHA-256 and SHA3-256 of "abc" (FIPS 180-4,
+FIPS 202), HMAC-SHA-256 (RFC 4231, test case 1), AES-128 (FIPS 197,
+appendix C.1), an Ed25519 signature (RFC 8032, section 7.1, TEST 2) and
+its verification, a verification that must fail on a changed message,
+random bytes from /dev/urandom, and FIPS mode refused, asked by the
+program and by the system (LIBGCRYPT_FORCE_FIPS_MODE=1): all pass.
+
+libgcrypt was tested with gpg, gpg-agent, gpgsm, dirmngr and ntbTLS,
+with the test suites of GnuPG (see brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgpg_error; libc of IRIX. No Nekoware nor freeware package is
+needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libgcrypt is (C) 1989, 1991-2018 Free Software Foundation, Inc., (C)
+2012-2026 g10 Code GmbH and (C) 2013-2026 Jussi Kivilinna (README),
+with the other holders listed in AUTHORS, and the notices of LICENSES;
+the library is under the GNU Lesser General Public License, version 2.1
+or later (COPYING.LIB), the tools and the manual under the GNU General
+Public License, version 2 or later (COPYING), in the source archive of
+brim_libgcrypt.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.12.5 / 1   Mattieu (brimbelle)

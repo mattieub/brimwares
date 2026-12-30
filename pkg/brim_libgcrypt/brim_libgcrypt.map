@@ -1,0 +1,15 @@
+# brim_libgcrypt: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, its tools
+^usr/brimbelle/lib32/libgcrypt\.so\.[0-9.]+$	brim_libgcrypt.sw.lib	stripdso
+^usr/brimbelle/bin/(dumpsexp|hmac256|mpicalc)$	brim_libgcrypt.sw.lib
+# development: header, link-time name, libgcrypt-config, pkg-config, the
+# m4 macros of the configure scripts
+^usr/brimbelle/lib32/libgcrypt\.so$	brim_libgcrypt.sw.hdr
+^usr/brimbelle/bin/libgcrypt-config$	brim_libgcrypt.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libgcrypt.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libgcrypt.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_libgcrypt.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_libgcrypt.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libgcrypt/.*\.patch$	brim_libgcrypt.opt.patches	norqs
+^usr/brimbelle/src/	brim_libgcrypt.opt.src	norqs
+^usr/brimbelle/dist/	brim_libgcrypt.opt.dist	norqs
