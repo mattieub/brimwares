@@ -1,0 +1,53 @@
+wv 1.2.9 on IRIX 6.5 (brim_wv)
+
+Five functions are called without a declaration. MIPSpro refuses that
+with -diag_error 1196, as in every brimbelle build: an implicit
+declaration returns an int, where three of them return pointers.
+
+wvSummary.c calls gsf_doc_meta_data_new, gsf_doc_meta_data_foreach,
+gsf_doc_prop_get_val and gsf_doc_prop_get_link, declared in
+<gsf/gsf-doc-meta-data.h>, which it does not include (nor do the
+headers that it includes, in libgsf 1.14.62).
+
+wvparse.c calls wvOLEDecode_gsf, defined in laolareplace.c and declared
+in no header: its prototype is added before the call.
+
+help/man/wvWare.1: the installed configuration file that wvWare reads
+by default is /usr/brimbelle/share/wv/wvHtml.xml (HTMLCONFIG, made from
+the datadir of configure), not /usr/local/lib/wv/wvHtml.xml.
+
+--- a/wvSummary.c
++++ b/wvSummary.c
+@@ -31,6 +31,7 @@
+ #include <gsf/gsf-infile.h>
+ #include <gsf/gsf-infile-msole.h>
+ #include <gsf/gsf-msole-utils.h>
++#include <gsf/gsf-doc-meta-data.h>
+ #include <gsf/gsf-docprop-vector.h>
+ #include <gsf/gsf-meta-names.h>
+ 
+--- a/wvparse.c
++++ b/wvparse.c
+@@ -35,6 +35,11 @@
+ #include <gsf/gsf-input-stdio.h>
+ #include <gsf/gsf-utils.h>
+ 
++/* defined in laolareplace.c, declared in no header */
++int wvOLEDecode_gsf (wvParseStruct * ps, GsfInput *path, wvStream ** mainfd,
++		     wvStream ** tablefd0, wvStream ** tablefd1, wvStream ** data,
++		     wvStream ** summary);
++
+ int
+ wvInit (void)
+ {
+--- a/help/man/wvWare.1
++++ b/help/man/wvWare.1
+@@ -44,7 +44,7 @@
+ .I "\-x config.xml, \-\-config config.xml"
+ Use this to give the location of the config file. If not used, the config file is searched for
+ by first checking the current directory, and then by looking in the install location
+-(/usr/local/lib/wv/wvHtml.xml by default)
++(/usr/brimbelle/share/wv/wvHtml.xml by default)
+ .SH MORE INFORMATION
+ http://wvware.sourceforge.net
+ .SH "SEE ALSO"

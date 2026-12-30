@@ -1,0 +1,160 @@
+PACKAGE NAME:
+-------------
+
+brim_wv
+
+
+SOURCE/VERSION:
+---------------
+
+wv-1.2.9 / 1
+https://src.fedoraproject.org/repo/pkgs/wv/wv-1.2.9.tar.gz/dbccf2e9f747e50c913b7e3d126b73f7/wv-1.2.9.tar.gz
+MD5 dbccf2e9f747e50c913b7e3d126b73f7 (the sum under which the source
+archives of Fedora keep it)
+SHA-256 4c730d3b325c0785450dd3a043eeb53e1518598c4f41f155558385dd2635c19d
+The home of wv, https://www.abisource.com/projects/wv/, did not answer
+on 2026-12-30.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libwv-1.2.so.5.5, libwv-1.2.so.5
+                                         (brim_wv.sw.lib)
+  /usr/brimbelle/bin/wvWare, wvConvert, wvRTF, wvSummary, wvVersion,
+  and the shell scripts wvAbw, wvCleanLatex, wvDocBook, wvDVI, wvHtml,
+  wvLatex, wvMime, wvPDF, wvPS, wvText, wvWml; share/wv: the
+  configurations of wvWare (wvHtml.xml...), its patterns (217 files)
+  and its Wingdings pictures (221)       (brim_wv.sw.eoe)
+  /usr/brimbelle/include/wv/wv.h, lib32/libwv-1.2.so, libwv.so,
+  lib32/pkgconfig/wv-1.0.pc              (brim_wv.sw.hdr)
+  /usr/brimbelle/share/man/man1/wvWare.1 and the pages of the other
+  programs and scripts (14)              (brim_wv.man.manpages)
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_wv.build.sh (brim_wv.opt.dist). Patch in
+/usr/brimbelle/src/brim_wv (brim_wv.opt.patches):
+
+  wv-1.2.9-irix.patch
+      Five functions were called without a declaration, which MIPSpro
+      refuses with -diag_error 1196 (an implicit declaration returns an
+      int, where three of them return pointers): wvSummary.c includes
+      <gsf/gsf-doc-meta-data.h> now (gsf_doc_meta_data_new,
+      gsf_doc_prop_get_val...), and wvparse.c declares wvOLEDecode_gsf,
+      defined in laolareplace.c and declared in no header.
+      help/man/wvWare.1: the configuration file that wvWare reads by
+      default is /usr/brimbelle/share/wv/wvHtml.xml (HTMLCONFIG, from
+      the datadir of configure), not /usr/local/lib/wv/wvHtml.xml.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:\
+      /usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -D_SGI_MP_SOURCE \
+      -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  PKG_CONFIG=(pkg-config without -pthread) \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --disable-static \
+      --with-zlib --with-png --without-libwmf
+  gmake
+  gmake install DESTDIR=...
+  (wvWare, wvRTF, wvConvert, wvVersion and wvSummary linked again
+  against the staged library, with the getopt.o and getopt1.o of wv:
+  the C library of IRIX has no getopt_long)
+
+pkg-config is called through a small wrapper that drops the -pthread of
+the .pc files of brim_glib (gmodule-2.0, gthread-2.0), which MIPSpro
+does not know.
+The install-sh of wv, the install.sh of X11R5, knows no -d, with which
+the makefiles make the installation directories: the build script puts
+that of automake 1.20 (brim_automake) in its place.
+--without-libwmf: libwmf is not in brimbelle; the WMF pictures of the
+documents are not converted. --with-zlib and --with-png are given
+without a directory: with one, configure adds -L DIR/lib (not lib32) to
+the link and to wv-1.0.pc.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+libtool cannot link the programs again against the library installed in
+DESTDIR on IRIX: the build script links them again, with
+/usr/brimbelle/lib32 as their only run path, and checks every ELF file
+of the package for a run path of the build, and every file for a path
+of /usr/local, of Nekoware or of the build.
+Checked before the build with the finders of tools/mipspro (constructs
+that MIPSpro c99 refuses or miscompiles): no hit.
+
+MIPSpro gives 244 warnings, none of which makes the programs behave
+otherwise than with gcc: 190 cc-1107, bit fields of one bit with a
+signed type (S32 fMinHeight:1...), which hold 0 and -1 with gcc too;
+8 cc-1515 (an unsigned char * given to a char *); 6 cc-3968 in
+decrypt95.c and decrypt97.c, the 64-bit size of a GsfOutput given as a
+32-bit length (the documents are smaller than 4 GB); cc-3604 for
+wvStream_close_stream, which ends in abort (); 2 cc-1183, comparisons of
+an unsigned value with 0 that are always true or always false, with
+every compiler (the result of g_iconv in text.c, that of wvStream_goto
+in sprm.c); variables set and never used.
+
+
+TESTS:
+------
+
+wv has no test suite. The build script runs the staged programs on two
+Word 97 documents of the test data of Apache POI (SampleDoc.doc and
+simple-table.doc):
+
+  - wvWare, with the wvHtml.xml of the stage, writes them as HTML
+    (2815 and 3316 bytes), with their text: "Test Document I am a test
+    document This is page 1 I am Calibri (Body) in font size 11 This
+    is page two It's Arial Black in 16 point It's also in blue", and
+    "This is a Word document that was created using Word 97 - SR2. It
+    contains a paragraph, a table consisting of 2 rows and 3 columns
+    and a final paragraph", with that table as an HTML table of six
+    cells (Cell 1,1 to Cell 2,3);
+  - wvSummary prints their properties: Title = "Test Document", and
+    the title of the second with its en dash (U+2013) in UTF-8.
+
+Neither program writes an error message.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgsf, brim_glib, brim_libpng and brim_zlib. No Nekoware nor
+freeware package is needed to install or run the library and the
+programs.
+Some scripts call other programs, which brimbelle does not have:
+wvDVI, wvPS and wvPDF run latex (and dvips, ps2pdf); wvMime shows the
+document with ggv, gv or ghostview; wvText uses elinks, links or lynx
+when one is in PATH (it then also needs mktemp, which IRIX has not),
+and wvWare -x wvText.xml otherwise.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+wv is (C) Caolan McNamara, Dom Lachowicz and the other authors named in
+its sources, under the GNU General Public License, version 2 or later.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.2.9 / 1    Mattieu (brimbelle)

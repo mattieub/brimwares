@@ -1,0 +1,17 @@
+# brim_wv: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libwv-1\.2\.so\.[0-9.]+$	brim_wv.sw.lib	stripdso
+# development: header, link-time names, pkg-config
+^usr/brimbelle/lib32/libwv(-1\.2)?\.so$	brim_wv.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_wv.sw.hdr	norqs
+^usr/brimbelle/include/	brim_wv.sw.hdr	norqs
+# the programs, the shell scripts around wvWare, and the configurations,
+# patterns and Wingdings pictures of wvWare (share/wv)
+^usr/brimbelle/bin/wv(Abw|CleanLatex|DVI|DocBook|Html|Latex|Mime|PDF|PS|Text|Wml)$	brim_wv.sw.eoe	norqs
+^usr/brimbelle/bin/	brim_wv.sw.eoe
+^usr/brimbelle/share/wv/	brim_wv.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_wv.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_wv.opt.relnotes	norqs
+^usr/brimbelle/src/brim_wv/.*\.patch$	brim_wv.opt.patches	norqs
+^usr/brimbelle/src/	brim_wv.opt.src	norqs
+^usr/brimbelle/dist/	brim_wv.opt.dist	norqs
