@@ -1,0 +1,5 @@
+# brim_autoconf_archive: files that name /usr/local without depending on it (see mkdist.sh)
+# macros that look for a library or a program in the usual prefixes
+# (/usr/local among them), or name /usr/local in their documentation and
+# examples: a configure script run on IRIX looks there and finds nothing
+^usr/brimbelle/share/aclocal/ax_(boost_base|check_java_plugin|check_mysql|check_openssl|check_pcre2|check_zlib|compute_relative_paths|expand_prefix|ext_check_header|ext_have_lib|lib_cgal_core|lib_expat|lib_firebird|lib_libkml|lib_metis|lib_mysqlcppconn|lib_samtools|lib_sqlite3|lib_tabix|lib_trace|lib_xalan|lib_xerces|lib_xml_security|lua|ms_cpprest|normalize_path|path_bdb|pkg_mico|prog_apache|python_devel|set_default_paths_system|sys_perlsharpbang|with_dmalloc|xercesc|xtra_classpath|zoneinfo)\.m4$

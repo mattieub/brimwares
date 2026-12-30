@@ -1,0 +1,93 @@
+PACKAGE NAME:
+-------------
+
+brim_autoconf_archive
+
+
+SOURCE/VERSION:
+---------------
+
+autoconf-archive-2026.12.26 / 1
+https://ftp.gnu.org/gnu/autoconf-archive/autoconf-archive-2026.12.26.tar.xz
+SHA-256 82195c897bde411400d15addbf7c6df8c39237e3ae324b336f1beaf3b47349a9
+Its signature (autoconf-archive-2026.12.26.tar.xz.sig), checked with the
+gpgv of brim_gnupg against https://ftp.gnu.org/gnu/gnu-keyring.gpg, is a
+good signature by Peter Simons (key 1A4F 63A1 3A46 49B6 32F6 5EE1 41BC
+28FE 9908 9D72).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: m4 macros
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/aclocal/ax_*.m4: 587 files of macros
+                                         (brim_autoconf_archive.sw.eoe)
+
+The GNU Autoconf Archive is a collection of macros for the configure.ac
+of programs: AX_CXX_COMPILE_STDCXX (the C++ standard of the compiler),
+AX_CHECK_COMPILE_FLAG, AX_BOOST_BASE, AX_PTHREAD... aclocal
+(brim_automake) finds them in /usr/brimbelle/share/aclocal. It is needed
+to build again the configure script of a program that uses them, as
+AbiWord's.
+
+The info manual is not installed (no info reader in brimbelle): each
+macro is described at the top of its file, and at
+https://www.gnu.org/software/autoconf-archive/
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_autoconf_archive.build.sh
+(brim_autoconf_archive.opt.dist): configure and gmake install (brim_bash,
+brim_gmake). Nothing is compiled. No patch.
+
+The build script checks that the macros of AbiWord 3.0.8 are there, and
+lists the files that do not define the macro of their name: 15, which
+define a family of macros under other names, as in the archive
+(ax_caolan_check_package.m4: AX_caolan_CHECK_PACKAGE;
+ax_check_dos_filesys.m4: ACX_CHECK_DOS_FILESYS...).
+
+
+TESTS:
+------
+
+The archive has no test suite. The macros are used by the configure
+scripts that brimbelle makes again (AbiWord: AX_CXX_COMPILE_STDCXX_11,
+AX_BOOST_BASE, AX_CHECK_COMPILE_FLAG...): see the release notes of those
+packages.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None to install. To use the macros: brim_autoconf and brim_automake
+(aclocal). No Nekoware nor freeware package is needed.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Several macros look for libraries and programs in the usual prefixes of
+other systems (/usr/local, /opt, /opt/local...): give the brimbelle
+prefix to their --with options (--with-boost=/usr/brimbelle...), as the
+brimbelle builds do.
+
+Each macro carries its license in its file: 435 of the 587 files are
+all-permissive (copying and distribution are permitted, with or without
+modification); 145 are under the GNU General Public License with an
+exception that lets the configure scripts made with them be distributed
+under any terms; 7 have other terms of their own.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2026.12.26 / 1     Mattieu (brimbelle)

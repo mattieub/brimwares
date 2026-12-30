@@ -1,0 +1,6 @@
+# brim_autoconf_archive: file -> subsystem (first match wins)
+# the macros, where aclocal finds them
+^usr/brimbelle/share/aclocal/	brim_autoconf_archive.sw.eoe	norqs
+^usr/brimbelle/relnotes/	brim_autoconf_archive.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_autoconf_archive.opt.src	norqs
+^usr/brimbelle/dist/	brim_autoconf_archive.opt.dist	norqs
