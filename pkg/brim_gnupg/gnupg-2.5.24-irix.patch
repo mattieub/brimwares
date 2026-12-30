@@ -1,0 +1,341 @@
+gnupg 2.5.24 on IRIX 6.5 (brim_gnupg)
+
+common/gettime.c: IRIX has no timegm(), and the replacement of GnuPG
+called mktime() under TZ=UTC, then put TZ back: this changes the
+environment of every thread (gpg-agent and dirmngr have several), and
+the mktime() of IRIX returns -1 for 1970-01-01 00:00:00 when TZ held a
+zone with summer time before (t-gettime failed). timegm() is computed
+from the fields instead: the days since 1970-01-01 on the civil
+calendar, fields out of their ranges taken as mktime() takes them, and
+the structure set again by gmtime_r(), as timegm() does. Checked on
+IRIX: gmtime_r() then timegm() gives back each of 300000 random times
+of 1970-2038, and 6175 dates with fields out of their ranges give the
+time and the fields that mktime() gives without TZ (97 others are
+before 1970, where the mktime() of IRIX returns -1, and this timegm(),
+as that of glibc, the negative time).
+
+common/sysutils.c: without unsetenv() (IRIX has neither setenv nor
+unsetenv), gnupg_unsetenv() called putenv ("NAME="), which leaves NAME
+set, to an empty value: gpg-agent, which takes DISPLAY and INSIDE_EMACS
+out of its environment when it starts as a daemon (agent/gpg-agent.c),
+left them set and empty. The entries of NAME are taken out of environ
+instead (as glibc does), but on Windows.
+
+common/sysutils.c: gnupg_chuid(), when root switches to another user
+(--chuid), sets PATH to /usr/local/bin:/usr/bin:/bin: the directory of
+the GnuPG programs (/usr/brimbelle/bin, GNUPG_BINDIR) instead of
+/usr/local/bin, which brimbelle does not use.
+
+g10/call-agent.h: struct key_attr (the key attributes of an OpenPGP
+card) holds its key size and its curve in an anonymous union (C11 and
+GNU C), which MIPSpro (C99) refuses: two members, under the same names,
+so that none of their uses changes (each reads the member that goes
+with the algorithm, as before).
+
+g10/test.c (included by the tests t-keydb, t-keydb-get-keyblock and
+t-stutter): a ?: without its middle operand (GNU C), an error for
+MIPSpro: the operand, a string literal, is written out.
+
+sm/decrypt.c: with --compliance=de-vs, the check of the certificate
+chain of the decryption key reads sigtime, which nothing sets (MIPSpro:
+"used before its value is set", cc-1551); the same call in
+sm/verify.c passes the signing time of the message. It is set empty,
+as verify.c does for a message without a signing time: the call then
+passes "19700101T000000", as written.
+
+tests/gpgscm/Makefile.in: gpgscm is compiled with -imacros
+scheme-config.h (the features of the interpreter), an option of gcc
+that MIPSpro has not: its driver drops it with a warning
+("Unrecognized option"), and without USE_INTERFACE gpgscm does not
+compile. The macros of scheme-config.h are given as -D options instead:
+the same values, defined before the first line of each source, as with
+-imacros. Makefile.in only (a change to Makefile.am would run
+automake).
+
+tests/gpgscm/ffi.c: ffi_sprintf() and ffi_scheme_eval() measure the
+string they build with vsnprintf (NULL, 0, ...), which returns -1 on
+IRIX (its vsnprintf predates C99): the string was empty, the assert
+that follows passed (-1 == -1), and none of the functions that ffi.c
+defines through ffi_scheme_eval() existed in Scheme ("unbound variable:
+string-index" in each test, and t-child looped on it). The string is
+built by gpgrt_vasprintf() instead, with the printf of libgpg-error.
+
+tests/gpgscm/ffi.c: get-temp-path, under which the tests make their
+temporary directories, was /tmp outside Windows; it is TMPDIR when set
+(the build of brimbelle keeps its temporary files out of /tmp), as on
+Windows, where GetTempPath () reads TMP and TEMP.
+
+tests/gpgscm/scheme-private.h (gpgscm, the Scheme interpreter that
+runs the test suites): the elements of a vector are declared as an
+array of size 0 (GNU C), which MIPSpro refuses (cc-1094): size 1. The
+member keeps its offset, and the size of a cell does not change (the
+number of cells of a vector is counted by vector_size(), not with
+sizeof). The [] of C99 is not allowed there: the structure is in a
+union inside a structure.
+
+--- a/common/gettime.c
++++ b/common/gettime.c
+@@ -122,35 +122,47 @@
+   if (val == (uint64_t)(-1))
+     return (time_t)(-1);
+   return (time_t)val;
+-#else /* (Non thread safe implementation!) */
++#else /* Computed from the fields of TM, in UTC (thread safe).  */
+ 
++  /* Without timegm (IRIX), mktime under TZ=UTC was used: it changes the
++     environment of every thread, and the mktime of IRIX returns -1 for
++     1970-01-01 00:00:00 when TZ held a zone with summer time before.
++     The days since 1970-01-01 are counted on the civil calendar instead
++     (the fields may be out of their ranges, as for mktime), and TM is
++     set again from the result, as timegm does.  */
++  long long year, mon, era, yoe, doy, doe, days, secs;
+   time_t answer;
+-  char *zone;
++  struct tm *r;
+ 
+-  zone=getenv("TZ");
+-  putenv("TZ=UTC");
+-  tzset();
+-  answer=mktime(tm);
+-  if(zone)
++  year = (long long)tm->tm_year + 1900 + tm->tm_mon / 12;
++  mon = tm->tm_mon % 12;
++  if (mon < 0)
+     {
+-      static char *old_zone;
+-
+-      if (!old_zone)
+-        {
+-          old_zone = malloc(3+strlen(zone)+1);
+-          if (old_zone)
+-            {
+-              strcpy(old_zone,"TZ=");
+-              strcat(old_zone,zone);
+-            }
+-	}
+-      if (old_zone)
+-        putenv (old_zone);
++      mon += 12;
++      year--;
+     }
+-  else
+-    gnupg_unsetenv("TZ");
+-
+-  tzset();
++  /* The year begins in March: the leap day is its last day.  */
++  if (mon < 2)
++    year--;
++  era = (year >= 0 ? year : year - 399) / 400;
++  yoe = year - era * 400;
++  doy = (153 * (mon < 2 ? mon + 10 : mon - 2) + 2) / 5 + tm->tm_mday - 1;
++  doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
++  days = era * 146097 + doe - 719468;
++  secs = days * 86400 + (long long)tm->tm_hour * 3600
++         + (long long)tm->tm_min * 60 + tm->tm_sec;
++  answer = (time_t)secs;
++  if ((long long)answer != secs)
++    return (time_t)(-1);  /* Out of the range of time_t.  */
++#ifdef HAVE_GMTIME_R
++  r = gmtime_r (&answer, tm);
++#else
++  r = gmtime (&answer);
++  if (r)
++    *tm = *r;
++#endif
++  if (!r)
++    return (time_t)(-1);
+   return answer;
+ #endif
+ }
+--- a/common/sysutils.c
++++ b/common/sysutils.c
+@@ -1412,6 +1412,28 @@
+     else
+       return 0;
+   }
++#elif !defined(HAVE_W32_SYSTEM)
++  {
++    /* No unsetenv (IRIX): putenv ("NAME=") would leave NAME set, to an
++     * empty value (an empty DISPLAY for pinentry, an empty TZ, which is
++     * UTC, after timegm).  Take the entries of NAME out of environ.  */
++    extern char **environ;
++    size_t n;
++    char **ep, **dp;
++
++    if (!name)
++      {
++        gpg_err_set_errno (EINVAL);
++        return -1;
++      }
++    n = strlen (name);
++    for (ep = dp = environ; ep && *ep; ep++)
++      if (strncmp (*ep, name, n) || (*ep)[n] != '=')
++        *dp++ = *ep;
++    if (environ)
++      *dp = NULL;
++    return 0;
++  }
+ #else /*!HAVE_UNSETENV*/
+   {
+     char *buf;
+@@ -1742,8 +1764,9 @@
+     return 0;  /* We are already this user.  */
+ 
+   /* If we need to switch set PATH to a standard value and make sure
+-   * GNUPGHOME is not set. */
+-  try_set_envvar ("PATH", "/usr/local/bin:/usr/bin:/bin", silent);
++   * GNUPGHOME is not set.  brimbelle: the directory of the GnuPG
++   * programs first, not /usr/local/bin.  */
++  try_set_envvar ("PATH", GNUPG_BINDIR ":/usr/bin:/bin", silent);
+   if (gnupg_unsetenv ("GNUPGHOME"))
+     if (!silent)
+       log_info ("error unsetting envvar %s: %s\n", "GNUPGHOME",
+--- a/g10/call-agent.h
++++ b/g10/call-agent.h
+@@ -21,10 +21,9 @@
+ 
+ struct key_attr {
+   int algo;              /* Algorithm identifier.  */
+-  union {
+-    unsigned int nbits;  /* Supported keysize.  */
+-    const char *curve;   /* Name of curve.  */
+-  };
++  /* Not an anonymous union (C11), which MIPSpro (C99) refuses.  */
++  unsigned int nbits;    /* Supported keysize.  */
++  const char *curve;     /* Name of curve.  */
+ };
+ 
+ struct agent_card_info_s
+--- a/g10/test.c
++++ b/g10/test.c
+@@ -69,7 +69,7 @@
+     if (verbose)                                \
+       {                                         \
+          printf ("%d. Checking %s...",		\
+-	        tests, (description) ?: "");	\
++	        tests, (description) ? (description) : "");	\
+          fflush (stdout);			\
+       }                                         \
+     test_result = (test);			\
+@@ -83,7 +83,7 @@
+       {						\
+         if (!verbose)                           \
+           printf ("%d. Checking %s...",         \
+-                  tests, (description) ?: "");  \
++                  tests, (description) ? (description) : "");  \
+ 	printf (" failed.\n");			\
+ 	printf ("  %s == %s failed.\n",		\
+ 		STRINGIFY(test),		\
+--- a/sm/decrypt.c
++++ b/sm/decrypt.c
+@@ -1300,6 +1300,8 @@
+                           size_t buflen;
+                           char buf[1];
+ 
++                          *sigtime = 0;  /* brimbelle: no signing time
++                                            (as in verify.c).  */
+                           dfparm.is_de_vs =
+                             (dfparm.is_de_vs &&
+                              gnupg_gcrypt_is_compliant (CO_DE_VS));
+--- a/tests/gpgscm/Makefile.in
++++ b/tests/gpgscm/Makefile.in
+@@ -469,7 +469,10 @@
+ CLEANFILES = 
+ common_libs = ../$(libcommon)
+ commonpth_libs = ../$(libcommonpth)
+-gpgscm_CFLAGS = -imacros scheme-config.h \
++gpgscm_CFLAGS = -DSTANDALONE=0 -DUSE_MATH=0 -DUSE_CHAR_CLASSIFIERS=1 \
++	-DUSE_ASCII_NAMES=1 -DUSE_STRING_PORTS=1 -DUSE_ERROR_HOOK=1 \
++	-DUSE_TRACING=1 -DUSE_COLON_HOOK=1 -DUSE_DL=0 -DUSE_PLIST=0 \
++	-DUSE_INTERFACE=1 -DSHOW_ERROR_LINE=1 \
+ 	$(LIBGCRYPT_CFLAGS) $(LIBASSUAN_CFLAGS) $(GPG_ERROR_CFLAGS)
+ 
+ gpgscm_SOURCES = main.c private.h ffi.c ffi.h ffi-private.h \
+--- a/tests/gpgscm/ffi.c
++++ b/tests/gpgscm/ffi.c
+@@ -364,7 +364,13 @@
+     }
+   FFI_RETURN_STRING (sc, buffer);
+ #else
+-  FFI_RETURN_STRING (sc, "/tmp");
++  {
++    /* TMPDIR first, as GetTempPath () above reads TMP and TEMP (the
++       build of brimbelle keeps its temporary files out of /tmp).  */
++    const char *tmpdir = getenv ("TMPDIR");
++
++    FFI_RETURN_STRING (sc, tmpdir && *tmpdir ? tmpdir : "/tmp");
++  }
+ #endif
+ }
+ 
+@@ -1591,24 +1597,18 @@
+   pointer result;
+   va_list listp;
+   char *expression;
+-  int size, written;
+ 
++  /* The printf of libgpg-error: the vsnprintf of IRIX returns -1 for
++     a size of 0, not the length.  */
+   va_start (listp, format);
+-  size = vsnprintf (NULL, 0, format, listp);
++  if (gpgrt_vasprintf (&expression, format, listp) < 0)
++    expression = NULL;
+   va_end (listp);
+-
+-  expression = xtrymalloc (size + 1);
+   if (expression == NULL)
+     return NULL;
+ 
+-  va_start (listp, format);
+-  written = vsnprintf (expression, size + 1, format, listp);
+-  va_end (listp);
+-
+-  assert (size == written);
+-
+   result = sc->vptr->mk_string (sc, expression);
+-  xfree (expression);
++  gpgrt_free (expression);
+   return result;
+ }
+ 
+@@ -1617,24 +1617,18 @@
+ {
+   va_list listp;
+   char *expression;
+-  int size, written;
+ 
++  /* The printf of libgpg-error: the vsnprintf of IRIX returns -1 for
++     a size of 0, not the length.  */
+   va_start (listp, format);
+-  size = vsnprintf (NULL, 0, format, listp);
++  if (gpgrt_vasprintf (&expression, format, listp) < 0)
++    expression = NULL;
+   va_end (listp);
+-
+-  expression = xtrymalloc (size + 1);
+   if (expression == NULL)
+     return;
+ 
+-  va_start (listp, format);
+-  written = vsnprintf (expression, size + 1, format, listp);
+-  va_end (listp);
+-
+-  assert (size == written);
+-
+   sc->vptr->load_string (sc, expression);
+-  xfree (expression);
++  gpgrt_free (expression);
+ }
+ 
+ gpg_error_t
+--- a/tests/gpgscm/scheme-private.h
++++ b/tests/gpgscm/scheme-private.h
+@@ -58,7 +58,7 @@
+     } _cons;
+     struct {
+       size_t _length;
+-      pointer _elements[0];
++      pointer _elements[1];
+     } _vector;
+     struct {
+          char *_data;

@@ -1,0 +1,130 @@
+f 0755 root sys usr/brimbelle/bin/dirmngr usr/brimbelle/bin/dirmngr brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/dirmngr-client usr/brimbelle/bin/dirmngr-client brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg usr/brimbelle/bin/gpg brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-agent usr/brimbelle/bin/gpg-agent brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-card usr/brimbelle/bin/gpg-card brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-connect-agent usr/brimbelle/bin/gpg-connect-agent brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-mail-tube usr/brimbelle/bin/gpg-mail-tube brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-wks-client usr/brimbelle/bin/gpg-wks-client brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpg-wks-server usr/brimbelle/bin/gpg-wks-server brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgconf usr/brimbelle/bin/gpgconf brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgparsemail usr/brimbelle/bin/gpgparsemail brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgscm usr/brimbelle/bin/gpgscm brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgsm usr/brimbelle/bin/gpgsm brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgsplit usr/brimbelle/bin/gpgsplit brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgtar usr/brimbelle/bin/gpgtar brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/gpgv usr/brimbelle/bin/gpgv brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/kbxutil usr/brimbelle/bin/kbxutil brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/bin/watchgnupg usr/brimbelle/bin/watchgnupg brim_gnupg.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_gnupg.build.sh usr/brimbelle/dist/brim_gnupg.build.sh brim_gnupg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gnupg.idb usr/brimbelle/dist/brim_gnupg.idb brim_gnupg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gnupg.map usr/brimbelle/dist/brim_gnupg.map brim_gnupg.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_gnupg.spec usr/brimbelle/dist/brim_gnupg.spec brim_gnupg.opt.dist norqs
+f 0755 root sys usr/brimbelle/libexec/gpg-auth usr/brimbelle/libexec/gpg-auth brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gpg-check-pattern usr/brimbelle/libexec/gpg-check-pattern brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gpg-pair-tool usr/brimbelle/libexec/gpg-pair-tool brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gpg-preset-passphrase usr/brimbelle/libexec/gpg-preset-passphrase brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gpg-protect-tool usr/brimbelle/libexec/gpg-protect-tool brim_gnupg.sw.eoe
+f 0755 root sys usr/brimbelle/libexec/gpg-wks-client usr/brimbelle/libexec/gpg-wks-client brim_gnupg.sw.eoe
+f 0644 root sys usr/brimbelle/relnotes/brim_gnupg.txt usr/brimbelle/relnotes/brim_gnupg.txt brim_gnupg.opt.relnotes norqs
+f 0755 root sys usr/brimbelle/sbin/addgnupghome usr/brimbelle/sbin/addgnupghome brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/DCO usr/brimbelle/share/doc/gnupg/DCO brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/DETAILS usr/brimbelle/share/doc/gnupg/DETAILS brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/FAQ usr/brimbelle/share/doc/gnupg/FAQ brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/HACKING usr/brimbelle/share/doc/gnupg/HACKING brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/KEYSERVER usr/brimbelle/share/doc/gnupg/KEYSERVER brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/OpenPGP usr/brimbelle/share/doc/gnupg/OpenPGP brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/README usr/brimbelle/share/doc/gnupg/README brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/TRANSLATE usr/brimbelle/share/doc/gnupg/TRANSLATE brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/README usr/brimbelle/share/doc/gnupg/examples/README brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/common.conf usr/brimbelle/share/doc/gnupg/examples/common.conf brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/gpgconf.conf usr/brimbelle/share/doc/gnupg/examples/gpgconf.conf brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/gpgconf.rnames usr/brimbelle/share/doc/gnupg/examples/gpgconf.rnames brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/pwpattern.list usr/brimbelle/share/doc/gnupg/examples/pwpattern.list brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/qualified.txt usr/brimbelle/share/doc/gnupg/examples/qualified.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/doc/gnupg/examples/trustlist.txt usr/brimbelle/share/doc/gnupg/examples/trustlist.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/distsigkey.gpg usr/brimbelle/share/gnupg/distsigkey.gpg brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.be.txt usr/brimbelle/share/gnupg/help.be.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.ca.txt usr/brimbelle/share/gnupg/help.ca.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.cs.txt usr/brimbelle/share/gnupg/help.cs.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.da.txt usr/brimbelle/share/gnupg/help.da.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.de.txt usr/brimbelle/share/gnupg/help.de.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.el.txt usr/brimbelle/share/gnupg/help.el.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.eo.txt usr/brimbelle/share/gnupg/help.eo.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.es.txt usr/brimbelle/share/gnupg/help.es.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.et.txt usr/brimbelle/share/gnupg/help.et.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.fi.txt usr/brimbelle/share/gnupg/help.fi.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.fr.txt usr/brimbelle/share/gnupg/help.fr.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.gl.txt usr/brimbelle/share/gnupg/help.gl.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.hu.txt usr/brimbelle/share/gnupg/help.hu.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.id.txt usr/brimbelle/share/gnupg/help.id.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.it.txt usr/brimbelle/share/gnupg/help.it.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.ja.txt usr/brimbelle/share/gnupg/help.ja.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.nb.txt usr/brimbelle/share/gnupg/help.nb.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.pl.txt usr/brimbelle/share/gnupg/help.pl.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.pt.txt usr/brimbelle/share/gnupg/help.pt.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.pt_BR.txt usr/brimbelle/share/gnupg/help.pt_BR.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.ro.txt usr/brimbelle/share/gnupg/help.ro.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.ru.txt usr/brimbelle/share/gnupg/help.ru.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.sk.txt usr/brimbelle/share/gnupg/help.sk.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.sv.txt usr/brimbelle/share/gnupg/help.sv.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.tr.txt usr/brimbelle/share/gnupg/help.tr.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.txt usr/brimbelle/share/gnupg/help.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.zh_CN.txt usr/brimbelle/share/gnupg/help.zh_CN.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/help.zh_TW.txt usr/brimbelle/share/gnupg/help.zh_TW.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/mail-tube.de.txt usr/brimbelle/share/gnupg/mail-tube.de.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/mail-tube.txt usr/brimbelle/share/gnupg/mail-tube.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/wks-utils.de.txt usr/brimbelle/share/gnupg/wks-utils.de.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/gnupg/wks-utils.txt usr/brimbelle/share/gnupg/wks-utils.txt brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ca/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/ca/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/cs/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/cs/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/da/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/da/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/de/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/de/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/el/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/el/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/en@boldquot/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/en@boldquot/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/en@quot/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/en@quot/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/eo/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/eo/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/es/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/es/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/et/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/et/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fi/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/fi/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/fr/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/fr/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/gl/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/gl/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/hu/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/hu/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/id/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/id/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/it/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/it/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ja/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/ja/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ka/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/ka/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nb/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/nb/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/nl/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/nl/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pl/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/pl/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/pt/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/pt/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ro/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/ro/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/ru/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/ru/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sk/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/sk/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/sv/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/sv/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/tr/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/tr/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/uk/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/uk/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/zh_CN/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gnupg2.mo usr/brimbelle/share/locale/zh_TW/LC_MESSAGES/gnupg2.mo brim_gnupg.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/man/man1/dirmngr-client.1 usr/brimbelle/share/man/man1/dirmngr-client.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-agent.1 usr/brimbelle/share/man/man1/gpg-agent.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-card.1 usr/brimbelle/share/man/man1/gpg-card.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-check-pattern.1 usr/brimbelle/share/man/man1/gpg-check-pattern.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-connect-agent.1 usr/brimbelle/share/man/man1/gpg-connect-agent.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-mail-tube.1 usr/brimbelle/share/man/man1/gpg-mail-tube.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-preset-passphrase.1 usr/brimbelle/share/man/man1/gpg-preset-passphrase.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-wks-client.1 usr/brimbelle/share/man/man1/gpg-wks-client.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg-wks-server.1 usr/brimbelle/share/man/man1/gpg-wks-server.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpg.1 usr/brimbelle/share/man/man1/gpg.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgconf.1 usr/brimbelle/share/man/man1/gpgconf.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgparsemail.1 usr/brimbelle/share/man/man1/gpgparsemail.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgsm.1 usr/brimbelle/share/man/man1/gpgsm.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgtar.1 usr/brimbelle/share/man/man1/gpgtar.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/gpgv.1 usr/brimbelle/share/man/man1/gpgv.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/watchgnupg.1 usr/brimbelle/share/man/man1/watchgnupg.1 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man7/gnupg.7 usr/brimbelle/share/man/man7/gnupg.7 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/addgnupghome.8 usr/brimbelle/share/man/man8/addgnupghome.8 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/dirmngr.8 usr/brimbelle/share/man/man8/dirmngr.8 brim_gnupg.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_gnupg/gnupg-2.5.24-irix.patch usr/brimbelle/src/brim_gnupg/gnupg-2.5.24-irix.patch brim_gnupg.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_gnupg/gnupg-2.5.24.tar.bz2 usr/brimbelle/src/brim_gnupg/gnupg-2.5.24.tar.bz2 brim_gnupg.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_gnupg/gpgtest.sh usr/brimbelle/src/brim_gnupg/gpgtest.sh brim_gnupg.opt.src norqs

@@ -1,0 +1,10 @@
+# brim_gnupg: files that name /usr/local without depending on it (see mkdist.sh)
+# examples of the manual pages: the output of gpgconf --list-components
+# for a GnuPG in /usr/local, a configuration of Postfix for
+# gpg-mail-tube, and the certificate files that dirmngr looks for on
+# other systems (brim_gnupg reads /usr/brimbelle/etc/ssl/cert.pem)
+^usr/brimbelle/share/man/man1/gpgconf\.1$
+^usr/brimbelle/share/man/man1/gpg-mail-tube\.1$
+^usr/brimbelle/share/man/man8/dirmngr\.8$
+# the README: GnuPG built with speedo.mk into /usr/local/gnupg26
+^usr/brimbelle/share/doc/gnupg/README$

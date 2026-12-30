@@ -1,0 +1,18 @@
+# brim_gnupg: file -> subsystem (first match wins)
+# the programs (gpg, gpgv, gpgsm, gpg-agent, dirmngr, gpgconf, gpgtar...),
+# the helpers that they run (libexec), addgnupghome, the help texts and
+# the distribution signing keys (share/gnupg), the translations and the
+# documents of share/doc/gnupg (DETAILS, FAQ, examples)
+^usr/brimbelle/bin/	brim_gnupg.sw.eoe
+# addgnupghome is a bash script
+^usr/brimbelle/sbin/addgnupghome$	brim_gnupg.sw.eoe	norqs
+^usr/brimbelle/sbin/	brim_gnupg.sw.eoe
+^usr/brimbelle/libexec/	brim_gnupg.sw.eoe
+^usr/brimbelle/share/gnupg/	brim_gnupg.sw.eoe	norqs
+^usr/brimbelle/share/locale/	brim_gnupg.sw.eoe	norqs
+^usr/brimbelle/share/doc/gnupg/	brim_gnupg.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_gnupg.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_gnupg.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gnupg/.*\.patch$	brim_gnupg.opt.patches	norqs
+^usr/brimbelle/src/	brim_gnupg.opt.src	norqs
+^usr/brimbelle/dist/	brim_gnupg.opt.dist	norqs

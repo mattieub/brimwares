@@ -1,0 +1,349 @@
+PACKAGE NAME:
+-------------
+
+brim_gnupg
+
+
+SOURCE/VERSION:
+---------------
+
+gnupg-2.5.24 / 1
+https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.24.tar.bz2
+SHA-256 bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039
+SHA-1 61949c7a9edb5d9af9682183473b71c8319f1b79, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(gnupg-2.5.24.tar.bz2.sig), checked with the gpgv of brim_gnupg against
+the release keys in g10/distsigkey.gpg of the GnuPG sources, gives good
+signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D 2840 571B
+4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key, AC8E 115B
+F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+Everything goes in /usr/brimbelle:
+
+  bin/gpg, gpgv, gpgsm, gpg-agent, dirmngr, dirmngr-client, gpgconf,
+  gpg-connect-agent, gpgtar, gpgsplit, gpg-card, gpg-mail-tube,
+  gpg-wks-client, gpg-wks-server, gpgparsemail, kbxutil, watchgnupg,
+  gpgscm; libexec/gpg-auth, gpg-check-pattern, gpg-pair-tool,
+  gpg-preset-passphrase, gpg-protect-tool, gpg-wks-client;
+  sbin/addgnupghome; share/gnupg (the release keys of GnuPG, the help
+  texts); share/locale (the messages in 30 languages); share/doc/gnupg
+                        the programs (brim_gnupg.sw.eoe)
+  share/man/man1, man7, man8
+                        man pages (brim_gnupg.man.manpages, add
+                        /usr/brimbelle/share/man to MANPATH)
+
+Add /usr/brimbelle/bin to PATH.
+
+GnuPG, the GNU Privacy Guard: OpenPGP (gpg: keys, signatures,
+encryption, the web of trust and TOFU) and S/MIME (gpgsm: X.509
+certificates, CMS), with gpg-agent (the secret keys, the passphrases
+and their cache, the SSH agent), dirmngr (keyservers over hkp and
+hkps, CRLs and OCSP, the Web Key Directory), gpgv (signatures checked
+against a keyring, for scripts), gpgtar, gpgconf and
+gpg-connect-agent. The last of the GnuPG stack of brimbelle:
+brim_libgpg_error, brim_npth, brim_libassuan, brim_libksba,
+brim_libgcrypt, brim_ntbtls, brim_pinentry, brim_gnupg (install them in
+that order).
+
+THE PASSPHRASE is asked by pinentry (brim_pinentry) on the terminal of
+gpg: put
+    GPG_TTY=`tty`; export GPG_TTY
+in ~/.profile (sh, ksh, bash), or setenv GPG_TTY `tty` in ~/.cshrc
+(csh, tcsh). See brim_pinentry.txt.
+
+THE KEYS are in ~/.gnupg: pubring.kbx (the public keys and
+certificates), private-keys-v1.d (the secret keys, kept by gpg-agent),
+trustdb.gpg. gpg-agent and dirmngr are started by gpg when they are
+needed, and listen on sockets in ~/.gnupg (IRIX has no /run/user):
+the name of a Unix socket has at most 107 bytes, so a GNUPGHOME of
+more than 87 (S.gpg-agent.browser is the longest name) leaves the
+agent without its sockets. The system-wide configuration directory is
+/usr/brimbelle/etc/gnupg (gpgconf --list-dirs sysconfdir);
+/usr/brimbelle/sbin/addgnupghome makes a ~/.gnupg from /etc/skel/.gnupg
+(run by root).
+
+NOT IN THIS PACKAGE:
+- keyboxd, the key database daemon of GnuPG 2.4 and later: it gets the
+  data of gpg through a file descriptor passed over its socket, and
+  brim_libassuan has no descriptor passing (it panics the IRIX kernel:
+  see brim_libassuan.txt). gpg keeps its keys in pubring.kbx itself,
+  as GnuPG 2.2 did, and does not write use-keyboxd in a new
+  common.conf. Do not put use-keyboxd in common.conf.
+- scdaemon (smart cards and USB tokens: no PC/SC nor libusb on IRIX)
+  and tpm2daemon (no TPM): gpg --card-edit and gpg-card cannot reach a
+  card.
+- LDAP keyservers and the LDAP of dirmngr (no OpenLDAP in brimbelle):
+  keyservers over hkp and hkps.
+- the DNS resolver of dirmngr (--disable-libdns): it uses getaddrinfo()
+  of IRIX, so SRV records of keyserver pools are not looked up (use a
+  keyserver by its name, as keys.openpgp.org).
+- applygnupgdefaults (gpgconf --apply-defaults for each user, run by
+  root): written for GNU/Linux (su -l -s, mktemp(1), /etc/shells), and
+  gpg-authcode-sign.sh (it signs Windows programs).
+
+THE TLS of dirmngr (https, hkps) is ntbTLS (brim_ntbtls), with the
+certificates of brim_libressl, /usr/brimbelle/etc/ssl/cert.pem
+(--with-default-trust-store-file).
+
+THE DATES: time_t has 32 bits on IRIX, so this GnuPG, as any GnuPG
+built with a 32-bit time_t, knows no time after 2038-01-19 03:14:07
+UTC. An expiry date past it (2040-01-01, 20400101T000000) is refused
+("Invalid value"); an expiry given as a period that ends past it (20y)
+is kept in the key as it should be (OpenPGP counts its times in 32-bit
+unsigned seconds, until 2106), but listed as ????-??-??, and the key
+signs and its signatures check. A --faked-system-time past 2038 comes
+back to 1970. Measured on iris with the gpg of brim_gnupg (an expiry
+of 2037-12-31 is listed as such).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gnupg.build.sh (brim_gnupg.opt.dist).
+Patch in /usr/brimbelle/src/brim_gnupg (brim_gnupg.opt.patches):
+
+  gnupg-2.5.24-irix.patch
+      common/gettime.c: IRIX has no timegm(), and the replacement of
+      GnuPG called mktime() under TZ=UTC, then put TZ back: this changes
+      the environment of every thread (gpg-agent and dirmngr have
+      several), and the mktime() of IRIX returns -1 for 1970-01-01
+      00:00:00 when TZ held a zone with summer time before (t-gettime
+      failed). timegm() is computed from the fields instead: the days
+      since 1970-01-01 on the civil calendar, fields out of their ranges
+      taken as mktime() takes them, and the structure set again by
+      gmtime_r(), as timegm() does. Checked on IRIX: gmtime_r() then
+      timegm() gives back each of 300000 random times of 1970-2038, and
+      6175 dates with fields out of their ranges give the time and the
+      fields that mktime() gives without TZ (97 others are before 1970,
+      where the mktime() of IRIX returns -1, and this timegm(), as that
+      of glibc, the negative time).
+
+      common/sysutils.c: without unsetenv() (IRIX has neither setenv nor
+      unsetenv), gnupg_unsetenv() called putenv ("NAME="), which leaves
+      NAME set, to an empty value: gpg-agent, which takes DISPLAY and
+      INSIDE_EMACS out of its environment when it starts as a daemon
+      (agent/gpg-agent.c), left them set and empty. The entries of NAME
+      are taken out of environ instead (as glibc does), but on Windows.
+
+      common/sysutils.c: gnupg_chuid(), when root switches to another
+      user (--chuid), sets PATH to /usr/local/bin:/usr/bin:/bin: the
+      directory of the GnuPG programs (/usr/brimbelle/bin, GNUPG_BINDIR)
+      instead of /usr/local/bin, which brimbelle does not use.
+
+      g10/call-agent.h: struct key_attr (the key attributes of an
+      OpenPGP card) holds its key size and its curve in an anonymous
+      union (C11 and GNU C), which MIPSpro (C99) refuses: two members,
+      under the same names, so that none of their uses changes (each
+      reads the member that goes with the algorithm, as before).
+
+      g10/test.c (included by the tests t-keydb, t-keydb-get-keyblock
+      and t-stutter): a ?: without its middle operand (GNU C), an error
+      for MIPSpro: the operand, a string literal, is written out.
+
+      sm/decrypt.c: with --compliance=de-vs, the check of the
+      certificate chain of the decryption key reads sigtime, which
+      nothing sets (MIPSpro: "used before its value is set", cc-1551);
+      the same call in sm/verify.c passes the signing time of the
+      message. It is set empty, as verify.c does for a message without
+      a signing time: the call then passes "19700101T000000", as
+      written.
+
+      tests/gpgscm/Makefile.in: gpgscm is compiled with -imacros
+      scheme-config.h (the features of the interpreter), an option of
+      gcc that MIPSpro has not: its driver drops it with a warning
+      ("Unrecognized option"), and without USE_INTERFACE gpgscm does not
+      compile. The macros of scheme-config.h are given as -D options
+      instead: the same values, defined before the first line of each
+      source, as with -imacros. Makefile.in only (a change to
+      Makefile.am would run automake).
+
+      tests/gpgscm/ffi.c: ffi_sprintf() and ffi_scheme_eval() measure
+      the string they build with vsnprintf (NULL, 0, ...), which returns
+      -1 on IRIX (its vsnprintf predates C99): the string was empty, the
+      assert that follows passed (-1 == -1), and none of the functions
+      that ffi.c defines through ffi_scheme_eval() existed in Scheme
+      ("unbound variable: string-index" in each test, and t-child looped
+      on it). The string is built by gpgrt_vasprintf() instead, with the
+      printf of libgpg-error.
+
+      tests/gpgscm/ffi.c: get-temp-path, under which the tests make
+      their temporary directories, was /tmp outside Windows; it is
+      TMPDIR when set (the build of brimbelle keeps its temporary files
+      out of /tmp), as on Windows, where GetTempPath () reads TMP and
+      TEMP.
+
+      tests/gpgscm/scheme-private.h (gpgscm, the Scheme interpreter that
+      runs the test suites): the elements of a vector are declared as an
+      array of size 0 (GNU C), which MIPSpro refuses (cc-1094): size 1.
+      The member keeps its offset, and the size of a cell does not
+      change (the number of cells of a vector is counted by
+      vector_size(), not with sizeof). The [] of C99 is not allowed
+      there: the structure is in a union inside a structure.
+
+Built with MIPSpro 7.4.4m (c99), against brim_libgpg_error, brim_npth,
+brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_sqlite (the TOFU database), brim_zlib, brim_bzip2, brim_readline,
+brim_gettext and brim_libiconv, with brim_bash and brim_gmake: nothing
+of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --sysconfdir=/usr/brimbelle/etc \
+      --localstatedir=/usr/brimbelle/var --disable-dependency-tracking \
+      --with-libgpg-error-prefix=/usr/brimbelle \
+      --with-libgcrypt-prefix=/usr/brimbelle \
+      --with-libassuan-prefix=/usr/brimbelle \
+      --with-libksba-prefix=/usr/brimbelle \
+      --with-npth-prefix=/usr/brimbelle \
+      --with-ntbtls-prefix=/usr/brimbelle \
+      --disable-keyboxd --disable-scdaemon --disable-card-support \
+      --disable-ccid-driver --disable-tpm2d --disable-ldap \
+      --disable-libdns --disable-gnutls \
+      --with-default-trust-store-file=/usr/brimbelle/etc/ssl/cert.pem \
+      --with-pinentry-pgm=/usr/brimbelle/bin/pinentry \
+      --with-zlib=/usr/brimbelle --with-bzip2=/usr/brimbelle \
+      --with-readline=/usr/brimbelle \
+      --with-libiconv-prefix=/usr/brimbelle \
+      --with-libintl-prefix=/usr/brimbelle
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+then applygnupgdefaults, gpg-authcode-sign.sh, the scd-event example and
+the page of scdaemon are removed, and addgnupghome gets
+#!/usr/brimbelle/bin/bash (it uses $( ), which the sh of IRIX knows
+only with _XPG=1).
+
+MIPSpro, as all the GnuPG packages (see brim_libgpg_error.txt); the
+options are those of brim_libgpg_error. The sources were checked with
+the finders of brimbelle tools/mipspro before the build: the anonymous
+union of call-agent.h, then, at the build, the array of size 0 of
+gpgscm (tools/mipspro has since a finder for it, findzeroarray.pl:
+nothing else in the stack); bug 7 hits none of the files of GnuPG.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(gpg-agent and dirmngr are threaded, with nPth); the build script checks
+it with tools/errnocheck.sh.
+The build script checks the run paths and the NEEDED entries of the
+programs, that they do not use the global errno, that every symbol they
+need is defined, and that no path of the build nor /usr/local is left.
+The info manual (gnupg.info) is not shipped (no info reader in
+brimbelle): the manual pages are.
+
+2039 warnings of MIPSpro at the build, one of them a fault, patched
+(sm/decrypt.c, above); each kind looked at:
+   664 cc-1275 (a typedef declared again, with the same type): types
+       declared both by GnuPG and by the headers of its libraries
+   514 cc-1185 (enumerated type mixed with another type): error codes
+       and the other enumerated types set from an int or returned as one
+   409 cc-1164 and 130 cc-1515 (a pointer of another type as argument
+       or in an assignment): char, unsigned char and byte pointers
+       mixed, and unsigned int * given for int * or for an enumerated
+       type of the same size
+   108 cc-3968 (64-bit integer to a smaller one): the bytes of 64-bit
+       words (cipher-aead.c, decrypt-data.c, gpg-pair-tool.c), the
+       size of a small file (a key, a configuration) as a size_t,
+       offsets of the trust database as record numbers, fields of tar
+       headers (gpgtar), and in keygen.c, a time of 64 bits into a
+       time_t (of 32 bits on IRIX; in range, as the times past 2038 are
+       refused before: see THE DATES) and into a u32 after a check of
+       its range
+    77 cc-1209 (constant controlling expression): log_assert (!"...")
+       and assert (!"..."), and tests of constants of the configuration
+    47 cc-3970 (pointer converted to an integer of the same size): the
+       va_arg () of IRIX on pointers, and differences of pointers taken
+       as uintptr_t
+    36 cc-1552 (variable set, never used), 13 cc-1174 (declared, never
+       used) and 2 cc-1551 (a variable never set, cast to void to
+       silence gcc: keyedit.c)
+    14 cc-3604 (no return at the end of a function): each ends in a
+       call that does not return (BUG, log_assert, g10_exit, exit) or
+       in a point not reached
+    10 cc-1140 and 6 cc-1119 (an initializer or a returned value of
+       another pointer type: char and unsigned char, a void * given to
+       a pointer to a function)
+     4 cc-1047 (WCHAR_MIN and WCHAR_MAX defined again by the stdint.h
+       of IRIX after its wchar.h: the same values, written otherwise)
+     1 cc-1551: the fault of sm/decrypt.c, patched
+
+
+TESTS:
+------
+
+The test suites of GnuPG (gmake check), on iris (Octane, R12000 at 400
+MHz; about 25 minutes): all pass. The unit tests of common (21: strings,
+times, gettime included, the spawning of programs, iobuf, name-value
+files...), g10 (5: the key database, key ids, RIPEMD-160, the stutter
+attack), agent (key protection), sm (PKCS#12), dirmngr (http) and tools
+(MIME messages); the self test of gpgscm, the Scheme interpreter of the
+suites (t-child: "All good"); OpenPGP: 66 of 66 (signatures, detached
+and clear-signed, encryption with each cipher, symmetric and to several
+keys, Kyber and ML-KEM, compression, armor, the session keys, DSA and
+ECC keys, key generation and edition, revocation certificates, import
+and export, SSH keys, TOFU, the PGP trust model, gpgv and a forged
+keyring, gpgtar, a packet of 4 GiB, and past bugs); CMS: 6 of 6 (gpgsm:
+import, signing, verification, encryption, decryption, export; run
+again, 6 of 6, after the fix of sm/decrypt.c); migrations: 3 of 3
+(classic keyrings and private keys brought to the formats of today).
+The suites of GPGME and PKITS run nothing here (no GPGME, no PKITS
+data). The agents of the tests make their sockets in temporary home
+directories: the build script gives the suites a short TMPDIR (see the
+build script; under build/tmp, decrypt-session-key and
+decrypt-unwrap-verify failed, their agent unable to make its socket).
+
+Then a test of the programs installed in the stage (gpgtest.sh, in the
+source subsystem): gpgv checks the signatures of the archives of the 8
+GnuPG packages (against the release keys of GnuPG) and of automake
+1.20 (against the GNU keyring); in a new home directory, gpg makes a
+key (Ed25519, with a Curve25519 subkey), signs a file and checks the
+signature, refuses it on a changed file, encrypts to the key and
+decrypts, encrypts with a passphrase and refuses a wrong one, and
+gives its messages in French (fr_FR.ISO8859-15, converted from the
+UTF-8 of its catalog); gpg-agent, started by gpg, is stopped at the
+end: all pass.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgpg_error, brim_npth, brim_libassuan, brim_libksba,
+brim_libgcrypt, brim_ntbtls, brim_pinentry, brim_sqlite, brim_zlib,
+brim_bzip2, brim_readline, brim_ncurses, brim_gettext, brim_libiconv,
+brim_libressl (the certificates), brim_bash (addgnupghome); libc of
+IRIX. No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GnuPG is (C) 1997-2019 Werner Koch, (C) 2003-2025 g10 Code GmbH,
+(C) 1994-2021 Free Software Foundation, Inc. and the other holders
+listed in AUTHORS, under the GNU General Public License, version 3 or
+later (COPYING); some files are under the LGPL version 3 and the GPL
+version 2 together, some under the LGPL version 2.1, a few under
+permissive licences (COPYING.other) or CC0 (see the License part of
+AUTHORS), in the source archive of brim_gnupg.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.5.24 / 1   Mattieu (brimbelle)
