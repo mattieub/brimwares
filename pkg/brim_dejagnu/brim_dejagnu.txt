@@ -7,7 +7,7 @@ brim_dejagnu
 SOURCE/VERSION:
 ---------------
 
-dejagnu-1.6.3 / 1
+dejagnu-1.6.3 / 2
 https://ftp.gnu.org/gnu/dejagnu/dejagnu-1.6.3.tar.gz
 SHA-256 87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3
 (the same downloaded on iris and on another system; the GPG signature
@@ -103,8 +103,10 @@ runtest --version, run by build.sh: DejaGnu 1.6.3, Expect 5.45.4, Tcl
 KNOWN DEPENDENCIES:
 -------------------
 
-brim_expect (/usr/brimbelle/bin/expect) and brim_tcl. No Nekoware nor
-freeware package is needed to install or run it.
+brim_expect (/usr/brimbelle/bin/expect) and brim_tcl: since 1.6.3-2 the
+package requires both, in one prerequisite rule. 1.6.3-1 had two rules,
+which inst takes as alternatives: either package was enough to install
+it. No Nekoware nor freeware package is needed to install or run it.
 
 
 ERRORS/MISCELLANEOUS:
@@ -120,3 +122,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 1.6.3 / 1    Mattieu (brimbelle)
+1.6.3 / 2    Mattieu (brimbelle)

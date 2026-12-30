@@ -1,4 +1,4 @@
-# tardist 1.6.3-1
+# tardist 1.6.3-2
 product brim_dejagnu
     id "DejaGnu 1.6.3 testing framework"
     image sw
@@ -8,8 +8,10 @@ product brim_dejagnu
         subsys eoe default
             id "runtest, the dejagnu launcher and the framework"
             replaces self
-            prereq ( brim_expect.sw.eoe 1 maxint )
-            prereq ( brim_tcl.sw.eoe 1 maxint )
+            prereq (
+                brim_expect.sw.eoe 1 maxint
+                brim_tcl.sw.eoe 1 maxint
+            )
             exp brim_dejagnu.sw.eoe
         endsubsys
         subsys hdr default
