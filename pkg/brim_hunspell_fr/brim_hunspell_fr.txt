@@ -1,0 +1,108 @@
+PACKAGE NAME:
+-------------
+
+brim_hunspell_fr
+
+
+SOURCE/VERSION:
+---------------
+
+hunspell-french-dictionaries-v7.7 / 1
+https://grammalecte.net/dic/hunspell-french-dictionaries-v7.7.zip
+SHA-256 44314d992f94b4658c31a86ef2351724a43067531b0af3643f91bf0220eee616
+(no .sha256 file is published beside it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / none: dictionaries (text files), nothing to compile
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/hunspell/fr_FR.aff, fr_FR.dic, and fr, fr_BE,
+  fr_CA, fr_CH, fr_LU, fr_MC (.aff and .dic: links to them),
+  share/doc/brim_hunspell_fr/README_dict_fr.txt
+                                         (brim_hunspell_fr.sw.eoe)
+
+The French dictionaries of Grammalecte (Olivier R. and its
+contributors) for Hunspell (brim_hunspell), and so for enchant
+(brim_enchant), AbiWord and Gnumeric: the dictionary "toutes variantes"
+(the usual spelling and that of the 1990 reform, both accepted), as
+Fedora installs it (hunspell-fr), as fr_FR, with fr_BE, fr_CA, fr_CH,
+fr_LU and fr_MC as links to it, and fr, the French locale of IRIX
+(LANG=fr): hunspell names its dictionary after the locale when it is
+given no -d.
+
+  hunspell -d fr_FR FILE...     checks French files
+  LANG=fr hunspell FILE...      the same, in the French locale of IRIX
+  echo chateau | hunspell -d fr_FR -a
+                                answers "& chateau 1 0: château": a
+                                misspelled word, with its suggestion
+
+The dictionary is in UTF-8 (SET UTF-8 in fr_FR.aff); hunspell converts
+the words from and to the character set of the locale (ISO 8859-1 for
+fr), or that of -i (-i UTF-8 for files in UTF-8).
+
+The archive of Grammalecte has two other dictionaries, "classique" (the
+usual spelling, with a few spellings of the reform; the README of
+Grammalecte recommends it) and "réforme 1990" (only the new spellings
+of the words that the reform changed), not installed. The README of the
+dictionaries (in French) is installed in
+/usr/brimbelle/share/doc/brim_hunspell_fr.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_hunspell_fr.build.sh
+(brim_hunspell_fr.opt.dist): unzip (brim_unzip), the copy of the files
+and the links; nothing to compile. Nothing of Nekoware or freeware is
+used to build it.
+
+
+TESTS:
+------
+
+The dictionaries have no test suite. The build script checks them with
+the staged hunspell (brim_hunspell 1.7.6), in its pipe mode (hunspell
+-a, the ispell protocol of the editors):
+
+  - fr_FR, 12 words read in UTF-8 (-i UTF-8): the 9 right ones
+    accepted (été, château, fenêtres, nénuphar and nénufar, évènement
+    and événement, aimeraient, l'ordinateur), the 3 wrong ones refused
+    with the right word as their suggestion (chateau: château,
+    fenetre: fenêtre, élèphant: éléphant);
+  - fr_BE (a link): chateau, the same suggestion;
+  - LANG=fr (the French locale of IRIX, ISO 8859-1), without -d: the
+    dictionary fr found by its name in DICPATH, chateau refused and
+    château suggested in ISO 8859-1 (hunspell converts the words with
+    iconv).
+
+All passed.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_hunspell (or any program that reads Hunspell dictionaries, as
+brim_enchant). No Nekoware nor freeware package is needed to install or
+use it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The dictionaries are (C) Olivier R. and the contributors of Grammalecte
+(the list is in README_dict_fr.txt), under the Mozilla Public License,
+version 2.0.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+7.7 / 1      Mattieu (brimbelle)

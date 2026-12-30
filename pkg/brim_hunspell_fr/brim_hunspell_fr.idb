@@ -1,0 +1,21 @@
+f 0644 root sys usr/brimbelle/dist/brim_hunspell_fr.build.sh usr/brimbelle/dist/brim_hunspell_fr.build.sh brim_hunspell_fr.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hunspell_fr.idb usr/brimbelle/dist/brim_hunspell_fr.idb brim_hunspell_fr.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hunspell_fr.map usr/brimbelle/dist/brim_hunspell_fr.map brim_hunspell_fr.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_hunspell_fr.spec usr/brimbelle/dist/brim_hunspell_fr.spec brim_hunspell_fr.opt.dist norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_hunspell_fr.txt usr/brimbelle/relnotes/brim_hunspell_fr.txt brim_hunspell_fr.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/doc/brim_hunspell_fr/README_dict_fr.txt usr/brimbelle/share/doc/brim_hunspell_fr/README_dict_fr.txt brim_hunspell_fr.sw.eoe norqs
+l 0755 root sys usr/brimbelle/share/hunspell/fr.aff usr/brimbelle/share/hunspell/fr.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr.dic usr/brimbelle/share/hunspell/fr.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_BE.aff usr/brimbelle/share/hunspell/fr_BE.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_BE.dic usr/brimbelle/share/hunspell/fr_BE.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_CA.aff usr/brimbelle/share/hunspell/fr_CA.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_CA.dic usr/brimbelle/share/hunspell/fr_CA.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_CH.aff usr/brimbelle/share/hunspell/fr_CH.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_CH.dic usr/brimbelle/share/hunspell/fr_CH.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+f 0644 root sys usr/brimbelle/share/hunspell/fr_FR.aff usr/brimbelle/share/hunspell/fr_FR.aff brim_hunspell_fr.sw.eoe norqs
+f 0644 root sys usr/brimbelle/share/hunspell/fr_FR.dic usr/brimbelle/share/hunspell/fr_FR.dic brim_hunspell_fr.sw.eoe norqs
+l 0755 root sys usr/brimbelle/share/hunspell/fr_LU.aff usr/brimbelle/share/hunspell/fr_LU.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_LU.dic usr/brimbelle/share/hunspell/fr_LU.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_MC.aff usr/brimbelle/share/hunspell/fr_MC.aff brim_hunspell_fr.sw.eoe norqs symval(fr_FR.aff)
+l 0755 root sys usr/brimbelle/share/hunspell/fr_MC.dic usr/brimbelle/share/hunspell/fr_MC.dic brim_hunspell_fr.sw.eoe norqs symval(fr_FR.dic)
+f 0644 root sys usr/brimbelle/src/brim_hunspell_fr/hunspell-french-dictionaries-v7.7.zip usr/brimbelle/src/brim_hunspell_fr/hunspell-french-dictionaries-v7.7.zip brim_hunspell_fr.opt.src norqs

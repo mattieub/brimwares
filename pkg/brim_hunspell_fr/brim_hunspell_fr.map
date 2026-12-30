@@ -1,0 +1,6 @@
+# brim_hunspell_fr: file -> subsystem (first match wins)
+^usr/brimbelle/share/hunspell/	brim_hunspell_fr.sw.eoe	norqs
+^usr/brimbelle/share/doc/	brim_hunspell_fr.sw.eoe	norqs
+^usr/brimbelle/relnotes/	brim_hunspell_fr.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_hunspell_fr.opt.src	norqs
+^usr/brimbelle/dist/	brim_hunspell_fr.opt.dist	norqs
