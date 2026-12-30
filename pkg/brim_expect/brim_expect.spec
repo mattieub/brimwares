@@ -1,4 +1,4 @@
-# tardist 5.45.4-2
+# tardist 5.45.4-3
 product brim_expect
     id "Expect 5.45.4 automation of interactive programs"
     image sw
@@ -8,8 +8,10 @@ product brim_expect
         subsys eoe default
             id "expect, its example scripts and the Expect package"
             replaces self
-            prereq ( brim_tcl.sw.lib 1 maxint )
-            prereq ( brim_tcl.sw.eoe 1 maxint )
+            prereq (
+                brim_tcl.sw.lib 1 maxint
+                brim_tcl.sw.eoe 1 maxint
+            )
             exp brim_expect.sw.eoe
         endsubsys
         subsys hdr default

@@ -32,7 +32,11 @@ find . -name '*.orig' -print | xargs rm -f
 # termios nor memcpy (and stop). The C code of expect gets it on the
 # gmake command line. cc-3970 (pointer converted to an integer of the
 # same size) is harmless in n32.
-CF="-n32 -mips4 -TARG:proc=r12000 -O2 -woff 3970"
+# -D_SGI_MP_SOURCE: errno is (*__oserror()), the errno of the thread, as
+# in every brimbelle library: brim_tcl loads libpthread, and with it the
+# global errno is not always the one that the C library sets
+# (tools/errnocheck.sh; 5.45.4-2 and earlier used it).
+CF="-n32 -mips4 -TARG:proc=r12000 -O2 -woff 3970 -D_SGI_MP_SOURCE"
 CC=c99 CFLAGS="$CF" LDFLAGS=-n32 \
 bash ./configure --prefix=$B --libdir=$B/lib32 --mandir=$B/share/man \
 	--with-tcl=$B/lib32 > $W/configure.log 2>&1 ||
@@ -91,5 +95,10 @@ for f in bin/*; do
 		{ echo "build.sh: $f does not start $B/bin/tclsh" >&2; exit 1; }
 	chmod 755 $f
 done
+# no global errno left (see -D_SGI_MP_SOURCE above)
+sh $D/tools/errnocheck.sh $S > $W/errno.list
+if [ -s $W/errno.list ]; then
+	echo "build.sh: global errno in:" >&2; cat $W/errno.list >&2; exit 1
+fi
 mkdir -p src/brim_expect
 cp $D/dl/expect$V.tar.gz $K/expect-$V-c99.patch src/brim_expect/
