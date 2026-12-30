@@ -1,0 +1,10 @@
+# brim_automake: file -> subsystem (first match wins)
+# the scripts (Perl), their modules and the files they put into packages
+^usr/brimbelle/bin/	brim_automake.sw.eoe	norqs
+^usr/brimbelle/share/automake-	brim_automake.sw.eoe	norqs
+^usr/brimbelle/share/aclocal	brim_automake.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_automake.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_automake.opt.relnotes	norqs
+^usr/brimbelle/src/brim_automake/.*\.patch$	brim_automake.opt.patches	norqs
+^usr/brimbelle/src/	brim_automake.opt.src	norqs
+^usr/brimbelle/dist/	brim_automake.opt.dist	norqs

@@ -1,0 +1,141 @@
+PACKAGE NAME:
+-------------
+
+brim_automake
+
+
+SOURCE/VERSION:
+---------------
+
+automake-1.20 / 1
+https://ftp.gnu.org/gnu/automake/automake-1.20.tar.xz
+SHA-256 f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248
+Its signature (automake-1.20.tar.xz.sig), checked with the gpgv of
+brim_gnupg against https://ftp.gnu.org/gnu/gnu-keyring.gpg, is a good
+signature by Kamila Szewczyk (primary key 6C22 2EA6 B2BD 216A A406 516A
+C868 F0B6 DE38 409D).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / no compiler: Perl scripts (brim_perl 5.44.0); the tests
+were run with MIPSpro 7.4.4m (c99 -n32, CC -n32)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/automake, aclocal (automake-1.20 and aclocal-1.20
+  are the same files)                            (brim_automake.sw.eoe)
+  /usr/brimbelle/share/automake-1.20: the Perl modules (Automake), the
+  makefile fragments (am) and the scripts that automake --add-missing
+  copies into packages (compile, depcomp, install-sh, missing, ylwrap,
+  test-driver, tap-driver.sh...)                 (brim_automake.sw.eoe)
+  /usr/brimbelle/share/aclocal-1.20: the macros of automake
+  (AM_INIT_AUTOMAKE...)                          (brim_automake.sw.eoe)
+  /usr/brimbelle/share/aclocal: where aclocal also looks for macros;
+  the packages that install macros put them there (brim_automake.sw.eoe)
+  /usr/brimbelle/share/man/man1/automake.1, aclocal.1 (and -1.20)
+                                                 (brim_automake.man.manpages)
+
+Automake makes the Makefile.in of the programs from their Makefile.am.
+With autoconf and libtool (brim_autoconf, brim_libtool), it is needed to
+build again a program whose build files were patched, as AbiWord's.
+
+The info manual is not installed (no info reader in brimbelle): see
+https://www.gnu.org/software/automake/manual/
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_automake.build.sh (brim_automake.opt.dist):
+configure and gmake (brim_bash, brim_gmake), with PERL given: the
+scripts run /usr/brimbelle/bin/perl by its full path.
+
+One patch, automake-1.20-irix.patch (in
+/usr/brimbelle/src/brim_automake, brim_automake.opt.patches):
+lib/tap-driver.sh, the driver of TAP test suites that automake copies
+into the packages that use it, sets the exit status of the test from a
+$( ) command substitution. The /bin/sh of IRIX knows $( ) only with
+_XPG=1 in the environment: without it, it cannot parse the script at
+all, and every test run through the driver fails. The commands of the
+substitution are now a function, called in backquotes. The other scripts
+that packages get (compile, depcomp, missing, install-sh, test-driver,
+ylwrap...) parse with the /bin/sh of IRIX.
+
+The build script checks that no path of the build, of Nekoware nor
+/usr/bin/perl is left in the scripts and in Automake/Config.pm.
+
+
+TESTS:
+------
+
+The test suite (gmake check) has 1361 tests and would take days on the
+Octane: one test in ten was run (137, spread over the list; TESTS of the
+build script runs others), on iris (Octane, R12000), with MIPSpro c99
+and CC as the compilers of the tests.
+
+In the first run the tests took the make, yacc and lex of IRIX (the
+first in PATH), and the package had no patch: 587 results (a TAP test
+counts each of its subtests), 507 passed, 24 skipped, 56 failed, in 51
+tests, for two causes:
+
+- the make of IRIX does not give $< its VPATH directory ("file does not
+  exist: foo.c" in every VPATH build), its lex knows no long options,
+  and several lex and yacc tests fail with them: the build script gives
+  the tests gmake, bison -y and flex (AM_TESTSUITE_MAKE,
+  AM_TESTSUITE_YACC, AM_TESTSUITE_LEX), and MAKE=gmake for their
+  configure scripts (see ERRORS/MISCELLANEOUS; subobj-vpath-pr13928
+  failed without it: its Makefile.am has a recipe line indented with
+  spaces, which the make of IRIX refuses, "Syntax error", when
+  config.status makes the dependency files);
+- the TAP tests failed: tap-driver.sh, which runs them, cannot be
+  parsed by the /bin/sh of IRIX ("syntax error at line 679"): the patch
+  (see BUILD).
+
+The 51 tests with failures were run again with the patch and the build
+script as it is (gmake, bison -y, flex, MAKE=gmake): 78 results, 77
+passed, and yacc-cxx failed. It fails with the C++ compiler of MIPSpro,
+not with automake: its parser calls std::getchar (), and the stdio.h of
+IRIX defines getchar () as a macro, which <cstdio> leaves in place with
+CC (and with g++ 4.7: "An identifier is expected"). The test passes with
+g++ 9 (brim_gcc9). C++ code built with those two compilers can write
+(std::getchar) () or #undef getchar.
+
+The 86 tests that passed or were skipped in the first run were not run
+again.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_perl, brim_autoconf. No Nekoware nor freeware package is needed to
+install or run it. The makefiles it makes want GNU make (brim_gmake) in
+several cases (VPATH builds, the dependency files: see TESTS), as the
+brimbelle builds use.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The configure scripts made with automake keep the make of their
+environment (MAKE) for the dependency files, which config.status makes:
+the make of IRIX if MAKE is not set. Run configure with MAKE=gmake in
+its environment (or with --disable-dependency-tracking).
+
+GNU Automake is (C) the Free Software Foundation, under the GNU General
+Public License, version 3 or later. The scripts it copies into packages
+are under the same license with a special exception (they may be
+distributed under the terms of the package that has them), or under
+their own permissive terms (install-sh: X11; mkinstalldirs: public
+domain).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.20 / 1     Mattieu (brimbelle)

@@ -1,0 +1,99 @@
+Automake 1.20 on IRIX 6.5 (brim_automake)
+
+lib/tap-driver.sh: the driver of TAP test suites, which automake copies
+into the packages that use it (build-aux/tap-driver.sh), sets the exit
+status of the test from a $( ) command substitution. The /bin/sh of IRIX
+knows $( ) only with _XPG=1 in the environment: without it, it cannot
+parse the script at all ("syntax error at line 679 : `` ' unmatched"),
+and every test run through the driver failed. The commands of the
+substitution are a function, run_with_stderr_prefix, called in
+backquotes: still a command substitution, in a subshell as before (its
+exec 5>&1 stays there). The other scripts of lib/ that packages get
+(compile, depcomp, missing, install-sh, test-driver, ylwrap...) parse
+with the /bin/sh of IRIX.
+
+--- a/lib/tap-driver.sh
++++ b/lib/tap-driver.sh
+@@ -160,6 +160,43 @@
+   init_colors=''
+ fi
+ 
++# Run the test script with its stderr prefixed, for "$stderr_prefix",
++# and print its exit status: called in backquotes, a command
++# substitution as $( ) was (the /bin/sh of IRIX knows no $( ) unless
++# _XPG=1 is set).
++run_with_stderr_prefix ()
++{
++  exec 5>&1
++  {
++    {
++      "$@" 5>&-
++      # Capturing the status in a variable then writing the variable value
++      # to awk below may seem like unnecessary steps: Why not just write
++      # the status directly to awk here?  This avoids a race condition:
++      # The awk script below *requires* the final line of its input to be
++      # the test program's exit status.  Writing to fd 4 here would not
++      # provide that guarantee because this `echo' is running concurrently
++      # with `prefix_lines', which is writing to fd 4 if `--merge' is
++      # enabled.  Thus, a prefixed and merged stderr line could be written
++      # to fd 4 /after/ this status is written, which would break the awk
++      # script if the status was written directly to awk here.
++      printf %s\\n "$?" 1>&5
++    } |
++    # Each line of the test program's stdout is read then written
++    # unchanged to stdout.  This is an attempt to subvert buffering so
++    # that stderr and stdout lines are processed in approximately the same
++    # order as written by the test program.  (A less racy approach would
++    # be to use a select or poll loop over both stderr and stdout, but
++    # there is no portable (POSIX) way to do that from a shell script.)
++    #
++    # This also adds a terminating newline to the test program's final
++    # stdout line if missing.
++    while IFS= read -r line || test -n "$line"; do
++      printf %s\\n "$line"
++    done
++  } 2>&1 1>&4 3>&- 4>&- | prefix_lines "$stderr_prefix" 1>&$stderr_fd
++}
++
+ # :; is there to work around a bug in bash 3.2 (and earlier) which
+ # does not always set '$?' properly on redirection failure.
+ # See the Autoconf manual for more details.
+@@ -195,37 +232,7 @@
+     fi
+     if test -n "$stderr_prefix"; then
+       # Set to the test script's numeric exit status.
+-      status=$(
+-        exec 5>&1
+-        {
+-          {
+-            "$@" 5>&-
+-            # Capturing the status in a variable then writing the variable value
+-            # to awk below may seem like unnecessary steps: Why not just write
+-            # the status directly to awk here?  This avoids a race condition:
+-            # The awk script below *requires* the final line of its input to be
+-            # the test program's exit status.  Writing to fd 4 here would not
+-            # provide that guarantee because this `echo' is running concurrently
+-            # with `prefix_lines', which is writing to fd 4 if `--merge' is
+-            # enabled.  Thus, a prefixed and merged stderr line could be written
+-            # to fd 4 /after/ this status is written, which would break the awk
+-            # script if the status was written directly to awk here.
+-            printf %s\\n "$?" 1>&5
+-          } |
+-          # Each line of the test program's stdout is read then written
+-          # unchanged to stdout.  This is an attempt to subvert buffering so
+-          # that stderr and stdout lines are processed in approximately the same
+-          # order as written by the test program.  (A less racy approach would
+-          # be to use a select or poll loop over both stderr and stdout, but
+-          # there is no portable (POSIX) way to do that from a shell script.)
+-          #
+-          # This also adds a terminating newline to the test program's final
+-          # stdout line if missing.
+-          while IFS= read -r line || test -n "$line"; do
+-            printf %s\\n "$line"
+-          done
+-        } 2>&1 1>&4 3>&- 4>&- | prefix_lines "$stderr_prefix" 1>&$stderr_fd
+-      )
++      status=`run_with_stderr_prefix "$@"`
+     else
+       # Avoid using `prefix_lines' for stderr if `$stderr_prefix' is the empty
+       # string.  This ensures that the test program's stderr and stdout are sent

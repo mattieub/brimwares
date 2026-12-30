@@ -1,0 +1,8 @@
+# brim_automake: files that name /usr/local without depending on it (see mkdist.sh)
+# the generic installation instructions (the default prefix), which
+# automake --add-missing copies into packages
+^usr/brimbelle/share/automake-1\.20/INSTALL$
+# a comment on the log files of pdfTeX
+^usr/brimbelle/share/automake-1\.20/texinfo\.tex$
+# AM_PATH_PYTHON: a comment on the install scheme of Debian
+^usr/brimbelle/share/aclocal-1\.20/python\.m4$
