@@ -1,0 +1,7 @@
+# brim_mypaint_brushes: file -> subsystem (first match wins)
+^usr/brimbelle/share/mypaint-data/	brim_mypaint_brushes.sw.eoe	norqs
+^usr/brimbelle/share/doc/	brim_mypaint_brushes.sw.eoe	norqs
+^usr/brimbelle/share/pkgconfig/	brim_mypaint_brushes.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_mypaint_brushes.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_mypaint_brushes.opt.src	norqs
+^usr/brimbelle/dist/	brim_mypaint_brushes.opt.dist	norqs

@@ -1,0 +1,91 @@
+PACKAGE NAME:
+-------------
+
+brim_mypaint_brushes
+
+
+SOURCE/VERSION:
+---------------
+
+mypaint-brushes-1.3.1 / 1
+https://github.com/mypaint/mypaint-brushes/releases/download/v1.3.1/mypaint-brushes-1.3.1.tar.xz
+SHA-256 fef66ffc241b7c5cd29e9c518e933c739618cb51c4ed4d745bf648a1afc3fe70
+(the one in mypaint-brushes-1.3.1.sha256.asc, the signature of which
+was not checked)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / none: brushes (JSON text files and PNG previews), nothing
+to compile
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/share/mypaint-data/1.0/brushes: the brushes (.myb)
+  and their previews (_prev.png) in classic, deevad, experimental,
+  kaerhon_v1, ramon and tanda, and order.conf (the groups);
+  share/doc/brim_mypaint_brushes: COPYING, README, AUTHORS
+                                         (brim_mypaint_brushes.sw.eoe)
+  /usr/brimbelle/share/pkgconfig/mypaint-brushes-1.0.pc
+                                         (brim_mypaint_brushes.sw.hdr)
+
+The brushes of MyPaint for libmypaint 1.x (brim_libmypaint), the data
+version 1.0 of mypaint-brushes: 177 brushes in 6 groups (classic 35,
+deevad 36, experimental 23, kaerhon_v1 20, ramon 28, tanda 35). GIMP
+2.10 shows them as its MyPaint brushes; it finds them with
+mypaint-brushes-1.0.pc when it is built (brushesdir, and the
+MYPAINT_BRUSHES_DIR of its Cflags). The brushes 2.x of mypaint-brushes
+(for libmypaint 2) are another release, not packaged.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_mypaint_brushes.build.sh
+(brim_mypaint_brushes.opt.dist): configure and gmake install (brim_bash,
+brim_gmake); nothing to compile. No patch. One brush is renamed:
+kaerhon_v1/smudge_ink(0.7)_sm becomes smudge_ink_0.7_sm (its .myb, its
+preview and its line of order.conf), since a parenthesis begins an
+attribute in the idb files of IRIX, which gendist reads. Nothing of
+Nekoware or freeware is used to build it.
+
+
+TESTS:
+------
+
+The brushes have no test suite. The build script checks the stage:
+
+  - each of the 177 brushes has its preview (177 _prev.png);
+  - each one is JSON (libmypaint reads them with json-c), with a
+    "version" and its "settings": read by the json module of
+    brim_python3, none refused;
+  - no file names a path of the build, of Nekoware or of /usr/local.
+
+All passed.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None to install them; brim_libmypaint (and a program that uses it, as
+GIMP) to use them. No Nekoware nor freeware package is needed.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+mypaint-brushes is under the CC0 1.0 Universal dedication (COPYING);
+the readme files of the deevad and kaerhon_v1 groups also say "public
+domain" and "CC0". The authors are in the history of its git
+repository (AUTHORS).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.3.1 / 1    Mattieu (brimbelle)
