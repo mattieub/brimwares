@@ -1,0 +1,18 @@
+# brim_libxslt: file -> subsystem (first match wins)
+# run time: the shared libraries and their soname links
+^usr/brimbelle/lib32/lib(e|)xslt\.so\.[0-9.]+$	brim_libxslt.sw.lib	stripdso
+# development: headers, link-time names, xslt-config, xsltConf.sh,
+# pkg-config, CMake
+^usr/brimbelle/lib32/lib(e|)xslt\.so$	brim_libxslt.sw.hdr
+^usr/brimbelle/lib32/xsltConf\.sh$	brim_libxslt.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_libxslt.sw.hdr	norqs
+^usr/brimbelle/lib32/cmake/	brim_libxslt.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libxslt.sw.hdr	norqs
+^usr/brimbelle/bin/xslt-config$	brim_libxslt.sw.hdr	norqs
+# xsltproc
+^usr/brimbelle/bin/xsltproc$	brim_libxslt.sw.eoe
+^usr/brimbelle/share/man/	brim_libxslt.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libxslt.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libxslt/.*\.patch$	brim_libxslt.opt.patches	norqs
+^usr/brimbelle/src/	brim_libxslt.opt.src	norqs
+^usr/brimbelle/dist/	brim_libxslt.opt.dist	norqs

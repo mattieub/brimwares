@@ -1,0 +1,31 @@
+libxslt 1.1.45 on IRIX 6.5 with MIPSpro (brim_libxslt)
+
+tests/fuzz/testTargets.c: the inputs of the two fuzz target tests are
+automatic char arrays initialized by strings that begin with NUL (the
+four bytes of the allocation limit, "\0\0\0\0..."). MIPSpro fills such
+an array with zeros only (bug 5 of tools/mipspro/README of brimbelle):
+the XPath expression and the documents were empty, and both tests failed
+("Expression doesn't evaluate to number", "Result is NULL"). The arrays,
+never written, are static: MIPSpro initializes those right. The library
+has no such initializer.
+
+--- a/tests/fuzz/testTargets.c
++++ b/tests/fuzz/testTargets.c
+@@ -12,7 +12,7 @@
+ static int
+ testXPath(void) {
+     xmlXPathObjectPtr obj;
+-    const char data[] =
++    static const char data[] =
+         "\0\0\0\0count(//node())\\\n"
+         "<d><e><f/></e></d>";
+     int ret = 0;
+@@ -41,7 +41,7 @@
+ static int
+ testXslt(void) {
+     xmlChar *result;
+-    const char fuzzData[] =
++    static const char fuzzData[] =
+         "\0\0\0\0stylesheet.xsl\\\n"
+         "<xsl:stylesheet"
+         " xmlns:xsl='http://www.w3.org/1999/XSL/Transform'"

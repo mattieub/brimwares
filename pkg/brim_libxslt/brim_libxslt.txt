@@ -1,0 +1,151 @@
+PACKAGE NAME:
+-------------
+
+brim_libxslt
+
+
+SOURCE/VERSION:
+---------------
+
+libxslt-1.1.45 / 1
+https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz
+SHA-256 9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e
+(the same as in libxslt-1.1.45.sha256sum, published next to it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libxslt.so.2.45, libxslt.so.2,
+  lib32/libexslt.so.1.25, libexslt.so.1  (brim_libxslt.sw.lib)
+  /usr/brimbelle/bin/xsltproc            (brim_libxslt.sw.eoe)
+  /usr/brimbelle/include/libxslt/, include/libexslt/, bin/xslt-config,
+  lib32/libxslt.so, lib32/libexslt.so, lib32/xsltConf.sh,
+  lib32/pkgconfig/libxslt.pc, libexslt.pc, lib32/cmake/libxslt/
+                                         (brim_libxslt.sw.hdr)
+  /usr/brimbelle/share/man/man1/xsltproc.1, man3/libxslt.3, libexslt.3
+                                         (brim_libxslt.man.manpages)
+
+libxslt, the XSLT 1.0 library of GNOME, on libxml2 (brim_libxml2):
+transformations of XML documents by XSLT stylesheets, with the EXSLT
+extensions (libexslt: common, math, sets, functions, strings, dates and
+times, dynamic, and those of Saxon; not crypto, see BUILD). xsltproc
+applies a stylesheet from the command line (xsltproc STYLESHEET.xsl
+DOCUMENT.xml), with its parameters, its profiler and its catalogs.
+
+The sonames are libxslt.so.2 and libexslt.so.1: libtool numbers the
+IRIX libraries one higher than the Linux ones (libxslt.so.1 and
+libexslt.so.0 there).
+
+Programs linked with the shared libraries need -rpath
+/usr/brimbelle/lib32 (MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc),
+or LD_LIBRARYN32_PATH; libxslt.pc, libexslt.pc and xslt-config do not
+add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libxslt.build.sh (brim_libxslt.opt.dist).
+Patch in /usr/brimbelle/src/brim_libxslt (brim_libxslt.opt.patches):
+
+  libxslt-1.1.45-irix.patch
+      tests/fuzz/testTargets.c (a test program, not installed): the
+      inputs of the two fuzz target tests are automatic char arrays
+      initialized by strings that begin with NUL. MIPSpro fills such an
+      array with zeros only (bug 5 of tools/mipspro/README of
+      brimbelle): the XPath expression and the documents were empty,
+      and both tests failed ("Expression doesn't evaluate to number",
+      "Result is NULL"). The arrays, never written, are static now:
+      MIPSpro initializes those right. The libraries have no such
+      initializer.
+
+Built with MIPSpro, brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --disable-static \
+      --without-python --without-crypto
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+  (xsltproc linked again against the staged libraries)
+
+-OPT:IEEE_NaN_inf=ON: comparisons and arithmetic with NaN and infinity
+as IEEE 754 says, as in every brimbelle library (XPath computes with
+NaN; format-number of NaN and Infinity).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--without-python: no Python bindings (as brim_libxml2).
+--without-crypto: no crypto functions of EXSLT (crypto:md5, sha1,
+rc4_encrypt...): with them libexslt would need libgcrypt and
+libgpg-error (brim_libgcrypt, brim_libgpg_error).
+libtool cannot link xsltproc again against the libraries installed in
+DESTDIR on IRIX: the build script links it again, with
+/usr/brimbelle/lib32 as its only run path, and checks every ELF file of
+the package for a run path of the build, and every file for a path of
+/usr/local, of Nekoware or of the build.
+The finders of tools/mipspro (constructs that MIPSpro c99 refuses or
+miscompiles), run on the patched sources after the build: no hit.
+
+MIPSpro gives 11 warnings on the libraries and xsltproc: 6 cc-1515 (a
+void * given to a pointer of another type), 3 cc-1185 (an enumerated
+type mixed with another type), 2 cc-3970 (a pointer converted to an
+integer of the same size, in n32).
+
+
+TESTS:
+------
+
+gmake check, which stops the build if a test fails, all built by
+MIPSpro: all passed.
+- runtest: 748 tests, no errors (the test suites of the archive, each
+  result compared with the expected one: REC and REC2, the examples of
+  the recommendation, also without dictionaries; general; encoding;
+  documents; numbers; keys; namespaces; extensions; reports; EXSLT,
+  module by module; plugins);
+- the fuzz target tests (an XPath expression and a stylesheet), with
+  the patch.
+
+The build script also runs the staged xsltproc on the staged libraries:
+a stylesheet with EXSLT (math:max, str:tokenize), a key, and
+format-number of NaN and of a quotient; its text output, in ISO-8859-1,
+has the e acute as the byte 351 (octal).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libxml2. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libxslt is (C) Daniel Veillard, libexslt (C) Thomas Broyer, Charlie
+Bozeman and Daniel Veillard, each under a license of the MIT kind (the
+Copyright file of the source archive).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.1.45 / 1   Mattieu (brimbelle)
