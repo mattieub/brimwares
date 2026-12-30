@@ -1,0 +1,53 @@
+libgsf 1.14.62 on IRIX 6.5 (brim_libgsf)
+
+tests/libgsf-regress.c: check (), which reports the result of each
+check of the regression programs, gives its printf format to the
+vprintf of the C library. The printf of IRIX knows no C99 length
+modifier z: test-regress-msole names its members with "%zu-byte
+member", and the printf of IRIX wrote 264 MB of spaces before the
+program died of a SIGSEGV. check () uses g_vprintf of glib now, which
+knows it. The only z of the library, in a g_warning of
+gsf-infile-msole.c, is formatted by glib.
+
+tests/t8050-valgrind-regress.pl ran valgrind without looking for it,
+and failed where there is none ("exec: valgrind: not found"): it is
+skipped now, as t8000, t8020 and t8040 are, when valgrind is not in
+PATH.
+
+--- a/tests/libgsf-regress.c
++++ b/tests/libgsf-regress.c
+@@ -10,6 +10,7 @@
+ #include <gsf/gsf-outfile-zip.h>
+ #include <gsf/gsf-output-memory.h>
+ 
++#include <glib/gprintf.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+@@ -26,13 +27,13 @@
+ 	if (ok) {
+ 		printf ("ok: ");
+ 		va_start (args, what);
+-		vprintf (what, args);
++		g_vprintf (what, args);
+ 		va_end (args);
+ 		printf ("\n");
+ 	} else {
+ 		printf ("FAIL: ");
+ 		va_start (args, what);
+-		vprintf (what, args);
++		g_vprintf (what, args);
+ 		va_end (args);
+ 		printf ("\n");
+ 		nfail++;
+--- a/tests/t8050-valgrind-regress.pl
++++ b/tests/t8050-valgrind-regress.pl
+@@ -18,6 +18,8 @@
+ 
+ my $suppfile = "$topsrc/tests/common.supp";
+ &LibGsfTest::report_skip ("file $suppfile does not exist") unless -r $suppfile;
++my $valgrind = &LibGsfTest::find_program ("valgrind", 1);
++&LibGsfTest::report_skip ("Valgrind is not available") unless defined $valgrind;
+ 
+ my @tests = (
+     # out-of-bounds write in GsfOutputMemory::vprintf after seek past EOF

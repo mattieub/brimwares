@@ -1,0 +1,19 @@
+# brim_libgsf: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the translations
+^usr/brimbelle/lib32/libgsf-1\.so\.[0-9.]+$	brim_libgsf.sw.lib	stripdso
+^usr/brimbelle/share/locale/	brim_libgsf.sw.lib	norqs
+# the programs: gsf (lists and extracts the members of OLE2, ZIP and
+# other archives), gsf-vba-dump (the VBA macros of Office documents),
+# gsf-office-thumbnailer (thumbnails of Office documents, for file
+# managers that read share/thumbnailers)
+^usr/brimbelle/bin/	brim_libgsf.sw.eoe
+^usr/brimbelle/share/thumbnailers/	brim_libgsf.sw.eoe	norqs
+# development: headers, link-time name, pkg-config
+^usr/brimbelle/lib32/libgsf-1\.so$	brim_libgsf.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_libgsf.sw.hdr	norqs
+^usr/brimbelle/include/	brim_libgsf.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_libgsf.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libgsf.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libgsf/.*\.patch$	brim_libgsf.opt.patches	norqs
+^usr/brimbelle/src/	brim_libgsf.opt.src	norqs
+^usr/brimbelle/dist/	brim_libgsf.opt.dist	norqs

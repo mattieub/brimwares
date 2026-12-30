@@ -1,0 +1,180 @@
+PACKAGE NAME:
+-------------
+
+brim_libgsf
+
+
+SOURCE/VERSION:
+---------------
+
+libgsf-1.14.62 / 1
+https://download.gnome.org/sources/libgsf/1.14/libgsf-1.14.62.tar.xz
+SHA-256 2d6fa7887b7081e0391af6532c23c9cbb6d4ab10ee8bfe7f7ee503668dcc6de5
+(the same as in libgsf-1.14.62.sha256sum, published next to it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgsf-1.so.115.62, libgsf-1.so.115, the
+  translations (share/locale, 51 languages) (brim_libgsf.sw.lib)
+  /usr/brimbelle/bin/gsf, gsf-vba-dump, gsf-office-thumbnailer,
+  share/thumbnailers/gsf-office.thumbnailer (brim_libgsf.sw.eoe)
+  /usr/brimbelle/include/libgsf-1/gsf/, lib32/libgsf-1.so,
+  lib32/pkgconfig/libgsf-1.pc            (brim_libgsf.sw.hdr)
+  /usr/brimbelle/share/man/man1/gsf.1, gsf-vba-dump.1,
+  gsf-office-thumbnailer.1               (brim_libgsf.man.manpages)
+
+libgsf, the Structured File Library of GNOME: reads and writes the
+compound files of Microsoft Office (OLE2: .doc, .xls, .ppt), ZIP
+archives (the OpenDocument and Office Open XML formats), the XML of
+these formats, gzip and bzip2 streams, and the document properties
+(summary information, meta.xml). AbiWord, wv and Gnumeric (goffice)
+use it.
+gsf, an archive tool somewhat like tar, lists, prints and dumps the
+members of these files (gsf list FILE, gsf cat FILE MEMBER, gsf dump
+FILE MEMBER, gsf props FILE); gsf-vba-dump extracts the VBA macro
+streams of Excel and Word files (not yet of PowerPoint ones);
+gsf-office-thumbnailer makes the thumbnails of Office and OpenDocument
+files (through brim_gdk_pixbuf) for the file managers that read
+share/thumbnailers (gsf-office.thumbnailer lists the types).
+
+The soname is libgsf-1.so.115: libtool numbers the IRIX libraries one
+higher than the Linux ones (libgsf-1.so.114 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libgsf-1.pc does not add it. The headers are in
+include/libgsf-1 (pkg-config --cflags libgsf-1).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libgsf.build.sh (brim_libgsf.opt.dist).
+Patch in /usr/brimbelle/src/brim_libgsf (brim_libgsf.opt.patches):
+
+  libgsf-1.14.62-irix.patch
+      tests/libgsf-regress.c (the test programs only): check () gave its
+      printf format to the vprintf of the C library, which knows no C99
+      length modifier z on IRIX. test-regress-msole names its members
+      with "%zu-byte member": the printf of IRIX wrote 264 MB of spaces,
+      and the program died of a SIGSEGV. check () uses g_vprintf of
+      glib now, which knows it. The only z of the library, in a
+      g_warning of gsf-infile-msole.c, is formatted by glib.
+      tests/t8050-valgrind-regress.pl ran valgrind without looking for
+      it, and failed where there is none: it is skipped now, as t8000,
+      t8020 and t8040 are, when valgrind is not in PATH.
+
+Built with MIPSpro, brim_bash and brim_gmake; the tests with brim_perl
+and brim_perl_xml_parser: nothing of Nekoware or freeware is used to
+build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  PKG_CONFIG=(pkg-config without -pthread) \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-dependency-tracking --enable-shared --disable-static \
+      --disable-introspection --disable-gtk-doc \
+      --with-zlib=/usr/brimbelle
+  gmake
+  (the first line of tests/*.pl: #!/usr/brimbelle/bin/perl)
+  gmake check LIBS=-lpthread
+  gmake install DESTDIR=...
+  (gsf, gsf-vba-dump and gsf-office-thumbnailer linked again against
+  the staged library)
+
+pkg-config is called through a small wrapper that drops the -pthread
+of gmodule-2.0.pc and gthread-2.0.pc (brim_glib), which MIPSpro does
+not know (as for brim_librsvg).
+The Perl scripts of the tests begin with #!/usr/bin/perl, the perl
+5.004 of IRIX, without XML::Parser, which LibGsfTest.pm uses: the build
+script makes them use brim_perl.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says, as in every brimbelle library. -D_SGI_MP_SOURCE makes errno
+(*__oserror()), as in every brimbelle library (the build script checks
+it with tools/errnocheck.sh).
+libtool installs the programs with the build directory in their run
+path on IRIX (it cannot relink them against a library in DESTDIR): the
+build script links them again, with /usr/brimbelle/lib32 as their only
+RPATH, and checks every ELF file of the package for a run path of the
+build, and every file for a path of /usr/local, of Nekoware or of the
+build.
+No GObject introspection (brimbelle has none yet), and no reference
+manual (gtk-doc is not in brimbelle): the headers document the
+functions.
+Checked before the build with the finders of tools/mipspro (constructs
+that MIPSpro c99 refuses or miscompiles): no hit.
+
+MIPSpro gives 159 warnings on the library and the programs, none of
+which is particular to IRIX: 89 cc-1185 (an enumerated type mixed with
+another type); 44 cc-3968, a 64-bit integer stored in a 32-bit one, the
+conversions of every system where size_t has 32 bits (i386 Linux...): a
+gsf_off_t (64 bits) given as a size_t or a guint (32 bits in n32), or
+the gint64 of g_date_time_to_unix stored in a time_t (32 bits on IRIX);
+20 cc-3970 (a pointer converted to an integer of the same size, in
+n32); 3 cc-3604 (a function that returns a value ends without return)
+in gsf-utils.c, for gsf_le_get_guint64, gsf_le_get_float and
+gsf_le_get_double: the path without return is the one for a size of
+guint64, float or double other than 8 or 4, which calls g_error (), and
+g_error does not return; 3 cc-1552, variables set and never used.
+
+
+TESTS:
+------
+
+gmake check, which stops the build if a test fails, all built by
+MIPSpro: 45 tests, 41 passed, 4 skipped, none failed.
+- the 27 test-regress programs (inputs and outputs, stdio, gio, ZIP
+  and its duplicates, tar and a bad tar header, gzip, MS OLE and its
+  out-of-memory path, VBA, metadata and document properties, blobs,
+  time stamps, CSV, text lines, iconv, shared memory, deep
+  directories, unknown XML) and test-xml-fixes;
+- the Perl scripts: ZIP (one and many members, aaaa, noise, ZIP64,
+  not seekable), OLE (one stream, then 50000 streams), the gsf command,
+  iconv, CSV and compression;
+- skipped: t8000, t8020, t8040 and t8050, which run the tests under
+  valgrind ("Valgrind is not available", exit 77).
+
+The build script also runs the staged gsf program on the staged
+library: a ZIP made by zip (brim_zip), listed by "gsf list" (with its
+dates and sizes), and a member printed by "gsf cat".
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (GLib, GObject, GIO), brim_libxml2, brim_zlib, brim_bzip2,
+brim_gettext (libintl), and for gsf-office-thumbnailer brim_gdk_pixbuf.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+libgsf is (C) Jody Goldberg, Morten Welinder, Dom Lachowicz, Novell,
+Inc. and the other authors named in its sources, under the terms of
+version 2.1 of the GNU Lesser General Public License (the notices give
+that version only).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.14.62 / 1  Mattieu (brimbelle)
