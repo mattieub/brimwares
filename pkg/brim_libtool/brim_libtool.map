@@ -1,0 +1,16 @@
+# brim_libtool: file -> subsystem (first match wins)
+# the scripts (bash and sh), the files that libtoolize copies into
+# packages (share/libtool: ltmain.sh, the libltdl sources) and the macros
+^usr/brimbelle/bin/	brim_libtool.sw.eoe	norqs
+^usr/brimbelle/share/libtool/	brim_libtool.sw.eoe	norqs
+^usr/brimbelle/share/aclocal/	brim_libtool.sw.eoe	norqs
+# run time: libltdl and its soname link
+^usr/brimbelle/lib32/libltdl\.so\.[0-9.]+$	brim_libtool.sw.lib	stripdso
+# development: headers, link-time name
+^usr/brimbelle/lib32/libltdl\.so$	brim_libtool.sw.hdr
+^usr/brimbelle/include/	brim_libtool.sw.hdr	norqs
+^usr/brimbelle/share/man/	brim_libtool.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_libtool.opt.relnotes	norqs
+^usr/brimbelle/src/brim_libtool/.*\.patch$	brim_libtool.opt.patches	norqs
+^usr/brimbelle/src/	brim_libtool.opt.src	norqs
+^usr/brimbelle/dist/	brim_libtool.opt.dist	norqs

@@ -1,0 +1,83 @@
+Libtool 2.6.2 on IRIX 6.5 (brim_libtool)
+
+m4/libtool.m4 (and the two configure scripts made from it, configure and
+libltdl/configure): the IRIX linker defines three symbols in every
+shared object, __dso_displacement, __elf_header and
+__program_header_table, which nm lists as global code (T). The symbol
+pipe of libtool took them as symbols of the library, and -dlpreopen of
+a shared library put them in the table of preloaded symbols. The
+address of __dso_displacement is 0, and in that table an entry with the
+address 0 starts a new module: the symbols of the library that came
+after it were given to a module named "__dso_displacement", that
+lt_dlpreload_open then failed to open. On IRIX the pipe now drops these
+three symbols, which no library exports on purpose.
+
+libtool-next-version.in: the script that proposes the next version of a
+library reads its symbols with nm, filtered for each system. The IRIX
+case did not apply: uname -s says IRIX64 on the 64-bit kernels (that of
+the Octane), so the script stopped ("unknown OS"). Its filter also used
+\| in a basic regular expression, a GNU grep extension that the grep of
+IRIX does not have (no symbol at all), and kept the undefined symbols
+(UNDEF), which are not part of the interface of the library. IRIX64 is
+now taken too, and the filter is an extended regular expression
+(grep -E) that drops the undefined symbols, as the case of Solaris does.
+
+--- a/m4/libtool.m4
++++ b/m4/libtool.m4
+@@ -4297,6 +4297,13 @@
+     lt_cv_sys_global_symbol_pipe="$SED -n -e 's/^.*[[	 ]]\($symcode$symcode*\)[[	 ]][[	 ]]*$ac_symprfx$sympat$opt_cr$/$symxfrm/p'"
+   fi
+   lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED '/ __gnu_lto/d'"
++  case $host_os in
++  irix*)
++    # the IRIX linker defines __dso_displacement (its value is 0),
++    # __elf_header and __program_header_table in every shared object
++    lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED -e '/ __dso_displacement /d' -e '/ __elf_header /d' -e '/ __program_header_table /d'"
++    ;;
++  esac
+ 
+   # Check to see that the pipe works correctly.
+   pipe_works=no
+--- a/configure
++++ b/configure
+@@ -8825,6 +8825,13 @@
+     lt_cv_sys_global_symbol_pipe="$SED -n -e 's/^.*[	 ]\($symcode$symcode*\)[	 ][	 ]*$ac_symprfx$sympat$opt_cr$/$symxfrm/p'"
+   fi
+   lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED '/ __gnu_lto/d'"
++  case $host_os in
++  irix*)
++    # the IRIX linker defines __dso_displacement (its value is 0),
++    # __elf_header and __program_header_table in every shared object
++    lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED -e '/ __dso_displacement /d' -e '/ __elf_header /d' -e '/ __program_header_table /d'"
++    ;;
++  esac
+ 
+   # Check to see that the pipe works correctly.
+   pipe_works=no
+--- a/libltdl/configure
++++ b/libltdl/configure
+@@ -7463,6 +7463,13 @@
+     lt_cv_sys_global_symbol_pipe="$SED -n -e 's/^.*[	 ]\($symcode$symcode*\)[	 ][	 ]*$ac_symprfx$sympat$opt_cr$/$symxfrm/p'"
+   fi
+   lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED '/ __gnu_lto/d'"
++  case $host_os in
++  irix*)
++    # the IRIX linker defines __dso_displacement (its value is 0),
++    # __elf_header and __program_header_table in every shared object
++    lt_cv_sys_global_symbol_pipe="$lt_cv_sys_global_symbol_pipe | $SED -e '/ __dso_displacement /d' -e '/ __elf_header /d' -e '/ __program_header_table /d'"
++    ;;
++  esac
+ 
+   # Check to see that the pipe works correctly.
+   pipe_works=no
+--- a/libtool-next-version.in
++++ b/libtool-next-version.in
+@@ -175,7 +175,7 @@
+   Minix) nm_filter="sed -n -e 's/^.* [TDC] _//p'" ;;
+   AIX) nm_filter="sed -n -e 's/  *[UD] .*//p' | sed -e 's/^\\.//'" ;;
+   HP-UX) nm_filter="grep '|extern|\\(code\\|data\\)   |' | sed -e 's/|.*//' | sed -e 's/ *$//'" ;;
+-  IRIX) nm_filter="grep '|\\(GLOB\\|WEAK\\)' | sed -e 's/^.*|//'" ;;
++  IRIX | IRIX64) nm_filter="grep -E '[|](GLOB|WEAK) ' | grep -v '[|]UNDEF ' | sed -e 's/^.*|//'" ;;
+   SunOS)
+     case `uname -r` in
+       5.10) nm_filter="sed -n -e 's/^.* [ATWDRBV] //p'" ;;

@@ -1,0 +1,261 @@
+PACKAGE NAME:
+-------------
+
+brim_libtool
+
+
+SOURCE/VERSION:
+---------------
+
+libtool-2.6.2 / 1
+https://ftp.gnu.org/gnu/libtool/libtool-2.6.2.tar.xz
+SHA-256 2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e
+Its signature (libtool-2.6.2.tar.xz.sig), checked with the gpgv of
+brim_gnupg against https://ftp.gnu.org/gnu/gnu-keyring.gpg, is a good
+signature by Ileana Dumitrescu (key FA26 CA78 4BE1 8892 7F22 B99F 6570
+EA01 146F 7354), made on 2026-07-16; the copy of that key in the keyring
+expired on 2026-03-07, so gpgv reports it as made by an expired key
+(EXPKEYSIG).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m (c99 -n32 for libltdl; the libtool script
+is set up for c99, CC, f77 and f90 -n32)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/libtool, libtoolize, libtool-next-version,
+  share/libtool/ (ltmain.sh, the auxiliary scripts and the sources of
+  libltdl, that libtoolize copies into packages), share/aclocal/
+  libtool.m4, ltargz.m4, ltdl.m4, ltoptions.m4, ltsugar.m4,
+  ltversion.m4, lt~obsolete.m4           (brim_libtool.sw.eoe)
+  /usr/brimbelle/lib32/libltdl.so.8.6, libltdl.so.8
+                                         (brim_libtool.sw.lib)
+  /usr/brimbelle/include/ltdl.h, include/libltdl/, lib32/libltdl.so
+                                         (brim_libtool.sw.hdr)
+  /usr/brimbelle/share/man/man1/libtool.1, libtoolize.1,
+  libtool-next-version.1                 (brim_libtool.man.manpages)
+
+GNU Libtool builds shared and static libraries, and the programs that
+use them, through one interface on every system (libtool --mode=compile,
+link, install, execute...). libtoolize copies ltmain.sh and the macros
+into a package (autoreconf runs it), so that its configure script makes
+a libtool script for the system and the compilers it finds. libltdl is
+a library that opens modules in the same way on every system
+(lt_dlopen, lt_dlsym), and from tables linked into the program
+(-dlpreopen). libtool-next-version compares the symbols of the
+library of the previous release with those of the current one, asks a
+few questions, and proposes the next -version-info.
+
+It is needed to build again the configure script of a package that
+uses libtool, as AbiWord's (with brim_autoconf, brim_automake and
+brim_autoconf_archive). The packages that run libtoolize make their own
+libtool script, for their own compilers: the installed
+/usr/brimbelle/bin/libtool is set up for MIPSpro (c99, CC, f77 and f90
+-n32) and for the IRIX linker.
+
+On IRIX, libtool numbers a library one higher than on Linux (current -
+age + 1): libltdl.so.8 here, libltdl.so.7 there.
+
+The info manual is not installed (no info reader in brimbelle): see
+https://www.gnu.org/software/libtool/manual/
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_libtool.build.sh (brim_libtool.opt.dist):
+configure and gmake (brim_bash, brim_gmake), with MIPSpro: c99 -n32 for
+C, CC -n32 for C++, f77 -n32 and f90 -n32 for Fortran, the compilers
+that the installed libtool script is set up for, as most brimbelle
+packages are built. libltdl, the only C of libtool, has none of the
+constructions that MIPSpro refuses or miscompiles (the finders of
+tools/mipspro: no hit). The packages that run libtoolize make their own
+libtool script, for their own compilers.
+
+Patch in /usr/brimbelle/src/brim_libtool (brim_libtool.opt.patches):
+
+  libtool-2.6.2-irix.patch
+      m4/libtool.m4, configure, libltdl/configure: the symbol pipe of
+      libtool (nm and sed) drops on IRIX the three symbols that the
+      linker defines in every shared object, __dso_displacement,
+      __elf_header and __program_header_table. The address of
+      __dso_displacement is 0, and -dlpreopen of a shared library put it
+      in the table of preloaded symbols, where an entry with the address
+      0 starts a new module: the symbols of the library after it went to
+      a module named "__dso_displacement", that lt_dlpreload_open failed
+      to open.
+      libtool-next-version.in: the IRIX case is taken for IRIX64 too
+      (uname -s of the 64-bit kernels, as on the Octane; the script
+      stopped with "unknown OS"), and its nm filter is an extended
+      regular expression that drops the undefined symbols (it used \|,
+      which the grep of IRIX has not, and found no symbol).
+
+The patch changes sources that make would make other files from again
+(aclocal.m4, configure, Makefile.in, the manual page of
+libtool-next-version, with aclocal, autoconf, automake and help2man):
+the build script makes them newer than the patched files (touch), since
+the patch gives the configure scripts the change of m4/libtool.m4 and
+changes nothing else that they are made of.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="c99 -n32" CXX="CC -n32" F77="f77 -n32" FC="f90 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189" CXXFLAGS=(the same) \
+  FFLAGS="-n32 -mips4 -O2" FCFLAGS="-n32 -mips4 -O2" \
+  LDFLAGS="-Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --disable-static
+  gmake
+  gmake check TESTSUITEFLAGS="..."
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks libltdl with tools/errnocheck.sh).
+-diag_error 1189: a "\e" that MIPSpro would read "e" stops the build.
+The build script checks that no ELF file of the package has a run path
+of the build, and that no script nor macro names a path of the build or
+of Nekoware.
+
+The build script runs one test in three of the test suite, or those
+that TESTS names (or all of them), never 107 (versioning) nor 187 (run
+tests with low max_cmd_len). For the IRIX version type, libtool writes
+in -set_version every revision of the interface up to the current one
+(sgi1.0:sgi1.1:...:sgi1.REVISION), and 107 links with the revision
+1234567890123456789: a loop that does not end (a TODO of the test names
+irix among the version types that have issues with such values). 187
+runs 107 again.
+
+
+TESTS:
+------
+
+The test suite of libtool (gmake check: 187 tests; most configure,
+build, install and run a small package with the libtool script of the
+build, MIPSpro and the IRIX linker), run whole once without the patch
+(7 hours and a half, almost 4 of them in the endless loop of test
+107):
+
+- 142 passed, 28 were skipped (no Objective-C, GCJ or ML64 compiler;
+  the tests of Windows, Darwin and dumpbin; --enable-pic with
+  --disable-static...), 6 failed as the test suite expects them to
+  (103, 109, 110, 119, 126, 160: marked as expected failures);
+- 11 failed:
+
+  36  hardcoding library path: a false failure. The test looks for the
+      build directory in the program with tr '\000-\037\200-\377' '\n'
+      and grep -F; the tr of IRIX translates letters too when a set has
+      two ranges of octal codes (each range alone works), and the grep
+      of IRIX does not search binary files. elfdump -L shows the
+      directory in the RPATH of the program.
+  37, 55  binary relinking at install time; 71  link order;
+  183  local version of program with external library: the run paths
+      of IRIX, see ERRORS/MISCELLANEOUS. In 37 the uninstalled program
+      keeps loading the broken library of the build directory, while
+      the test expects the wrapper script to make it load the installed
+      one; in 55, 71 and 183 the program loads an installed or older
+      copy of a library instead of the one of the build directory.
+  61  preserve duplicate convenience deps: the link fails as the test
+      expects, but the MIPSpro drivers (cc, c99) return 2 when the link
+      fails, and the test wants 1.
+  76  runpath in libtool library files: -R/foobar is not written into
+      liba.la. On IRIX libtool writes the run path into the library
+      itself (hardcode_into_libs): the RPATH of liba.so has /foobar.
+  107  versioning: an endless loop (see BUILD), killed after more than
+      3 hours; it is left out of the build script since.
+  108  libtool-next-version: the script did not run on IRIX64 (see the
+      patch).
+  129  enforced lib prefix: -dlpreopen of a module named foo1.la, which
+      libtool builds as libfoo1.so with its symbols renamed in the table
+      of preloaded symbols. The table also held the linker symbols of
+      IRIX (see the patch); and libltdl looks preloaded modules up by
+      the name of their static archive (libfoo1.a), which a build with
+      --disable-static does not have: it falls back to dlopen() on
+      libfoo1.so, which has the symbols under their first names
+      (foo1_LTX_f), and does not find libfoo1_LTX_f.
+  187  run tests with low max_cmd_len: it runs again every test with
+      the keyword "libtool", with a command line limit of 24 bytes (so
+      that libtool splits every long command). It reached 107, which
+      looped again: the loop was killed, and the run stopped during 108.
+      The tests it had run (those from 46 to 106 with that keyword) had
+      the same failures as above (61, 71, 76; 103 expected). It is left
+      out of the build script too.
+
+With the patch, 53 tests were run again: those that had failed (but 107
+and 187), and those that use -dlpreopen, -dlopen or exported symbols,
+which go through the symbol pipe (the build with them: 2 hours and a
+half). 37 passed, 7 were skipped, 119 failed as expected; 108 passes
+now; 36, 37, 55, 61, 71, 76, 129 and 183 failed again, for the same
+reasons. In 129 the preloaded module libfoo2 is found now (the table of
+preloaded symbols has no linker symbol left), and only libfoo1 is not
+(dlsym finds no libfoo1_LTX_f, as above).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_bash (the shell of the libtool script) and brim_sed (the sed that
+the scripts name); libtoolize runs with the sh of IRIX. The installed
+libtool script calls MIPSpro (c99, CC, f77, f90), the IRIX linker, nm
+and grep. To make configure scripts with its macros: brim_autoconf and
+brim_automake. No Nekoware nor freeware package is needed to install or
+run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The run paths of IRIX, which programs and libraries built with libtool
+meet before they are installed:
+- the linker puts the run paths (DT_RPATH) of the shared libraries that
+  it links against before the directories of -rpath: "the DT_RPATHs of
+  any dependent DSOs are implicitly included in the DT_RPATH of the
+  executable or DSO being created and ... any library paths added with
+  -rpath are appended to this initial list" (ld(1)). A program of the
+  build tree whose libraries need an installed library can so load the
+  installed (or older) copy of another library of its package, from the
+  directory of that installed library;
+- rld searches the DT_RPATH of the program and of every library it
+  has opened before LD_LIBRARYN32_PATH (rld(1)): the wrapper scripts
+  of libtool cannot make an uninstalled program load other libraries
+  than those of its run path;
+- installed with DESTDIR, as the brimbelle packages are staged, a
+  program is not linked again against the libraries installed in
+  DESTDIR, and keeps the build directories in its run path (installed
+  without DESTDIR, it gets the run path of the installation
+  directory). The brimbelle build scripts link the programs of their
+  packages again, with /usr/brimbelle/lib32 as their only run path,
+  and check that no file of the package has a run path of the build.
+
+/usr/brimbelle/bin/libtool, as every libtool script that the IRIX case
+of libtool.m4 makes, has /usr/local/lib32 among the directories of the
+linker (sys_lib_search_path_spec="/usr/lib32 /lib32 /usr/local/lib32"):
+libtool looks there, after the -L directories, for the libraries that
+a link names with -l. The other mentions of /usr/local in the package
+are comments and the cases of other systems.
+
+The libtool script of a package is made by its own configure, for the
+compilers it was given: brim_libtool's /usr/brimbelle/bin/libtool is
+only used by the packages that call it directly.
+
+GNU Libtool is (C) the Free Software Foundation, under the GNU General
+Public License, version 2 or later; ltmain.sh, which libtoolize copies
+into packages, has an exception (it may be distributed under the terms
+of the package that has it); the macros (libtool.m4...) give unlimited
+permission to copy and distribute them.
+libltdl is under the GNU Lesser General Public License, version 2 or
+later, with an exception of the same kind.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.6.2 / 1    Mattieu (brimbelle)
