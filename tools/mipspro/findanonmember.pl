@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findanonmember.pl FILE...: anonymous structure or union members (C11
 # and GNU C), which MIPSpro c99 refuses: cc-1565 "has no field" at each
 # use of a member. Lists a struct or union nested in a struct or union

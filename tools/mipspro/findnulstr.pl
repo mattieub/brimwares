@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findnulstr.pl FILE...: the initializers of arrays (or of members of
 # structures) by a string literal that begins with a NUL ("\0...",
 # "\000..." or "\x00..."), outside static declarations: MIPSpro fills

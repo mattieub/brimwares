@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findrestrictcopy.pl FILE... (or -f LIST): assignments of a local
 # structure through a restrict pointer parameter (p->m = x; or *p = x;),
 # which MIPSpro -O2 may drop when it is the last store of the function and

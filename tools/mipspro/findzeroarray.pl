@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findzeroarray.pl FILE...: list the arrays declared with a size of 0
 # (GNU C, the "struct hack" before C99), which MIPSpro refuses (cc-1094,
 # "The constant array dimension size is not a positive integral type").

@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findemptyinit.pl FILE...: empty initializers (GNU C and C23), which
 # MIPSpro c99 refuses: = {} or = { } (cc-3940, or cc-1029 for an
 # element), a { } element of a table (its end marker, often), and a

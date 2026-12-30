@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findstalemember.pl FILE...: list the places where MIPSpro -O2 may keep
 # a stale member of a structure (brimbelle tools/mipspro, bug 7): in a
 # function, an automatic structure X whose member is tested against a

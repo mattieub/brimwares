@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findnulauto.pl FILE...: the strings that begin with NUL ("\0", "\x00",
 # "\000") and initialize an automatic object, the real cases of bug 5 of
 # README (the array gets only zeros), among the candidates that

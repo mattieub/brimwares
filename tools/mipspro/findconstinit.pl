@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/brimbelle/bin/perl
 # findconstinit.pl FILE...: the initializer of a static or file-scope
 # object that uses a const variable (const u32 a = 5; static const u32
 # b = a * 2;). That is not a constant expression in C; gcc 9.5 accepts
