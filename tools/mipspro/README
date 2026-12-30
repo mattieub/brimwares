@@ -219,6 +219,15 @@ Other MIPSpro pitfalls (not miscompilations):
 - An external inline definition that calls a static function is refused
   (cc-3580), even after a declaration without inline (which C99 allows):
   remove the inline (the bitwriter.c of brim_flac).
+- Small static inline functions are no longer inlined, without a word,
+  into a function that has grown past a size ("exceeds hard function
+  size limit (3125)"): the unrolled transforms of hashes and ciphers
+  call their rotations and byte loads (619 calls in the SHA-256 of
+  brim_libgcrypt, 88 cycles a byte; 31 once inlined). -INLINE:list=ON
+  lists on stderr what is not inlined, and why; -INLINE:must=NAME,...
+  inlines NAME everywhere, past that size. -INLINE:max_pu_size_inline,
+  -OPT:Olimit and -O3 do not move the limit, and -IPA:plimit makes
+  objects of WHIRL, not code.
 - "-I DIR", with a space, for a DIR that does not exist, is taken by the
   driver as a lone -I: /usr/include goes out of the search path, and
   string.h is not found (cc-1005). "-IDIR" for the same DIR is ignored
