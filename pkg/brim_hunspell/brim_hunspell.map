@@ -1,0 +1,16 @@
+# brim_hunspell: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libhunspell-1\.7\.so\.[0-9.]+$	brim_hunspell.sw.lib	stripdso
+# development: headers, link-time name, pkg-config
+^usr/brimbelle/lib32/libhunspell-1\.7\.so$	brim_hunspell.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_hunspell.sw.hdr	norqs
+^usr/brimbelle/include/	brim_hunspell.sw.hdr	norqs
+# hunspell, its tools and scripts, its translations
+^usr/brimbelle/bin/(affixcompress|makealias|wordforms|wordlist2hunspell|ispellaff2myspell)$	brim_hunspell.sw.eoe	norqs
+^usr/brimbelle/bin/	brim_hunspell.sw.eoe
+^usr/brimbelle/share/locale/	brim_hunspell.sw.eoe	norqs
+^usr/brimbelle/share/man/	brim_hunspell.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_hunspell.opt.relnotes	norqs
+^usr/brimbelle/src/brim_hunspell/.*\.patch$	brim_hunspell.opt.patches	norqs
+^usr/brimbelle/src/	brim_hunspell.opt.src	norqs
+^usr/brimbelle/dist/	brim_hunspell.opt.dist	norqs

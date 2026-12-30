@@ -1,0 +1,237 @@
+PACKAGE NAME:
+-------------
+
+brim_hunspell
+
+
+SOURCE/VERSION:
+---------------
+
+hunspell-1.7.6 / 1
+https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz
+SHA-256 9c650ace31d4d8cc1da925a9507c3de1d50f1a54857af2f72429f517d5d53467
+(no checksum nor signature is published with it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libhunspell-1.7.so.1.2, libhunspell-1.7.so.1
+                                         (brim_hunspell.sw.lib)
+  /usr/brimbelle/bin/hunspell, analyze, chmorph, hunzip, hzip, munch,
+  unmunch, affixcompress, makealias, wordforms, wordlist2hunspell,
+  ispellaff2myspell, the translations (share/locale, 78 languages)
+                                         (brim_hunspell.sw.eoe)
+  /usr/brimbelle/include/hunspell/, lib32/libhunspell-1.7.so,
+  lib32/pkgconfig/hunspell.pc            (brim_hunspell.sw.hdr)
+  /usr/brimbelle/share/man/man1/hunspell.1, hunzip.1, hzip.1,
+  man3/hunspell.3, man5/hunspell.5, and hunspell.1 and hunspell.5 in
+  Hungarian (share/man/hu)               (brim_hunspell.man.manpages)
+
+Hunspell is the spelling checker of LibreOffice, Firefox and Chrome,
+and of enchant (brim_enchant), through which AbiWord and Gnumeric check
+spelling: a library (libhunspell-1.7) and its programs. It knows the
+affixes, compounds and character sets of each language from the
+dictionary of that language (a .aff and a .dic file): this package has
+none; brim_hunspell_fr has the French ones.
+
+  hunspell FILE...           checks the files in the terminal (curses):
+                             each misspelled word with its suggestions,
+                             to replace, accept or add to the personal
+                             dictionary
+  hunspell -l < FILE         prints the misspelled words
+  hunspell -a                the pipe mode of ispell, for editors
+  hunspell -d fr_FR FILE...  with the dictionary fr_FR
+  hunspell -D                the search path, the dictionaries found and
+                             the one loaded
+  analyze, chmorph           morphological analysis and generation
+  munch, unmunch             make and expand affix-compressed word lists
+  hzip, hunzip               compress and expand dictionaries (.hz)
+  affixcompress, makealias, wordforms, wordlist2hunspell,
+  ispellaff2myspell          scripts for the authors of dictionaries
+
+hunspell -O, and files named .odt, .ods, .odp..., check OpenDocument
+files: hunspell unpacks content.xml with unzip (brim_unzip) and GNU sed
+(brim_sed), and the interactive mode packs the corrected file again
+with zip (brim_zip).
+
+hunspell looks for dictionaries in DICPATH, then in
+$XDG_DATA_HOME/hunspell (~/.local/share/hunspell),
+$XDG_DATA_DIRS/hunspell (/usr/brimbelle/share/hunspell when it is unset,
+see the patch), /usr/brimbelle/share/hunspell, myspell and
+myspell/dicts, and in /usr/share/hunspell, myspell and myspell/dicts.
+Without -d, the dictionary is named after DICTIONARY, or the locale in
+LC_ALL, LC_MESSAGES or LANG (without its .charset part; en_US for C or
+POSIX): fr for LANG=fr, the French locale of IRIX, which
+brim_hunspell_fr has. Words are read and written in the character set
+of the locale (ISO 8859-1 for fr and C), or in that of -i, and
+converted with iconv (brim_libiconv). The personal dictionary is
+~/.hunspell_DICTIONARY (or WORDLIST).
+
+Programs linked with the shared library need
+-Wl,-rpath,/usr/brimbelle/lib32 (gcc) or LD_LIBRARYN32_PATH; hunspell.pc
+does not add it. gcc 9 links libstdc++ statically (brim_gcc9 builds no
+shared one): the library holds its own copy. Its C++ interface
+(hunspell.hxx: the class Hunspell, with std::string and std::vector)
+needs a program built with g++ 9.5.0 (brim_gcc9), as enchant is; its C
+interface (hunspell.h: Hunspell_create, Hunspell_spell,
+Hunspell_suggest...) was not tried from MIPSpro.
+
+g++ 9 on IRIX leaves the destructors of the static objects of the
+library to atexit() (the C library of IRIX has no __cxa_atexit): a
+program that unloads libhunspell (dlclose) before it exits calls them in
+unmapped memory at exit. nm -D finds 2 calls of atexit() in
+libhunspell-1.7.so.1.2 (the build script counts them); the Hunspell
+provider of enchant (brim_enchant) is checked for this with its library
+unloaded before the program exits.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_hunspell.build.sh (brim_hunspell.opt.dist).
+Patch in /usr/brimbelle/src/brim_hunspell (brim_hunspell.opt.patches):
+
+  hunspell-1.7.6-irix.patch
+      src/tools/hunspell.cxx: when XDG_DATA_DIRS is unset or empty,
+      hunspell looks for its dictionaries in /usr/brimbelle/share/, not
+      in /usr/local/share and /usr/share.
+      src/hunspell/affentry.cxx: the C library of IRIX has no strnlen();
+      the length of the condition of an affix is found with memchr().
+      src/tools/hunspell.cxx: the C library of IRIX has no mkdtemp(),
+      with which hunspell makes the directory where it unpacks an
+      OpenDocument file: on IRIX, a name from mktemp(), made with
+      mkdir(). The commands that unpack the file and pack it again name
+      /usr/brimbelle/bin/unzip, zip and sed: their sed expressions need
+      GNU sed (\| and \n).
+      src/tools/hunspell.cxx, munch.cxx, unmunch.cxx: the printf of IRIX
+      knows no C99 length modifier z: the pipe mode (hunspell -a) wrote
+      the offset of each misspelled word with "%zu", the interactive
+      mode its numbered suggestions, munch and unmunch the lengths of
+      the affixes; they write an unsigned long with "%lu" now.
+      src/tools/ispellaff2myspell: #!/usr/brimbelle/bin/perl, not
+      #!/usr/bin/perl (the perl 5.004 of IRIX).
+      src/tools/wordlist2hunspell: the TRY line of the .aff that it
+      makes split the words into characters with sed 's/./&\n/g': the
+      sed of IRIX writes n for \n, and without a UTF-8 locale (IRIX has
+      none) it would split each letter with an accent into its bytes.
+      brim_perl splits them, in UTF-8.
+      src/hunspell/hunspelltrace.cxx: hunspell --trace measured each
+      line of the trace with vsnprintf(NULL, 0, ...), which returns -1
+      on IRIX: every line was empty. On IRIX, the line is formatted into
+      a buffer that grows until it fits.
+      man/hunspell.1: the default of XDG_DATA_DIRS is
+      /usr/brimbelle/share, as in hunspell.cxx above.
+
+Built with gcc and g++ 9.5.0 (brim_gcc9): Hunspell is C++14, which
+MIPSpro and g++ 4.7 do not know. ar and nm are the GNU binutils of
+brim_gcc. Nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE"
+  CC="gcc -mabi=n32" CXX="g++ -mabi=n32" CFLAGS="$F" CXXFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include/ncursesw \
+      -I/usr/brimbelle/include" \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 \
+      -Wl,-rpath,/usr/brimbelle/lib32" \
+  ac_cv_lib_tinfow_tgetent=no ac_cv_lib_tinfo_tgetent=no \
+  ac_cv_lib_curses_tgetent=no ac_cv_lib_termcap_tgetent=no \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --disable-dependency-tracking \
+      --enable-shared --disable-static --with-ui --with-readline
+  gmake
+  _XPG=1 PATH=(grep, mktemp, env for the tests):$PATH gmake check
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--with-ui: the curses interface of hunspell (brim_ncurses, ncursesw);
+--with-readline: the line editing of its prompts (brim_readline).
+ac_cv_lib_*_tgetent=no (tinfow, tinfo, curses, termcap): configure
+looks for the terminal functions of readline in those libraries and
+finds the libcurses of IRIX first, which it then adds to every link,
+libhunspell included. The terminal functions are those of brim_ncurses
+(libreadline needs libncursesw): the build script fails if an ELF file
+of the package needs libcurses.
+
+Installed with DESTDIR, the programs keep the build directory in their
+run path (libtool does not link them again on IRIX): the build script
+links them again from their objects, with /usr/brimbelle/lib32 as their
+only run path.
+
+The tests are scripts for GNU systems: the build script runs them with
+_XPG=1 (for the $( ) of their #!/bin/sh) and, first in PATH, a grep
+that drops their -a (the grep of IRIX has no -a, and reads the files
+as text), a mktemp in brim_perl (IRIX has no mktemp command; mktemp -d
+for a directory) and an env in brim_perl that knows -u (that of IRIX
+does not).
+
+The build prints one warning, of gmake: "ignoring prerequisites on
+suffix rule definition" (a suffix rule of the makefiles that names
+prerequisites, which gmake ignores); g++ prints none.
+
+The build script checks the run paths, the global errno (none), the
+dynamic symbols (each one defined by a needed library), that no file
+names a path of the build, of Nekoware or of /usr/local (the ELF files
+stripped, as gendist ships them: the members of libstdc++.a that g++
+links in, brim_gcc9 having no shared libstdc++, carry the directories of
+the build of gcc in their DWARF), and runs the staged hunspell on a
+small French dictionary in UTF-8 (good words, a suffix, suggestions for
+two words without their accent).
+
+
+TESTS:
+------
+
+gmake check: 180 tests, 178 passed, 1 skipped, 1 failed.
+
+  - abi-check.sh is skipped: it compares the symbols of the library
+    with a list, on Linux only.
+  - gh616.test fails in its second part, a personal dictionary read in
+    the encoding of the locale: the test sets LC_ALL=C.UTF-8, and IRIX
+    has no UTF-8 locale, so hunspell reads the words of the personal
+    dictionary in the C locale. Its first part (gh616_api, the same
+    through the library) passes. On IRIX, write a personal dictionary
+    in the character set of the locale (ISO 8859-1 for fr).
+
+The staged hunspell, in its pipe mode (hunspell -a, the ispell protocol
+of the editors), on a small French dictionary in UTF-8 (-i UTF-8):
+été, étés (a suffix), fenêtres and ça accepted, chateau and fenetre
+refused with château and fenêtre as their suggestions.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_ncurses, brim_readline, brim_gettext (libintl), brim_libiconv;
+libc and libm of IRIX. Dictionaries: brim_hunspell_fr. For
+OpenDocument files: brim_unzip, brim_zip and brim_sed. For
+ispellaff2myspell and wordlist2hunspell: brim_perl. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Hunspell is (C) 2002-2022 Németh László and others, after MySpell (C)
+2002 Kevin B. Hendricks, under the Mozilla Public License 1.1, the GNU
+General Public License 2.0 or the GNU Lesser General Public License 2.1
+(as one chooses: COPYING.MPL, COPYING, COPYING.LESSER; license.hunspell
+and license.myspell in the source).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.7.6 / 1    Mattieu (brimbelle)
