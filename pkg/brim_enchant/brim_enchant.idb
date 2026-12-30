@@ -1,0 +1,24 @@
+f 0755 root sys usr/brimbelle/bin/enchant-2 usr/brimbelle/bin/enchant-2 brim_enchant.sw.eoe
+f 0755 root sys usr/brimbelle/bin/enchant-lsmod-2 usr/brimbelle/bin/enchant-lsmod-2 brim_enchant.sw.eoe
+f 0644 root sys usr/brimbelle/dist/brim_enchant.build.sh usr/brimbelle/dist/brim_enchant.build.sh brim_enchant.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_enchant.idb usr/brimbelle/dist/brim_enchant.idb brim_enchant.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_enchant.map usr/brimbelle/dist/brim_enchant.map brim_enchant.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_enchant.spec usr/brimbelle/dist/brim_enchant.spec brim_enchant.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/enchant-2/enchant++.h usr/brimbelle/include/enchant-2/enchant++.h brim_enchant.sw.hdr norqs
+f 0644 root sys usr/brimbelle/include/enchant-2/enchant.h usr/brimbelle/include/enchant-2/enchant.h brim_enchant.sw.hdr norqs
+f 0755 root sys usr/brimbelle/lib32/enchant-2/enchant_hunspell.so usr/brimbelle/lib32/enchant-2/enchant_hunspell.so brim_enchant.sw.lib stripdso
+l 0755 root sys usr/brimbelle/lib32/libenchant-2.so usr/brimbelle/lib32/libenchant-2.so brim_enchant.sw.hdr symval(libenchant-2.so.3.22)
+l 0755 root sys usr/brimbelle/lib32/libenchant-2.so.3 usr/brimbelle/lib32/libenchant-2.so.3 brim_enchant.sw.lib stripdso symval(libenchant-2.so.3.22)
+f 0755 root sys usr/brimbelle/lib32/libenchant-2.so.3.22 usr/brimbelle/lib32/libenchant-2.so.3.22 brim_enchant.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/enchant-2.pc usr/brimbelle/lib32/pkgconfig/enchant-2.pc brim_enchant.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_enchant.txt usr/brimbelle/relnotes/brim_enchant.txt brim_enchant.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/doc/enchant/enchant-2.html usr/brimbelle/share/doc/enchant/enchant-2.html brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/doc/enchant/enchant-lsmod-2.html usr/brimbelle/share/doc/enchant/enchant-lsmod-2.html brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/doc/enchant/enchant.html usr/brimbelle/share/doc/enchant/enchant.html brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/enchant-2/enchant.ordering usr/brimbelle/share/enchant-2/enchant.ordering brim_enchant.sw.lib norqs
+f 0644 root sys usr/brimbelle/share/man/man1/enchant-2.1 usr/brimbelle/share/man/man1/enchant-2.1 brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man1/enchant-lsmod-2.1 usr/brimbelle/share/man/man1/enchant-lsmod-2.1 brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/enchant.5 usr/brimbelle/share/man/man5/enchant.5 brim_enchant.man.manpages norqs
+f 0644 root sys usr/brimbelle/src/brim_enchant/enchant-2.8.22-irix.patch usr/brimbelle/src/brim_enchant/enchant-2.8.22-irix.patch brim_enchant.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_enchant/enchant-2.8.22.tar.gz usr/brimbelle/src/brim_enchant/enchant-2.8.22.tar.gz brim_enchant.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_enchant/enchtest.c usr/brimbelle/src/brim_enchant/enchtest.c brim_enchant.opt.src norqs

@@ -1,0 +1,25 @@
+diff --git a/tests/EnchantBrokerTestFixture.h b/tests/EnchantBrokerTestFixture.h
+index 5f2c3f6..feccb35 100644
+--- a/tests/EnchantBrokerTestFixture.h
++++ b/tests/EnchantBrokerTestFixture.h
+@@ -106,7 +106,10 @@ struct EnchantBrokerTestFixture : EnchantTestFixture
+         userMockProvider2Configuration = user2Configuration;
+ 
+         CopyProvider("enchant_mock_provider", "enchant_mock_provider");
+-        hModule = g_module_open(LIBDIR_SUBDIR "/enchant-" ENCHANT_MAJOR_VERSION "/enchant_mock_provider", (GModuleFlags) 0);
++        // IRIX: rld loads one module opened by two paths twice, and the
++        // broker opens ./lib32/enchant-2/NAME.so: open it by the same path,
++        // or the configuration goes to another copy than the one it uses
++        hModule = g_module_open("./" LIBDIR_SUBDIR "/enchant-" ENCHANT_MAJOR_VERSION "/enchant_mock_provider." G_MODULE_SUFFIX, (GModuleFlags) 0);
+         if(hModule!=NULL){
+             SET_CONFIGURE sc;
+             assert(g_module_symbol(hModule, "set_configure", (gpointer *)&sc));
+@@ -116,7 +119,7 @@ struct EnchantBrokerTestFixture : EnchantTestFixture
+         hModule2 = NULL;
+         if(user2Configuration != NULL){
+             CopyProvider("enchant_mock_provider2", "enchant_mock_provider2");
+-            hModule2 = g_module_open(LIBDIR_SUBDIR "/enchant-" ENCHANT_MAJOR_VERSION "/enchant_mock_provider2", (GModuleFlags) 0);
++            hModule2 = g_module_open("./" LIBDIR_SUBDIR "/enchant-" ENCHANT_MAJOR_VERSION "/enchant_mock_provider2." G_MODULE_SUFFIX, (GModuleFlags) 0);
+             if(hModule2!=NULL){
+                 SET_CONFIGURE sc;
+                 assert(g_module_symbol(hModule2, "set_configure", (gpointer *)&sc));

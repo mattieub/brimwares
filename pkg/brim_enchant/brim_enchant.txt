@@ -1,0 +1,246 @@
+PACKAGE NAME:
+-------------
+
+brim_enchant
+
+
+SOURCE/VERSION:
+---------------
+
+enchant-2.8.22 / 1
+https://github.com/rrthomas/enchant/releases/download/v2.8.22/enchant-2.8.22.tar.gz
+SHA-256 f3e79415f72d9a164093fda774f38744549ce7ce8203e644e3034d858204b32d
+(no checksum nor signature is published with it)
+
+For the tests only (not in the package): UnitTest++ 2.0.0,
+https://github.com/unittest-cpp/unittest-cpp/archive/v2.0.0/unittest-cpp-2.0.0.tar.gz
+SHA-256 74852198877dc2fdebdc4e5e9bd074018bf8ee03a13de139bfe41f4585b2f5b9
+(its SHA-512 is the one in the sources file of the unittest-cpp
+package of Fedora)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libenchant-2.so.3.22, libenchant-2.so.3,
+  lib32/enchant-2/enchant_hunspell.so (the Hunspell provider),
+  share/enchant-2/enchant.ordering (the providers to try first, for
+  each language)                         (brim_enchant.sw.lib)
+  /usr/brimbelle/bin/enchant-2, enchant-lsmod-2
+                                         (brim_enchant.sw.eoe)
+  /usr/brimbelle/include/enchant-2/enchant.h, enchant++.h,
+  lib32/libenchant-2.so, lib32/pkgconfig/enchant-2.pc
+                                         (brim_enchant.sw.hdr)
+  /usr/brimbelle/share/man/man1/enchant-2.1, enchant-lsmod-2.1,
+  man5/enchant.5, and their HTML versions in share/doc/enchant
+                                         (brim_enchant.man.manpages)
+
+
+Enchant is the spelling library of AbiWord and Gnumeric (and of many
+GTK programs): one interface over several spelling checkers, its
+"providers". This package has the provider for Hunspell
+(brim_hunspell), the only one in brimbelle; the dictionaries are those
+of Hunspell, in /usr/brimbelle/share/hunspell (brim_hunspell_fr for
+French), and in ~/.config/enchant/hunspell.
+
+  enchant-2 -l -d fr_FR < FILE   prints the misspelled words
+  enchant-2 -a -d fr_FR          the pipe mode of ispell, for editors
+  enchant-lsmod-2                lists the providers
+  enchant-lsmod-2 -list-dicts    lists the dictionaries and their
+                                 providers
+  enchant-lsmod-2 -lang fr_FR    the provider and dictionary used for
+                                 fr_FR
+
+enchant-2 reads UTF-8 only, and IRIX has no UTF-8 locale: text in ISO
+8859-1 (the fr and C locales of IRIX) must be converted first, with
+iconv -f ISO8859-1 -t UTF-8 (brim_libiconv). Programs that use the
+library give it UTF-8 (GTK does).
+
+The personal word lists are in ~/.config/enchant (XDG_CONFIG_HOME, or
+ENCHANT_CONFIG_DIR): LANG.dic, the words added, and LANG.exc, the words
+of the dictionary refused. Which provider checks which language is set
+in enchant.ordering: ~/.config/enchant/enchant.ordering, then
+/usr/brimbelle/etc/enchant-2 and /usr/brimbelle/share/enchant-2 (see
+enchant(5)). G_MESSAGES_DEBUG=libenchant prints the debugging messages
+of the library.
+
+Programs linked with the shared library need
+-Wl,-rpath,/usr/brimbelle/lib32 (gcc), -rpath /usr/brimbelle/lib32
+(MIPSpro) or LD_LIBRARYN32_PATH; enchant-2.pc does not add it. The
+library is C (made from Vala); its C interface (enchant.h) was not tried
+from MIPSpro; enchant++.h, its C++ wrapper, needs g++ 9.5.0 (brim_gcc9).
+
+The C library of IRIX has no __cxa_atexit: the destructors of the
+static objects of a C++ module go to atexit(), and run at exit even if
+the module was unloaded before. The Hunspell provider imports no
+atexit() (nm -D); libhunspell, which it needs, does (brim_hunspell).
+enchtest (below) frees its broker, which unloads the provider, before
+it exits: it exits with 0, and leaves no core file.
+
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_enchant.build.sh (brim_enchant.opt.dist).
+One patch, of the tests only (enchant-2.8.22-irix.patch, in
+/usr/brimbelle/src/brim_enchant, brim_enchant.opt.patches): their
+fixture opened the mock provider as lib32/enchant-2/NAME.so, and the
+library opens it as ./lib32/enchant-2/NAME.so. rld of IRIX loads a
+module opened by two paths twice (a dlopen test gave two handles and
+two addresses of one function), so the configuration of the tests went
+to the other copy, and the dictionaries of the mock provider were not
+made. The fixture opens it by the path of the library.
+
+Built with gcc and g++ 9.5.0 (brim_gcc9): the Hunspell provider is C++
+and links the C++ interface of libhunspell, which only a program of g++
+9 can use (brim_hunspell). ar and nm are the GNU binutils of brim_gcc.
+Nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-mabi=n32 -mips4 -mtune=r12000 -O2 -D_SGI_MP_SOURCE"
+  CC="gcc -mabi=n32" CXX="g++ -mabi=n32" CFLAGS="$F" CXXFLAGS="$F" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 \
+      -Wl,-rpath,/usr/brimbelle/lib32" \
+  PKG_CONFIG=(pkg-config without -Wl,--export-dynamic) \
+  PKG_CONFIG_PATH=(that of UnitTest++, for the tests) \
+  ac_cv_path_DOXYGEN=/usr/bin/true MAKE=gmake \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --sysconfdir=/usr/brimbelle/etc \
+      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking \
+      --disable-static --enable-relocatable --disable-gcc-warnings \
+      --with-hunspell \
+      --with-hunspell-dir=/usr/brimbelle/share/hunspell \
+      --without-nuspell --without-aspell --without-hspell \
+      --without-voikko
+  gmake
+  gmake check
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+--enable-relocatable, as Arch Linux builds it: the tests of the library
+need it (they load it and its provider from the build tree with
+enchant_set_prefix_dir). Without that call, the library uses the paths
+of /usr/brimbelle: gnulib cannot find where a library was loaded from
+on IRIX.
+--with-hunspell-dir, as Fedora builds it: the dictionaries of
+brim_hunspell_fr and the others, in share/hunspell.
+--without-nuspell, aspell, hspell, voikko: these spelling checkers are
+not in brimbelle.
+--disable-gcc-warnings: not the several hundred -W options of the
+manywarnings module of gnulib.
+ac_cv_path_DOXYGEN: Doxygen only makes the API documentation for "make
+dist", but configure wants it; it is not in brimbelle.
+MAKE=gmake: configure asks $MAKE (else make, that of IRIX) whether it
+is GNU make; with the make of IRIX, the tests copy the library and
+their mock providers to lib/ instead of lib32/, where enchant looks
+for them, and no test finds its provider.
+The pkg-config of the build drops the -Wl,--export-dynamic of
+gmodule-2.0.pc (brim_glib), which ld32 does not know (an IRIX program
+exports its symbols anyway).
+The makefiles make the HTML versions of the man pages (share/doc/
+enchant) with groff, which neither IRIX nor brimbelle has: the build
+script gives them a groff that runs mandoc -Thtml (brim_mandoc).
+The lib/enchant.5 of the archive names the directories of the machine
+of its author; gmake makes it again from enchant.5.in, with those of
+brimbelle (the build script checks it).
+
+Installed with DESTDIR, the programs keep the build directory in their
+run path (libtool does not link them again on IRIX): the build script
+links them again from their objects, with /usr/brimbelle/lib32 as their
+only run path, and the archives of the build (libutil.a, libgnu.a)
+before the libraries, as libtool puts them: ld32 does not go back to a
+library named before an archive that needs it.
+
+gcc warns twice, in the C that valac made from the Vala sources of the
+library: composite.vala:82 (void ** assigned to gchar **) and
+util.vala:33 (const gchar * const * assigned to gchar **), pointers of
+the same representation.
+
+
+The build script checks the run paths, the global errno (none), the
+dynamic symbols (each one defined by a needed library), that no file
+names a path of the build, of Nekoware or of /usr/local (the ELF files
+stripped, as gendist ships them: the members of libstdc++.a that g++
+links in, brim_gcc9 having no shared libstdc++, carry the directories of
+the build of gcc in their DWARF), and runs enchtest (in
+/usr/brimbelle/src/brim_enchant) on the staged library: the Hunspell
+provider with a small French dictionary in UTF-8 in the user directory
+(good words, a suffix, refused words and their suggestions), the broker
+freed before the program exits.
+
+
+TESTS:
+------
+
+gmake check in tests/ (the build stops if a test fails):
+
+  - main.test, the UnitTest++ suites of the library (the broker, the
+    dictionaries, the personal word lists, the providers, through
+    mock providers): "Success: 434 tests passed", in 58 s;
+  - providers.test, the provider of the build (Hunspell): passes.
+
+Before the patch (see BUILD), main.test failed: the dictionaries of
+the mock provider were not made, and the test of
+SetErrorMessageOnDictionary stopped the program.
+
+The 4 tests of program-tests/ are not run: each one installs enchant in
+a directory of its own (DESTDIR) and runs the enchant-2 installed
+there, which on IRIX is the wrapper script of libtool (see above), and
+they set LC_MESSAGES=C.UTF-8, which IRIX does not have.
+
+enchtest on the staged library, with the Hunspell provider and a small
+French dictionary in UTF-8 (fr_FR.aff, fr_FR.dic) in
+$XDG_CONFIG_HOME/enchant/hunspell:
+
+  dict fr_FR: provider hunspell
+  ok été
+  ok fenêtres
+  bad châteaux: château
+  bad chateau: château
+  bad fenetre: fenêtre
+  exit 0
+
+and the staged enchant-2 -v: "@(#) International Ispell Version 3.1.20
+(but really Enchant 2.8.22)". The staged enchant-2 finds its providers
+only once installed: its relocation does not find the stage on IRIX
+(its debugging messages name /usr/brimbelle). After the installation,
+"echo chateau | enchant-2 -d fr_FR -l" should print chateau (not
+tried: brim_enchant was not installed when this was written).
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (GLib, GModule, GIO), brim_gettext (libintl), brim_hunspell;
+libc and libm of IRIX. Dictionaries: brim_hunspell_fr. No Nekoware nor
+freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Enchant is (C) 2003 Dom Lachowicz, 2016-2024 Reuben Thomas and the
+other authors named in AUTHORS, under the GNU Lesser General Public
+License, version 2.1 or later (COPYING.LIB), with an exception: the
+library may be linked with spelling providers under other licenses.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+2.8.22 / 1   Mattieu (brimbelle)

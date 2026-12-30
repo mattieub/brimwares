@@ -1,0 +1,19 @@
+# brim_enchant: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the Hunspell
+# provider (a module that the library loads), the global ordering file
+^usr/brimbelle/lib32/libenchant-2\.so\.[0-9.]+$	brim_enchant.sw.lib	stripdso
+^usr/brimbelle/lib32/enchant-2/.*\.so$	brim_enchant.sw.lib	stripdso
+^usr/brimbelle/share/enchant-2/	brim_enchant.sw.lib	norqs
+# development: headers, link-time name, pkg-config
+^usr/brimbelle/lib32/libenchant-2\.so$	brim_enchant.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_enchant.sw.hdr	norqs
+^usr/brimbelle/include/	brim_enchant.sw.hdr	norqs
+# the programs
+^usr/brimbelle/bin/	brim_enchant.sw.eoe
+# the man pages and their HTML versions (share/doc/enchant)
+^usr/brimbelle/share/man/	brim_enchant.man.manpages	norqs
+^usr/brimbelle/share/doc/	brim_enchant.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_enchant.opt.relnotes	norqs
+^usr/brimbelle/src/brim_enchant/.*\.patch$	brim_enchant.opt.patches	norqs
+^usr/brimbelle/src/	brim_enchant.opt.src	norqs
+^usr/brimbelle/dist/	brim_enchant.opt.dist	norqs
