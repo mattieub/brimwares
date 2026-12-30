@@ -1,0 +1,145 @@
+PACKAGE NAME:
+-------------
+
+brim_ntbtls
+
+
+SOURCE/VERSION:
+---------------
+
+ntbtls-0.3.2 / 1
+https://gnupg.org/ftp/gcrypt/ntbtls/ntbtls-0.3.2.tar.bz2
+SHA-256 bdfcb99024acec9c6c4b998ad63bb3921df4cfee4a772ad6c0ca324dbbf2b07c
+SHA-1 ae52b4d49e17f17951655512949f745385804faf, as published on
+https://gnupg.org/download/integrity_check.html; its signature
+(ntbtls-0.3.2.tar.bz2.sig), checked with the gpgv of brim_gnupg against
+the release keys in g10/distsigkey.gpg of the GnuPG sources, gives good
+signatures by Werner Koch (dist signing 2020, 6DAA 6E64 A76D 2840 571B
+4902 5288 97B8 2640 3ADA) and Niibe Yutaka (GnuPG Release Key, AC8E 115B
+F73E 2D8D 47FA 9908 E98E 9B2D 19C6 C8BD).
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libntbtls.so.1.3, libntbtls.so.1
+                                         (brim_ntbtls.sw.lib)
+  /usr/brimbelle/include/ntbtls.h, lib32/libntbtls.so,
+  bin/ntbtls-config, lib32/pkgconfig/ntbtls.pc, share/aclocal/ntbtls.m4
+                                         (brim_ntbtls.sw.hdr)
+
+ntbTLS ("Not Too Bad TLS") is the TLS library of GnuPG: a TLS 1.2
+client, from PolarSSL without the old protocol versions, on libgcrypt
+(the cryptography) and libksba (the certificates). dirmngr fetches keys
+with it, over hkps and https (keyservers, Web Key Directory). Part of
+the GnuPG stack of brimbelle: brim_libgpg_error, brim_npth,
+brim_libassuan, brim_libksba, brim_libgcrypt, brim_ntbtls,
+brim_pinentry, brim_gnupg (install them in that order). TLS 1.3 and
+the server side are not implemented (upstream).
+
+ntbTLS checks no certificate itself: the program gives it a callback
+(dirmngr checks the chain against the certificates of brim_libressl,
+/usr/brimbelle/etc/ssl/cert.pem: see brim_gnupg.txt).
+
+The soname is libntbtls.so.1: libtool numbers the IRIX libraries one
+higher than the Linux ones (libntbtls.so.0 there).
+
+Programs linked with the shared library need -Wl,-rpath,
+/usr/brimbelle/lib32 (gcc) or -rpath /usr/brimbelle/lib32 (MIPSpro),
+or LD_LIBRARYN32_PATH; ntbtls.pc and ntbtls-config do not add it.
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_ntbtls.build.sh (brim_ntbtls.opt.dist). No
+patch.
+
+Built with MIPSpro 7.4.4m (c99), against brim_libgpg_error,
+brim_libgcrypt and brim_libksba, and the header of brim_zlib (zlib.h is
+included, but the compression of TLS is left out: the library does not
+link libz), with brim_bash and brim_gmake: nothing of Nekoware or
+freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  F="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189"
+  CONFIG_SHELL=/usr/brimbelle/bin/bash CC="c99 -n32" CFLAGS="$F" \
+  CPPFLAGS="-I/usr/brimbelle/include" \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle --libdir=/usr/brimbelle/lib32 \
+      --mandir=/usr/brimbelle/share/man --disable-static \
+      --disable-dependency-tracking \
+      --with-libgpg-error-prefix=/usr/brimbelle \
+      --with-libgcrypt-prefix=/usr/brimbelle \
+      --with-libksba-prefix=/usr/brimbelle --with-zlib=/usr/brimbelle
+  gmake
+  gmake install DESTDIR=...
+
+MIPSpro, as all the GnuPG packages (their sources were checked with the
+finders of brimbelle tools/mipspro: see brim_libgpg_error.txt and, for
+bug 7, brim_libksba.txt; none hits ntbTLS); the options are those of
+brim_libgpg_error.
+-D_SGI_MP_SOURCE makes errno (*__oserror()), the errno of the thread
+(the build script checks it with tools/errnocheck.sh).
+The build script checks the run path, the soname and the NEEDED entries
+of the library (libgcrypt.so.21, libksba.so.9, libgpg-error.so.1,
+libc.so.1), that it does not use the global errno, that every symbol it
+needs is defined, and that no path of the build nor /usr/local is left
+(ntbtls-config and ntbtls.pc had the paths of the stages of the
+libraries: the build script replaces them).
+
+59 warnings of MIPSpro, none of them a fault:
+  21 cc-1185 (enumerated type mixed with another type): the table of
+     cipher suites ends with an entry of zeros, and functions of an
+     enumerated type return 0 for "none"
+  18 cc-3970 (pointer converted to an integer of the same size): the
+     wipememory macro, which clears keys and buffers, tests their
+     alignment ((uintptr_t) of the pointer)
+  10 cc-1355 (extra semicolon): ";;" after members in src/context.h
+   9 cc-1164, cc-1515, cc-1119 (char * and unsigned char * mixed, in an
+     argument, an assignment, a return value)
+   1 cc-1552 (variable set, never used): debug_stream in debug.c
+
+
+TESTS:
+------
+
+ntbTLS has no test suite. Its client, ntbtls-cli (not installed), linked
+to the staged library, asked a page of a local LibreSSL server (openssl
+s_server -www, with an ECDSA P-256 certificate): the handshake, TLS 1.2
+with ECDHE-ECDSA-AES256-GCM-SHA384, and the page (HTTP/1.0 200 ok).
+
+ntbTLS was tested with dirmngr, with the test suites of GnuPG (see
+brim_gnupg.txt).
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_libgpg_error, brim_libgcrypt, brim_libksba; libc of IRIX. No
+Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+ntbTLS is (C) 2006-2014 Brainspark B.V. and (C) 2014-2022 g10 Code GmbH
+(AUTHORS), under the GNU General Public License, version 3 or later
+(COPYING), in the source archive of brim_ntbtls.opt.src.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.3.2 / 1    Mattieu (brimbelle)

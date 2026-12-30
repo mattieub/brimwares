@@ -1,0 +1,13 @@
+f 0755 root sys usr/brimbelle/bin/ntbtls-config usr/brimbelle/bin/ntbtls-config brim_ntbtls.sw.hdr norqs
+f 0644 root sys usr/brimbelle/dist/brim_ntbtls.build.sh usr/brimbelle/dist/brim_ntbtls.build.sh brim_ntbtls.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_ntbtls.idb usr/brimbelle/dist/brim_ntbtls.idb brim_ntbtls.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_ntbtls.map usr/brimbelle/dist/brim_ntbtls.map brim_ntbtls.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_ntbtls.spec usr/brimbelle/dist/brim_ntbtls.spec brim_ntbtls.opt.dist norqs
+f 0644 root sys usr/brimbelle/include/ntbtls.h usr/brimbelle/include/ntbtls.h brim_ntbtls.sw.hdr norqs
+l 0755 root sys usr/brimbelle/lib32/libntbtls.so usr/brimbelle/lib32/libntbtls.so brim_ntbtls.sw.hdr symval(libntbtls.so.1.3)
+l 0755 root sys usr/brimbelle/lib32/libntbtls.so.1 usr/brimbelle/lib32/libntbtls.so.1 brim_ntbtls.sw.lib stripdso symval(libntbtls.so.1.3)
+f 0755 root sys usr/brimbelle/lib32/libntbtls.so.1.3 usr/brimbelle/lib32/libntbtls.so.1.3 brim_ntbtls.sw.lib stripdso
+f 0644 root sys usr/brimbelle/lib32/pkgconfig/ntbtls.pc usr/brimbelle/lib32/pkgconfig/ntbtls.pc brim_ntbtls.sw.hdr norqs
+f 0644 root sys usr/brimbelle/relnotes/brim_ntbtls.txt usr/brimbelle/relnotes/brim_ntbtls.txt brim_ntbtls.opt.relnotes norqs
+f 0644 root sys usr/brimbelle/share/aclocal/ntbtls.m4 usr/brimbelle/share/aclocal/ntbtls.m4 brim_ntbtls.sw.hdr norqs
+f 0644 root sys usr/brimbelle/src/brim_ntbtls/ntbtls-0.3.2.tar.bz2 usr/brimbelle/src/brim_ntbtls/ntbtls-0.3.2.tar.bz2 brim_ntbtls.opt.src norqs

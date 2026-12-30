@@ -1,0 +1,14 @@
+# brim_ntbtls: file -> subsystem (first match wins)
+# run time: the shared library and its soname link
+^usr/brimbelle/lib32/libntbtls\.so\.[0-9.]+$	brim_ntbtls.sw.lib	stripdso
+# development: header, link-time name, ntbtls-config, pkg-config, the
+# m4 macros of the configure scripts
+^usr/brimbelle/lib32/libntbtls\.so$	brim_ntbtls.sw.hdr
+^usr/brimbelle/bin/ntbtls-config$	brim_ntbtls.sw.hdr	norqs
+^usr/brimbelle/lib32/pkgconfig/	brim_ntbtls.sw.hdr	norqs
+^usr/brimbelle/include/	brim_ntbtls.sw.hdr	norqs
+^usr/brimbelle/share/aclocal/	brim_ntbtls.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_ntbtls.opt.relnotes	norqs
+^usr/brimbelle/src/brim_ntbtls/.*\.patch$	brim_ntbtls.opt.patches	norqs
+^usr/brimbelle/src/	brim_ntbtls.opt.src	norqs
+^usr/brimbelle/dist/	brim_ntbtls.opt.dist	norqs
