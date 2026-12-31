@@ -7,7 +7,7 @@ brim_gtk3
 SOURCE/VERSION:
 ---------------
 
-gtk-3.24.52 / 2
+gtk-3.24.52 / 3
 https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
 SHA-256 80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f
 (that of the sha256sum file of download.gnome.org)
@@ -163,6 +163,17 @@ Patch in /usr/brimbelle/src/brim_gtk3 (brim_gtk3.opt.patches):
       visual of the Octane is single buffered, and GDK wants a double
       buffered config for OpenGL: a GtkGLArea gets no OpenGL context
       (nothing in brimbelle uses one).
+      gdk/x11/gdkcursor-x11.c (3.24.52-3; not particular to IRIX: any
+      big-endian machine): without Xcursor (brimbelle has no
+      libXcursor), GDK makes a cursor from an image (such as the fat
+      cross of the cells of Gnumeric) out of a bitmap of one bit per
+      pixel, an image of cairo in CAIRO_FORMAT_A1, whose pixels follow
+      the byte order of the machine. GDK packed them from the least
+      significant bit of each byte, as on a little-endian machine: on
+      IRIX each group of 8 pixels was reversed, and the cursor
+      scrambled. The bit of each pixel now follows G_BYTE_ORDER. The
+      cursors of the X server (the arrow, the hand, the text cursor)
+      were right.
 
 Built with gcc 4.7.4 (brim_gcc), Meson (brim_meson) and samu
 (brim_samurai): Meson does not know MIPSpro. Nothing of Nekoware or
@@ -192,6 +203,12 @@ freeware is used to build it.
 packages: the sources unpacked and patched again aside, only the files
 that differ (gdkwindow-x11.c, gdkglcontext-x11.c) went into the tree,
 and ninja compiled them again and linked again what depends on them.
+3.24.52-3 likewise (gdkcursor-x11.c); brim_harfbuzz and brim_pango
+had been staged again since (with gcc 9, and installed): their files
+took in the overlay the time of the first run (OLDTIMES=1 of the build
+script), so that ninja did not compile all GTK again against their
+headers; libgdk-3 and what depends on it were linked against them, the
+libraries installed with it.
 
 -D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
 library (the build script checks it with tools/errnocheck.sh).
@@ -259,6 +276,9 @@ The build script also links a program built by MIPSpro 7.4.4m with the
 staged libraries built by gcc: GTK 3.24.52, and with DISPLAY, a label
 "Hello, IRIX 6.5" drawn in an offscreen window (GtkOffscreenWindow)
 and read back: 92x17 pixels, 125 dark ones, the text right.
+For 3.24.52-3: the checks of the build script, and the ABI test on :0
+(the same label, 92x17 pixels, 125 dark ones); the tests of GTK were
+not run again (only the cursor code changed, linked again).
 
 
 
@@ -289,3 +309,5 @@ VER          PORTER
 -------------------------------------
 3.24.52 / 1  Mattieu (brimbelle)
 3.24.52 / 2  Mattieu (brimbelle)
+3.24.52 / 3  Mattieu (brimbelle): the cursors made from an image
+             (bit order on a big-endian machine)

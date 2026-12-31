@@ -281,3 +281,36 @@
    /* We save the default visuals as a property on the root window to avoid
       having to initialize GL each time, as it may not be used later. */
    if (get_cached_gl_visuals (display, &system_visual_id, &rgba_visual_id))
+--- a/gdk/x11/gdkcursor-x11.c
++++ b/gdk/x11/gdkcursor-x11.c
+@@ -798,6 +798,7 @@
+   cairo_surface_t *pixmap, *mask;
+   guint width, height, n_channels, rowstride, data_stride, i, j;
+   guint8 *data, *mask_data, *pixels;
++  guint8 bit;
+   GdkRGBA fg = { 0, 0, 0, 1 };
+   GdkRGBA bg = { 1, 1, 1, 1 };
+   GdkScreen *screen;
+@@ -831,11 +832,20 @@
+ 
+       for (i = 0; i < width; i++)
+         {
++          /* CAIRO_FORMAT_A1 packs the pixels in the byte order of the
++           * machine: the first pixel is the most significant bit on a
++           * big-endian one (the cursors of IRIX were scrambled, each
++           * group of 8 pixels reversed) */
++#if G_BYTE_ORDER == G_BIG_ENDIAN
++          bit = 0x80 >> (i % 8);
++#else
++          bit = 1 << (i % 8);
++#endif
+           if (src[1] < 0x80)
+-            *d |= 1 << (i % 8);
++            *d |= bit;
+ 
+           if (n_channels == 3 || src[3] >= 0x80)
+-            *md |= 1 << (i % 8);
++            *md |= bit;
+ 
+           src += n_channels;
+           if (i % 8 == 7)

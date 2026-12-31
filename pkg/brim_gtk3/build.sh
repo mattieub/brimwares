@@ -19,7 +19,9 @@ PATH=$B/gcc-4.7/bin:$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
 # "build.sh again": build again in the tree of the last run, after a
 # change of the IRIX patch, rather than from the start (3 hours): see
-# below; the rest (install, checks, tests) is the same
+# below; the rest (install, checks, tests) is the same. OLDTIMES=1:
+# the same, though packages of the overlay were staged again since
+# (see below).
 A=
 [ "$1" = again ] && A=1
 # the packages of the chain that may be built but not installed yet
@@ -31,14 +33,24 @@ if [ -n "$A" ]; then
 	if [ ! -f $W/setup.log ] || [ ! -d $W/gtk-$V/_build ]; then
 		echo "build.sh: again: no build tree" >&2; exit 1
 	fi
+	# OLDTIMES=1: a package staged again since, and installed now (the
+	# same libraries by name), keeps in the overlay the time of the first
+	# run, so that ninja does not compile all GTK again against its new
+	# headers; what is linked again is linked against it, as installed
 	for p in $OVERLAY; do
 		if find $D/stage/$p -newer $W/setup.log -print | grep . > /dev/null; then
-			echo "build.sh: again: stage/$p changed since the first run" >&2; exit 1
+			if [ -z "$OLDTIMES" ]; then
+				echo "build.sh: again: stage/$p changed since the first run" >&2; exit 1
+			fi
+			echo "build.sh: again: stage/$p changed since the first run (OLDTIMES)"
 		fi
 	done
 	OVERLAY_FORCE=1
 fi
 . $D/tools/overlay.sh
+if [ -n "$A" ] && [ -n "$OLDTIMES" ]; then
+	find $OVROOT -newer $W/setup.log -print | xargs touch -r $W/setup.log
+fi
 
 if [ -n "$A" ]; then
 	# the sources unpacked and patched again aside: only the files that
@@ -82,7 +94,10 @@ cd gtk-$V
 # gdk/x11/gdkdnd-x11.c includes
 # <X11/keysym.h>, which the
 # <X11/Xutil.h> of IRIX does not; testsuite/gtk/objects-finalize.c
-# names the XInput 2 device manager by name (g_type_from_name).
+# names the XInput 2 device manager by name (g_type_from_name);
+# gdk/x11/gdkcursor-x11.c packs the bits of a cursor made from an image
+# (CAIRO_FORMAT_A1) in the byte order of the machine (they were packed
+# as on a little-endian one: scrambled cursors on IRIX).
 patch -p1 -s < $K/gtk-$V-irix.patch
 if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
 
