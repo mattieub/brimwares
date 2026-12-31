@@ -1,0 +1,4 @@
+# brim_gnumeric: files that name /usr/local without depending on it (see mkdist.sh)
+# the manual: where a Python installed by hand puts itself (/usr/local/bin,
+# /usr/local/lib), for the Python plugins, which brim_gnumeric has not
+^usr/brimbelle/share/help/C/gnumeric/extending-python\.xml$

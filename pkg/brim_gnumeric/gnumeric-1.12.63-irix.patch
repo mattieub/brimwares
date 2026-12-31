@@ -1,0 +1,416 @@
+Gnumeric 1.12.63 on IRIX 6.5 (brim_gnumeric)
+
+The C library of IRIX has no strnlen(), which MIPSpro refuses
+undeclared (-diag_error 1196): the readers of Applix, Lotus 1-2-3,
+Quattro Pro and SYLK files measure their bounded strings with memchr()
+on IRIX (irix_strnlen, the same result).
+
+src/mathfunc.h: the <math.h> of IRIX names its long double functions
+q* too, as macros (#define qexp expl), which clash with the qexp
+(quantile of the exponential distribution) of Gnumeric: #undef qexp,
+as the file did already for qgamma.
+
+src/sf-gamma.c: the table of stirlerr began with (gnm_float)NAN, and
+the NAN of IRIX is a variable, which MIPSpro refuses in the
+initializer of a static array (cc-1028); that entry is never read
+(n > 0 is tested before): 0 on IRIX.
+
+src/workbook.c (not particular to IRIX): workbook_update_graphs gave
+a statement expression of gcc, ({ ... }), to WORKBOOK_FOREACH_SHEET,
+which MIPSpro refuses (cc-1029): a block, the declaration of its two
+variables split so that no comma is left outside parentheses.
+
+src/sheet-filter.c (not particular to IRIX): the values that
+g_return_val_if_fail returns from two functions that return a pointer
+ended with NULL, which is 0, an int, on IRIX (cc-1119): cast to
+GnmFilterCondition *.
+
+src/func.c (not particular to IRIX): gnm_func_load_if_stub, declared
+in func.h, was defined inline with external linkage and calls the
+static gnm_func_load_stub, which C99 does not allow and MIPSpro refuses
+(cc-3580): not inline.
+
+plugins/fn-math/functions.c: MIPSpro has no __builtin_ctzll: on IRIX,
+the trailing zero bits of the 64-bit integer (never 0 where it is
+called) are counted in a loop.
+
+src/libgnumeric.c: IRIX starts the programs with the FS bit of the FPU
+set: subnormal results are flushed to zero, and the subnormal numbers
+of a file were refused (the test of GAMMA: "File is most likely
+corrupted"). gnm_pre_parse_init, which each program of Gnumeric calls
+first, clears the bit on IRIX: a spreadsheet computes as IEEE 754 says.
+
+src/mathfunc.c, plugins/fn-math/functions.c: the expm1 of IRIX
+overflows (inf) from 709.7719, while exp is finite up to 709.7827: on
+IRIX, gnm_expm1 is exp from 40 on (where exp (x) - 1 is exp (x) in
+double) in the two files that may give it large numbers (EXPM1,
+pow1pm1, qt); the other callers give it numbers below 0.
+
+src/mathfunc.c: ILOG in base 10 takes the integer part of log10 and
+corrects it down only; the log10 of IRIX gives 14.999999999999998 for
+1e15 (the only power of ten from 1 to 1e22 it does not give exactly):
+it is corrected up too on IRIX (ILOG (1e15) was 14).
+
+test/GnumericTest.pm (tests only): the files that ssconvert writes
+are read with zcat -f (test_importer, test_roundtrip...), and
+test_importer hashes them with sha1sum. The zcat of IRIX (that of
+compress) wants a .Z file, and IRIX has no sha1sum: gzip -dcf, and the
+shasum of Perl (brim_perl; SHA-1 by default).
+
+--- a/plugins/applix/applix-read.c
++++ b/plugins/applix/applix-read.c
+@@ -58,6 +58,16 @@
+ #include <gsf/gsf-input-textline.h>
+ 
+ #include <string.h>
++#ifdef __sgi
++/* IRIX has no strnlen() */
++static size_t
++irix_strnlen (const char *s, size_t n)
++{
++	const char *e = memchr (s, 0, n);
++	return e ? (size_t)(e - s) : n;
++}
++#define strnlen irix_strnlen
++#endif
+ #include <stdlib.h>
+ 
+ #define CU2C(s) ((char const *)(s))
+--- a/plugins/lotus-123/lotus-formula.c
++++ b/plugins/lotus-123/lotus-formula.c
+@@ -14,6 +14,16 @@
+ #include <gnumeric-config.h>
+ #include <gnumeric.h>
+ #include <string.h>
++#ifdef __sgi
++/* IRIX has no strnlen() */
++static size_t
++irix_strnlen (const char *s, size_t n)
++{
++	const char *e = memchr (s, 0, n);
++	return e ? (size_t)(e - s) : n;
++}
++#define strnlen irix_strnlen
++#endif
+ #include "lotus.h"
+ #include "lotus-types.h"
+ #include "lotus-formula.h"
+--- a/plugins/lotus-123/lotus.c
++++ b/plugins/lotus-123/lotus.c
+@@ -36,6 +36,16 @@
+ #include <gsf/gsf-utils.h>
+ #include <gsf/gsf-msole-utils.h>
+ #include <string.h>
++#ifdef __sgi
++/* IRIX has no strnlen() */
++static size_t
++irix_strnlen (const char *s, size_t n)
++{
++	const char *e = memchr (s, 0, n);
++	return e ? (size_t)(e - s) : n;
++}
++#define strnlen irix_strnlen
++#endif
+ 
+ #define CC2U(s) ((guint8 const *)(s))
+ #define CU2C(s) ((char const *)(s))
+--- a/plugins/qpro/qpro-read.c
++++ b/plugins/qpro/qpro-read.c
+@@ -30,6 +30,16 @@
+ #include <glib/gi18n-lib.h>
+ #include <gnumeric.h>
+ #include <string.h>
++#ifdef __sgi
++/* IRIX has no strnlen() */
++static size_t
++irix_strnlen (const char *s, size_t n)
++{
++	const char *e = memchr (s, 0, n);
++	return e ? (size_t)(e - s) : n;
++}
++#define strnlen irix_strnlen
++#endif
+ #include "qpro.h"
+ 
+ #include <gutils.h>
+--- a/plugins/sylk/sylk.c
++++ b/plugins/sylk/sylk.c
+@@ -34,6 +34,16 @@
+ #include <gnm-plugin.h>
+ 
+ #include <string.h>
++#ifdef __sgi
++/* IRIX has no strnlen() */
++static size_t
++irix_strnlen (const char *s, size_t n)
++{
++	const char *e = memchr (s, 0, n);
++	return e ? (size_t)(e - s) : n;
++}
++#define strnlen irix_strnlen
++#endif
+ #include <errno.h>
+ #include <limits.h>
+ #include <stdlib.h>
+--- a/plugins/fn-math/functions.c
++++ b/plugins/fn-math/functions.c
+@@ -43,6 +43,31 @@
+ 
+ #include <math.h>
+ #include <string.h>
++#ifdef __sgi
++/* MIPSpro has no __builtin_ctzll: the trailing zero bits of a 64-bit
++   integer (not 0, as where it is called) counted in a loop */
++static int
++irix_ctzll (guint64 x)
++{
++	int n = 0;
++
++	while (!(x & 1)) {
++		x >>= 1;
++		n++;
++	}
++	return n;
++}
++#define __builtin_ctzll irix_ctzll
++/* its expm1 overflows from 709.7719 (inf), while exp is finite up
++   to 709.7827; from 40 on, exp (x) - 1 is exp (x) in double */
++static gnm_float
++irix_expm1 (gnm_float x)
++{
++	return x > 40 ? gnm_exp (x) : expm1 (x);
++}
++#undef gnm_expm1
++#define gnm_expm1 irix_expm1
++#endif
+ 
+ #define UNICODE_PI "\317\200"
+ #define UNICODE_MINUS "\xe2\x88\x92"
+--- a/src/func.c
++++ b/src/func.c
+@@ -161,7 +161,7 @@ gnm_func_load_stub (GnmFunc *func)
+  *
+  * Ensures @func is loaded if it is a stub.
+  **/
+-inline void
++void
+ gnm_func_load_if_stub (GnmFunc *func)
+ {
+ 	if (func->fn_type == GNM_FUNC_TYPE_STUB)
+--- a/src/libgnumeric.c
++++ b/src/libgnumeric.c
+@@ -64,6 +64,9 @@
+ #include <sys/resource.h>
+ #endif
+ #include <locale.h>
++#ifdef __sgi
++#include <sys/fpu.h>
++#endif
+ 
+ 
+ static gboolean param_show_version = FALSE;
+@@ -213,6 +216,13 @@ gnm_pre_parse_init (int argc, gchar const **argv)
+ 	}
+ #endif
+ 
++#ifdef __sgi
++	/* IRIX starts the programs with the FS bit of the FPU set: subnormal
++	 * results flushed to zero. A spreadsheet computes as IEEE 754 says
++	 * (its functions near the underflow, 1e-308 read from a file).  */
++	set_fpc_csr (get_fpc_csr () & ~FPCSR_FLUSH_ZERO);
++#endif
++
+ 	/* Default value is bogus, see 732184.  */
+ 	if (!getenv ("G_ENABLE_DIAGNOSTIC")) {
+ #ifdef HAVE_SETENV
+--- a/src/mathfunc.c
++++ b/src/mathfunc.c
+@@ -49,6 +49,17 @@
+ #include <glib/gstdio.h>
+ #include <value.h>
+ #include <gutils.h>
++#ifdef __sgi
++/* IRIX: its expm1 overflows from 709.7719 (inf), while exp is finite up
++   to 709.7827; from 40 on, exp (x) - 1 is exp (x) in double */
++static gnm_float
++irix_expm1 (gnm_float x)
++{
++	return x > 40 ? gnm_exp (x) : expm1 (x);
++}
++#undef gnm_expm1
++#define gnm_expm1 irix_expm1
++#endif
+ 
+ /* R code wants this, so provide it.  */
+ #ifndef IEEE_754
+@@ -6327,6 +6338,11 @@ gnm_ilog (gnm_float x, gnm_float b)
+ 		int il10 = (int)l10;
+ 		if (x < gnm_pow10 (il10))
+ 			il10--;
++#ifdef __sgi
++		// IRIX: log10 (1e15) is 14.999999999999998
++		else if (x >= gnm_pow10 (il10 + 1))
++			il10++;
++#endif
+ 		return il10;
+ 	}
+ 
+--- a/src/mathfunc.h
++++ b/src/mathfunc.h
+@@ -14,6 +14,11 @@ G_BEGIN_DECLS
+ #warning "Your <math.h> is somewhat broken; we'll work around that."
+ #undef qgamma
+ #endif
++#ifdef qexp
++/* IRIX: <math.h> names its long double functions q* too, as macros
++   (#define qexp expl) */
++#undef qexp
++#endif
+ 
+ #define M_PIgnum    GNM_const(3.141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117)
+ #define M_PI_2gnum (M_PIgnum / 2)
+--- a/src/sf-gamma.c
++++ b/src/sf-gamma.c
+@@ -323,7 +323,13 @@ stirlerr (gnm_float n)
+ 	gnm_float S8 = GNM_const(43867.) / 244188;
+ 
+ 	static const gnm_float sferr_halves[31] = {
++#ifdef __sgi
++		/* never read (n > 0); the NAN of IRIX is a variable, not
++		   a constant */
++		0,                                       /* 0.0 */
++#else
+ 		(gnm_float)NAN,                          /* 0.0 */
++#endif
+ 		GNM_const(0.1534264097200273452913848),  /* 0.5 */
+ 		GNM_const(0.0810614667953272582196702),  /* 1.0 */
+ 		GNM_const(0.0548141210519176538961390),  /* 1.5 */
+--- a/src/sheet-filter.c
++++ b/src/sheet-filter.c
+@@ -80,7 +80,7 @@ gnm_filter_condition_new_single (GnmFilterOp op, GnmValue *v)
+ 	GnmFilterCondition *res;
+ 
+ 	g_return_val_if_fail ((v != NULL) == gnm_filter_op_needs_value (op),
+-			      (value_release (v), NULL));
++			      (value_release (v), (GnmFilterCondition *) NULL));
+ 
+ 	res = g_new0 (GnmFilterCondition, 1);
+ 	res->op[0] = op;	res->op[1] = GNM_FILTER_UNUSED;
+@@ -108,9 +108,9 @@ gnm_filter_condition_new_double (GnmFilterOp op0, GnmValue *v0,
+ 	GnmFilterCondition *res;
+ 
+ 	g_return_val_if_fail ((v0 != NULL) == gnm_filter_op_needs_value (op0),
+-			      (value_release (v0), value_release (v1), NULL));
++			      (value_release (v0), value_release (v1), (GnmFilterCondition *) NULL));
+ 	g_return_val_if_fail ((v1 != NULL) == gnm_filter_op_needs_value (op1),
+-			      (value_release (v0), value_release (v1), NULL));
++			      (value_release (v0), value_release (v1), (GnmFilterCondition *) NULL));
+ 
+ 	res = g_new0 (GnmFilterCondition, 1);
+ 	res->op[0] = op0;	res->op[1] = op1;
+--- a/src/workbook.c
++++ b/src/workbook.c
+@@ -133,14 +133,15 @@ workbook_update_history (Workbook *wb, GnmFileSaveAsStyle type)
+ void
+ workbook_update_graphs (Workbook *wb)
+ {
+-	WORKBOOK_FOREACH_SHEET (wb, sheet, ({
+-		GSList *l, *graphs = sheet_objects_get (sheet, NULL, GNM_SO_GRAPH_TYPE);
++	WORKBOOK_FOREACH_SHEET (wb, sheet, {
++		GSList *l;
++		GSList *graphs = sheet_objects_get (sheet, NULL, GNM_SO_GRAPH_TYPE);
+ 		for (l = graphs; l; l = l->next) {
+ 			SheetObject *sog = l->data;
+ 			gog_graph_force_update (sheet_object_graph_get_gog (sog));
+ 		}
+ 		g_slist_free (graphs);
+-	}));
++	});
+ }
+ 
+ 
+--- a/test/GnumericTest.pm
++++ b/test/GnumericTest.pm
+@@ -477,7 +477,10 @@ sub test_importer {
+     push @normalize, '--ignore-default-size' if $args->{'nofont'};
+     my $norm = &quotearg (@normalize);
+ 
+-    my $htxt = `zcat -f '$tmp' | $norm | sha1sum`;
++    # (IRIX: its zcat, that of compress, wants a .Z file, and it has no
++    # sha1sum: gzip -dcf, here and below, and the shasum of Perl, SHA-1
++    # by default)
++    my $htxt = `gzip -dcf '$tmp' | $norm | shasum`;
+     my $newsha1 = lc substr ($htxt, 0, 40);
+     die "SHA-1 failure\n" unless $newsha1 =~ /^[0-9a-f]{40}$/;
+ 
+@@ -498,13 +501,13 @@ sub test_importer {
+ 
+ 	my $tmp1 = "$tmp-old";
+ 	&junkfile ($tmp1);
+-	my $code1 = system ("zcat -f '$saved' >'$tmp1'");
+-	&system_failure ('zcat', $code1) if $code1;
++	my $code1 = system ("gzip -dcf '$saved' >'$tmp1'");
++	&system_failure ('gzip', $code1) if $code1;
+ 
+ 	my $tmp2 = "$tmp-new";
+ 	&junkfile ($tmp2);
+-	my $code2 = system ("zcat -f '$tmp' >'$tmp2'");
+-	&system_failure ('zcat', $code2) if $code2;
++	my $code2 = system ("gzip -dcf '$tmp' >'$tmp2'");
++	&system_failure ('gzip', $code2) if $code2;
+ 
+ 	my $code3 = system ('diff', @ARGV, $tmp1, $tmp2);
+ 
+@@ -568,14 +571,14 @@ sub test_exporter {
+ 
+     my $tmp4 = "$tmp.xml";
+     $tmp4 = &invent_junkfile ($tmp4) unless $keep;
+-    $code = system (&quotearg ("zcat", "-f", $tmp1) . "| $PERL $normalize_gnumeric >" . &quotearg ($tmp4));
+-    &system_failure ('zcat', $code) if $code;
++    $code = system (&quotearg ("gzip", "-dcf", $tmp1) . "| $PERL $normalize_gnumeric >" . &quotearg ($tmp4));
++    &system_failure ('gzip', $code) if $code;
+ 
+     my $tmp5 = "$tmp-new.xml";
+     $tmp5 = &invent_junkfile ($tmp5) unless $keep;
+     &junkfile ($tmp5) unless $keep;
+-    $code = system (&quotearg ("zcat" , "-f", $tmp3) . " | $PERL $normalize_gnumeric >" . &quotearg ($tmp5));
+-    &system_failure ('zcat', $code) if $code;
++    $code = system (&quotearg ("gzip", "-dcf", $tmp3) . " | $PERL $normalize_gnumeric >" . &quotearg ($tmp5));
++    &system_failure ('gzip', $code) if $code;
+ 
+     $code = system ('diff', '-u', $tmp4, $tmp5);
+     &system_failure ('diff', $code) if $code;
+@@ -732,7 +735,7 @@ sub test_roundtrip {
+ 	$file_filtered =~ s{^.*/}{};
+ 	$file_filtered =~ s/(\.gnumeric)$/-filter$1/;
+ 	$file_filtered = &invent_junkfile ($file_filtered);
+-	my $cmd = "zcat " . &quotearg ($file_resized) . " | $filter0 >" . &quotearg ($file_filtered);
++	my $cmd = "gzip -dcf " . &quotearg ($file_resized) . " | $filter0 >" . &quotearg ($file_filtered);
+ 	print STDERR "# $cmd\n" if $verbose;
+ 	$code = system ("($cmd) 2>&1 | sed -e 's/^/| /'");
+ 	&system_failure ($ssconvert, $code) if $code;
+@@ -759,20 +762,20 @@ sub test_roundtrip {
+ 
+     my $tmp_xml = &invent_junkfile ("$tmp.xml");
+     {
+-	my $cmd1 = &quotearg ('zcat', '-f', $file_filtered);
++	my $cmd1 = &quotearg ('gzip', '-dcf', $file_filtered);
+ 	my $cmd = "$cmd1 | $PERL $normalize_gnumeric | $filter1 >" . &quotearg ($tmp_xml);
+ 	print STDERR "# $cmd\n" if $verbose;
+ 	$code = system ("$cmd");
+-	&system_failure ('zcat', $code) if $code;
++	&system_failure ('gzip', $code) if $code;
+     }
+ 
+     my $tmp2_xml = &invent_junkfile ("$tmp-new.xml");
+     {
+-	my $cmd1 = &quotearg ('zcat', '-f', $tmp2);
++	my $cmd1 = &quotearg ('gzip', '-dcf', $tmp2);
+ 	my $cmd = "$cmd1 | $PERL $normalize_gnumeric | $filter2 >" . &quotearg ($tmp2_xml);
+ 	print STDERR "# $cmd\n" if $verbose;
+ 	$code = system ("$cmd");
+-	&system_failure ('zcat', $code) if $code;
++	&system_failure ('gzip', $code) if $code;
+     }
+ 
+     $code = system ('diff', '-u', $tmp_xml, $tmp2_xml);

@@ -1,0 +1,351 @@
+PACKAGE NAME:
+-------------
+
+brim_gnumeric
+
+
+SOURCE/VERSION:
+---------------
+
+gnumeric-1.12.63 / 1
+https://download.gnome.org/sources/gnumeric/1.12/gnumeric-1.12.63.tar.xz
+SHA-256 235dd9961635f9f8d378cfbf53cf63c28090639cf5b6aa9e06fd52a6def1eeb4
+(the same as in gnumeric-1.12.63.sha256sum, published next to it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/gnumeric (a link to gnumeric-1.12.63), ssconvert,
+  ssindex, ssgrep, ssdiff, lib32/libspreadsheet-1.12.63.so, the
+  plugins (lib32/gnumeric/1.12.63/plugins, 38 of them), the component
+  of GOffice (lib32/goffice/0.10/plugins/gnumeric), the data
+  (share/gnumeric/1.12.63: 5 templates, 29 autoformat templates), the
+  settings schemas (share/glib-2.0/schemas/org.gnome.gnumeric*), the
+  manual (share/help/C/gnumeric), the translations (share/locale, 62
+  languages), the desktop file, the icons (hicolor) and the AppStream
+  data                                   (brim_gnumeric.sw.eoe)
+  /usr/brimbelle/include/libspreadsheet-1.12/ (182 headers),
+  lib32/libspreadsheet.so, lib32/pkgconfig/libspreadsheet-1.12.pc
+                                         (brim_gnumeric.sw.hdr)
+  /usr/lib/filetype/install/gnumeric.ftr, iconlib/gnumeric.fti,
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/Gnumeric
+                                         (brim_gnumeric.sw.desktop)
+  /usr/brimbelle/share/man/man1/gnumeric.1, ssconvert.1, ssindex.1,
+  ssgrep.1, ssdiff.1                     (brim_gnumeric.man.manpages)
+
+
+Gnumeric is the spreadsheet of GNOME: its functions (statistics,
+finance, engineering, dates, text, lookup, complex numbers...), charts
+(through GOffice, brim_goffice), the solver, the analysis tools
+(regression, ANOVA, histograms, Fourier analysis...), and the formats
+of Excel, OpenDocument and text (CSV and others) as well as its own
+(gnumeric, gzipped XML).
+
+  gnumeric [FILE...]                    the window (GTK 3)
+  ssconvert IN.xls OUT.ods              converts a file from one format
+                                        to another (taken from the
+                                        names, or -T EXPORTER;
+                                        --list-exporters)
+  ssconvert --recalc IN OUT             recalculates the formulas first
+  ssindex FILE                          the words of a file, for an
+                                        indexer
+  ssgrep TEXT FILE...                   searches the cells of files
+  ssdiff OLD NEW                        compares two files
+
+The plugins (lib32/gnumeric/1.12.63/plugins):
+
+  formats   excel (xls read, written as Excel 5.0/95 or 97/2000/XP;
+            xlsx; the XML of Excel 2003 read), openoffice (ods, ODF
+            1.2 strict or extended; sxc read), html (HTML, XHTML, LaTeX
+            and troff export, HTML import), applix, dif, lotus (Lotus
+            1-2-3), mps (linear programs), oleo (GNU Oleo),
+            plan_perfect, qpro (Quattro Pro), sc (SC, XSpread), sylk
+            (Multiplan), xbase (dBASE)
+  functions the 20 fn-* plugins
+  solver    nlsolve (the non-linear solver); glpk and lpsolve write the
+            linear and integer models for glpsol (GLPK) or lp_solve,
+            run from the PATH, which brimbelle has not: those models
+            cannot be solved
+  examples  sample_datasource, uihello (as built by default)
+
+Not built: the plugin loaders of Perl (brim_perl has only a static
+libperl.a) and Python (no pygobject), GDA (libgda), psiconv and
+paradox (pxlib).
+
+The desktop: the Gnumeric icon is in the Applications page of the Icon
+Catalog. Spreadsheets dropped on it, or selected with it and opened, are
+opened (each in its window). The badge (gnumeric.fti) is drawn by
+mkfti.pl (src/brim_gnumeric) after the icon of Gnumeric: a sheet with
+its blue title row and its grid, before it a red pie chart with a blue
+quarter. The exit operation of brim_gnumeric.sw.desktop compiles the
+desktop database again (make -u in /usr/lib/filetype); the desktops that
+are running see the icon after they reread it (or at the next login).
+The rule matches the program (gnumeric) and its link in the Icon Catalog
+(Gnumeric).
+
+The settings schemas are compiled at the installation, and again at the
+removal (glib-compile-schemas, in operations of brim_gnumeric.sw.eoe):
+without them GOffice finds none of the settings of Gnumeric. GSettings
+keeps them in ~/.config/glib-2.0/settings/keyfile; at the start, GLib
+warns "Failed to create file monitor for .../keyfile: Unable to find
+default local file monitor type" (GLib has no file monitor on IRIX),
+which is harmless.
+
+Help > Contents starts yelp, the help browser of GNOME, on the manual
+(share/help/C/gnumeric, in English); brimbelle has no yelp, so Gnumeric
+says that it cannot start it. The help of each function (the function
+dialog, Help > Functions) is in the program.
+
+IRIX starts the programs with the FS bit of the FPU set, which flushes
+the subnormal numbers to zero: Gnumeric clears it at its start, so that
+it computes as IEEE 754 says (see the patch).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_gnumeric.build.sh (brim_gnumeric.opt.dist).
+Patch in /usr/brimbelle/src/brim_gnumeric (brim_gnumeric.opt.patches):
+
+  gnumeric-1.12.63-irix.patch
+      The C library of IRIX has no strnlen(), which MIPSpro refuses
+      undeclared (-diag_error 1196): the readers of Applix, Lotus 1-2-3,
+      Quattro Pro and SYLK files measure their bounded strings with
+      memchr() on IRIX (irix_strnlen, the same result).
+      src/mathfunc.h: the <math.h> of IRIX names its long double
+      functions q* too, as macros (#define qexp expl), which clash with
+      the qexp (quantile of the exponential distribution) of Gnumeric:
+      #undef qexp, as the file did already for qgamma.
+      src/sf-gamma.c: the table of stirlerr began with (gnm_float)NAN,
+      and the NAN of IRIX is a variable, which MIPSpro refuses in the
+      initializer of a static array (cc-1028); that entry is never read
+      (n > 0 is tested before): 0 on IRIX.
+      src/workbook.c (not particular to IRIX): workbook_update_graphs
+      gave a statement expression of gcc, ({ ... }), to
+      WORKBOOK_FOREACH_SHEET, which MIPSpro refuses (cc-1029): a block,
+      the declaration of its two variables split so that no comma is
+      left outside parentheses.
+      src/sheet-filter.c (not particular to IRIX): the values that
+      g_return_val_if_fail returns from two functions that return a
+      pointer ended with NULL, which is 0, an int, on IRIX (cc-1119):
+      cast to GnmFilterCondition *.
+      src/func.c (not particular to IRIX): gnm_func_load_if_stub,
+      declared in func.h, was defined inline with external linkage and
+      calls the static gnm_func_load_stub, which C99 does not allow and
+      MIPSpro refuses (cc-3580): not inline.
+      plugins/fn-math/functions.c: MIPSpro has no __builtin_ctzll: on
+      IRIX, the trailing zero bits of the 64-bit integer (never 0 where
+      it is called) are counted in a loop.
+      src/libgnumeric.c: IRIX starts the programs with the FS bit of the
+      FPU set: subnormal results are flushed to zero, and the subnormal
+      numbers of a file were refused (the test of GAMMA: "File is most
+      likely corrupted"). gnm_pre_parse_init, which each program of
+      Gnumeric calls first, clears the bit on IRIX: a spreadsheet
+      computes as IEEE 754 says.
+      src/mathfunc.c, plugins/fn-math/functions.c: the expm1 of IRIX
+      overflows (inf) from 709.7719, while exp is finite up to 709.7827:
+      on IRIX, gnm_expm1 is exp from 40 on (where exp (x) - 1 is exp (x)
+      in double) in the two files that may give it large numbers (EXPM1,
+      pow1pm1, qt); the other callers give it numbers below 0.
+      src/mathfunc.c: ILOG in base 10 takes the integer part of log10
+      and corrects it down only; the log10 of IRIX gives
+      14.999999999999998 for 1e15 (the only power of ten from 1 to 1e22
+      it does not give exactly): it is corrected up too on IRIX
+      (ILOG (1e15) was 14).
+      test/GnumericTest.pm (tests only): the files that ssconvert writes
+      are read with zcat -f (test_importer, test_roundtrip...), and
+      test_importer hashes them with sha1sum. The zcat of IRIX (that of
+      compress) wants a .Z file, and IRIX has no sha1sum: gzip -dcf, and
+      the shasum of Perl (brim_perl; SHA-1 by default).
+
+
+
+Built with MIPSpro, brim_bash and brim_gmake; intltool (brim_intltool
+and the Perl modules of brim_perl_xml_parser) and the tests with
+brim_perl: nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:\
+      /usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  PKG_CONFIG=(pkg-config without -pthread and -Wl,--export-dynamic) \
+  ITSTOOL=false LIBS=-lm \
+  CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L(the overlay)/lib32 -L/usr/brimbelle/lib32 \
+      -Wl,-rpath,/usr/brimbelle/lib32" \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --mandir=/usr/brimbelle/share/man \
+      --disable-static --disable-dependency-tracking \
+      --disable-silent-rules \
+      --without-perl --without-python --without-gda --without-psiconv \
+      --without-paradox --disable-introspection --without-long-double \
+      --with-goffice-plugins-dir=\
+      /usr/brimbelle/lib32/goffice/0.10/plugins
+  gmake HELP_LINGUAS=
+  (the first line of test/*.pl: #!/usr/brimbelle/bin/perl)
+  _RLDN32_ROOT=(the overlay):/ \
+  GSETTINGS_SCHEMA_DIR=(the schemas of Gnumeric, compiled apart) \
+  GSETTINGS_BACKEND=memory gmake check HELP_LINGUAS=
+  gmake install DESTDIR=... HELP_LINGUAS=
+  (the programs linked again against the staged library, see below)
+
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says (the functions of Gnumeric compute with them).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh).
+-diag_error 1035,1196,1189: #error, implicit declarations and unknown
+escapes stop the build.
+pkg-config is called through a small wrapper that drops the -pthread
+(unknown to MIPSpro) and the -Wl,--export-dynamic (unknown to ld32) of
+gmodule-2.0.pc (brim_glib).
+HELP_LINGUAS=: the translations of the manual (de, es, sv) are made by
+itstool, which brimbelle has not (it needs the Python bindings of
+libxml2); ITSTOOL=false, as configure requires it (nothing runs it).
+LIBS=-lm: configure adds -lm only where lgamma_r is in libm (the libm
+of IRIX has none; Gnumeric has its own), and sstest calls exp, expm1,
+floor and log1p itself.
+--without-perl, --without-python, --without-gda, --without-psiconv,
+--without-paradox: see above. --without-long-double: as brim_goffice
+(Gnumeric computes in double). No GObject introspection (brimbelle has
+none yet).
+--with-goffice-plugins-dir: configure takes the directory of the
+components of GOffice from libgoffice-0.10.pc, whose paths were those
+of the overlay of the build (GOffice was not installed yet).
+libtool cannot relink the programs against libspreadsheet in DESTDIR on
+IRIX and installs its wrapper scripts: the build script runs the relink
+command of each one against the staged library, /usr/brimbelle/lib32
+as the only run path.
+Checked before the build with the finders of tools/mipspro (constructs
+that MIPSpro c99 refuses or miscompiles): no hit. They do not look for
+what the first build stopped on (see the patch).
+The packages of brimbelle not installed yet when Gnumeric was built
+(brim_goffice 0.10.63 / 2, brim_intltool and the Perl modules it needs)
+were taken from their stage (tools/overlay.sh, tools/perlstage.sh);
+_RLDN32_ROOT made the tests use the libraries of that stage.
+The build script checks that every file of the package is in
+/usr/brimbelle or in the desktop of IRIX, every ELF file for a run path
+of the build, every file for a path of /usr/local, of Nekoware or of
+the build (but share/help/C/gnumeric/extending-python.xml, whose text
+names a Python of /usr/local: brim_gnumeric.stray), and that the
+symbols the 38 plugins and the component take from the process are
+defined by libspreadsheet and the libraries it needs.
+
+MIPSpro gave 40 warnings in the last run of the build, which compiled
+again the 3 files that the patch changed last (src/libgnumeric.c,
+src/mathfunc.c, plugins/fn-math/functions.c): 33 cc-1185 in
+functions.c (an enumerated type mixed with an int: the flags of the
+functions, GNM_FUNC_SIMPLE + GNM_FUNC_AUTO_FIRST), 3 cc-1275 (the
+typedef of GnmConventions declared again, with the same type, in
+parse-util.h), 3 cc-3700 (the #warning of mathfunc.h about the qgamma
+macro of the <math.h> of IRIX, which it undefines: "Your <math.h> is
+somewhat broken; we'll work around that") and 1 cc-3604
+(gnm_owent_helper ends with g_assert_not_reached, not a return). When
+it linked libspreadsheet, ld32 warned 50 times "Multiply defined (2nd
+definition ignored)": the inline functions of sheet.h and cell.h
+(gnm_sheet_get_max_rows, gnm_cell_eval...), which MIPSpro compiles as
+external functions in each object that uses them; the copies are the
+same code. It also warned 8 times that a library was not used. The
+warnings of a complete build were not counted.
+
+
+
+TESTS:
+------
+
+gmake check: 209 tests (Perl scripts that compute and convert sheets
+with ssconvert and sstest): 113 passed, 96 skipped, none failed (about
+2 h 30 on an R12000 at 400 MHz). The first run of the whole suite on
+this build gave 25 failures (t5904 and the round trips t6500 to t6590):
+their harness read the files that ssconvert writes with zcat and
+sha1sum (see the patch); with the harness corrected, those 25 were run
+again (gmake -C test recheck) and passed. The 5 tests of introspection
+(t3000 to t3004) are not run (no GObject introspection).
+
+  t1000 to t1115  the functions (statistics, mathematics, finance,
+                  engineering, text, logic, dates, databases,
+                  information, lookup, bits, number theory), their
+                  accuracy (yalta2008, crlibm, gamma, ILOG), the
+                  statistical tests, LINEST, VDB, Cronbach
+  t1800 to t1903  operators, arrays, regression, intersections
+  t2000 to t2800  names, the help of the functions, numbers in other
+                  scripts, the random generators, insertion and
+                  deletion of rows and columns, recalculation, the
+                  parser, values, expressions, rendered values, styles,
+                  formats, the style optimizer
+  t5800 to t5906  CSV import (dates, numbers, separators, terminators,
+                  quoted separators), the text parser, the importers
+                  (MPS tested)
+  t6000 to t6163  the sheets of functions and objects through xls and
+                  ods, a VBA round trip, the syntax of the ods and
+                  gnumeric files; the writers of ods (extended and
+                  strict), xlsx and gnumeric give the same file twice
+  t6500 to t6590  round trips through gnumeric, ods, xls (BIFF7,
+                  BIFF8) and xlsx: strings, numbers, styles, page
+                  setup, formulas, rows and columns, comments, panes,
+                  sheet formatting, validation, filters, the solver,
+                  formats, merges, rich text, conditional formats,
+                  graphs, names, objects, selections, tabs, hyperlinks,
+                  and the samples that sstest writes
+  t6920, t6921    the CPLEX and lp_solve files written for the solver
+  t8100 to t8202  checks of the sources and the UI files, GTK, GSlice
+  t9000 to t9999  ssindex, ssconvert (resize, merge, split), ssdiff,
+                  ssgrep, the matching of numbers
+
+Skipped: 78 whose sample files are not in the archive (they are in the
+git repository of Gnumeric): among them the analysis tools (t7200 to
+t7219), the NIST problems of the solver (t7110 to t7147), goal seek,
+most of the importers, the SVG images of graphs; 11 that run valgrind
+(absent); 2 that need a linear solver (lp_solve or glpsol, t7100,
+t7101); 2 whose tester is not in the archive (t8102, t8106); 1 that
+needs Xvfb (the scripts of the interface, t4000); 1 that wants the
+templates installed (t2007); 1 that wants the XML schema xml.xsd of the
+W3C (t6152).
+
+sstest.sh (in /usr/brimbelle/src/brim_gnumeric), run on the staged
+ssconvert: a sheet in CSV (accented text; formulas: arithmetic, SUM,
+AVERAGE, MAX, ROUND, SQRT, STDEV, MOD, PI, NORMSDIST, LN, FV, TEXT of a
+DATE) recalculated and written as Gnumeric, then as ODS, XLSX and XLS,
+each from the one before, and each file read back to CSV: the values
+are those computed, and the formulas are kept through XLS. All passed.
+
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_goffice (0.10.63 / 2 or later), brim_libgsf, brim_libxml2,
+brim_gtk3 (GTK, GDK), brim_glib (GLib, GObject, GIO, GModule, and
+glib-compile-schemas for the installation), brim_gettext (libintl),
+brim_zlib, brim_pango, brim_harfbuzz, brim_fribidi, brim_cairo,
+brim_atk and brim_gdk_pixbuf; libpthread, libm and libc of IRIX.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+Gnumeric is the work of Miguel de Icaza (its creator), Jody Goldberg,
+Morten Welinder, Andreas J. Guelzow, Jean Brefort and the other authors
+named in its AUTHORS file, available under the terms of version 2 or
+version 3 of the GNU General Public License, at your choice (COPYING,
+COPYING-gpl2, COPYING-gpl3).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.12.63 / 1  Mattieu (brimbelle)

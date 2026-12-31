@@ -1,0 +1,38 @@
+# brim_gnumeric: file -> subsystem (first match wins)
+# the programs (gnumeric, ssconvert, ssindex, ssgrep, ssdiff),
+# libspreadsheet (no soname version: -release 1.12.63) and the plugins,
+# loaded with g_module_open
+^usr/brimbelle/bin/	brim_gnumeric.sw.eoe
+^usr/brimbelle/lib32/libspreadsheet-1\.12\.63\.so$	brim_gnumeric.sw.eoe	stripdso
+^usr/brimbelle/lib32/gnumeric/.*\.so$	brim_gnumeric.sw.eoe	stripdso
+^usr/brimbelle/lib32/gnumeric/	brim_gnumeric.sw.eoe	norqs
+# the component of GOffice: a sheet of Gnumeric in a document of GOffice
+# (where GOffice looks for the components of other packages)
+^usr/brimbelle/lib32/goffice/0\.10/plugins/gnumeric/.*\.so$	brim_gnumeric.sw.eoe	stripdso
+^usr/brimbelle/lib32/goffice/0\.10/plugins/gnumeric/	brim_gnumeric.sw.eoe	norqs
+# the settings schemas: compiled after the installation, and again after
+# the removal, by glib-compile-schemas (brim_glib.sw.eoe); without them,
+# GOffice finds none of the settings of Gnumeric
+^usr/brimbelle/share/glib-2\.0/schemas/org\.gnome\.gnumeric\.gschema\.xml$	brim_gnumeric.sw.eoe	norqs exitop("if test -x $rbase/usr/brimbelle/bin/glib-compile-schemas; then chroot $rbase /usr/brimbelle/bin/glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas > /dev/null 2>&1; fi; true") removeop("if test -x $rbase/usr/brimbelle/bin/glib-compile-schemas; then chroot $rbase /usr/brimbelle/bin/glib-compile-schemas /usr/brimbelle/share/glib-2.0/schemas > /dev/null 2>&1; fi; true")
+^usr/brimbelle/share/glib-2\.0/schemas/	brim_gnumeric.sw.eoe	norqs
+# the data (Gnumeric-embed.xml, the templates and autoformat
+# templates), the translations, the manual (for yelp), the desktop
+# file, the icons of hicolor, AppStream
+^usr/brimbelle/share/gnumeric/	brim_gnumeric.sw.eoe	norqs
+^usr/brimbelle/share/(locale|help|applications|icons|metainfo|appdata)/	brim_gnumeric.sw.eoe	norqs
+# development: the headers of libspreadsheet, its link-time name and its
+# pkg-config file
+^usr/brimbelle/lib32/libspreadsheet\.so$	brim_gnumeric.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_gnumeric.sw.hdr	norqs
+^usr/brimbelle/include/	brim_gnumeric.sw.hdr	norqs
+# the icon of the IRIX desktop: the file type rule (the desktop database
+# is compiled again after the installation), its badge, and the link in
+# the Applications page of the Icon Catalog
+^usr/lib/filetype/install/gnumeric\.ftr$	brim_gnumeric.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/gnumeric\.fti$	brim_gnumeric.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/Applications/Gnumeric$	brim_gnumeric.sw.desktop
+^usr/brimbelle/share/man/	brim_gnumeric.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_gnumeric.opt.relnotes	norqs
+^usr/brimbelle/src/brim_gnumeric/.*\.patch$	brim_gnumeric.opt.patches	norqs
+^usr/brimbelle/src/	brim_gnumeric.opt.src	norqs
+^usr/brimbelle/dist/	brim_gnumeric.opt.dist	norqs

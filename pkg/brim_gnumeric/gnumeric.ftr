@@ -1,0 +1,20 @@
+# Gnumeric: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/gnumeric.fti
+# (brim_gnumeric). Drop spreadsheets on the icon, or select them with it
+# and open it, to open them (each in its window).
+
+TYPE GnumericExecutable
+    MATCH       glob("gnumeric") || glob("Gnumeric");
+    LEGEND      Gnumeric spreadsheet (GTK)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/gnumeric.fti");
+    }
