@@ -7,7 +7,7 @@ brim_ioquake3
 SOURCE/VERSION:
 ---------------
 
-ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 4
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 5
 https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
 SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
 (GitHub makes this archive on demand: its SHA-256 may change, its content
@@ -121,7 +121,9 @@ The patch is /usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch
       The game modules export vmMain and dllEntry only: IRIX rld binds
       the symbols of a module to the executable's first, and the game's
       g_gametype overwrote the engine's. Every file is compiled with
-      -D_SGI_MP_SOURCE (new in 1.36_irix-2, see below).
+      -D_SGI_MP_SOURCE (new in 1.36_irix-2, see below), and the codecs
+      (Ogg, Vorbis, Opus, opusfile) with -OPT:IEEE_NaN_inf=ON (new in
+      1.36_irix-5, see below).
   renderergl1, renderergl2 (tr_cmds.c, tr_local.h, tr_backend.c)
       Render commands are aligned for their double members (SIGBUS on
       n32, where pointers are 4 bytes).
@@ -181,6 +183,15 @@ gmake from it).
 1.36_irix-2 adds the desktop icons (see INSTALLATION).
 1.36_irix-3 puts ioquake3 in the Games page of the Icon Catalog.
 
+-OPT:IEEE_NaN_inf=ON (new in 1.36_irix-5): the Ogg, Vorbis, Opus and
+opusfile bundled with ioquake3 are compiled with it, as brim_libvorbis
+and brim_opus are. Without it MIPSpro does not compare with NaN as IEEE
+754 says (x != x is false, !(x < y) may become x >= y), and a decoder
+of a damaged stream has to see its NaN: an .ogg of a pk3 downloaded
+from a server, the Opus packets of VoIP. Only the client changes:
+ioq3ded and the game modules are those of 1.36_irix-4. The codecs alone
+were compiled again (build.sh again, see the header of the script).
+
 
 TESTS:
 ------
@@ -193,6 +204,20 @@ build.sh with CHECK=1 (needs the game data, not shipped):
 
 By hand:
 
+- 1.36_irix-5, the codecs of the client (a test of its own, not in the
+  build script): a program linked with the codec objects of 1.36_irix-4,
+  then with those of 1.36_irix-5, then with brim_libvorbis and
+  brim_opusfile, decoded two seconds of a stereo sine encoded with the
+  libraries of brimbelle (Ogg Vorbis at 44.1 kHz, Ogg Opus at 48 kHz).
+  Vorbis: the three decodings are the same, bit for bit. Opus: -4 and
+  -5 are the same; with brim_opus 1.6.1 (ioquake3 has 1.5.2) the
+  samples differ by 4.3e-5 at most. Then 300 damaged copies of each file
+  (1 to 4 bytes changed in the audio pages, whose checksums are made
+  again; 596 of the 600 decode otherwise than the clean file): no
+  crash, no NaN nor infinite sample, and -4 and -5 give the same samples
+  for all 600. These files showed no fault in -4; -5 is compiled as
+  brim_libvorbis and brim_opus are, against the fault that brim_opus
+  met (without the option its encoder died of SIGBUS on a NaN).
 - 1.36_irix-2, against brim_sdl2 2.32.8-2 and brim_curl 8.24.0-2, on
   the Octane console (VPro V6) in a 640x480 window: OpenGL 1.2
   (VPRO/A/32, 15-bit visual, 24-bit depth), the irix audio driver, the
@@ -245,3 +270,5 @@ VER                PORTER
 1.36_irix / 4      Mattieu (brimbelle): the documentation: the game data
                    in fs_basepath only (a pak of a user hides the
                    native modules), the XDG directories of the users
+1.36_irix / 5      Mattieu (brimbelle): the bundled codecs compiled with
+                   -OPT:IEEE_NaN_inf=ON (NaN as IEEE 754 says)

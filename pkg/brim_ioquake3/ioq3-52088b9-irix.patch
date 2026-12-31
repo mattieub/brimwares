@@ -12,10 +12,10 @@ index 25de758..662a391 100644
 +*-run.log
 diff --git a/Makefile.irix b/Makefile.irix
 new file mode 100644
-index 0000000..c911755
+index 0000000..5aa3b25
 --- /dev/null
 +++ b/Makefile.irix
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,302 @@
 +# Makefile.irix -- build ioquake3 on IRIX 6.5 with MIPSpro 7.4.4m
 +# Stands in for the CMake build (CMake >= 3.25 is not available on IRIX).
 +# Source lists taken from cmake/*.cmake (upstream 52088b9).
@@ -298,10 +298,19 @@ index 0000000..c911755
 +	@mkdir -p $(@D)
 +	$(CC) $(CFLAGS) $(SERVER_DEFS) -c $< -o $@
 +
-+# Third-party code: warnings off (as disable_warnings in CMake)
++# Third-party code: warnings off (as disable_warnings in CMake). The
++# codecs with -OPT:IEEE_NaN_inf=ON, as in brim_libvorbis and brim_opus:
++# without it MIPSpro does not compare with NaN as IEEE 754 says (x != x
++# is false, !(x < y) may become x >= y), and a decoder has to see the
++# NaN of a damaged stream (an .ogg of a downloaded pk3, VoIP).
++CODEC_OPT = -OPT:IEEE_NaN_inf=ON
++$(BUILDDIR)/cl/$(OGG_DIR)/%.o: TPOPT = $(CODEC_OPT)
++$(BUILDDIR)/cl/$(VORB_DIR)/%.o: TPOPT = $(CODEC_OPT)
++$(BUILDDIR)/cl/$(OPUS_DIR)/%.o: TPOPT = $(CODEC_OPT)
++$(BUILDDIR)/cl/$(OPFL_DIR)/%.o: TPOPT = $(CODEC_OPT)
 +$(BUILDDIR)/cl/$(TP)/%.o: $(SD)/$(TP)/%.c
 +	@mkdir -p $(@D)
-+	$(CC) $(CFLAGS) -w $(CLIENT_DEFS) -c $< -o $@
++	$(CC) $(CFLAGS) $(TPOPT) -w $(CLIENT_DEFS) -c $< -o $@
 +
 +$(BUILDDIR)/cl/%.o: $(SD)/%.c
 +	@mkdir -p $(@D)

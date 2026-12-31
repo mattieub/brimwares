@@ -10,6 +10,14 @@
 # CHECK=1 build.sh also inflates the pk3 files of $PK3DIR with the built
 # zlib and runs a short dedicated server game with bots (needs the game
 # data in $PK3DIR, default /docs/claude/baseq3; nothing of it is shipped).
+# build.sh again: build again in the tree of the last build, keeping its
+# objects. The sources are unpacked and patched apart, and the files
+# that differ are copied into the tree (a changed .c file is compiled
+# again; Makefile.irix has no dependencies on the headers). Every object
+# depends on Makefile.irix: if it changed, everything is compiled again,
+# unless RMOBJ names the object directories (under build/) that the
+# change concerns: then only those are removed and compiled again, and
+# the new Makefile.irix keeps the date of the old one.
 set -e
 G=52088b9eae247d8e321c8dc1fb49a879652854f9
 V=52088b9
@@ -27,13 +35,43 @@ PATH=$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
 
 cd $D/build
-rm -rf ioq3-$G pax_global_header
-gzip -dc $D/dl/ioq3-$V.tar.gz > ioq3-$V.tar
-tar xf ioq3-$V.tar
-rm -f ioq3-$V.tar pax_global_header
-cd ioq3-$G
-/usr/sbin/patch -p1 < $K/ioq3-$V-irix.patch
-if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+if [ "$1" = again ] && [ -d ioq3-$G/build ]; then
+	T=$D/build/ioq3-$G
+	A=$D/build/ioq3-again
+	rm -rf $A
+	mkdir -p $A
+	cd $A
+	gzip -dc $D/dl/ioq3-$V.tar.gz | tar xf -
+	cd ioq3-$G
+	/usr/sbin/patch -p1 < $K/ioq3-$V-irix.patch > $A/patch.log 2>&1
+	if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+	find . -type f -print | sort > $A/files
+	for f in `cat $A/files`; do
+		if cmp -s $f $T/$f; then continue; fi
+		echo "again: $f"
+		if [ $f = ./Makefile.irix ] && [ -n "$RMOBJ" ]; then
+			touch -r $T/$f $A/date
+			cp $f $T/$f
+			touch -r $A/date $T/$f
+		else
+			cp $f $T/$f
+		fi
+	done
+	cd $T
+	rm -rf $A
+	for o in $RMOBJ; do
+		echo "again: rm -rf build/$o"
+		rm -rf build/$o
+	done
+else
+	rm -rf ioq3-$G pax_global_header
+	gzip -dc $D/dl/ioq3-$V.tar.gz > ioq3-$V.tar
+	tar xf ioq3-$V.tar
+	rm -f ioq3-$V.tar pax_global_header
+	cd ioq3-$G
+	/usr/sbin/patch -p1 < $K/ioq3-$V-irix.patch
+	if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+fi
 
 gmake -f Makefile.irix PREFIX=$B all
 

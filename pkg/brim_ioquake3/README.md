@@ -81,6 +81,11 @@ On an Octane R12000 400 MHz with a VPro V6, `timedemo four` gives:
 - **The bundled libraries.** zlib, libjpeg, Ogg, Vorbis and Opus of
   ioquake3 are linked in. libcurl (brim_curl) is loaded only for HTTP
   downloads. No OpenAL, no Mumble.
+- **NaN in the codecs.** Ogg, Vorbis, Opus and opusfile are compiled
+  with `-OPT:IEEE_NaN_inf=ON`, as brim_libvorbis and brim_opus are.
+  Without it MIPSpro does not compare with NaN as IEEE 754 says, and a
+  decoder of a damaged stream (a downloaded pk3, VoIP) has to see its
+  NaN.
 - **The errno of the thread.** The client is linked with libpthread
   (through SDL): every file is compiled with `-D_SGI_MP_SOURCE`, as
   brim_sdl2 is.
@@ -92,7 +97,7 @@ All are in `ioq3-52088b9-irix.patch`:
 
 | Where | What it does |
 |---|---|
-| `Makefile.irix` (new) | The build with MIPSpro `c99 -O2`: client, server, native modules, and `pk3check`, a zlib test on the game data. |
+| `Makefile.irix` (new) | The build with MIPSpro `c99 -O2`: client, server, native modules, and `pk3check`, a zlib test on the game data. The codecs with `-OPT:IEEE_NaN_inf=ON`. |
 | renderers: `tr_cmds.c`, `tr_local.h`, `tr_backend.c` | Render commands are aligned for their `double` members: SIGBUS in n32, where pointers are 4 bytes. |
 | `renderergl1/tr_sky.c` | The VPro rejects the sky and sun drawn exactly at the far plane in about half the frames (a "hall of mirrors"): they are drawn just in front of it. |
 | `sdl/sdl_glimp.c` | The 15-bit visual, the only one with depth and double buffering at 24-bit depth on a VPro; fullscreen scaled to the screen by texture tiles, as Xsgi cannot change the resolution; the usual 4:3, 5:4, 16:9 and 16:10 sizes, as Xsgi lists only the current one; `r_dither`; frames left over from the desktop cleared. |
@@ -116,7 +121,9 @@ the logo into the convex polygons that the IRIX icon format needs.
   quits.
 
 The client was played by hand on the Octane console, in a window and
-fullscreen, with sound, and libcurl loaded for HTTPS.
+fullscreen, with sound, and libcurl loaded for HTTPS. For 1.36_irix-5,
+the codecs of the client were compared with brim_libvorbis and
+brim_opusfile, and tried on 600 damaged files (see the release notes).
 
 ## Known issues
 
@@ -142,6 +149,10 @@ sh pkg/brim_ioquake3/build.sh                             # build, install into 
 CHECK=1 PK3DIR=/path/to/baseq3 sh pkg/brim_ioquake3/build.sh   # the same, with the tests
 sh tools/mkdist.sh brim_ioquake3                          # check the stage, make the tardist
 ```
+
+`build.sh again` builds again in the tree of the last build, and
+compiles only what a change of the patch needs: see the header of the
+script (`RMOBJ`, when `Makefile.irix` changes).
 
 ## License
 
