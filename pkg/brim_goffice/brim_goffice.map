@@ -1,0 +1,20 @@
+# brim_goffice: file -> subsystem (first match wins)
+# run time: the shared library and its soname link, the plot and
+# regression plugins (lib32/goffice/0.10.63/plugins), the MathML to
+# LaTeX style sheets (share/goffice/0.10.63/mmlitex), the translations
+^usr/brimbelle/lib32/libgoffice-0\.10\.so\.[0-9.]+$	brim_goffice.sw.lib	stripdso
+^usr/brimbelle/lib32/goffice/.*\.so$	brim_goffice.sw.lib	stripdso
+^usr/brimbelle/lib32/goffice/	brim_goffice.sw.lib	norqs
+^usr/brimbelle/share/goffice/	brim_goffice.sw.lib	norqs
+^usr/brimbelle/share/locale/	brim_goffice.sw.lib	norqs
+# development: headers, link-time name, pkg-config, the ITS rules of
+# gettext for plugin.xml files, the reference manual (gtk-doc HTML)
+^usr/brimbelle/lib32/libgoffice-0\.10\.so$	brim_goffice.sw.hdr
+^usr/brimbelle/lib32/pkgconfig/	brim_goffice.sw.hdr	norqs
+^usr/brimbelle/include/	brim_goffice.sw.hdr	norqs
+^usr/brimbelle/share/gettext/	brim_goffice.sw.hdr	norqs
+^usr/brimbelle/share/gtk-doc/	brim_goffice.sw.hdr	norqs
+^usr/brimbelle/relnotes/	brim_goffice.opt.relnotes	norqs
+^usr/brimbelle/src/brim_goffice/.*\.patch$	brim_goffice.opt.patches	norqs
+^usr/brimbelle/src/	brim_goffice.opt.src	norqs
+^usr/brimbelle/dist/	brim_goffice.opt.dist	norqs

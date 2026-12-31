@@ -1,0 +1,396 @@
+GOffice 0.10.63 on IRIX 6.5 (brim_goffice)
+
+tests/shapes-demo.c: the C library of IRIX has no getline(), which
+MIPSpro refuses undeclared (-diag_error 1196), and shapes-demo is one
+of the programs that gmake check builds (with GTK): the lines of the
+file that it opens are read with fgets on IRIX (up to 1023 bytes).
+
+goffice/math/go-quad.c: eleven "return EXPR;" in functions that return
+void, which MIPSpro refuses (cc-1117): "{ EXPR; return; }".
+
+tests/test-quad.c: ldexp() in the initializer of a static array, which
+MIPSpro refuses (cc-1059): 2^-27 as the constant 1.0 / 134217728.
+
+tests/test-dtoa.c, tests/test-util.c (test programs only), refused by
+MIPSpro: an escape \% in a format (cc-1189: the % is written alone);
+__builtin_popcount, a builtin of gcc (the bits counted in a loop);
+MAP_ANONYMOUS, which IRIX has not (the guarded pages of the memory
+tests are private pages of /dev/zero there); and the test of the SVG
+images uses GO_IS_SVG, which goffice-0.10 only has with librsvg (the
+test is skipped without it).
+
+goffice/math/go-math.c: go_strtod read the numbers with the strtod of
+IRIX, which is not always correctly rounded: a number of 16 or 17
+significant digits may be read one ulp off (83 of the 166 such numbers
+of test-dtoa), so that what go_dtoa writes (the shortest digits that
+read back, by Ryu) did not always read back. On IRIX, go_strtod uses
+the strtold of the C library (a double-double) rounded to double,
+right for all 166; strtold reads -inf as inf, so strtod reads what is
+not finite.
+
+goffice/utils/go-string.c (not particular to IRIX): go_string_cmp and
+go_string_cmp_ignorecase sorted a NULL string as the empty string only
+in a locale whose charset is UTF-8. Elsewhere (the C locale of IRIX,
+ISO8859-1) the collation key that glib makes of "" begins with a
+letter, while that of NULL is "" (go_string_get_collation (NULL), as
+documented): the comparisons give NULL the key of "" now.
+
+tests/test-quad.c, tests/test-complex.c (test programs only): IRIX
+starts the programs with the FS bit of the FPU set (subnormal results
+flushed to zero), and the tests of exp (-710) and of 1e-308 need the
+underflow of IEEE 754: the bit is cleared in main ().
+
+tests/test-util.c: in the C locale of IRIX, whose charset is ISO8859-1
+(as glib names it), go_guess_encoding reads a Latin-1 text with that
+charset before its fall back, ISO-8859-1: both names are accepted.
+
+tests/test-dtoa.c: test_shortest_ties takes the exact decimal
+expansion of each number from printf, as test_double_vs_printf does
+(built with glibc only); the printf of IRIX writes 17 digits, then
+zeros: the sweep is left out on IRIX.
+
+tests/test-graph.c: the sweep of the trend line engines runs the
+program again, by the name that g_get_prgname gives; glib finds it in
+/proc/self/cmdline on Linux, not on IRIX, where gtk_init_check (NULL,
+NULL) leaves "<unknown>": the name of argv[0] is set on IRIX.
+
+--- a/goffice/math/go-math.c
++++ b/goffice/math/go-math.c
+@@ -664,6 +664,29 @@ strtod_helper (const char *s)
+  * Returns: the numeric value of the given string.
+  */
+ 
++#if defined(__sgi) && INCLUDE_PASS == INCLUDE_PASS_DOUBLE
++/* IRIX: its strtod is not always correctly rounded (a number of 16 or
++ * 17 digits may be read one ulp off: what go_dtoa writes does not always
++ * read back); its strtold (a double-double) rounded to double is, but it
++ * reads -inf as inf: strtod for what is not finite */
++static double
++irix_strtod (const char *s, char **end)
++{
++	char *e;
++	double d = (double) strtold (s, &e);
++
++	if (!go_finite (d)) {
++		errno = 0;
++		return strtod (s, end);
++	}
++	if (end)
++		*end = e;
++	return d;
++}
++#undef PLAINSTRTO
++#define PLAINSTRTO irix_strtod
++#endif
++
+ DOUBLE
+ STRTO (const char *s, char **end)
+ {
+--- a/goffice/math/go-quad.c
++++ b/goffice/math/go-quad.c
+@@ -941,13 +941,13 @@ SUFFIX(go_quad_pow) (QUAD *res, DOUBLE *expb,
+ 	if (expb) *expb = 0;
+ 
+ 	if (y->h == 0 || SUFFIX(go_quad_compare) (x, &SUFFIX(go_quad_one)) == 0)
+-		return (void)(*res = SUFFIX(go_quad_one));
++		{ *res = SUFFIX(go_quad_one); return; }
+ 	if (x->h == 0 && y->h > 0)
+-		return (void)(*res = SUFFIX(go_quad_zero));
++		{ *res = SUFFIX(go_quad_zero); return; }
+ 	if (GO_ISNAN (x->h))
+-		return (void)(*res = *x);
++		{ *res = *x; return; }
+ 	if (GO_ISNAN (y->h))
+-		return (void)(*res = *y);
++		{ *res = *y; return; }
+ 	if (!SUFFIX(go_finite) (y->h)) {
+ 		/*
+ 		 * y is +/-infinity (NaN was handled above).  The result
+@@ -968,9 +968,9 @@ SUFFIX(go_quad_pow) (QUAD *res, DOUBLE *expb,
+ 		return;
+ 	}
+ 	if (SUFFIX(go_quad_compare) (y, &SUFFIX(go_quad_one)) == 0)
+-		return (void)(*res = *x);
++		{ *res = *x; return; }
+ 	if (x->h > 0 && SUFFIX(go_quad_compare) (y, &SUFFIX(go_quad_half)) == 0)
+-		return SUFFIX(go_quad_sqrt) (res, x);
++		{ SUFFIX(go_quad_sqrt) (res, x); return; }
+ 
+ #if DOUBLE_RADIX == 2
+ 	// "this is a base-2 algorithm"
+@@ -1001,7 +1001,7 @@ SUFFIX(go_quad_pow) (QUAD *res, DOUBLE *expb,
+ 		 * fractional powers of a negative base are undefined.
+ 		 */
+ 		if (SUFFIX(go_quad_isint) (y) == 0)
+-			return SUFFIX(go_quad_init) (res, SUFFIX(go_nan));
++			{ SUFFIX(go_quad_init) (res, SUFFIX(go_nan)); return; }
+ 	}
+ 
+ 	/* Lots of infinity/nan cases ignored */
+@@ -1332,13 +1332,13 @@ SUFFIX(go_quad_hypot) (QUAD *res, const QUAD *a, const QUAD *b)
+ 	SUFFIX(go_quad_abs)(&qb, b);
+ 
+ 	if (qa.h == 0)
+-		return (void)(*res = qb);
++		{ *res = qb; return; }
+ 	if (qb.h == 0)
+-		return (void)(*res = qa);
++		{ *res = qa; return; }
+ 	if (qa.h == (DOUBLE)INFINITY || qb.h == (DOUBLE)INFINITY)
+-		return SUFFIX(go_quad_init) (res, INFINITY);
++		{ SUFFIX(go_quad_init) (res, INFINITY); return; }
+ 	if (GO_ISNAN (qa.h) || GO_ISNAN (qb.h))
+-		return SUFFIX(go_quad_init) (res, NAN);
++		{ SUFFIX(go_quad_init) (res, NAN); return; }
+ 
+ 	/* Scale by power of radix to protect against over- and underflow */
+ 	maxh = MAX (qa.h, qb.h);
+--- a/goffice/utils/go-string.c
++++ b/goffice/utils/go-string.c
+@@ -343,6 +343,20 @@ go_string_hash (gconstpointer gstr)
+ 	return gstr ? ((GOStringImpl const *)gstr)->hash : 0;
+ }
+ 
++/* The collation key that the comparisons give a NULL string, the key
++ * of "": in a locale whose charset is not UTF-8 (as the C locale), glib
++ * makes keys that begin with a letter, and that of "" is not "" (the
++ * "" of go_string_get_collation (NULL)) */
++static char const *
++go_string_empty_collate (void)
++{
++	static gsize key = 0;
++
++	if (g_once_init_enter (&key))
++		g_once_init_leave (&key, (gsize) g_utf8_collate_key ("", 0));
++	return (char const *) key;
++}
++
+ /**
+  * go_string_cmp:
+  * @gstr_a: (nullable): first string
+@@ -358,8 +372,10 @@ go_string_cmp (gconstpointer gstr_a, gconstpointer gstr_b)
+ {
+ 	return (gstr_a == gstr_b)
+ 		? 0
+-		: strcmp (go_string_get_collation (gstr_a),
+-			  go_string_get_collation (gstr_b));
++		: strcmp (gstr_a ? go_string_get_collation (gstr_a)
++			  : go_string_empty_collate (),
++			  gstr_b ? go_string_get_collation (gstr_b)
++			  : go_string_empty_collate ());
+ }
+ 
+ /**
+@@ -377,8 +393,10 @@ go_string_cmp_ignorecase (gconstpointer gstr_a, gconstpointer gstr_b)
+ {
+ 	return (gstr_a == gstr_b)
+ 		? 0
+-		: strcmp (go_string_get_casefolded_collate (gstr_a),
+-			  go_string_get_casefolded_collate (gstr_b));
++		: strcmp (gstr_a ? go_string_get_casefolded_collate (gstr_a)
++			  : go_string_empty_collate (),
++			  gstr_b ? go_string_get_casefolded_collate (gstr_b)
++			  : go_string_empty_collate ());
+ }
+ 
+ /**
+--- a/tests/shapes-demo.c
++++ b/tests/shapes-demo.c
+@@ -38,9 +38,17 @@ open_file (GocCanvas* canvas, char* filename)
+ 		return;
+ 	}
+ 
++#ifdef __sgi
++	/* IRIX has no getline(): fgets, lines of up to 1023 bytes */
++	s = (char *) realloc (s, 1024);
++	while (NULL != fgets (s, 1024, fd)) {
++		parse_line (canvas, s);
++	}
++#else
+ 	while (-1 != getline (&s, &n, fd)) {
+ 		parse_line (canvas, s);
+ 	}
++#endif
+ 	free (s);
+ }
+ 
+--- a/tests/test-complex.c
++++ b/tests/test-complex.c
+@@ -25,6 +25,9 @@
+ #include <float.h>
+ #include <math.h>
+ #include <string.h>
++#ifdef __sgi
++#include <sys/fpu.h>
++#endif
+ 
+ static int failures;
+ 
+@@ -1016,6 +1019,11 @@ main (int argc, char **argv)
+ 	(void)argc;
+ 	(void)argv;
+ 
++#ifdef __sgi
++	/* (IRIX starts programs with the FS bit of the FPU set: subnormal
++	 * numbers flushed to zero; the tests read 1e-308) */
++	set_fpc_csr (get_fpc_csr () & ~FPCSR_FLUSH_ZERO);
++#endif
+ 	libgoffice_init ();
+ 
+ 	test_basics ();
+--- a/tests/test-dtoa.c
++++ b/tests/test-dtoa.c
+@@ -19,7 +19,7 @@ test1d_main (const char *fmt, double d, const char *expected, gboolean qfail)
+ 	go_dtoa (res, fmt, d);
+ 	if (g_str_equal (res->str, expected)) {
+ 		if (qfail)
+-			g_printerr ("Unexpected success for %a \"\%s\"\n",
++			g_printerr ("Unexpected success for %a \"%s\"\n",
+ 				    d, fmt);
+ 	} else {
+ 		g_printerr ("Failed for %a \"%s\" (got \"%s\", expected \"%s\")%s\n",
+@@ -1597,7 +1597,12 @@ main (void)
+ #endif
+ 	test_hex ();
+ 	test_shortest_flags ();
++#ifndef __sgi
++	/* (the sweep takes the exact expansion of each number from printf,
++	 * as test_double_vs_printf does: IRIX writes 17 digits, then
++	 * zeros) */
+ 	test_shortest_ties ();
++#endif
+ 	test_star ();
+ 	test_bad_formats ();
+ 	test_shortest_fnotation_exact ();
+--- a/tests/test-graph.c
++++ b/tests/test-graph.c
+@@ -6403,6 +6403,18 @@ main (int argc, char **argv)
+ 	(void) argc;
+ 	(void) argv;
+ 
++#ifdef __sgi
++	/* (the trend line sweep runs the program again, named by
++	 * g_get_prgname: glib finds it in /proc/self/cmdline on Linux,
++	 * not on IRIX, and gtk_init_check (NULL, NULL) leaves "<unknown>") */
++	if (argc > 0) {
++		char *name = g_path_get_basename (argv[0]);
++
++		g_set_prgname (name);
++		g_free (name);
++	}
++#endif
++
+ #ifdef GOFFICE_WITH_GTK
+ 	/* The "display" group needs a toplevel; everything else does not.
+ 	 * t2003-graph-xvfb.pl supplies a virtual display.  */
+--- a/tests/test-quad.c
++++ b/tests/test-quad.c
+@@ -1,4 +1,7 @@
+ #include <string.h>
++#ifdef __sgi
++#include <sys/fpu.h>
++#endif
+ #include <goffice/goffice.h>
+ 
+ // A rather expensive way of forcing the compiler to drop any excess
+@@ -404,7 +407,9 @@ mul12_tests (void)
+ 	static const double ps[][2] = {
+ 		{ 3, 4 },
+ 		{ 0.1, 10 },
+-		{ 1 + ldexp (1, -27), 1 - ldexp (1, -27) },
++		/* (2^-27, ldexp (1, -27) of the original: MIPSpro refuses a
++		 * function call in a static initializer) */
++		{ 1 + 1.0 / 134217728, 1 - 1.0 / 134217728 },
+ 		{ 1e200, 1e-200 },
+ 		{ -2.5, 1.25 },
+ 		{ 0, 5 }
+@@ -1156,6 +1161,12 @@ pow_special_tests (void)
+ int
+ main (G_GNUC_UNUSED int argc, G_GNUC_UNUSED char **argv)
+ {
++#ifdef __sgi
++	/* (IRIX starts programs with the FS bit of the FPU set: subnormal
++	 * results flushed to zero; the tests of exp (-710)... need the
++	 * underflow of IEEE 754) */
++	set_fpc_csr (get_fpc_csr () & ~FPCSR_FLUSH_ZERO);
++#endif
+ 	libgoffice_init ();
+ 
+ 	init_tests ();
+--- a/tests/test-util.c
++++ b/tests/test-util.c
+@@ -32,6 +32,9 @@
+ #include <gsf/gsf-input-memory.h>
+ #ifdef G_OS_UNIX
+ #include <sys/mman.h>
++#ifndef MAP_ANONYMOUS
++#include <fcntl.h>
++#endif
+ #endif
+ 
+ #define CXML2C(s) ((char const *)(s))
+@@ -5089,8 +5092,13 @@ test_pattern_bitmaps (void)
+ 
+ 			pat.pattern = greys[i];
+ 			d = go_pattern_get_pattern (&pat);
+-			for (k = 0; k < 8; k++)
+-				bits += __builtin_popcount (d[k]);
++			/* (the bits of d[k] counted without __builtin_popcount,
++			 * which MIPSpro has not) */
++			for (k = 0; k < 8; k++) {
++				unsigned x = d[k];
++				for (; x != 0; x &= x - 1)
++					bits++;
++			}
+ 			g_assert_true (go_pattern_is_solid (&pat, &c));
+ 			g_assert_cmpint (GO_COLOR_UINT_R (c), ==,
+ 					 (int)rint (255 * (1 - bits / 64.0)));
+@@ -6026,6 +6034,11 @@ test_glib_extras_guess_encoding (void)
+ 	/* Not UTF-8: falls back to Latin-1 */
+ 	out = NULL;
+ 	enc = go_guess_encoding ("h\xe9llo", 5, NULL, &out, NULL);
++#ifdef __sgi
++	/* (IRIX: the charset of the C locale, ISO8859-1 for glib, is tried
++	 * before the fall back, and reads it) */
++	if (strcmp (enc, "ISO8859-1") != 0)
++#endif
+ 	g_assert_cmpstr (enc, ==, "ISO-8859-1");
+ 	g_assert_cmpstr (out->str, ==, "h\xc3\xa9llo");
+ 	g_string_free (out, TRUE);
+@@ -8132,8 +8145,17 @@ static char *
+ guarded_string (const char *text, gboolean guard_before)
+ {
+ 	long pagesize = sysconf (_SC_PAGESIZE);
++#ifdef MAP_ANONYMOUS
+ 	char *mem = mmap (NULL, 2 * pagesize, PROT_READ | PROT_WRITE,
+ 			  MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++#else
++	/* (IRIX has no MAP_ANONYMOUS: private pages of /dev/zero) */
++	int zfd = open ("/dev/zero", O_RDWR);
++	char *mem = mmap (NULL, 2 * pagesize, PROT_READ | PROT_WRITE,
++			  MAP_PRIVATE, zfd, 0);
++
++	close (zfd);
++#endif
+ 	char *str;
+ 
+ 	g_assert_true (mem != MAP_FAILED);
+@@ -10363,6 +10385,10 @@ test_pixbuf_save_load (void)
+ static void
+ test_svg_vfuncs (void)
+ {
++#ifndef GOFFICE_WITH_LIBRSVG
++	/* (GO_IS_SVG and GOSvg are only there with librsvg) */
++	g_test_skip ("GOffice built without librsvg");
++#else
+ 	static const char svg[] =
+ 		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"6\">"
+ 		"<rect width=\"8\" height=\"6\" fill=\"#ff0000\"/></svg>";
+@@ -10432,6 +10458,7 @@ test_svg_vfuncs (void)
+ 	}
+ 
+ 	g_object_unref (image);
++#endif
+ }
+ 
+ static void

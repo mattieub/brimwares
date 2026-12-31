@@ -1,0 +1,260 @@
+PACKAGE NAME:
+-------------
+
+brim_goffice
+
+
+SOURCE/VERSION:
+---------------
+
+goffice-0.10.63 / 1
+https://download.gnome.org/sources/goffice/0.10/goffice-0.10.63.tar.xz
+SHA-256 ccadf51f861084571c2d3507a0d0ece45a399bfeae4a6cad8201ee1c0ebf2cce
+(the same as in goffice-0.10.63.sha256sum, published next to it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV (any R5000, R8000, R10000,
+R12000, R14000 or R16000 system), scheduled for the R12000
+(-TARG:proc=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/lib32/libgoffice-0.10.so.11.63, libgoffice-0.10.so.11,
+  the plugins (lib32/goffice/0.10.63/plugins: plot_barcol,
+  plot_distrib, plot_pie, plot_radar, plot_surface, plot_xy,
+  reg_linear, reg_logfit, smoothing), the MathML to LaTeX style sheets
+  (share/goffice/0.10.63/mmlitex), the translations (share/locale, 58
+  languages)                             (brim_goffice.sw.lib)
+  /usr/brimbelle/include/libgoffice-0.10/ (168 headers),
+  lib32/libgoffice-0.10.so, lib32/pkgconfig/libgoffice-0.10.pc,
+  share/gettext/its/goffice-plugin.its and .loc, the reference
+  manual (share/gtk-doc/html/goffice-0.10, HTML)
+                                         (brim_goffice.sw.hdr)
+
+GOffice, the library of Gnumeric for charts and documents: graphs
+(plots, axes, legends, regression and smoothing curves, through its
+plugins: bars and columns, lines and XY, pies, radar, surfaces, box
+plots, histograms and probability plots), number formats as
+spreadsheets have them, the mathematics of Gnumeric (double-double
+arithmetic, regressions, complex numbers), the conversion of numbers
+to text (the shortest digits that read back, by Ryu) and GTK 3 widgets
+(colour, font and format selectors, the canvas). Gnumeric
+(brim_gnumeric) needs it.
+
+The soname is libgoffice-0.10.so.11: libtool numbers the IRIX libraries
+one higher than the Linux ones (libgoffice-0.10.so.10 there).
+
+Programs linked with the shared library need -rpath /usr/brimbelle/lib32
+(MIPSpro) or -Wl,-rpath,/usr/brimbelle/lib32 (gcc), or
+LD_LIBRARYN32_PATH; libgoffice-0.10.pc does not add it. The headers are
+in include/libgoffice-0.10 (pkg-config --cflags libgoffice-0.10).
+
+IRIX starts the programs with the FS bit of the FPU set: subnormal
+results are flushed to zero. GOffice leaves the FPU as the program has
+it; its tests that need the underflow of IEEE 754 clear the bit
+themselves (see the patch).
+
+go_strtod reads the numbers with the strtold of IRIX, rounded to
+double: the strtod of IRIX may read a number of 16 or 17 digits one
+ulp off (see the patch).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_goffice.build.sh (brim_goffice.opt.dist).
+Patch in /usr/brimbelle/src/brim_goffice (brim_goffice.opt.patches):
+
+  goffice-0.10.63-irix.patch
+      tests/shapes-demo.c: the C library of IRIX has no getline(), which
+      MIPSpro refuses undeclared (-diag_error 1196), and shapes-demo is
+      one of the programs that gmake check builds (with GTK): the lines
+      of the file that it opens are read with fgets on IRIX (up to 1023
+      bytes).
+      goffice/math/go-quad.c: eleven "return EXPR;" in functions that
+      return void, which MIPSpro refuses (cc-1117): "{ EXPR; return; }".
+      tests/test-quad.c: ldexp() in the initializer of a static array,
+      which MIPSpro refuses (cc-1059): 2^-27 as the constant 1.0 /
+      134217728.
+      tests/test-dtoa.c, tests/test-util.c (test programs only), refused
+      by MIPSpro: an escape \% in a format (cc-1189: the % is written
+      alone); __builtin_popcount, a builtin of gcc (the bits counted in
+      a loop); MAP_ANONYMOUS, which IRIX has not (the guarded pages of
+      the memory tests are private pages of /dev/zero there); and the
+      test of the SVG images uses GO_IS_SVG, which goffice-0.10 only has
+      with librsvg (the test is skipped without it).
+      goffice/math/go-math.c: go_strtod read the numbers with the strtod
+      of IRIX, which is not always correctly rounded: a number of 16 or
+      17 significant digits may be read one ulp off (83 of the 166 such
+      numbers of test-dtoa), so that what go_dtoa writes (the shortest
+      digits that read back, by Ryu) did not always read back. On IRIX,
+      go_strtod uses the strtold of the C library (a double-double)
+      rounded to double, right for all 166; strtold reads -inf as inf,
+      so strtod reads what is not finite.
+      goffice/utils/go-string.c (not particular to IRIX): go_string_cmp
+      and go_string_cmp_ignorecase sorted a NULL string as the empty
+      string only in a locale whose charset is UTF-8. Elsewhere (the C
+      locale of IRIX, ISO8859-1) the collation key that glib makes of ""
+      begins with a letter, while that of NULL is ""
+      (go_string_get_collation (NULL), as documented): the comparisons
+      give NULL the key of "" now.
+      tests/test-quad.c, tests/test-complex.c (test programs only): IRIX
+      starts the programs with the FS bit of the FPU set (subnormal
+      results flushed to zero), and the tests of exp (-710) and of
+      1e-308 need the underflow of IEEE 754: the bit is cleared in
+      main ().
+      tests/test-util.c: in the C locale of IRIX, whose charset is
+      ISO8859-1 (as glib names it), go_guess_encoding reads a Latin-1
+      text with that charset before its fall back, ISO-8859-1: both
+      names are accepted.
+      tests/test-dtoa.c: test_shortest_ties takes the exact decimal
+      expansion of each number from printf, as test_double_vs_printf
+      does (built with glibc only); the printf of IRIX writes 17 digits,
+      then zeros: the sweep is left out on IRIX.
+      tests/test-graph.c: the sweep of the trend line engines runs the
+      program again, by the name that g_get_prgname gives; glib finds it
+      in /proc/self/cmdline on Linux, not on IRIX, where
+      gtk_init_check (NULL, NULL) leaves "<unknown>": the name of
+      argv[0] is set on IRIX.
+
+
+Built with MIPSpro, brim_bash and brim_gmake; the tests with brim_perl:
+nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:\
+      /usr/etc
+  CONFIG_SHELL=/usr/brimbelle/bin/bash \
+  CC="c99 -n32" \
+  CFLAGS="-n32 -mips4 -TARG:proc=r12000 -O2 -OPT:IEEE_NaN_inf=ON \
+      -D_SGI_MP_SOURCE -diag_error 1035,1196,1189" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
+  PKG_CONFIG=(pkg-config without -pthread and -Wl,--export-dynamic) \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --mandir=/usr/brimbelle/share/man \
+      --disable-static --disable-dependency-tracking \
+      --disable-silent-rules \
+      --without-librsvg --without-long-double --with-lasem=no \
+      --with-config-backend=gsettings --disable-introspection
+  gmake
+  (the first line of tests/*.pl and tools/check-multipass:
+  #!/usr/brimbelle/bin/perl)
+  gmake -k check
+  gmake install DESTDIR=...
+
+pkg-config is called through a small wrapper that drops the -pthread
+(unknown to MIPSpro) and the -Wl,--export-dynamic (unknown to ld32) of
+gmodule-2.0.pc and gthread-2.0.pc (brim_glib).
+The Perl scripts of the tests begin with #!/usr/bin/perl, the perl
+5.004 of IRIX: the build script makes them use brim_perl.
+-OPT:IEEE_NaN_inf=ON: comparisons with NaN and infinity as IEEE 754
+says (GOffice computes with them: go_nan, go_pinf, the regressions).
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+library (the build script checks it with tools/errnocheck.sh).
+-diag_error 1035,1196,1189: #error, implicit declarations and unknown
+escapes stop the build.
+--without-librsvg: GOffice wants librsvg 2.52 or later, and
+brim_librsvg is 2.40.21, the last one in C. The SVG images kept in
+documents are drawn through gdk-pixbuf (whose SVG loader is
+brim_librsvg's); an SVG file is not opened as an image
+(go_image_new_from_file).
+--without-long-double: the long double of IRIX is a pair of doubles,
+not an IEEE type; Gnumeric computes in double.
+--with-lasem=no, and no libspectre: no MathML equations, no EPS
+images.
+--with-config-backend=gsettings: the settings of GOffice are in
+GSettings; GOffice installs no schema (the programs that use it install
+their own).
+No GObject introspection (brimbelle has none yet). The reference
+manual is the HTML of the archive (gtk-doc is not run).
+Checked before the build with the finders of tools/mipspro (constructs
+that MIPSpro c99 refuses or miscompiles): no hit (two false hits of
+findemptyinit: the {} of GSF_CLASS_FULL is an empty block of
+statements, not an initializer).
+The build script checks every ELF file of the package for a run path of
+the build, and every file for a path of /usr/local, of Nekoware or of
+the build.
+
+MIPSpro gave 4 warnings in the last run of the build, which compiled
+again the 2 files of the library that the patch changed last
+(goffice/math/go-math.c, goffice/utils/go-string.c), and none in the
+test programs compiled again: 3 cc-3968 in add_at of go-math.c (a
+64-bit integer cut to 32 bits, on purpose) and 1 cc-3970 in
+go-string.c (the patch: the collation key of "" kept in a gsize, as
+g_once_init_leave wants it). The warnings of a complete build were not
+counted.
+
+
+
+TESTS:
+------
+
+gmake -k check: 14 tests passed, 3 skipped, none failed.
+
+  test-math, test-quad, test-complex, test-classify
+              the mathematics: functions, double-double and complex
+              numbers, the classification of the doubles
+  test-dtoa   numbers to text and back (go_dtoa, go_strtod)
+  test-format, test-data, test-util (301 tests, 5 skipped), test-app
+              the number formats, the data classes, the utilities,
+              the application support (documents, plugins, I/O)
+  test-decimal
+              nothing tested (no _Decimal64 in this build)
+  t2000-canvas-headless, t2002-graph-headless, t2004-gtk-headless
+              the canvas, the graphs and the widgets without a display
+  t8000-multipass
+              the files compiled once for each floating type use their
+              suffix where they must
+  t2001-canvas-xvfb, t2003-graph-xvfb, t2005-gtk-xvfb
+              skipped: they start a virtual display (Xvfb, Xephyr or
+              broadwayd), which IRIX has not. Their programs were run
+              by hand on the display of the machine (DISPLAY=:0):
+              test-canvas, test-graph (64 plot cases drawn) and
+              test-gtk (the selectors, palettes and combos) passed.
+
+Skipped inside test-util: the SVG images (no librsvg), 3 locale tests
+(they want the UTF-8 locales de_DE, en_US, ja_JP or fr_FR, which IRIX
+has not), and MathML to LaTeX (it needs the style sheets installed in
+/usr/brimbelle/share/goffice); inside test-app: the configuration (no
+GSettings schema is installed).
+
+gotest.c (in /usr/brimbelle/src/brim_goffice), built against the staged
+library, draws a chart (an XY line plot of 5 points and a pie of 3
+values) to PNG and SVG, writes 7 numbers with number formats
+("#,##0.00", "0.000E+00", "0%", "# ?/?", "yyyy-mm-dd", "hh:mm:ss",
+"[Red]-0.0;0.0") and checks the text, fits a linear regression and
+checks go_nan and go_pinf: all passed.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_glib (GLib, GObject, GIO, GModule), brim_gettext (libintl),
+brim_libgsf, brim_libxml2, brim_libxslt, brim_gtk3 (GTK, GDK),
+brim_pango, brim_harfbuzz, brim_cairo, brim_atk and brim_gdk_pixbuf;
+libpthread, libm and libc of IRIX.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+GOffice is (C) Jody Goldberg, Morten Welinder, Jean Brefort, Emmanuel
+Pacaud, Andreas J. Guelzow and the other authors named in its sources,
+available under the terms of version 2 or version 3 of the GNU General
+Public License, at your choice (COPYING: "Note that the licenses are
+GPL, not LGPL").
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+0.10.63 / 1  Mattieu (brimbelle)
