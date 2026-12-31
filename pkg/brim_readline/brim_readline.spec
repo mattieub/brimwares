@@ -1,4 +1,4 @@
-# tardist 8.3.6-1
+# tardist 8.3.6-2
 product brim_readline
     id "GNU readline 8.3 (patch level 6) line editing library"
     image sw

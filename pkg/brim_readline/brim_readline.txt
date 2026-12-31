@@ -7,7 +7,7 @@ brim_readline
 SOURCE/VERSION:
 ---------------
 
-GNU readline 8.3, with the official patches 001 to 006 / 1
+GNU readline 8.3, with the official patches 001 to 006 / 2
 https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz
 SHA-256 fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc
 (SHA-512 as in pkgsrc)
@@ -79,8 +79,21 @@ of IRIX (ld -shared -no_unresolved, from support/shobj-conf), which does
 not add the libc: SHLIB_LIBS gives -lc (the readline of Nekoware had the
 same fix), and the build script stops on any unresolved symbol.
 
-The patch: posixselect.h includes <signal.h> on IRIX, whose
-<sys/select.h> does not give sigset_t (rlprivate.h uses it).
+The patch:
+
+  - posixselect.h includes <signal.h> on IRIX, whose <sys/select.h>
+    does not give sigset_t (rlprivate.h uses it).
+  - rltty.c (8.3.6-2): on a pipe, the tcgetattr of IRIX fails with
+    ENOSYS, where other systems give ENOTTY, which readline takes for
+    "not a terminal": with ENOSYS it no longer echoed the line it read.
+    ENOSYS is taken as ENOTTY, as in the copy of readline in bash.
+  - complete.c (8.3.6-2): export-completions printed the count of
+    matches with %zd, which the printf of IRIX does not know ("d"
+    instead of the number): %lu.
+
+From 8.3.6-1, only libreadline.so.8 changes, with the same soname: the
+programs that use it (python3, sqlite3, xmllint, gpg...) need no
+rebuild.
 
 The compiler gives 80 warnings: 44 cc-1047, chardefs.h defines CHAR_MAX
 (127) and UCHAR_MAX (255) before <limits.h> of IRIX (char is unsigned:
@@ -98,9 +111,12 @@ readline has no test suite. The build script checks:
     examples/rl in a pty (TERM=xterm) and checks the line it gives back:
     ^A, ^K and ^W, the left arrow and insertion, and file name
     completion (../shli<TAB> gives ../shlib/).
-  - a program linked with the staged libreadline.so.8 prints its
-    version (8.3, 0x0803), reads a line from a pipe and adds it to the
-    history.
+  - two programs linked with the staged libreadline.so.8, run under
+    _RLDN32_ROOT (rld reads their RPATH before LD_LIBRARYN32_PATH, and
+    would load the installed library): rlv prints its version (8.3,
+    0x0803), reads a line from a pipe, which readline echoes, and adds
+    it to the history; rlx binds ^X to export-completions, which must
+    give 3 matches (abc, abc1, abc2).
 
 
 KNOWN DEPENDENCIES:
@@ -124,3 +140,6 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 8.3.6 / 1    Mattieu (brimbelle)
+8.3.6 / 2    Mattieu (brimbelle): the echo of a line read from a pipe,
+             and the count of export-completions (fixes of the copy of
+             readline in bash)

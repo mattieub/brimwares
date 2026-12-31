@@ -33,7 +33,9 @@ done
 find . -name '*.orig' -exec rm -f {} \;
 echo "patch level `tail -1 patchlevel`"
 # posixselect.h: sigset_t (<signal.h>), which the sys/select.h of IRIX
-# does not give
+# does not give; rltty.c: the tcgetattr of IRIX fails with ENOSYS on a
+# pipe, taken as ENOTTY (as in the readline of bash); complete.c: no %zd
+# in the printf of IRIX
 GIT_CEILING_DIRECTORIES=$D/build git apply -p1 $K/readline-$V-irix.patch
 
 # bash_cv_termcap_lib=libncursesw: the termcap functions of brim_ncurses
@@ -89,8 +91,14 @@ for f in lib32/libreadline.so.[0-9]* lib32/libhistory.so.[0-9]*; do
 	echo "== $f"; elfdump -L $f | egrep 'SONAME|RPATH|NEEDED'
 done
 ls lib32/pkgconfig && cat lib32/pkgconfig/readline.pc | egrep 'Libs|Requires'
-# a program linked with the staged shared library, as the readline module
-# of Python will be: its version, and a line read from a pipe
+# programs linked with the staged shared library, as the readline module
+# of Python will be, run under _RLDN32_ROOT=$S:/ (rld reads their RPATH
+# before LD_LIBRARYN32_PATH, which would leave them the installed one).
+# rlv prints its version, reads a line from a pipe and adds it to the
+# history: readline echoes the line (on a pipe, tcgetattr fails with
+# ENOSYS, which the patch makes ENOTTY). rlx binds ^X to
+# export-completions, which prints the count of matches (3: abc, abc1,
+# abc2) with %lu (the printf of IRIX has no %zd).
 cat > $W/rlv.c <<'EOC'
 #include <stdio.h>
 #include <stdlib.h>
@@ -110,10 +118,41 @@ int main (void)
 	return 0;
 }
 EOC
-c99 -n32 -mips4 -O2 -diag_error 1196 -I$S$B/include -o $W/rlv $W/rlv.c \
-	-L$S$B/lib32 -lreadline -rpath $B/lib32
+cat > $W/rlx.c <<'EOC'
+#include <stdio.h>
+#include <stdlib.h>
+#include <readline/readline.h>
+int main (void)
+{
+	char *l;
+
+	rl_parse_and_bind ("\"\\C-x\": export-completions");
+	l = readline ("> ");
+	if (l == NULL)
+		return 1;
+	printf ("read <%s>\n", l);
+	free (l);
+	return 0;
+}
+EOC
+for p in rlv rlx; do
+	c99 -n32 -mips4 -O2 -diag_error 1196 -I$S$B/include -o $W/$p $W/$p.c \
+		-L$S$B/lib32 -lreadline -rpath $B/lib32
+done
 elfdump -L $W/rlv | egrep 'NEEDED'
-echo "from a pipe" | LD_LIBRARYN32_PATH=$S$B/lib32 $W/rlv
+echo "from a pipe" | _RLDN32_ROOT=$S:/ $W/rlv > $W/rlv.out
+cat $W/rlv.out
+if egrep '^from a pipe$' $W/rlv.out > /dev/null; then :; else
+	echo "build.sh: the line read from a pipe is not echoed" >&2; exit 1
+fi
+mkdir -p $W/xc
+: > $W/xc/abc1
+: > $W/xc/abc2
+(cd $W/xc && printf 'ab\030\n' | _RLDN32_ROOT=$S:/ $W/rlx) > $W/rlx.out
+cat $W/rlx.out
+if egrep '^> ab3$' $W/rlx.out > /dev/null; then :; else
+	echo "build.sh: export-completions printed a wrong count" >&2; exit 1
+fi
 mkdir -p src/brim_readline
 cp $D/dl/readline-$V.tar.gz src/brim_readline/
 for p in $P; do cp $D/dl/readline83-$p src/brim_readline/; done
