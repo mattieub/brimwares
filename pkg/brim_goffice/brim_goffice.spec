@@ -1,4 +1,4 @@
-# tardist 0.10.63-1
+# tardist 0.10.63-2
 product brim_goffice
     id "GOffice 0.10.63 document utilities and charts (GTK 3)"
     image sw

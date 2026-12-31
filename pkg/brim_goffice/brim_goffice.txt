@@ -7,7 +7,7 @@ brim_goffice
 SOURCE/VERSION:
 ---------------
 
-goffice-0.10.63 / 1
+goffice-0.10.63 / 2
 https://download.gnome.org/sources/goffice/0.10/goffice-0.10.63.tar.xz
 SHA-256 ccadf51f861084571c2d3507a0d0ece45a399bfeae4a6cad8201ee1c0ebf2cce
 (the same as in goffice-0.10.63.sha256sum, published next to it)
@@ -61,7 +61,8 @@ themselves (see the patch).
 
 go_strtod reads the numbers with the strtold of IRIX, rounded to
 double: the strtod of IRIX may read a number of 16 or 17 digits one
-ulp off (see the patch).
+ulp off. But it reads with strtod those that strtold reads wrongly: the
+infinities and the subnormal numbers (see the patch).
 
 
 BUILD:
@@ -94,8 +95,11 @@ Patch in /usr/brimbelle/src/brim_goffice (brim_goffice.opt.patches):
       numbers of test-dtoa), so that what go_dtoa writes (the shortest
       digits that read back, by Ryu) did not always read back. On IRIX,
       go_strtod uses the strtold of the C library (a double-double)
-      rounded to double, right for all 166; strtold reads -inf as inf,
-      so strtod reads what is not finite.
+      rounded to double, right for all 166. But strtold reads -inf as
+      inf, and it rounds the subnormal numbers wrongly (1e-309 one ulp
+      low, 1e-319 one ulp high, 4.9e-324 read as 0), on which strtod is
+      right: strtod reads what is not finite or is below DBL_MIN (found
+      by the test of ILOG of Gnumeric; gotest.c checks three of them).
       goffice/utils/go-string.c (not particular to IRIX): go_string_cmp
       and go_string_cmp_ignorecase sorted a NULL string as the empty
       string only in a locale whose charset is UTF-8. Elsewhere (the C
@@ -180,13 +184,13 @@ The build script checks every ELF file of the package for a run path of
 the build, and every file for a path of /usr/local, of Nekoware or of
 the build.
 
-MIPSpro gave 4 warnings in the last run of the build, which compiled
-again the 2 files of the library that the patch changed last
-(goffice/math/go-math.c, goffice/utils/go-string.c), and none in the
-test programs compiled again: 3 cc-3968 in add_at of go-math.c (a
-64-bit integer cut to 32 bits, on purpose) and 1 cc-3970 in
-go-string.c (the patch: the collation key of "" kept in a gsize, as
-g_once_init_leave wants it). The warnings of a complete build were not
+MIPSpro gave 3 warnings in the last run of the build (0.10.63 / 2),
+which compiled again the file of the library that the patch changed
+last, goffice/math/go-math.c: 3 cc-3968 in add_at (a 64-bit integer
+cut to 32 bits, on purpose). The run before it also compiled
+goffice/utils/go-string.c, with 1 cc-3970 (the patch: the collation key
+of "" kept in a gsize, as g_once_init_leave wants it), and the test
+programs, with none. The warnings of a complete build were not
 counted.
 
 
@@ -227,8 +231,10 @@ gotest.c (in /usr/brimbelle/src/brim_goffice), built against the staged
 library, draws a chart (an XY line plot of 5 points and a pie of 3
 values) to PNG and SVG, writes 7 numbers with number formats
 ("#,##0.00", "0.000E+00", "0%", "# ?/?", "yyyy-mm-dd", "hh:mm:ss",
-"[Red]-0.0;0.0") and checks the text, fits a linear regression and
-checks go_nan and go_pinf: all passed.
+"[Red]-0.0;0.0") and checks the text, reads three subnormal numbers
+with go_strtod (4.9e-324, 1e-319, 1e-309: the bits of the doubles
+against the exact quotients), fits a linear regression and checks
+go_nan and go_pinf: all passed.
 
 
 
@@ -258,3 +264,5 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 0.10.63 / 1  Mattieu (brimbelle)
+0.10.63 / 2  Mattieu (brimbelle): go_strtod read the subnormal numbers
+             wrongly (with the strtold of IRIX)

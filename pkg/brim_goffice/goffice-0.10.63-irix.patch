@@ -25,8 +25,11 @@ significant digits may be read one ulp off (83 of the 166 such numbers
 of test-dtoa), so that what go_dtoa writes (the shortest digits that
 read back, by Ryu) did not always read back. On IRIX, go_strtod uses
 the strtold of the C library (a double-double) rounded to double,
-right for all 166; strtold reads -inf as inf, so strtod reads what is
-not finite.
+right for all 166. But strtold reads -inf as inf, and it rounds the
+subnormal numbers wrongly (1e-309 one ulp low, 1e-319 one ulp high,
+4.9e-324 read as 0), on which strtod is right: strtod reads what is not
+finite or is below DBL_MIN (found by the test of ILOG of Gnumeric;
+gotest.c checks three of them).
 
 goffice/utils/go-string.c (not particular to IRIX): go_string_cmp and
 go_string_cmp_ignorecase sorted a NULL string as the empty string only
@@ -56,7 +59,7 @@ NULL) leaves "<unknown>": the name of argv[0] is set on IRIX.
 
 --- a/goffice/math/go-math.c
 +++ b/goffice/math/go-math.c
-@@ -664,6 +664,29 @@ strtod_helper (const char *s)
+@@ -664,6 +664,31 @@ strtod_helper (const char *s)
   * Returns: the numeric value of the given string.
   */
  
@@ -64,14 +67,16 @@ NULL) leaves "<unknown>": the name of argv[0] is set on IRIX.
 +/* IRIX: its strtod is not always correctly rounded (a number of 16 or
 + * 17 digits may be read one ulp off: what go_dtoa writes does not always
 + * read back); its strtold (a double-double) rounded to double is, but it
-+ * reads -inf as inf: strtod for what is not finite */
++ * reads -inf as inf, and it rounds the subnormal numbers wrongly (1e-309
++ * one ulp low, 4.9e-324 to 0), which strtod reads right: strtod for what
++ * is not finite or is below DBL_MIN */
 +static double
 +irix_strtod (const char *s, char **end)
 +{
 +	char *e;
 +	double d = (double) strtold (s, &e);
 +
-+	if (!go_finite (d)) {
++	if (!go_finite (d) || (d < DBL_MIN && d > -DBL_MIN)) {
 +		errno = 0;
 +		return strtod (s, end);
 +	}

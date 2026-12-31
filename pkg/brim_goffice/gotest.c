@@ -2,7 +2,8 @@
    brim_goffice: the plot plugins loaded from PLUGINDIR, a chart of two
    plots (an XY line of 5 points and a pie of 3 values, in two charts of
    one graph) drawn into chart.png and chart.svg (cairo), number and date
-   formats, and a linear regression.
+   formats, subnormal numbers read by go_strtod, and a linear
+   regression.
    Usage: gotest PLUGINDIR. Prints one line per check, then
    "all passed" or "FAILED". */
 #include <goffice/goffice.h>
@@ -34,6 +35,22 @@ check_format (char const *xl, double v, char const *want)
 	check (what, got != NULL && strcmp (got, want) == 0);
 	g_free (got);
 	go_format_unref (fmt);
+}
+
+/* the number that go_strtod reads from S, compared bit for bit (not as
+   doubles: IRIX starts the programs with the FS bit of the FPU set, and
+   the subnormal numbers would compare as 0) */
+static void
+check_strtod (char const *s, guint64 want)
+{
+	double d = go_strtod (s, NULL);
+	guint64 bits;
+	char what[100];
+
+	memcpy (&bits, &d, sizeof bits);
+	snprintf (what, sizeof what, "go_strtod (\"%s\"): %llu", s,
+		  (unsigned long long) bits);
+	check (what, bits == want);
 }
 
 static GogPlot *
@@ -172,6 +189,12 @@ main (int argc, char **argv)
 	/* (the second section, that of the negative numbers, shows them
 	 * without their sign) */
 	check_format ("[Red]-0.0;0.0", -3.26, "3.3");
+
+	/* subnormal numbers, in units of 2^-1074 (the exact quotients,
+	 * rounded) */
+	check_strtod ("4.9e-324", 1);
+	check_strtod ("1e-319", 20240);
+	check_strtod ("1e-309", G_GUINT64_CONSTANT (202402253307311));
 
 	/* y = 2x + 1 */
 	xss[0] = (double *) xs;
