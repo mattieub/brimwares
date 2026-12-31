@@ -7,7 +7,7 @@ brim_ioquake3
 SOURCE/VERSION:
 ---------------
 
-ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 3
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 4
 https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
 SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
 (GitHub makes this archive on demand: its SHA-256 may change, its content
@@ -42,19 +42,34 @@ GAME DATA IS NOT INCLUDED. ioquake3 needs the Quake III Arena data files:
   pak8.pk3          from the 1.32 point release ("quake3-latest-pk3s",
                     https://ioquake3.org/extras/patch-data/)
 
-Put them either in /usr/brimbelle/share/ioquake3/baseq3 (as root, for
-every user: fs_basepath), or in ~/.q3a/baseq3 (fs_homepath, which also
-holds each user's configuration, screenshots and downloads). To play on
-the Internet, the CD key goes in ~/.q3a/baseq3/q3key.
+Put them in /usr/brimbelle/share/ioquake3/baseq3 (as root, for every
+user: fs_basepath), next to the native game modules, and not in the
+directories of a user: ioquake3 looks for a game module in those first
+(in each directory, then in its pk3 files), and every pak but pak5
+holds the QVMs of the game (vm/qagame.qvm, cgame.qvm, ui.qvm). A pak
+in the directories of a user hides the native modules: the game then
+runs on the interpreted QVMs, much slower (the menu first).
+
+The files of each user: this ioquake3 follows the XDG directories,
+~/.config/Quake3/baseq3 (q3config.cfg), ~/.local/share/Quake3/baseq3
+(screenshots, demos, the pk3 files downloaded from servers, the console
+log) and ~/.local/state/Quake3/baseq3 (the CD key, q3key, and the
+console history). A user who has a ~/.q3a already keeps it: ioquake3
+asks once (xmessage) whether to copy it to the XDG directories, and
+without a display the answer is no. To play on the Internet, the CD key
+goes in q3key, in ~/.local/state/Quake3/baseq3 (or ~/.q3a/baseq3).
 
 Team Arena (missionpack) is not built.
 
 Native game modules: there is no MIPS compiler for the QVM bytecode, and
 the bytecode interpreter takes most of the CPU time. On IRIX vm_game,
 vm_cgame and vm_ui therefore default to 0: the engine loads the native
-qagame.so, cgame.so and ui.so of baseq3 (they never come from a pk3, and
-mods keep their own QVMs). A pure server (sv_pure 1, the default) makes
-its clients load its QVMs: for a game of your own, start it with
+qagame.so, cgame.so and ui.so of /usr/brimbelle/share/ioquake3/baseq3,
+unless a QVM of the same name comes first: those of the directories of
+the user and of their pk3 files (see above; a pk3 downloaded from a
+server may carry one). Mods keep their own QVMs. A pure server
+(sv_pure 1, the default) makes its clients load its QVMs: for a game of
+your own, start it with
 
   ioquake3 +set sv_pure 0
 
@@ -227,3 +242,6 @@ VER                PORTER
 1.36_irix / 1      Mattieu (brimbelle)
 1.36_irix / 2      Mattieu (brimbelle)
 1.36_irix / 3      Mattieu (brimbelle)
+1.36_irix / 4      Mattieu (brimbelle): the documentation: the game data
+                   in fs_basepath only (a pak of a user hides the
+                   native modules), the XDG directories of the users

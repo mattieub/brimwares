@@ -17,10 +17,15 @@ explains how the port was made, and why.
 ## Playing it
 
 Put the pk3 files in `/usr/brimbelle/share/ioquake3/baseq3` (as root,
-for every user) or in `~/.q3a/baseq3`, then run `ioquake3`, or open it
-from the Games page of the Icon Catalog. For a game of your own
-against bots, start it with `ioquake3 +set sv_pure 0` (see the native
-modules below).
+for every user), next to the native game modules, then run `ioquake3`,
+or open it from the Games page of the Icon Catalog. Do not put them in
+the directories of a user (`~/.q3a/baseq3`, or the XDG directories
+`~/.config/Quake3`, `~/.local/share/Quake3` and `~/.local/state/Quake3`
+that this ioquake3 uses when there is no `~/.q3a`): the engine looks for
+the game modules there first, and every pak but `pak5.pk3` holds the
+QVMs of the game, which then hide the native modules. For a game of your
+own against bots, start it with `ioquake3 +set sv_pure 0` (see the
+native modules below).
 
 On an Octane R12000 400 MHz with a VPro V6, `timedemo four` gives:
 
@@ -63,7 +68,10 @@ On an Octane R12000 400 MHz with a VPro V6, `timedemo four` gives:
 - **Native game modules by default.** There is no MIPS compiler for
   the QVM bytecode, and the interpreter takes most of the CPU time. On
   IRIX, `vm_game`, `vm_cgame` and `vm_ui` default to 0: the engine
-  loads `qagame.so`, `cgame.so` and `ui.so` of the package. A pure
+  loads `qagame.so`, `cgame.so` and `ui.so` of the package, unless a
+  QVM of the same name comes first in the search path (the directories
+  of the user and their pk3 files are searched before the directory of
+  the package). A pure
   server (`sv_pure 1`, the default) makes its clients use its own QVMs,
   hence `sv_pure 0` for a local game. Mods keep their QVMs.
 - **The modules export two symbols.** IRIX rld binds the symbols of a
@@ -117,7 +125,8 @@ fullscreen, with sound, and libcurl loaded for HTTPS.
 - A pk3 downloaded from a server can carry its own `ui.qvm`. The engine
   then prefers it to the native `ui.so`, and the menu is slower
   (interpreted) and looks different. Moving the downloaded pk3 files
-  out of `~/.q3a/baseq3` brings the menu of the game back. This is the
+  out of the directory of the user (`~/.local/share/Quake3/baseq3`, or
+  `~/.q3a/baseq3`) brings the menu of the game back. This is the
   behaviour of the original game, and it is kept.
 - The audio driver sets the output rate of the machine to the game's
   rate (22050 Hz), and restores it at the end; the rate is shared by
