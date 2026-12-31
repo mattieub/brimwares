@@ -1,0 +1,26 @@
+# brim_abiword: file -> subsystem (first match wins)
+# the program, libabiword (no soname version: -release 3.0) and the
+# plugins, loaded with g_module_open
+^usr/brimbelle/bin/abiword$	brim_abiword.sw.eoe
+^usr/brimbelle/lib32/libabiword-3\.0\.so$	brim_abiword.sw.eoe	stripdso
+^usr/brimbelle/lib32/abiword-3\.0/plugins/[^/]*\.so$	brim_abiword.sw.eoe	stripdso
+# the data: interface, strings of the translations, templates, clipart,
+# the system profile; the desktop file and the icons of hicolor
+^usr/brimbelle/share/abiword-3\.0/	brim_abiword.sw.eoe	norqs
+^usr/brimbelle/share/applications/	brim_abiword.sw.eoe	norqs
+^usr/brimbelle/share/icons/	brim_abiword.sw.eoe	norqs
+^usr/brimbelle/share/(metainfo|appdata)/	brim_abiword.sw.eoe	norqs
+# development: the headers of libabiword and its pkg-config file
+^usr/brimbelle/lib32/pkgconfig/	brim_abiword.sw.hdr	norqs
+^usr/brimbelle/include/	brim_abiword.sw.hdr	norqs
+# the icon of the IRIX desktop: the file type rule (the desktop database
+# is compiled again after the installation), its badge, and the link in
+# the Applications page of the Icon Catalog
+^usr/lib/filetype/install/abiword\.ftr$	brim_abiword.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/abiword\.fti$	brim_abiword.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/Applications/AbiWord$	brim_abiword.sw.desktop
+^usr/brimbelle/share/man/	brim_abiword.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_abiword.opt.relnotes	norqs
+^usr/brimbelle/src/brim_abiword/.*\.patch$	brim_abiword.opt.patches	norqs
+^usr/brimbelle/src/	brim_abiword.opt.src	norqs
+^usr/brimbelle/dist/	brim_abiword.opt.dist	norqs

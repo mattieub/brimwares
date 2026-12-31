@@ -1,0 +1,318 @@
+AbiWord 3.0.8 on IRIX 6.5 (brim_abiword)
+
+src/af/xap/gtk/xap_UnixModule.cpp: a plugin stays loaded until the end
+(g_module_make_resident). The C library of IRIX has no __cxa_atexit, so
+g++ leaves the destructor of a static object local to a function of a
+plugin to atexit(); once the plugin is closed, exit() would run it in
+unmapped memory (SIGSEGV).
+
+plugins/loadbindings/xp/LoadBindings.cpp: DumpEditMethods printed the
+number of edit methods with printf and %zu, which the printf of IRIX
+does not know: %lu and an unsigned long cast now.
+
+src/text/fmt/xp/fp_Page.h, fp_Page.cpp: the <ctype.h> of IRIX defines
+_BL (its class of blank characters, 0x80000000), the name of a small
+class of the page layout: the class is fp_PageBL now.
+
+src/af/util/xp/ut_jpeg.cpp: _jpegFillInputBuffer returned 1 for a
+boolean of libjpeg, an enum on IRIX (jmorecfg.h), which g++ refuses:
+static_cast<boolean>(TRUE) now, as the file writes it elsewhere (the
+TRUE of glib, a bool in C++, replaces that of libjpeg).
+
+plugins/command/xp/AbiCommand.cpp: rindex() is not declared for g++ on
+IRIX: strrchr(), its standard name.
+
+src/af/xap/gtk/xap_UnixEncodingManager.cpp: the aliases of the locale
+names were also read in /usr/local/lib/locale and
+/usr/local/share/locale; on IRIX, /usr/brimbelle/share/locale instead
+(/usr/local may hold other software there).
+
+configure.ac, src/af/xap/xp/enchant_checker.cpp (not particular to
+IRIX): AbiWord 3.0 looks for Enchant 1 (enchant.pc), and the Enchant of
+brimbelle is 2.8 (enchant-2.pc, brim_enchant): configure left the
+spelling out without a word. configure looks for enchant-2 now, and
+the checker calls the functions of Enchant 2 that replaced those of
+Enchant 1: enchant_dict_add (enchant_dict_add_to_personal),
+enchant_dict_is_added (enchant_dict_is_in_session) and
+enchant_dict_free_string_list (enchant_dict_free_suggestions).
+
+plugins/opendocument/exp/xp/ODe_Text_Listener.cpp (not particular to
+IRIX): the two constructors of ODe_Text_Listener left
+m_delayedPageBreak, m_delayedColumnBreak,
+m_delayedPendingMasterPageStyleChange, m_delayedAP, m_delayedListStyle
+and m_delayedSpacesOffset unset, and the second one m_bAfter too.
+Where the memory of the new listener is not zero (as here on IRIX),
+the first paragraph of the text, of each table cell and of each
+section was written with fo:break-before="page": an OpenDocument file
+written by AbiWord opened on an empty first page, and its table cells
+broke pages too. They start at false, NULL and 0 now. Set so, they
+show another fault: _openParagraphDelayed closed a paragraph without a
+style (as those of the table cells) with </text:h> after <text:p>, an
+XML error by which the table was lost when the file was read again:
+</text:p>.
+
+diff --git a/configure.ac b/configure.ac
+index 89dedf0..39d4bad 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -94,7 +94,7 @@ xp_pkgs="
+ "
+ 
+ # optional deps
+-enchant_req='enchant >= 1.2.0'
++enchant_req='enchant-2 >= 2.0.0'
+ gio_req='gio-2.0'
+ goffice_req='libgoffice-0.10 >= 0.10.0'
+ 
+diff --git a/plugins/command/xp/AbiCommand.cpp b/plugins/command/xp/AbiCommand.cpp
+index 9213108..57a81d8 100644
+--- a/plugins/command/xp/AbiCommand.cpp
++++ b/plugins/command/xp/AbiCommand.cpp
+@@ -1188,7 +1188,7 @@ AbiCommand::parseTokens (UT_GenericVector<const UT_UTF8String*> * pToks)
+ 			{
+ 				const UT_UTF8String *pCom1 = pToks->getNthItem (1);
+ 				printf(" Filename %s \n",pCom1->utf8_str());
+-				const char *suffix = rindex (pCom1->utf8_str (), '.');
++				const char *suffix = strrchr (pCom1->utf8_str (), '.');
+ 
+ 				if (suffix != NULL)
+ 				{
+diff --git a/plugins/loadbindings/xp/LoadBindings.cpp b/plugins/loadbindings/xp/LoadBindings.cpp
+index 877578b..d18b341 100644
+--- a/plugins/loadbindings/xp/LoadBindings.cpp
++++ b/plugins/loadbindings/xp/LoadBindings.cpp
+@@ -343,7 +343,7 @@ static bool DumpEditMethods_invoke(AV_View *, EV_EditMethodCallData *)
+ 	std::sort( list.begin(), list.end(), compareEditMethods );
+ 	
+ 	// print them
+-	printf("%zu bindable edit methods (don't require data)\n", list.size());
++	printf("%lu bindable edit methods (don't require data)\n", (unsigned long)list.size());
+ 	for (size_t i=0; i<list.size(); ++i) printf("%s\n", list[i]->getName());
+ 
+ 	return true;
+diff --git a/plugins/opendocument/exp/xp/ODe_Text_Listener.cpp b/plugins/opendocument/exp/xp/ODe_Text_Listener.cpp
+index fb05adf..327ee27 100644
+--- a/plugins/opendocument/exp/xp/ODe_Text_Listener.cpp
++++ b/plugins/opendocument/exp/xp/ODe_Text_Listener.cpp
+@@ -63,6 +63,12 @@ ODe_Text_Listener::ODe_Text_Listener(ODe_Styles& rStyles,
+                                      UT_uint8 zIndex,
+                                      UT_uint8 spacesOffset) :
+                         ODe_AbiDocListenerImpl(spacesOffset),
++                        m_delayedAP(NULL),
++                        m_delayedListStyle(NULL),
++                        m_delayedPendingMasterPageStyleChange(false),
++                        m_delayedPageBreak(false),
++                        m_delayedColumnBreak(false),
++                        m_delayedSpacesOffset(0),
+                         m_openedODParagraph(false),
+                         m_openedODSpan(false),
+                         m_isFirstCharOnParagraph(true),
+@@ -101,6 +107,12 @@ ODe_Text_Listener::ODe_Text_Listener(ODe_Styles& rStyles,
+                              UT_uint8 spacesOffset,
+                              const UT_UTF8String& rPendingMasterPageStyleName) :
+                         ODe_AbiDocListenerImpl(spacesOffset),
++                        m_delayedAP(NULL),
++                        m_delayedListStyle(NULL),
++                        m_delayedPendingMasterPageStyleChange(false),
++                        m_delayedPageBreak(false),
++                        m_delayedColumnBreak(false),
++                        m_delayedSpacesOffset(0),
+                         m_openedODParagraph(false),
+                         m_openedODSpan(false),
+                         m_isFirstCharOnParagraph(true),
+@@ -112,6 +124,7 @@ ODe_Text_Listener::ODe_Text_Listener(ODe_Styles& rStyles,
+                         m_pCurrentListStyle(NULL),
+                         m_pendingColumnBreak(false),
+                         m_pendingPageBreak(false),
++                        m_bAfter(false),
+                         m_pendingMasterPageStyleChange(true),
+                         m_masterPageStyleName(rPendingMasterPageStyleName),
+                         m_rStyles(rStyles),
+@@ -1541,7 +1554,7 @@ void ODe_Text_Listener::_openParagraphDelayed(){
+     
+     if (styleName.empty()) {
+         output += "<text:p>";
+-        ODe_writeUTF8String(m_pParagraphContent, "</text:h>\n");
++        ODe_writeUTF8String(m_pParagraphContent, "</text:p>\n");
+     } else {
+         UT_uint8 outlineLevel = 0;
+         
+diff --git a/src/af/util/xp/ut_jpeg.cpp b/src/af/util/xp/ut_jpeg.cpp
+index d798852..46b2589 100644
+--- a/src/af/util/xp/ut_jpeg.cpp
++++ b/src/af/util/xp/ut_jpeg.cpp
+@@ -102,7 +102,7 @@ static boolean _jpegFillInputBuffer (j_decompress_ptr cinfo)
+ 	src->pub.next_input_byte = src->sourceBuf->getPointer (src->pos);
+ 	src->pub.bytes_in_buffer = src->sourceBuf->getLength ();
+ 
+-	return 1; // boolean is a libjpeg type that is an int.
++	return static_cast<boolean>(TRUE); // boolean is a libjpeg type (an enum on IRIX)
+ }
+ 
+ /*
+diff --git a/src/af/xap/gtk/xap_UnixEncodingManager.cpp b/src/af/xap/gtk/xap_UnixEncodingManager.cpp
+index a163a22..09301bb 100644
+--- a/src/af/xap/gtk/xap_UnixEncodingManager.cpp
++++ b/src/af/xap/gtk/xap_UnixEncodingManager.cpp
+@@ -116,9 +116,17 @@ unalias_lang (char *lang)
+   if (!prepped_table)
+     {
+       read_aliases ("/usr/lib/locale/locale.alias");
++#if !defined(__sgi)
+       read_aliases ("/usr/local/lib/locale/locale.alias");
++#endif
+       read_aliases ("/usr/share/locale/locale.alias");
++#if defined(__sgi)
++      /* (IRIX: the prefix of brimbelle instead of /usr/local, where
++       * other software may be) */
++      read_aliases ("/usr/brimbelle/share/locale/locale.alias");
++#else
+       read_aliases ("/usr/local/share/locale/locale.alias");
++#endif
+       read_aliases ("/usr/lib/X11/locale/locale.alias");
+       read_aliases ("/usr/openwin/lib/locale/locale.alias");
+     }
+diff --git a/src/af/xap/gtk/xap_UnixModule.cpp b/src/af/xap/gtk/xap_UnixModule.cpp
+index c195209..a0569e7 100644
+--- a/src/af/xap/gtk/xap_UnixModule.cpp
++++ b/src/af/xap/gtk/xap_UnixModule.cpp
+@@ -51,6 +51,13 @@ bool XAP_UnixModule::load (const char * name)
+   
+   if (m_module)
+   {
++#ifdef __sgi
++      /* IRIX: the libc has no __cxa_atexit, so g++ leaves the destructor
++         of a static object local to a function of a plugin to atexit();
++         once the plugin is closed, exit() would run it in unmapped memory
++         (SIGSEGV): a plugin stays loaded until the end */
++      g_module_make_resident (m_module);
++#endif
+       m_bLoaded = true;
+       return true;
+   }
+diff --git a/src/af/xap/xp/enchant_checker.cpp b/src/af/xap/xp/enchant_checker.cpp
+index ed97c1f..165de98 100644
+--- a/src/af/xap/xp/enchant_checker.cpp
++++ b/src/af/xap/xp/enchant_checker.cpp
+@@ -127,7 +127,7 @@ EnchantChecker::_suggestWord (const UT_UCSChar *ucszWord, size_t len)
+ 				pvSugg->addItem (ucszSugg);
+ 		}
+ 
+-		enchant_dict_free_suggestions (m_dict, suggestions);
++		enchant_dict_free_string_list (m_dict, suggestions);
+ 	}
+ 
+ 	return pvSugg;
+@@ -139,7 +139,7 @@ bool EnchantChecker::addToCustomDict (const UT_UCSChar *word, size_t len)
+ 
+ 	if (word && len) {
+ 		UT_UTF8String utf8 (word, len);
+-		enchant_dict_add_to_personal (m_dict, utf8.utf8_str(), utf8.byteLength());
++		enchant_dict_add (m_dict, utf8.utf8_str(), utf8.byteLength());
+ 		return true;
+ 	}
+ 	return false;
+@@ -150,7 +150,7 @@ bool EnchantChecker::isIgnored (const UT_UCSChar *toCorrect, size_t toCorrectLen
+ 	UT_return_val_if_fail (m_dict, false);
+ 
+ 	UT_UTF8String ignore (toCorrect, toCorrectLen);
+-	return enchant_dict_is_in_session (m_dict, ignore.utf8_str(), ignore.byteLength()) != 0;
++	return enchant_dict_is_added (m_dict, ignore.utf8_str(), ignore.byteLength()) != 0;
+ }
+ 
+ void EnchantChecker::ignoreWord (const UT_UCSChar *toCorrect, size_t toCorrectLen)
+diff --git a/src/text/fmt/xp/fp_Page.cpp b/src/text/fmt/xp/fp_Page.cpp
+index 51c9f5e..44b3478 100644
+--- a/src/text/fmt/xp/fp_Page.cpp
++++ b/src/text/fmt/xp/fp_Page.cpp
+@@ -366,7 +366,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 		}
+ 	}
+ 	bool bFormatAllWrapped = ((nWrapped > 0) && (nWrappedObjs == 0));
+-	UT_GenericVector<_BL *> vecBL;
++	UT_GenericVector<fp_PageBL *> vecBL;
+ 	vecBL.clear();
+ 	for(i=0; i < static_cast<UT_sint32>(countColumnLeaders()); i++)
+ 	{
+@@ -397,7 +397,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ //
+ 						UT_ASSERT(UT_SHOULD_NOT_HAPPEN);
+ 						UT_DEBUGMSG(("-ve width here!!!! %p left %d right %d \n",pLine,recLeft.width,recRight.width));
+-						UT_VECTOR_PURGEALL(_BL *, vecBL);
++						UT_VECTOR_PURGEALL(fp_PageBL *, vecBL);
+ 						fl_BlockLayout * pBL = pLine->getBlock();
+ 						fl_BlockLayout * pFirst = pBL;
+ 						fp_Column * pCol = static_cast<fp_Column *>(pLine->getColumn());
+@@ -514,7 +514,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 							UT_sint32 k = 0;
+ 							for(k=0; k<vecBL.getItemCount(); k++)
+ 							{
+-								_BL * ppBL = vecBL.getNthItem(k);
++								fp_PageBL * ppBL = vecBL.getNthItem(k);
+ 								if(ppBL->m_pBL == pBL)
+ 								{
+ 									bPrev = true;
+@@ -522,7 +522,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 							}
+ 							if(!bPrev)
+ 							{
+-								_BL * pBLine = new _BL(pBL,pLine);
++								fp_PageBL * pBLine = new fp_PageBL(pBL,pLine);
+ 								vecBL.addItem(pBLine);
+ 							}
+ 							k =j;
+@@ -644,7 +644,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 							UT_sint32 k = 0;
+ 							for(k=0; k<vecBL.getItemCount(); k++)
+ 							{
+-								_BL * ppBL = vecBL.getNthItem(k);
++								fp_PageBL * ppBL = vecBL.getNthItem(k);
+ 								if(ppBL->m_pBL == pBL)
+ 								{
+ 									bPrev = true;
+@@ -652,7 +652,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 							}
+ 							if(!bPrev)
+ 							{
+-								_BL * pBLine = new _BL(pBL,pLine);
++								fp_PageBL * pBLine = new fp_PageBL(pBL,pLine);
+ 								vecBL.addItem(pBLine);
+ 							}
+ 							k =j;
+@@ -687,7 +687,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 	{
+ 		return NULL;
+ 	}
+-	_BL * pBLine = vecBL.getNthItem(0);
++	fp_PageBL * pBLine = vecBL.getNthItem(0);
+ 	pFirstBL = pBLine->m_pBL;
+ 	for(i=0; i<vecBL.getItemCount(); i++)
+ 	{
+@@ -702,7 +702,7 @@ fp_Container * fp_Page::updatePageForWrapping(fp_Column *& pNextCol)
+ 		xxx_UT_DEBUGMSG(("Do regular rebreak \n"));
+ 		pBLine->m_pBL->formatWrappedFromHere(pBLine->m_pL,this);
+ 	}
+-	UT_VECTOR_PURGEALL(_BL *, vecBL);
++	UT_VECTOR_PURGEALL(fp_PageBL *, vecBL);
+ 	fp_Container * pNewFirstCon = NULL;
+ 	if(pFirstBL)
+ 	{
+diff --git a/src/text/fmt/xp/fp_Page.h b/src/text/fmt/xp/fp_Page.h
+index 140a330..6c4c07f 100644
+--- a/src/text/fmt/xp/fp_Page.h
++++ b/src/text/fmt/xp/fp_Page.h
+@@ -47,10 +47,12 @@ class fp_TableContainer;
+ class fl_TOCLayout;
+ struct dg_DrawArgs;
+ 
+-class ABI_EXPORT _BL
++/* (_BL in the original: the <ctype.h> of IRIX defines _BL, its class
++ * of blank characters) */
++class ABI_EXPORT fp_PageBL
+ 	{
+ 	public:
+-		_BL(fl_BlockLayout * pBL,fp_Line * pL) :
++		fp_PageBL(fl_BlockLayout * pBL,fp_Line * pL) :
+ 			m_pBL(pBL),
+ 			m_pL(pL)
+ 			{

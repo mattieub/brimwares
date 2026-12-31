@@ -1,0 +1,286 @@
+PACKAGE NAME:
+-------------
+
+brim_abiword
+
+
+SOURCE/VERSION:
+---------------
+
+AbiWord-release-3.0.8 / 1
+https://gitlab.gnome.org/World/AbiWord/-/archive/release-3.0.8/AbiWord-release-3.0.8.tar.bz2
+SHA-256 ef2fdc2cb66a54a58185e7008bd349ce858e59648e18571913d5a3e2b43abf37
+(an archive that GitLab makes from the tag release-3.0.8: no checksum
+nor signature is published with it)
+
+For the build only (not in the package): the headers of Boost 1.90.0,
+https://archives.boost.io/release/1.90.0/source/boost_1_90_0.tar.bz2
+SHA-256 49551aff3b22cbc5c5a9ed3dbc92f0e23ea50a0f7325b0d198b705e8ee3fc305
+(the one published beside it, boost_1_90_0.tar.bz2.json)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/abiword, lib32/libabiword-3.0.so, the plugins
+  (lib32/abiword-3.0/plugins, 38 of them), share/abiword-3.0 (the
+  interface, its strings in 91 languages, 76 templates, 27 clipart
+  images, the system profiles), the desktop file, the icons (hicolor)
+  and the AppStream data                 (brim_abiword.sw.eoe)
+  /usr/brimbelle/include/abiword-3.0/ (3 headers),
+  lib32/pkgconfig/abiword-3.0.pc         (brim_abiword.sw.hdr)
+  /usr/lib/filetype/install/abiword.ftr, iconlib/abiword.fti,
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/AbiWord
+                                         (brim_abiword.sw.desktop)
+  /usr/brimbelle/share/man/man1/abiword.1
+                                         (brim_abiword.man.manpages)
+
+
+AbiWord is a word processor: styles, tables, lists, footnotes,
+headers and footers, images, fields, mail merge, revisions, spelling
+(through Enchant and Hunspell: the French dictionary is
+brim_hunspell_fr), and the formats of Word (doc through wv, docx),
+OpenDocument (odt), RTF, HTML and its own (abw).
+
+  abiword [FILE...]                     the window (GTK 3)
+  abiword --to=odt FILE.doc             converts on the command line,
+                                        without a display (odt, docx,
+                                        rtf, html, txt, pdf, abw...)
+  abiword --to=pdf FILE.odt             prints to a PDF file
+
+The plugins (lib32/abiword-3.0/plugins, all loaded at the start):
+
+  formats   opendocument (odt), openxml (docx), openwriter (sxw), epub,
+            docbook, xslfo, wml, kword, applix, iscii, mif, pdb
+            (PalmDoc), opml, t602, mswrite, clarisworks, hancom, sdw
+            (StarWriter), mht (multipart HTML), bmp; latex, hrtext,
+            passepartout, s5 and eml export only; pdf imports the text
+            through pdftoabw or pdftotext, run from the PATH
+  tools     command (abiword --plugin=AbiCommand: a command line),
+            loadbindings (key bindings read from a file), presentation,
+            goffice (charts and other components of GOffice in the
+            documents),
+            garble (garbles a document before it goes in a bug report),
+            paint (edits an image in an outside editor, gimp by
+            default), gimp (loaded only when a gimp program is in the
+            PATH)
+  look-ups  google, wikipedia and urldict open a web page with
+            gtk_show_uri (a program must be set to open http
+            addresses); gdict runs gnome-dictionary (not in brimbelle)
+  collab    its menu is there, but none of its backends is built (TCP
+            needs the headers of Asio, the others XMPP, Telepathy,
+            Sugar or the AbiCollab.net service): it shares nothing
+
+
+The desktop: the AbiWord icon is in the Applications page of the Icon
+Catalog. Documents dropped on it, or selected with it and opened, are
+opened (each in its window). The badge (abiword.fti) is drawn by
+mkfti.pl (src/brim_abiword) after the icon of AbiWord: its blue A. The
+exit operation of brim_abiword.sw.desktop compiles the desktop
+database again (make -u in /usr/lib/filetype); the desktops that are
+running see the icon after they reread it (or at the next login). The
+rule matches the program (abiword) and its link in the Icon Catalog
+(AbiWord).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_abiword.build.sh (brim_abiword.opt.dist).
+Patch in /usr/brimbelle/src/brim_abiword (brim_abiword.opt.patches):
+
+  abiword-3.0.8-irix.patch
+      src/af/xap/gtk/xap_UnixModule.cpp: a plugin stays loaded until the
+      end (g_module_make_resident). The C library of IRIX has no
+      __cxa_atexit, so g++ leaves the destructor of a static object
+      local to a function of a plugin to atexit(); once the plugin is
+      closed, exit() would run it in unmapped memory (SIGSEGV).
+      plugins/loadbindings/xp/LoadBindings.cpp: DumpEditMethods printed
+      the number of edit methods with printf and %zu, which the printf
+      of IRIX does not know: %lu and an unsigned long cast now.
+      src/text/fmt/xp/fp_Page.h, fp_Page.cpp: the <ctype.h> of IRIX
+      defines _BL (its class of blank characters, 0x80000000), the name
+      of a small class of the page layout: the class is fp_PageBL now.
+      src/af/util/xp/ut_jpeg.cpp: _jpegFillInputBuffer returned 1 for a
+      boolean of libjpeg, an enum on IRIX (jmorecfg.h), which g++
+      refuses: static_cast<boolean>(TRUE) now, as the file writes it
+      elsewhere (the TRUE of glib, a bool in C++, replaces that of
+      libjpeg).
+      plugins/command/xp/AbiCommand.cpp: rindex() is not declared for
+      g++ on IRIX: strrchr(), its standard name.
+      src/af/xap/gtk/xap_UnixEncodingManager.cpp: the aliases of the
+      locale names were also read in /usr/local/lib/locale and
+      /usr/local/share/locale; on IRIX, /usr/brimbelle/share/locale
+      instead (/usr/local may hold other software there).
+      configure.ac, src/af/xap/xp/enchant_checker.cpp (not particular to
+      IRIX): AbiWord 3.0 looks for Enchant 1 (enchant.pc), and the
+      Enchant of brimbelle is 2.8 (enchant-2.pc, brim_enchant):
+      configure left the spelling out without a word. configure looks
+      for enchant-2 now, and the checker calls the functions of Enchant
+      2 that replaced those of Enchant 1: enchant_dict_add
+      (enchant_dict_add_to_personal), enchant_dict_is_added
+      (enchant_dict_is_in_session) and enchant_dict_free_string_list
+      (enchant_dict_free_suggestions).
+      plugins/opendocument/exp/xp/ODe_Text_Listener.cpp (not particular
+      to IRIX): the two constructors of ODe_Text_Listener left
+      m_delayedPageBreak, m_delayedColumnBreak,
+      m_delayedPendingMasterPageStyleChange, m_delayedAP,
+      m_delayedListStyle and m_delayedSpacesOffset unset, and the second
+      one m_bAfter too. Where the memory of the new listener is not zero
+      (as here on IRIX), the first paragraph of the text, of each table
+      cell and of each section was written with fo:break-before="page":
+      an OpenDocument file written by AbiWord opened on an empty first
+      page, and its table cells broke pages too. They start at false,
+      NULL and 0 now. Set so, they show another fault:
+      _openParagraphDelayed closed a paragraph without a style (as those
+      of the table cells) with </text:h> after <text:p>, an XML error by
+      which the table was lost when the file was read again: </text:p>.
+
+Built with gcc and g++ 9.5.0 (brim_gcc9), brim_bash and brim_gmake:
+AbiWord 3 is C++11 (override, nullptr, lambdas, unique_ptr...) with
+Boost (shared_ptr, bind, function, lexical_cast, format,
+algorithm/string), and a test file with these headers of Boost 1.90 does
+not compile with g++ 4.7 (brim_gcc): Boost.Optional stops with an #error
+(it needs C++11 features of the compiler since Boost 1.87), and the
+libstdc++ of g++ 4.7 on IRIX has neither std::snprintf, which Boost
+uses, nor std::to_string or std::stoi. The same file compiles without
+error with g++ 9. The configure of the release is made again by
+autogen.sh (the archive is a git tag, without configure), with
+brim_autoconf, brim_automake, brim_libtool and brim_autoconf_archive.
+Nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  (autogen.sh: the lists of plugins, then autoreconf --force --install)
+  F="-mabi=n32 -mips4 -mtune=r12000 -O2 -pipe -D_SGI_MP_SOURCE \
+      -fmacro-prefix-map=(Boost)=boost-1_90_0 \
+      -fmacro-prefix-map=(source)=AbiWord-release-3.0.8"
+  CC="gcc -mabi=n32" CXX="g++ -mabi=n32" CFLAGS="$F" CXXFLAGS="$F" \
+  CPPFLAGS=-I/usr/brimbelle/include \
+  LDFLAGS="-mabi=n32 -L/usr/brimbelle/lib32 \
+      -Wl,-rpath,/usr/brimbelle/lib32" \
+  PKG_CONFIG=(pkg-config without -Wl,--export-dynamic) \
+  bash ./configure --prefix=/usr/brimbelle \
+      --libdir=/usr/brimbelle/lib32 --sysconfdir=/usr/brimbelle/etc \
+      --mandir=/usr/brimbelle/share/man --disable-dependency-tracking \
+      --disable-static --enable-shared --enable-plugins \
+      --enable-clipart --enable-templates --disable-introspection \
+      --without-gnomevfs --without-redland \
+      --without-evolution-data-server --without-champlain \
+      --without-libical --with-goffice --enable-spell \
+      --with-boost=(the headers of Boost 1.90.0) \
+      --disable-maintainer-mode
+  gmake
+  gmake install DESTDIR=...
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (the build script checks it with tools/errnocheck.sh).
+--enable-plugins: every plugin whose libraries are in brimbelle, as
+Fedora builds it; --enable-clipart --enable-templates as Fedora. Not
+built: the introspection (gobject-introspection is not in brimbelle),
+gnome-vfs, Redland (RDF), libical, Champlain (maps), Evolution Data
+Server.
+--with-goffice: libabiword uses GOffice (brim_goffice), as Fedora
+builds it, instead of the part of it that AbiWord carries
+(goffice-bits); the goffice plugin (charts) is built.
+--enable-spell: the spelling, through Enchant 2 (see the patch: Fedora
+builds AbiWord with Enchant 1, which brimbelle has not); the build
+script stops if config.h has no spelling (configure left it out
+without a word when it did not find Enchant).
+-fmacro-prefix-map: the asserts of Boost (BOOST_ASSERT) write the
+__FILE__ of its headers into the libraries; with these options they
+name boost-1_90_0/... and AbiWord-release-3.0.8/..., not the build
+directory.
+The pkg-config of the build drops the -Wl,--export-dynamic of
+gmodule-2.0.pc, which ld32 does not know (a program of IRIX exports its
+symbols anyway).
+
+gcc 9 gave 631 warnings in the complete build of 31/12 (-Wall
+-Wextra, as upstream builds it), most of them about C++ that C++11
+deprecates: 192 dynamic exception specifications (throw ()), 155
+copies through implicitly-declared copy constructors or assignments
+(-Wdeprecated-copy), 15 std::auto_ptr; then 106 macros defined again:
+_S, _C and _A of the Emacs key bindings (ap_LB_Emacs*.cpp) over those
+of the <ctype.h> of IRIX, TICK of OXML_List.h over that of
+<sys/sched.h>; 18 cases that fall through, 15 unsigned comparisons
+with 0, 10 misleading indentations. ld32 warns 95 times of a library
+linked and not used (libgthread-2.0, libpthread, libstdc++.a).
+
+
+The build script checks the run paths, the global errno (none), the
+dynamic symbols (each one defined by a needed library, those of the
+plugins by libabiword), that no file names a path of the build, of
+Nekoware or of /usr/local (the ELF files stripped, as gendist ships
+them: the members of libstdc++.a that g++ links in, brim_gcc9 having no
+shared libstdc++, carry the directories of the build of gcc in their
+DWARF), compiles the desktop rule with fftr, and runs abitest.sh
+(below).
+
+
+TESTS:
+------
+
+AbiWord has no test suite that the build runs. abitest.sh (in
+/usr/brimbelle/src/brim_abiword; "sh abitest.sh" checks the installed
+program) checks the staged one:
+
+- a page in HTML (French accents, bold, a list, a table) written as
+  OpenDocument (odt), Word 2007 (docx), RTF, AbiWord (abw) and PDF;
+  each of the first four read back as plain text with the same text
+  (the accents, the list, the table), and the first three read back as
+  AbiWord without a page break where there was none;
+- two Word 97 documents of the test data of Apache POI (dl/poi-*.doc
+  of brimbelle) read through wv: SampleDoc.doc (14 lines of text) and
+  simple-table.doc (8, its table cells among them);
+- on the display: a document in French (lang fr-FR) opened in a window
+  of 800 x 600, whose shot shows the misspelt words fote, d'ortografe
+  and frase underlined in red by the spelling (Enchant 2, Hunspell and
+  the French dictionary of brim_hunspell_fr), and not the other words,
+  on page 1/1; no core file.
+All passed. When the window opens, GTK prints two Gtk-CRITICAL
+messages (gtk_render_background and gtk_render_frame given no style
+context); the window is drawn whole, their cause was not looked into.
+
+The first runs of abitest.sh found the three faults that the patch
+mends in the OpenDocument export and the spelling (above): the empty
+first page, then the tables lost, and no spelling at all.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_gtk3, brim_glib with brim_gettext (libintl), brim_cairo,
+brim_pango, brim_atk, brim_gdk_pixbuf, brim_librsvg, brim_libgsf,
+brim_wv, brim_libxslt, brim_libxml2, brim_enchant (with its Hunspell
+provider), brim_goffice, brim_fribidi, brim_harfbuzz, brim_fontconfig,
+brim_libjpeg, brim_libpng, brim_zlib, brim_readline (the command
+plugin), brim_libgcrypt and brim_libgpg_error (the opendocument plugin:
+encrypted files); libX11, libpthread, libm and libc of IRIX. Spelling
+in French: brim_hunspell_fr.
+No Nekoware nor freeware package is needed to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+AbiWord is (C) AbiSource, Inc. and the authors named in AUTHORS and in
+each file (most of them "Copyright (C) 1998-2000 AbiSource, Inc."),
+under the GNU General Public License, version 2 or later (COPYING,
+COPYRIGHT.TXT).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+3.0.8 / 1    Mattieu (brimbelle)

@@ -1,0 +1,20 @@
+# AbiWord: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/abiword.fti
+# (brim_abiword). Drop documents on the icon, or select them with it and
+# open it, to edit them (each in its window).
+
+TYPE AbiWordExecutable
+    MATCH       glob("abiword") || glob("AbiWord");
+    LEGEND      AbiWord word processor (GTK)
+    SUPERTYPE   Executable
+    CMD OPEN    $LEADER $REST
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    $TARGET $SELECTED
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/abiword.fti");
+    }
