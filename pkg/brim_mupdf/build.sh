@@ -58,7 +58,12 @@ fi
 # LDREMOVEUNREACH: --gc-sections, which ld32 has not.
 # No curl (the viewer of documents on the web), no libcrypto (signatures),
 #   no tesseract, no barcodes.
-F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE"
+# -DCMS_PTR_ALIGNMENT=8, as brim_lcms2: lcms2mt (thirdparty) aligns the
+#   blocks of its sub-allocator (the data of each context, doubles among
+#   them) on sizeof(void *), 4 in n32, and a double of MIPS wants 8: a
+#   Bus error at the first colour transform (a PDF with an ICC profile,
+#   mutool draw -c gray). The macro is only read by lcms2mt.
+F="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE -DCMS_PTR_ALIGNMENT=8"
 M="build=release verbose=yes shared=no prefix=$B libdir=$B/lib32
 	CC=gcc CXX=g++ AR=$B/gcc-4.7/bin/ar XLIBS=-mabi=n32
 	LDREMOVEUNREACH= USE_SYSTEM_LIBS=no USE_SYSTEM_FREETYPE=yes

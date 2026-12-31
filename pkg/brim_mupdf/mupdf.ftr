@@ -2,7 +2,9 @@
 # Installed in /usr/lib/filetype/install/, with iconlib/mupdf.fti
 # (brim_mupdf). Drop documents (PDF, XPS, EPUB, CBZ...) on the icon, or
 # select them with it and open it: each one in its window. Opened alone,
-# the icon says so (the viewer needs a document).
+# the icon says so (the viewer needs a document). The viewer quits at
+# once on a document that it cannot open, its message on its standard
+# error: that message, or the signal that stopped it, is shown then.
 
 TYPE MuPDFExecutable
     MATCH       glob("mupdf") || glob("mupdf-x11") || glob("MuPDF");
@@ -12,7 +14,25 @@ TYPE MuPDFExecutable
                 then
                     for f in $REST
                     do
-                        $LEADER "$f" &
+                        (m=`$LEADER "$f" 2>&1 > /dev/null`
+                        r=$?
+                        if test $r -ne 0
+                        then
+                            if test $r -gt 128
+                            then
+                                m="$m
+stopped by signal `expr $r - 128`"
+                            fi
+                            # (xconfirm: one line for each -t)
+                            IFS='
+'
+                            set -- -t "MuPDF could not show $f:"
+                            for l in `echo "$m" | tail -4 | fold -w 90 | sed 8q`
+                            do
+                                set -- "$@" -t "$l"
+                            done
+                            xconfirm -icon error -header MuPDF "$@" -B OK > /dev/null
+                        fi) &
                     done
                 else
                     xconfirm -t "MuPDF shows a document in each window:" -t "drop documents (PDF, XPS, EPUB, CBZ...) on its icon." -B OK > /dev/null
@@ -20,7 +40,25 @@ TYPE MuPDFExecutable
     CMD ALTOPEN launch -c $LEADER $REST
     CMD DROP    for f in $SELECTED
                 do
-                    $TARGET "$f" &
+                    (m=`$TARGET "$f" 2>&1 > /dev/null`
+                    r=$?
+                    if test $r -ne 0
+                    then
+                        if test $r -gt 128
+                        then
+                            m="$m
+stopped by signal `expr $r - 128`"
+                        fi
+                        # (xconfirm: one line for each -t)
+                        IFS='
+'
+                        set -- -t "MuPDF could not show $f:"
+                        for l in `echo "$m" | tail -4 | fold -w 90 | sed 8q`
+                        do
+                            set -- "$@" -t "$l"
+                        done
+                        xconfirm -icon error -header MuPDF "$@" -B OK > /dev/null
+                    fi) &
                 done
     ICON {
         if (opened) {

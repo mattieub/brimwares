@@ -1,4 +1,4 @@
-# tardist 1.28.7-1
+# tardist 1.28.7-2
 product brim_mupdf
     id "MuPDF 1.28.7 viewer and tools for PDF, XPS, EPUB and CBZ"
     image sw

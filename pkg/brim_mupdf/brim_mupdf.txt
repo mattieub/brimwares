@@ -7,7 +7,7 @@ brim_mupdf
 SOURCE/VERSION:
 ---------------
 
-mupdf-1.28.7-source / 1
+mupdf-1.28.7-source / 2
 https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz
 SHA-256 4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea
 (no checksum file nor signature is published beside it)
@@ -58,12 +58,16 @@ See mupdf(1) and mutool(1). mupdf rereads the file on SIGHUP (or r).
 The desktop: the MuPDF icon is in the Applications page of the Icon
 Catalog. Documents dropped on it, or selected with it and opened, are
 opened each in its window; opened alone, it says that the viewer needs
-a document. The badge (mupdf.fti) is drawn by mkfti.pl (src/brim_mupdf)
-after the icon of MuPDF: its orange beast holding a page. The exit
-operation of brim_mupdf.sw.desktop compiles the desktop database again
-(make -u in /usr/lib/filetype); the desktops that are running see the
-icon after they reread it (or at the next login). The rule matches the
-programs (mupdf, mupdf-x11) and the link in the Icon Catalog (MuPDF).
+a document. The viewer quits at once on a document that it cannot
+open, its message on its standard error, which the desktop shows
+nowhere: the icon shows that message (or the signal that stopped it)
+in a window then. The badge (mupdf.fti) is drawn by mkfti.pl
+(src/brim_mupdf) after the icon of MuPDF: its orange beast holding a
+page. The exit operation of brim_mupdf.sw.desktop compiles the desktop
+database again (make -u in /usr/lib/filetype); the desktops that are
+running see the icon after they reread it (or at the next login). The
+rule matches the programs (mupdf, mupdf-x11) and the link in the Icon
+Catalog (MuPDF).
 
 Built as upstream builds it, with the libraries of its source
 (thirdparty/: lcms2mt, mujs, openjpeg, jbig2dec, gumbo, extract,
@@ -142,7 +146,8 @@ Nothing of Nekoware or freeware is used to build it.
 
   PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
       /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
-  XCFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE" \
+  XCFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE \
+      -DCMS_PTR_ALIGNMENT=8" \
   gmake build=release shared=no prefix=/usr/brimbelle \
       libdir=/usr/brimbelle/lib32 CC=gcc CXX=g++ \
       AR=/usr/brimbelle/gcc-4.7/bin/ar XLIBS=-mabi=n32 \
@@ -157,14 +162,21 @@ Nothing of Nekoware or freeware is used to build it.
 -D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
 program (MuPDF draws with threads: muraster, mutool draw -T); the build
 script checks it with tools/errnocheck.sh.
+-DCMS_PTR_ALIGNMENT=8, as in brim_lcms2: lcms2mt (thirdparty/) aligns
+the blocks of its sub-allocator (the data of each context, doubles
+among them) on sizeof(void *), 4 bytes in n32, and a double of MIPS
+must be aligned on 8: 1.28.7-1, built without it, stopped with a Bus
+error at the first colour transform (a PDF with an ICC profile, such
+as the images of many PDF files, or mutool draw -c gray). The macro is
+only read by lcms2mt.
 LDREMOVEUNREACH=: the makefile links with --gc-sections, which ld32 has
 not.
 HAVE_X11=yes: mupdf-x11, with the x11 and xext pkg-config files of
 brim_x11pc and the X11 of IRIX.
 
 gcc 9 gave no warning in the last runs of the build, which compiled
-again the files of the patch; the warnings of a complete build were not
-counted.
+again the files of the patch and, for 1.28.7-2, those of lcms2mt; the
+warnings of a complete build were not counted.
 
 
 The build script checks the run paths, the global errno (none), the
@@ -188,12 +200,17 @@ programs) checks the staged ones:
   default (3 threads), and in seven bands of 32 rows without threads,
   in two threads and in seven;
 - mutool clean -d, then -z: the same text;
+- the page converted to gray and to CMYK through the ICC profiles
+  built in MuPDF (lcms2mt): the rectangle a mid gray, and magenta and
+  yellow without cyan;
 - an HTML page (accents, bold, a list, a table) drawn, and its text
   found (the HTML engine and HarfBuzz);
 - an SVG icon of Adwaita drawn to PNG;
 - on the display: the viewer opens the PDF (a window of 483 x 242), a
   shot of it is taken, and no core file is left.
-All passed.
+All passed. Two PDF files whose images have ICC profiles, which
+stopped 1.28.7-1 with a Bus error, were drawn too (3 pages each, as
+they should look) and shown in the viewer.
 
 
 
@@ -220,3 +237,7 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 1.28.7 / 1   Mattieu (brimbelle)
+1.28.7 / 2   Mattieu (brimbelle): the colour transforms of lcms2mt
+             stopped the programs with a Bus error (PDF files with
+             ICC profiles); the desktop icon shows why a document
+             is not opened

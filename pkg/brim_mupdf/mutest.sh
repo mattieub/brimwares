@@ -6,6 +6,7 @@
 #   text extracted (mutool draw -F txt);
 # - mutool info, clean (decompressed, then compressed again) and the
 #   same text again;
+# - the page converted to gray and to CMYK (lcms2mt);
 # - an HTML page (the HTML engine and HarfBuzz) and an SVG icon of
 #   Adwaita drawn;
 # - on $DISPLAY: the viewer with the PDF, a shot of it (shot.png), no
@@ -70,6 +71,29 @@ run $P/mutool clean -d t.pdf td.pdf
 run $P/mutool clean -z td.pdf tz.pdf
 run $P/mutool draw -q -F txt -o tz.txt tz.pdf
 if cmp -s t.txt tz.txt; then echo "clean -d, -z: same text"; else echo "clean: text differs"; fail=1; fi
+# the colour management (lcms2mt, through the ICC profiles built in
+# MuPDF): the page converted to gray and to CMYK (a Bus error on IRIX
+# without -DCMS_PTR_ALIGNMENT=8, build.sh); the red rectangle a mid
+# gray, and magenta and yellow without cyan
+run $P/mutool draw -q -r 72 -c gray -o g.pgm t.pdf
+run $P/mutool draw -q -r 72 -c cmyk -o k.pam t.pdf
+if perl -e 'open F, shift or exit 1; binmode F; local $/; $_ = <F>;
+	s/^P5\s+(\d+)\s+(\d+)\s+255\s// or exit 1; my ($w, $h) = ($1, $2);
+	my $v = ord substr($_, 150 * $w + 70, 1);
+	print "g.pgm: ${w}x$h, pixel (70,150) $v\n"; exit(($v > 30 && $v < 180) ? 0 : 1)' g.pgm; then
+	:
+else
+	echo "g.pgm: the rectangle is not gray"; fail=1
+fi
+if perl -e 'open F, shift or exit 1; binmode F; local $/; $_ = <F>;
+	s/^P7\n(.*?)ENDHDR\n//s or exit 1; my $hd = $1;
+	my ($w) = $hd =~ /WIDTH (\d+)/; my ($h) = $hd =~ /HEIGHT (\d+)/; my ($d) = $hd =~ /DEPTH (\d+)/;
+	$d == 4 or exit 1; my @p = unpack "C4", substr($_, (150 * $w + 70) * 4, 4);
+	print "k.pam: ${w}x$h, pixel (70,150) @p\n"; exit(($p[0] < 60 && $p[1] > 150 && $p[2] > 150) ? 0 : 1)' k.pam; then
+	:
+else
+	echo "k.pam: the rectangle is not magenta and yellow"; fail=1
+fi
 
 # HTML (accents, bold, a table)
 cat > t.html <<'EOF'
