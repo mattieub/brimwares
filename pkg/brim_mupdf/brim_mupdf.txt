@@ -1,0 +1,222 @@
+PACKAGE NAME:
+-------------
+
+brim_mupdf
+
+
+SOURCE/VERSION:
+---------------
+
+mupdf-1.28.7-source / 1
+https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz
+SHA-256 4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea
+(no checksum file nor signature is published beside it)
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / gcc 9.5.0 (brim_gcc9), n32, MIPS IV (any R5000, R8000,
+R10000, R12000, R14000 or R16000 system), tuned for the R12000
+(-mtune=r12000)
+
+
+INSTALLATION:
+-------------
+
+  /usr/brimbelle/bin/mupdf-x11, mupdf (a link to it), mutool,
+  muraster, share/doc/mupdf/README, CHANGES, COPYING
+                                         (brim_mupdf.sw.eoe)
+  /usr/brimbelle/include/mupdf/ (82 headers), lib32/libmupdf.a,
+  lib32/libmupdf-third.a, share/doc/mupdf/examples/
+                                         (brim_mupdf.sw.hdr)
+  /usr/lib/filetype/install/mupdf.ftr, iconlib/mupdf.fti,
+  /usr/lib/desktop/iconcatalog/pages/C/Applications/MuPDF
+                                         (brim_mupdf.sw.desktop)
+  /usr/brimbelle/share/man/man1/mupdf.1, mutool.1
+                                         (brim_mupdf.man.manpages)
+
+
+MuPDF is a viewer and a set of tools for PDF, XPS, EPUB, XHTML, CBZ,
+SVG and images (PNG, JPEG, GIF, TIFF...), by Artifex, the authors of
+Ghostscript.
+
+  mupdf FILE [PAGE]            the X11 viewer (mupdf-x11): space and b
+                               turn the pages, + and - zoom, / searches,
+                               F1 lists the keys, q quits
+  mutool draw -o p%d.png FILE  draws the pages (PNG, PNM, PDF, SVG, text
+                               with -F txt...)
+  mutool info, show, extract   the objects, fonts and images of a PDF
+  mutool clean, merge, pages,  rewrite, join and cut PDF files
+  poster, trim
+  mutool create                a PDF from a page description
+  mutool convert               from one format to another
+  muraster -o out.ppm FILE     draws the pages, in threads (-T)
+
+See mupdf(1) and mutool(1). mupdf rereads the file on SIGHUP (or r).
+
+The desktop: the MuPDF icon is in the Applications page of the Icon
+Catalog. Documents dropped on it, or selected with it and opened, are
+opened each in its window; opened alone, it says that the viewer needs
+a document. The badge (mupdf.fti) is drawn by mkfti.pl (src/brim_mupdf)
+after the icon of MuPDF: its orange beast holding a page. The exit
+operation of brim_mupdf.sw.desktop compiles the desktop database again
+(make -u in /usr/lib/filetype); the desktops that are running see the
+icon after they reread it (or at the next login). The rule matches the
+programs (mupdf, mupdf-x11) and the link in the Icon Catalog (MuPDF).
+
+Built as upstream builds it, with the libraries of its source
+(thirdparty/: lcms2mt, mujs, openjpeg, jbig2dec, gumbo, extract,
+cmark-gfm, brotli) linked in, and those of brimbelle for FreeType,
+HarfBuzz, libjpeg and zlib. The programs are linked statically against
+libmupdf (as upstream does with shared=no); the static libraries
+(libmupdf.a, libmupdf-third.a) and the headers are in brim_mupdf.sw.hdr,
+with the examples of the API in share/doc/mupdf/examples.
+
+With fewer fonts built in (tofu and tofu_cjk_ext, as Fedora builds it):
+the 14 standard fonts of PDF (those of URW: Times, Helvetica, Courier,
+Symbol, ZapfDingbats) and DroidSansFallback for Chinese, Japanese and
+Korean. Not the Noto fonts (the other scripts, the symbols and emoji),
+nor Charis SIL (without which EPUB documents look worse, says the
+source): text that a document has no font for (Arabic, Devanagari,
+Thai... without embedded fonts) is drawn as boxes.
+
+Not built: mupdf-gl (it needs freeglut, which brimbelle has not), the
+opening of documents from the web (curl), the signatures of PDF files
+(mutool sign: no libcrypto), OCR (tesseract) and barcodes (zint).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_mupdf.build.sh (brim_mupdf.opt.dist). Patch
+in /usr/brimbelle/src/brim_mupdf (brim_mupdf.opt.patches):
+
+  mupdf-1.28.7-irix.patch
+      The C library of IRIX has neither strnlen(), getentropy() nor
+      timegm():
+      source/fitz/pool.c: fz_pool_strndup measures the string with
+      memchr().
+      source/fitz/random.c: on IRIX, the entropy of the chacha20 stream
+      of fz_memrnd (the keys and identifiers of encrypted PDF files) is
+      read from /dev/urandom (the fallback of MuPDF, gettimeofday and
+      random(), if that fails).
+      source/pdf/pdf-parse.c: pdf_parse_date counts the seconds of a
+      date in UTC itself on IRIX (the days from the civil calendar), and
+      returns -1, as timegm() does, for a date beyond the 32-bit time_t
+      of n32 (after 2038-01-19 03:14:07).
+      The printf of the C library of IRIX knows no C99 length modifier
+      z: thirdparty/jbig2dec/jbig2_priv.h (the messages of jbig2dec,
+      formatted with vsnprintf), source/tools/pdfaudit.c (mutool audit)
+      and source/tools/mudraw.c (the memory limits of mutool draw) use
+      %lu and an unsigned long cast now. MuPDF formats its own messages
+      with its own printf, which knows z.
+      platform/x11/x11_main.c: the window of mupdf-x11 gets its command
+      line in WM_COMMAND, by which the IRIX desktop shows the icon of a
+      program that it launched as open (its mat raised).
+      Three clashes with the headers of IRIX, which gcc 9 refuses:
+      thirdparty/extract/src/document.h: the table cell of extract is
+      extract_cell_t on IRIX, whose <sys/types.h> has its own cell_t (a
+      short).
+      source/fitz/geometry.c: INFINITY and NAN of the <math.h> of IRIX
+      are variables of libm, not the constant expressions of the
+      initializers of fz_infinite_quad and fz_invalid_quad: the builtins
+      of gcc instead.
+      platform/x11/x11_main.c: the X11 of IRIX has no XF86keysym.h; its
+      two keys used by the viewer (back and forward) are defined with
+      their values in that header.
+      source/tools/muraster.c (not particular to IRIX, still so in the
+      master of MuPDF on 31/12/2026): a page drawn in several bands lost
+      all that lies outside the first band. Each band was drawn with the
+      bounds of the first one (the objects outside them left out); a
+      thread given a further band drew it again at the place of its
+      previous one; and without threads the loop moved the pointer to
+      the pixmap on (pix += draw_height) instead of the band (pix->y).
+      The bounds and the place of each band move on now, as in mudraw.c.
+
+Built with gcc 9.5.0 (brim_gcc9) and brim_gmake: with MIPSpro, the
+finders of tools/mipspro found 6 files to change, 3 of them hit by its
+bug 5 (an automatic char array initialized by a string that begins with
+NUL: 37 lines of data to rewrite). ar is the GNU ar of brim_gcc.
+Nothing of Nekoware or freeware is used to build it.
+
+  PATH=/usr/brimbelle/gcc-9/bin:/usr/brimbelle/gcc-4.7/bin:\
+      /usr/brimbelle/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+  XCFLAGS="-mabi=n32 -mips4 -mtune=r12000 -D_SGI_MP_SOURCE" \
+  gmake build=release shared=no prefix=/usr/brimbelle \
+      libdir=/usr/brimbelle/lib32 CC=gcc CXX=g++ \
+      AR=/usr/brimbelle/gcc-4.7/bin/ar XLIBS=-mabi=n32 \
+      LDREMOVEUNREACH= USE_SYSTEM_LIBS=no USE_SYSTEM_FREETYPE=yes \
+      USE_SYSTEM_HARFBUZZ=yes USE_SYSTEM_LIBJPEG=yes \
+      USE_SYSTEM_ZLIB=yes HAVE_GLUT=no HAVE_X11=yes HAVE_LIBCRYPTO=no \
+      HAVE_CURL=no tofu=yes tofu_cjk_ext=yes tesseract=no barcode=no \
+      apps
+  (installed by the build script: the install of IRIX is not the one
+  of GNU that the makefile calls)
+
+-D_SGI_MP_SOURCE makes errno (*__oserror()), as in every brimbelle
+program (MuPDF draws with threads: muraster, mutool draw -T); the build
+script checks it with tools/errnocheck.sh.
+LDREMOVEUNREACH=: the makefile links with --gc-sections, which ld32 has
+not.
+HAVE_X11=yes: mupdf-x11, with the x11 and xext pkg-config files of
+brim_x11pc and the X11 of IRIX.
+
+gcc 9 gave no warning in the last runs of the build, which compiled
+again the files of the patch; the warnings of a complete build were not
+counted.
+
+
+The build script checks the run paths, the global errno (none), the
+dynamic symbols (each one defined by a needed library), that no file
+names a path of the build, of Nekoware or of /usr/local, and runs
+mutest.sh (below).
+
+
+TESTS:
+------
+
+MuPDF has no test suite in its source archive. mutest.sh (in
+/usr/brimbelle/src/brim_mupdf; "sh mutest.sh" checks the installed
+programs) checks the staged ones:
+
+- a PDF made by mutool create (a title in Helvetica-Bold, a line of
+  Times-Roman with accents, a red rectangle): mutool info (1 page, 2
+  fonts), its text extracted (mutool draw -F txt), drawn to PNG by
+  mutool draw and to PPM by muraster, the rectangle red where it is;
+- muraster draws the page as mutool draw does, byte for byte: by
+  default (3 threads), and in seven bands of 32 rows without threads,
+  in two threads and in seven;
+- mutool clean -d, then -z: the same text;
+- an HTML page (accents, bold, a list, a table) drawn, and its text
+  found (the HTML engine and HarfBuzz);
+- an SVG icon of Adwaita drawn to PNG;
+- on the display: the viewer opens the PDF (a window of 483 x 242), a
+  shot of it is taken, and no core file is left.
+All passed.
+
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+brim_freetype, brim_harfbuzz, brim_libjpeg, brim_zlib; the X11 of IRIX
+(libX11, libXext) for mupdf. No Nekoware nor freeware package is needed
+to install or run it.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+MuPDF is Copyright (c) 2006-2026 Artifex Software, Inc., under the GNU
+Affero General Public License, version 3 or later (COPYING). The
+libraries of thirdparty/ have their own licenses (in their directories
+in the source).
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+1.28.7 / 1   Mattieu (brimbelle)

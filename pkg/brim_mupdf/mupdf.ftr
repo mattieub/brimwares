@@ -1,0 +1,32 @@
+# MuPDF: file type for the IRIX desktop.
+# Installed in /usr/lib/filetype/install/, with iconlib/mupdf.fti
+# (brim_mupdf). Drop documents (PDF, XPS, EPUB, CBZ...) on the icon, or
+# select them with it and open it: each one in its window. Opened alone,
+# the icon says so (the viewer needs a document).
+
+TYPE MuPDFExecutable
+    MATCH       glob("mupdf") || glob("mupdf-x11") || glob("MuPDF");
+    LEGEND      MuPDF document viewer (PDF, XPS, EPUB, CBZ)
+    SUPERTYPE   Executable
+    CMD OPEN    if test -n "$REST"
+                then
+                    for f in $REST
+                    do
+                        $LEADER "$f" &
+                    done
+                else
+                    xconfirm -t "MuPDF shows a document in each window:" -t "drop documents (PDF, XPS, EPUB, CBZ...) on its icon." -B OK > /dev/null
+                fi
+    CMD ALTOPEN launch -c $LEADER $REST
+    CMD DROP    for f in $SELECTED
+                do
+                    $TARGET "$f" &
+                done
+    ICON {
+        if (opened) {
+            include("../iconlib/generic.exec.open.fti");
+        } else {
+            include("../iconlib/generic.exec.closed.fti");
+        }
+        include("iconlib/mupdf.fti");
+    }

@@ -1,0 +1,21 @@
+# brim_mupdf: file -> subsystem (first match wins)
+# the programs: mupdf-x11 (and mupdf, a link to it), mutool, muraster;
+# README, CHANGES and COPYING
+^usr/brimbelle/bin/	brim_mupdf.sw.eoe
+^usr/brimbelle/share/doc/mupdf/examples/	brim_mupdf.sw.hdr	norqs
+^usr/brimbelle/share/doc/	brim_mupdf.sw.eoe	norqs
+# development: the static libraries (libmupdf, and libmupdf-third with
+# the libraries of thirdparty/), the headers, the examples of the API
+^usr/brimbelle/lib32/libmupdf(-third)?\.a$	brim_mupdf.sw.hdr	nostrip norqs
+^usr/brimbelle/include/	brim_mupdf.sw.hdr	norqs
+# the icon of the IRIX desktop: the file type rule (the desktop database
+# is compiled again after the installation), its badge, and the link in
+# the Applications page of the Icon Catalog
+^usr/lib/filetype/install/mupdf\.ftr$	brim_mupdf.sw.desktop	norqs exitop("if test -d $rbase/usr/lib/filetype; then cd $rbase/usr/lib/filetype && make -u > /dev/null 2>&1; fi; true")
+^usr/lib/filetype/install/iconlib/mupdf\.fti$	brim_mupdf.sw.desktop	norqs
+^usr/lib/desktop/iconcatalog/pages/C/Applications/MuPDF$	brim_mupdf.sw.desktop
+^usr/brimbelle/share/man/	brim_mupdf.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_mupdf.opt.relnotes	norqs
+^usr/brimbelle/src/brim_mupdf/.*\.patch$	brim_mupdf.opt.patches	norqs
+^usr/brimbelle/src/	brim_mupdf.opt.src	norqs
+^usr/brimbelle/dist/	brim_mupdf.opt.dist	norqs

@@ -1,0 +1,337 @@
+MuPDF 1.28.7 on IRIX 6.5 (brim_mupdf)
+
+The C library of IRIX has neither strnlen(), getentropy() nor
+timegm():
+
+source/fitz/pool.c: fz_pool_strndup measures the string with memchr().
+
+source/fitz/random.c: on IRIX, the entropy of the chacha20 stream of
+fz_memrnd (the keys and identifiers of encrypted PDF files) is read
+from /dev/urandom; the fallback of MuPDF (gettimeofday and random())
+if that fails.
+
+source/pdf/pdf-parse.c: pdf_parse_date counts the seconds of a date in
+UTC itself on IRIX (the days from the civil calendar), and returns -1,
+as timegm() does, for a date beyond the 32-bit time_t of n32 (after
+2038-01-19 03:14:07).
+
+The printf of the C library of IRIX knows no C99 length modifier z: a
+format with %zu gives wrong text and arguments taken out of step. MuPDF
+formats its own messages (fz_warn, fz_throw, fz_write_printf...) with
+its printf, which knows z; three places use the C library:
+
+thirdparty/jbig2dec/jbig2_priv.h: jbig2_error formats the messages of
+jbig2dec (damaged JBIG2 images) with vsnprintf; FMTZ is "%lu" with an
+unsigned long cast on IRIX, as for the compilers before C99.
+
+source/tools/pdfaudit.c (mutool audit) measures the length of an xref
+entry with sprintf and %zd; source/tools/mudraw.c (mutool draw) prints
+the memory and allocation limits with printf and %zu: both with %lu
+and an unsigned long cast now.
+
+platform/x11/x11_main.c (mupdf-x11, the viewer): the window gets the
+command line in WM_COMMAND, by which the IRIX desktop shows the icon
+of a program that it launched as open (its mat raised).
+
+Three clashes with the headers of IRIX, which gcc 9 refuses:
+
+thirdparty/extract/src/document.h: <sys/types.h> of IRIX has its own
+cell_t (a cell ID, a short); the table cell of extract is named
+extract_cell_t on IRIX, <sys/types.h> being included first.
+
+source/fitz/geometry.c: INFINITY and NAN of the <math.h> of IRIX are
+variables of libm (__infinityf, _nanf_val), not the constant
+expressions of the initializers of fz_infinite_quad and
+fz_invalid_quad: the builtins of gcc instead.
+
+platform/x11/x11_main.c: the X11 of IRIX (X11R6.3) has no
+XF86keysym.h; its two keys used by the viewer (XF86XK_Back and
+XF86XK_Forward, the back and forward buttons) are defined with their
+values in that header (xorgproto).
+
+source/tools/muraster.c (not particular to IRIX, still so in the master
+of MuPDF on 31/12/2026): a page drawn in several bands lost all that
+lies outside the first band. Each band was drawn with the bounds of the
+first one (the objects outside them left out); a thread given a further
+band drew it again at the place of its previous one; and without
+threads the loop moved the pointer to the pixmap on (pix +=
+draw_height) instead of the band (pix->y). The bounds and the place of
+each band move on now, as in mudraw.c.
+
+diff --git a/platform/x11/x11_main.c b/platform/x11/x11_main.c
+index cfb5aa7..bc416ba 100644
+--- a/platform/x11/x11_main.c
++++ b/platform/x11/x11_main.c
+@@ -27,7 +27,14 @@
+ #include <X11/Xatom.h>
+ #include <X11/cursorfont.h>
+ #include <X11/keysym.h>
++#if defined(__sgi)
++/* IRIX: its X11 (X11R6.3) has no XF86keysym.h; the two keys used here,
++ * with their values in that header */
++#define XF86XK_Back 0x1008ff26
++#define XF86XK_Forward 0x1008ff27
++#else
+ #include <X11/XF86keysym.h>
++#endif
+ 
+ #include <string.h>
+ #include <stdlib.h>
+@@ -216,6 +223,12 @@ int winchoiceinput(pdfapp_t *app, int nopts, const char *opts[], int *nvals, con
+  * X11 magic
+  */
+ 
++#ifdef __sgi
++/* the command line, for WM_COMMAND (winopen) */
++static int x11_argc;
++static char **x11_argv;
++#endif
++
+ static void winopen(void)
+ {
+ 	XWMHints *wmhints;
+@@ -306,6 +319,12 @@ static void winopen(void)
+ 		XFree(classhint);
+ 	}
+ 
++#ifdef __sgi
++	/* WM_COMMAND: the IRIX desktop shows the icon of a program it launched
++	   as open (its mat raised) while a window names it in WM_COMMAND */
++	XSetCommand(xdpy, xwin, x11_argv, x11_argc);
++#endif
++
+ 	XSetWMProtocols(xdpy, xwin, &WM_DELETE_WINDOW, 1);
+ 
+ 	x11fd = ConnectionNumber(xdpy);
+@@ -931,6 +950,11 @@ int main(int argc, char **argv)
+ 
+ 	pdfapp_init(ctx, &gapp);
+ 
++#ifdef __sgi
++	x11_argc = argc;
++	x11_argv = argv;
++#endif
++
+ 	while ((c = fz_getopt(argc, argv, "Ip:r:A:C:W:H:S:U:Xb:c:vf")) != -1)
+ 	{
+ 		switch (c)
+diff --git a/source/fitz/geometry.c b/source/fitz/geometry.c
+index 3eee971..3af3cf5 100644
+--- a/source/fitz/geometry.c
++++ b/source/fitz/geometry.c
+@@ -26,6 +26,16 @@
+ #include <float.h>
+ #include <limits.h>
+ 
++#if defined(__sgi) && defined(__GNUC__)
++/* IRIX: INFINITY and NAN of <math.h> are variables of libm (__infinityf,
++ * _nanf_val), not the constant expressions that the initializers of
++ * fz_infinite_quad and fz_invalid_quad need */
++#undef INFINITY
++#define INFINITY __builtin_inff()
++#undef NAN
++#define NAN __builtin_nanf("")
++#endif
++
+ #define MAX4(a,b,c,d) fz_max(fz_max(a,b), fz_max(c,d))
+ #define MIN4(a,b,c,d) fz_min(fz_min(a,b), fz_min(c,d))
+ 
+diff --git a/source/fitz/pool.c b/source/fitz/pool.c
+index 244c4b9..5b1792f 100644
+--- a/source/fitz/pool.c
++++ b/source/fitz/pool.c
+@@ -110,7 +110,9 @@ char *fz_pool_strdup(fz_context *ctx, fz_pool *pool, const char *s)
+ 
+ char *fz_pool_strndup(fz_context *ctx, fz_pool *pool, const char *s, size_t n)
+ {
+-	size_t l = strnlen(s, n);
++	/* IRIX has no strnlen() */
++	const char *e = memchr(s, 0, n);
++	size_t l = e ? (size_t)(e - s) : n;
+ 	char *p = fz_pool_alloc(ctx, pool, l + 1);
+ 	memcpy(p, s, l);
+ 	p[l] = 0;
+diff --git a/source/fitz/random.c b/source/fitz/random.c
+index 868c116..2fda1a0 100644
+--- a/source/fitz/random.c
++++ b/source/fitz/random.c
+@@ -44,6 +44,10 @@
+ #include <unistd.h> // for getentropy()
+ #endif
+ 
++#ifdef __sgi
++#include <fcntl.h> // for open(): IRIX has no getentropy()
++#endif
++
+ #endif
+ 
+ #ifdef _WIN32
+@@ -137,6 +141,16 @@ void fz_memrnd(fz_context *ctx, unsigned char *data, int len)
+ 			getentropy_fallback(entropy, sizeof entropy);
+ 		}
+ 
++		#elif defined(__sgi)
++		{
++			// IRIX has no getentropy(): the bytes of /dev/urandom
++			int fd = open("/dev/urandom", O_RDONLY);
++			if (fd < 0 || read(fd, entropy, sizeof entropy) != (ssize_t)sizeof entropy)
++				getentropy_fallback(entropy, sizeof entropy);
++			if (fd >= 0)
++				close(fd);
++		}
++
+ 		#else
+ 		{
+ 			if (getentropy(entropy, sizeof entropy) < 0)
+diff --git a/source/pdf/pdf-parse.c b/source/pdf/pdf-parse.c
+index bfbcd59..0f0a475 100644
+--- a/source/pdf/pdf-parse.c
++++ b/source/pdf/pdf-parse.c
+@@ -30,6 +30,32 @@
+ #define timegm _mkgmtime
+ #endif
+ 
++#ifdef __sgi
++/* IRIX has no timegm(): the seconds since 1970 of a time in UTC,
++   counted from its date (the days from the civil calendar) */
++static time_t
++irix_timegm(struct tm *tm)
++{
++	long long y = tm->tm_year + 1900LL + tm->tm_mon / 12;
++	int m = tm->tm_mon % 12;
++	long long era, yoe, doy, doe, days, s;
++	if (m < 0)
++		m += 12, y--;
++	m += 1;
++	y -= m <= 2;
++	era = (y >= 0 ? y : y - 399) / 400;
++	yoe = y - era * 400;
++	doy = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + tm->tm_mday - 1;
++	doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
++	days = era * 146097 + doe - 719468;
++	s = days * 86400 + tm->tm_hour * 3600 + tm->tm_min * 60 + tm->tm_sec;
++	if ((long long)(time_t)s != s)
++		return (time_t)-1; /* beyond the time_t of IRIX (32 bits in n32) */
++	return (time_t)s;
++}
++#define timegm irix_timegm
++#endif
++
+ #define isdigit(c) (c >= '0' && c <= '9')
+ 
+ fz_rect
+diff --git a/source/tools/mudraw.c b/source/tools/mudraw.c
+index 0eff091..d46483a 100644
+--- a/source/tools/mudraw.c
++++ b/source/tools/mudraw.c
+@@ -1653,9 +1653,9 @@ static void *hit_limit(void *val)
+ static void *hit_memory_limit(trace_info *info, int is_malloc, size_t oldsize, size_t size)
+ {
+ 	if (is_malloc)
+-		printf("Memory limit (%zu) hit upon malloc(%zu) when %zu already allocated.\n", info->mem_limit, size, info->current);
++		printf("Memory limit (%lu) hit upon malloc(%lu) when %lu already allocated.\n", (unsigned long)info->mem_limit, (unsigned long)size, (unsigned long)info->current);
+ 	else
+-		printf("Memory limit (%zu) hit upon realloc(%zu) from %zu bytes when %zu already allocated.\n", info->mem_limit, size, oldsize, info->current);
++		printf("Memory limit (%lu) hit upon realloc(%lu) from %lu bytes when %lu already allocated.\n", (unsigned long)info->mem_limit, (unsigned long)size, (unsigned long)oldsize, (unsigned long)info->current);
+ 	return hit_limit(NULL);
+ }
+ 
+@@ -1663,9 +1663,9 @@ static void *hit_memory_limit(trace_info *info, int is_malloc, size_t oldsize, s
+ static void *hit_alloc_limit(trace_info *info, int is_malloc, size_t oldsize, size_t size)
+ {
+ 	if (is_malloc)
+-		printf("Allocation limit (%zu) hit upon malloc(%zu) when %zu already allocated.\n", info->alloc_limit, size, info->current);
++		printf("Allocation limit (%lu) hit upon malloc(%lu) when %lu already allocated.\n", (unsigned long)info->alloc_limit, (unsigned long)size, (unsigned long)info->current);
+ 	else
+-		printf("Allocation limit (%zu) hit upon realloc(%zu) from %zu bytes when %zu already allocated.\n", info->alloc_limit, size, oldsize, info->current);
++		printf("Allocation limit (%lu) hit upon realloc(%lu) from %lu bytes when %lu already allocated.\n", (unsigned long)info->alloc_limit, (unsigned long)size, (unsigned long)oldsize, (unsigned long)info->current);
+ 	return hit_limit(NULL);
+ }
+ 
+diff --git a/source/tools/pdfaudit.c b/source/tools/pdfaudit.c
+index a531c40..451951d 100644
+--- a/source/tools/pdfaudit.c
++++ b/source/tools/pdfaudit.c
+@@ -1928,7 +1928,7 @@ filter_file(fz_context *ctx, fz_output *out, const char *filename)
+ 					}
+ 					else
+ 					{
+-						sprintf(text, "%d %zd ", i, (size_t)entry->ofs);
++						sprintf(text, "%d %lu ", i, (unsigned long)(size_t)entry->ofs);
+ 						oi[i].overhead = strlen(text);
+ 					}
+ 					type = pdf_dict_get(ctx, entry->obj, PDF_NAME(Type));
+diff --git a/thirdparty/extract/src/document.h b/thirdparty/extract/src/document.h
+index 71e4461..81a3362 100644
+--- a/thirdparty/extract/src/document.h
++++ b/thirdparty/extract/src/document.h
+@@ -7,6 +7,13 @@
+ #include "compat_stdint.h"
+ #include <assert.h>
+ 
++#if defined(__sgi)
++/* IRIX: <sys/types.h> has its own cell_t (a cell ID, a short): the cell
++ * of a table is extract_cell_t here, <sys/types.h> included first */
++#include <sys/types.h>
++#define cell_t extract_cell_t
++#endif
++
+ typedef struct span_t span_t;
+ typedef struct line_t line_t;
+ typedef struct paragraph_t paragraph_t;
+diff --git a/thirdparty/jbig2dec/jbig2_priv.h b/thirdparty/jbig2dec/jbig2_priv.h
+index 188c70c..1de3cda 100644
+--- a/thirdparty/jbig2dec/jbig2_priv.h
++++ b/thirdparty/jbig2dec/jbig2_priv.h
+@@ -70,7 +70,8 @@ typedef uint8_t byte;
+ #define UINT32_MAX 0xffffffffu
+ #endif
+ 
+-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L
++/* IRIX: the printf of the C library (vsnprintf in jbig2_error) knows no z */
++#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L && !defined(__sgi)
+ #define FMTZ "%zu"
+ #define FMTZ_CAST size_t
+ #elif defined(_MSC_VER)
+diff --git a/source/tools/muraster.c b/source/tools/muraster.c
+index 682e4b0..0fedbc1 100644
+--- a/source/tools/muraster.c
++++ b/source/tools/muraster.c
+@@ -642,6 +642,10 @@ static int dodrawpage(fz_context *ctx, int pagenum, fz_cookie *cookie, render_de
+ 				w->pix = fz_new_pixmap_with_bbox(ctx, colorspace, ibounds, NULL, 0);
+ 				w->pix->y += band * band_height;
+ 				fz_set_pixmap_resolution(ctx, w->pix, x_resolution, y_resolution);
++				/* (the bounds of the next band, as in mudraw: they stayed
++				 * those of the first band in the original) */
++				tbounds.y0 += band_height;
++				tbounds.y1 += band_height;
+ 				DEBUG_THREADS(("Worker %d, Pre-triggering band %d\n", band, band));
+ 				w->started = 1;
+ 				mu_trigger_semaphore(&w->start);
+@@ -696,7 +700,11 @@ static int dodrawpage(fz_context *ctx, int pagenum, fz_cookie *cookie, render_de
+ 			if (render->num_workers > 0 && band + render->num_workers < bands)
+ 			{
+ 				worker_t *w = &workers[band % render->num_workers];
+-				w->band_start = band_start;
++				/* (the band num_workers further down: the original gave
++				 * the worker the band just written again, at the same
++				 * place) */
++				w->band_start = band_start + render->num_workers * band_height;
++				w->pix->y += render->num_workers * band_height;
+ 				w->ctm = ctm;
+ 				w->tbounds = tbounds;
+ 				memset(&w->cookie, 0, sizeof(fz_cookie));
+@@ -704,8 +712,12 @@ static int dodrawpage(fz_context *ctx, int pagenum, fz_cookie *cookie, render_de
+ 				w->started = 1;
+ 				mu_trigger_semaphore(&w->start);
+ 			}
++			/* (pix += draw_height in the original moved the pointer, not
++			 * the band) */
+ 			if (render->num_workers <= 0)
+-				pix += draw_height;
++				pix->y += draw_height;
++			tbounds.y0 += band_height;
++			tbounds.y1 += band_height;
+ 		}
+ 	}
+ 	fz_always(ctx)
