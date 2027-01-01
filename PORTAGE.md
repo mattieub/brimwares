@@ -256,6 +256,12 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   les 4 copies passent par bcopy (transform.pl), build.sh refuse `= *SUNION2PF` ; aucune
   autre copie de pf_addr depuis un pointeur non aligné (PF_ACPY copie par mots de 32 bits),
   seule IN6_PREFIX64 lit s6_addr64 (inutilisée). Vérifié au désassemblage. build/pf-dyn.o.
+- 22:48, pf-dyn.o + tests/nat-route.conf (`(ef0)`) : **aucune panique, tout passe**. NAT TCP
+  (https 200), UDP (dig via le routeur), ICMP (ping 3/3) ; rdr-to 2222 → ssh (bannière) et
+  **2223 → 127.0.0.1:22 aussi** (IRIX accepte le bouclage arrivé par ef0) ; route-to par le
+  routeur : http 200 ; route-to vers .250 : échec et `198.51.100.250 (incomplete)` dans
+  arp -a ; reply-to vers .251 : connexion au portmapper expirée, `.251 (incomplete)`.
+  Ports traduits à lire dans `pfctl -s states`.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
