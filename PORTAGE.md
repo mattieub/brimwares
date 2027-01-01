@@ -190,6 +190,19 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
 - Pas encore : groupes d'interfaces côté pfctl (`SIOCGIFGMEMB` → ENOTTY : `egress`, `all`
   non reconnus par le parseur), tables de routage autres que 0, files.
 
+## Étape 3e : essais (1/1/2027)
+
+- 19:50 : **panique** à la première activation (`pfctl -f tests/pass-all.conf -e`) :
+  « non-M_PKTHDR is passed to pf_test ». M_PKTHDR vaut 0 sur IRIX, le contrôle de pf_test
+  échouait sur tout paquet. Neutralisé par transform.pl, build.sh refuse tout autre test de
+  M_PKTHDR (3c761cc). Vidage : /var/adm/crash/vmcore.1.
+- 20:00 : module rechargé, **PF actif avec `pass all`** : au bout de 38 s, 329 recherches,
+  244 correspondances, 9 états (UDP sur lo0, TCP sortant IPv4 jusqu'à TIME_WAIT, ICMPv6
+  entrant du routeur), aucun compteur d'erreur. Depuis octane : ping, HTTPS IPv4 et IPv6,
+  DNS (host, dig), ssh : tout passe. (`nslookup` d'IRIX échoue sans rapport avec PF : le
+  routeur n'a pas de nom inverse.)
+- Suivant : `tests/block-test.conf` (block return → RST émis par pftask ; block drop).
+
 ## Étapes
 
 - **3a** en-têtes de compatibilité + bouchons : faire compiler (sans lier) chaque fichier
