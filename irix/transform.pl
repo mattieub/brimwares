@@ -95,6 +95,18 @@ $n += $s =~ s/^__inline (void\s+pf_cksum_fixup)/$1/mg;
 # activation).  build.sh refuses any other such test left after this.
 $n += $s =~ s/\(\(\*m0\)->m_flags & M_PKTHDR\) == 0\)/0)\t\/* IRIX: see transform.pl *\//g;
 
+# No reassembly on output.  OpenBSD runs PF before ip_output()/ip6_output()
+# fragment; on IRIX the if_output hook sees the fragments already cut, and
+# a reassembled packet would reach the driver larger than the MTU.  Local
+# outgoing fragments pass as fragments; input (and forwarded traffic) is
+# reassembled as on OpenBSD.  Both gates of pf_norm.c, or nothing builds.
+if ($s =~ /^pf_normalize_ip6?\(/m) {
+	my $g = $s =~ s/if \(!pf_status\.reass\)\n(\t\treturn \(PF_PASS\);\t\/\* no reassembly \*\/)/if (!pf_status.reass || pd->dir == PF_OUT)\t\/* IRIX: transform.pl *\/\n$1/g;
+	die "transform.pl: $g reassembly gates in pf_norm.c, 2 expected\n"
+	    unless $g == 2;
+	$n += $g;
+}
+
 # GNU named variadic macros (DPFPRINTF in pfvar.h): MIPSpro knows C99 ones.
 $n += $s =~ s/\bformat, x\.\.\.\)/...)/g;
 $n += $s =~ s/\bformat, ##x\)/__VA_ARGS__)/g;

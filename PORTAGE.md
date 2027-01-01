@@ -205,6 +205,17 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   port 111 (portmapper à l'écoute) **refusé en 6-7 ms** à chaque essai : RST émis par PF
   via la file de pftask ; port 6000 : **SYN jeté**, expiration (4 s) ; port 22 : inchangé.
   Journal propre.
+- Émission IPv6 écrite (pf-new.o, pas encore chargé) : ip6_send (RST) et icmp6_error passent
+  par la file de pftask vers les fonctions d'IRIX. Le 7e argument d'ip6_output d'IRIX est
+  la position de la somme dans l'en-tête de transport, à calculer par ip6_output (TCP 16,
+  UDP 6, ICMPv6 2 chez ses propres appelants, lus dans ipv6.a) ; -1 : aucune, les paquets de
+  PF ont la leur. icmp6_reflect vérifie un ifp nul ; on lui passe l'interface d'entrée.
+- Pas de réassemblage en sortie (transform.pl, les deux portes de pf_norm.c) : sur IRIX,
+  l'accroche if_output voit les fragments déjà découpés par ip_output/ip6_output ; un paquet
+  réassemblé arriverait au pilote plus grand que le MTU. Le module chargé le 1/1 à 20:00 ne
+  l'a pas encore (risque limité : NFS en TCP, 0 fragment émis).
+- Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
+  ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
   en IPv6 ne renvoie rien : émission IPv6 pas encore écrite), normalisation et fragments,
   route-to.

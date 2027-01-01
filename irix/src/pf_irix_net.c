@@ -61,7 +61,7 @@ unsigned long	pf_irix_drop_v6send, pf_irix_drop_afto, pf_irix_drop_frag,
 /* ====================================================================== */
 /* the send queue */
 
-enum pf_irix_sq_kind { SQ_IP, SQ_ICMP, SQ_IFOUT };
+enum pf_irix_sq_kind { SQ_IP, SQ_ICMP, SQ_IFOUT, SQ_IP6, SQ_ICMP6 };
 
 struct pf_irix_sq {
 	struct pf_irix_sq	*sq_next;
@@ -74,6 +74,8 @@ struct pf_irix_sq {
 		struct sockaddr_in6	sin6;
 	}			 sq_dst;
 	int			 sq_type, sq_code, sq_mtu;
+	int			 sq_param;		/* SQ_ICMP6 */
+	u_int			 sq_ifidx;		/* SQ_ICMP6 */
 	u_int32_t		 sq_dest;
 };
 
@@ -162,9 +164,11 @@ pf_irix_ip_send(struct mbuf *m)
 void
 pf_irix_ip6_send(struct mbuf *m)
 {
-	(void)pf_irix_pkthdr_take(m, NULL);
-	pf_irix_drop_v6send++;
-	m_freem(m);
+	struct pf_irix_sq *sq;
+
+	pf_irix_leave_pf(m, AF_INET6);
+	if ((sq = pf_irix_sq_new(SQ_IP6, m)) != NULL)
+		pf_irix_sq_put(sq);
 }
 
 /* icmp_error() with OpenBSD's arguments: m is the offending packet */
@@ -187,12 +191,22 @@ pf_irix_icmp_error(struct mbuf *m, int type, int code, u_int32_t dest,
 	pf_irix_sq_put(sq);
 }
 
+/* icmp6_error(): m is the offending packet, as for IPv4 */
 void
 pf_irix_icmp6_error(struct mbuf *m, int type, int code, int param)
 {
-	(void)pf_irix_pkthdr_take(m, NULL);
-	pf_irix_drop_v6send++;
-	m_freem(m);
+	struct pf_irix_sq *sq;
+	struct pf_irix_pkthdr h;
+
+	if (!pf_irix_pkthdr_take(m, &h))
+		bzero(&h, sizeof(h));
+	if ((sq = pf_irix_sq_new(SQ_ICMP6, m)) == NULL)
+		return;
+	sq->sq_type = type;
+	sq->sq_code = code;
+	sq->sq_param = param;
+	sq->sq_ifidx = h.ph_ifidx;	/* IRIX picks the source from it */
+	pf_irix_sq_put(sq);
 }
 
 /* af-to */
@@ -513,6 +527,23 @@ pf_irix_divert_packet(struct mbuf *m, int dir, u_int16_t port)
  */
 #undef ip_output
 #undef icmp_error
+#undef ip6_output
+#undef icmp6_error
+
+/*
+ * IRIX 6.5.30 (netinet/ip6_var.h, netinet/ip6_icmp.h; not included here,
+ * their names clash with PF's).  The last argument of ip6_output() is
+ * the offset of the checksum in the transport header, for ip6_output()
+ * to compute it (TCP 16, UDP 6, ICMPv6 2 in IRIX's own callers, from
+ * ipv6.a); negative: none.  PF's packets carry their sums already.
+ */
+struct ip6_pktopts;
+struct ip6_moptions;
+struct inpcb;
+extern int	ip6_output(struct mbuf *, struct ip6_pktopts *, struct route *,
+		    int, struct ip6_moptions *, struct inpcb *, int);
+extern void	icmp6_error(struct mbuf *, int, int, caddr_t, struct ifnet *);
+extern struct ifnet *pf_irix_if_get(unsigned int);	/* net/if_var.h */
 
 void *volatile	pf_irix_sender;
 
@@ -550,6 +581,17 @@ pf_irix_sendq_drain(void)
 			    (struct ifnet *)NULL, *(struct in_addr *)&sq->sq_dest,
 			    (struct ifnet *)NULL, (struct ipsec *)NULL);
 			(void)ip;
+			pf_irix_sent++;
+			break;
+		case SQ_IP6:
+			(void)ip6_output(m, NULL, NULL, 0, NULL, NULL, -1);
+			pf_irix_sent++;
+			break;
+		case SQ_ICMP6:
+			/* a NULL ifp is checked by icmp6_reflect() */
+			icmp6_error(m, sq->sq_type, sq->sq_code,
+			    (caddr_t)(__psint_t)sq->sq_param,
+			    pf_irix_if_get(sq->sq_ifidx));
 			pf_irix_sent++;
 			break;
 		case SQ_IFOUT:
