@@ -1,0 +1,46 @@
+# pf.conf d octane (SGI Octane, IRIX 6.5.30) : en entrée, ping et ssh pour le
+# réseau local seulement (IPv4 et IPv6) ; tout est permis en sortie.
+# À installer en /usr/brimbelle/etc/pf.conf (brim_pf).
+
+ext = "ef0"
+dhcp_server = "198.51.100.1"
+
+# Le réseau local, en toutes lettres : au démarrage (S29brim_pf, avant
+# le réseau, S30network, et avant l annonce du routeur), ef0 n a encore ni adresse
+# IPv4 ni préfixe IPv6, et « ef0:network » ne donnerait que le lien local.
+# Pas de « (ef0:network) » non plus : le module ne suit que l adresse IPv4
+# principale d une interface. À changer si le FAI change le préfixe IPv6.
+table <lan> const { 198.51.100.0/24 2001:db8:42:1::/64 fe80::/10 }
+
+set skip on lo
+set block-policy drop
+set loginterface $ext
+
+# Entrée : tout est bloqué ; le réseau local reçoit un refus (RST, ICMP)
+# plutôt qu un silence. Sortie : tout passe, et les réponses avec (état).
+block in all
+block return in on $ext from <lan>
+pass out all
+
+# ping et ssh depuis le réseau local
+pass in on $ext inet  proto icmp  from <lan> icmp-type echoreq
+pass in on $ext inet6 proto icmp6 from <lan> icmp6-type echoreq
+pass in on $ext proto tcp from <lan> to any port ssh
+
+# IPv6 ne marche pas sans eux : découverte des voisins (NS/NA, y compris
+# depuis :: pendant la détection des doublons), annonces et requêtes MLD du
+# routeur (lien local seulement). Pas de redirections.
+pass in on $ext inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
+pass in on $ext inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
+
+# DHCP : le renouvellement du bail (requête de 198.51.100.x à .1, réponse de
+# .1) est couvert par l état créé en sortie. Pas les échanges diffusés : au
+# démarrage (PF actif dès S29brim_pf), proclaim envoie de 0.0.0.0:68 à
+# 255.255.255.255:67 et la réponse vient de 198.51.100.1:67 ; l état de la
+# requête a d autres adresses, la réponse serait bloquée. De même pour un
+# « rebind » si le routeur ne répond plus au renouvellement.
+pass in on $ext inet proto udp from $dhcp_server port bootps to any port bootpc
+
+# Verrous NFS (lockd) : le serveur rappelle le client pour accorder un verrou
+# attendu. À ouvrir si un programme attend sur un verrou de /media/* :
+# pass in on $ext proto { tcp udp } from nfs-server.example.org

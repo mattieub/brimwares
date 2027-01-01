@@ -16,7 +16,7 @@ https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
 (both as listed in the SHA256 file of the release, whose signature
 SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
 checked on another system), with the IRIX layer of pf-irix (Mattieu's
-port), commit 29770ed.
+port), commit 1d0e888.
 
 
 IRIX/COMPILER VERSION:
@@ -98,8 +98,8 @@ IPv6 needs neighbour discovery and router advertisements:
   pass in on ef0 inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
   pass in on ef0 inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
 The pf.conf installed has all of these. The source (brim_pf.opt.src)
-has the rules of iris, the Octane the port was made on, with its
-networks written in full (etc/pf.conf.iris in the pf-irix archive).
+has the rules of octane, the Octane the port was made on, with its
+networks written in full (etc/pf.conf.octane in the pf-irix archive).
 
 
 BUILD:
@@ -126,7 +126,7 @@ port's tests parses with pfctl -n.
 TESTS:
 ------
 
-On iris (Octane IP30, IRIX 6.5.30f), January 1, 2027, PF enabled under
+On octane (Octane IP30, IRIX 6.5.30f), January 1, 2027, PF enabled under
 normal use (ssh, NFS over TCP, web), with these rule sets (tests/ in the source):
 - pass all, block (return: RST and ICMP unreachable, drop), IPv4 and
   IPv6, quick, tables (pfctl -T add/delete while traffic flows), scrub
@@ -136,10 +136,10 @@ normal use (ssh, NFS over TCP, web), with these rule sets (tests/ in the source)
 - NAT to the address of ef0, (ef0) included, TCP, UDP and ICMP, with
   the translated ports checked in the states; rdr-to to another host
   and to 127.0.0.1; route-to and reply-to through another gateway;
-- the rules of iris (etc/pf.conf.iris). The pf.conf installed, the
+- the rules of octane (etc/pf.conf.octane). The pf.conf installed, the
   same rules for any network, parses (pfctl -n) and is to be tested.
 The module was loaded and unloaded several times, PF enabled and
-disabled under traffic. A test of several days with the rules of iris
+disabled under traffic. A test of several days with the rules of octane
 is to come.
 
 
