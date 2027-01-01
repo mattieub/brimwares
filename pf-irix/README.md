@@ -42,7 +42,7 @@ Interfaces added later are wrapped by polling (itimeout) and at each ioctl.
 | `mtx_*`, `pc_*` (pclock), `smr_*` | IRIX spin locks (`mutex_spinlock`); smr = nothing, under a lock |
 | `rw_*`, `PF_LOCK`, `NET_LOCK` | `mrlock`; NET_LOCK = a lock of PF's own (ioctls write, packets read); confirmed by v4 (hooks at spl0, sleeping allowed) |
 | `timeout_*`, `task_*` | a kernel thread of the module (`pftask`, `sthread_create`) runs timeouts and tasks; the `itimeout` handler only queues and wakes it (`sv_signal`) |
-| `refcnt_*`, `atomic_*`, `counters_*`, `cpumem_*` | `atomicAddInt/Long`, `__compare_and_swap`; plain counters (1 CPU on octane, atomic anyway) |
+| `refcnt_*`, `atomic_*`, `counters_*`, `cpumem_*` | `atomicAddInt/Long`, `__compare_and_swap`; plain counters (1 CPU on the Octane tested, atomic anyway) |
 | `getuptime`, `gettime`, `getnsecuptime`, `nanouptime`… | `lbolt/HZ`, `time`, `nanotime`, `microtime` |
 | `arc4random*` | the Yarrow generator of the IRIX kernel (`read_random`, signature to confirm) |
 | `SipHash24`, `SHA512`, `MD5` | OpenBSD `sys/crypto` files, embedded |
@@ -244,7 +244,7 @@ MIPSpro detectors clean.
 - 20:00: module loaded again, **PF on with `pass all`**: after 38 s, 329
   lookups, 244 matches, 9 states (UDP on lo0, outgoing IPv4 TCP up to
   TIME_WAIT, incoming ICMPv6 from the router), no error counter. From
-  octane: ping, HTTPS over IPv4 and IPv6, DNS (host, dig), ssh: all pass.
+  the Octane: ping, HTTPS over IPv4 and IPv6, DNS (host, dig), ssh: all pass.
   (The IRIX `nslookup` fails, unrelated to PF: the router has no reverse
   name.)
 - 20:15: `tests/block-test.conf` loaded (PF on), checked from
@@ -292,7 +292,7 @@ MIPSpro detectors clean.
   (127.0.0.1). **Confirmed with PF off** (20:41:58-20:42:28,
   tests/icmp6-self.py: nothing received either): a limit of the IRIX
   IPv6 stack, not of PF. `return-icmp6` is sent but has no visible
-  effect for the UDP applications of octane; prefer `block return` (RST)
+  effect for the UDP applications of the Octane; prefer `block return` (RST)
   for TCP, or `block drop`, over IPv6. "pf: pf: stopped": as is in
   OpenBSD (PF_DEBUGNAME + message), kept.
 - 20:50, NAT/route-to preparation: **two routing defects fixed before
@@ -303,8 +303,8 @@ MIPSpro detectors clean.
   rtfree_needlock. ip_output releases route_lock before if_output,
   ip_input does not take it (bsd.a disassembled); pf_test releases
   PF_LOCK before pf_route. Object build/pf-nat.o. Tests:
-  tests/nat-route.conf, tests/nat-route-check.sh (on octane). The
-  workspace is behind a NAT (203.0.113.2): octane cannot reach it, so no
+  tests/nat-route.conf, tests/nat-route-check.sh (on the Octane). The
+  machine driving the tests is behind a NAT: the Octane cannot reach it, so no
   outside witness.
 - 20:53, **panic no. 2** at `pfctl -f tests/nat-route.conf` (the doas
   log had no time to write it; analysis.2 in /var/adm/crash): pfioctl →

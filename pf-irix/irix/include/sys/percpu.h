@@ -1,6 +1,6 @@
 /*
  * IRIX port of PF: OpenBSD percpu(9) counters, kept as one shared array
- * updated with atomic operations (octane has one CPU; this stays correct
+ * updated with atomic operations (the Octane tested has one CPU; this stays correct
  * on more).
  */
 #ifndef _PF_IRIX_SYS_PERCPU_H_

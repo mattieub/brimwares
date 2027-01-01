@@ -1,46 +1,50 @@
-# pf.conf d octane (SGI Octane, IRIX 6.5.30) : en entrée, ping et ssh pour le
-# réseau local seulement (IPv4 et IPv6) ; tout est permis en sortie.
-# À installer en /usr/brimbelle/etc/pf.conf (brim_pf).
+# pf.conf of an Octane (SGI IP30, IRIX 6.5.30) on a home network: inbound,
+# ping and ssh from the local network only (IPv4 and IPv6); everything is
+# allowed outbound.  The addresses are examples (RFC 5737, RFC 3849): put
+# those of your own network.  To install as /usr/brimbelle/etc/pf.conf
+# (brim_pf).
 
 ext = "ef0"
 dhcp_server = "198.51.100.1"
 
-# Le réseau local, en toutes lettres : au démarrage (S29brim_pf, avant
-# le réseau, S30network, et avant l annonce du routeur), ef0 n a encore ni adresse
-# IPv4 ni préfixe IPv6, et « ef0:network » ne donnerait que le lien local.
-# Pas de « (ef0:network) » non plus : le module ne suit que l adresse IPv4
-# principale d une interface. À changer si le FAI change le préfixe IPv6.
+# The local network, spelled out: at boot (S29brim_pf, before the network,
+# S30network, and before the router advertisement), ef0 has neither an IPv4
+# address nor an IPv6 prefix yet, and "ef0:network" would give only the
+# link-local one.  No "(ef0:network)" either: the module follows only the
+# main IPv4 address of an interface.  To change if the ISP changes the IPv6
+# prefix.
 table <lan> const { 198.51.100.0/24 2001:db8:42:1::/64 fe80::/10 }
 
 set skip on lo
 set block-policy drop
 set loginterface $ext
 
-# Entrée : tout est bloqué ; le réseau local reçoit un refus (RST, ICMP)
-# plutôt qu un silence. Sortie : tout passe, et les réponses avec (état).
+# Inbound: everything is blocked; the local network gets a refusal (RST,
+# ICMP) rather than silence.  Outbound: everything passes, and the replies
+# too (state).
 block in all
 block return in on $ext from <lan>
 pass out all
 
-# ping et ssh depuis le réseau local
+# ping and ssh from the local network
 pass in on $ext inet  proto icmp  from <lan> icmp-type echoreq
 pass in on $ext inet6 proto icmp6 from <lan> icmp6-type echoreq
 pass in on $ext proto tcp from <lan> to any port ssh
 
-# IPv6 ne marche pas sans eux : découverte des voisins (NS/NA, y compris
-# depuis :: pendant la détection des doublons), annonces et requêtes MLD du
-# routeur (lien local seulement). Pas de redirections.
+# IPv6 does not work without these: neighbour discovery (NS/NA, also from
+# :: during duplicate address detection), advertisements and MLD queries of
+# the router (link-local only).  No redirects.
 pass in on $ext inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
 pass in on $ext inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
 
-# DHCP : le renouvellement du bail (requête de 198.51.100.x à .1, réponse de
-# .1) est couvert par l état créé en sortie. Pas les échanges diffusés : au
-# démarrage (PF actif dès S29brim_pf), proclaim envoie de 0.0.0.0:68 à
-# 255.255.255.255:67 et la réponse vient de 198.51.100.1:67 ; l état de la
-# requête a d autres adresses, la réponse serait bloquée. De même pour un
-# « rebind » si le routeur ne répond plus au renouvellement.
+# DHCP: renewing the lease (a request from 198.51.100.x to .1, a reply from
+# .1) is covered by the state made on output.  Not the broadcast exchanges:
+# at boot (PF on from S29brim_pf), proclaim sends from 0.0.0.0:68 to
+# 255.255.255.255:67 and the reply comes from 198.51.100.1:67; the state of
+# the request has other addresses, the reply would be blocked.  The same
+# goes for a "rebind" if the router stops answering renewals.
 pass in on $ext inet proto udp from $dhcp_server port bootps to any port bootpc
 
-# Verrous NFS (lockd) : le serveur rappelle le client pour accorder un verrou
-# attendu. À ouvrir si un programme attend sur un verrou de /media/* :
+# NFS locks (lockd): the server calls the client back to grant a lock it
+# waits for.  To open if a program waits on a lock of an NFS mount:
 # pass in on $ext proto { tcp udp } from nfs-server.example.org
