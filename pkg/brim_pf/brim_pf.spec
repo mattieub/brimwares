@@ -1,4 +1,4 @@
-# tardist 8.0-1
+# tardist 8.0-2
 product brim_pf
     id "PF 8.0, the packet filter of OpenBSD"
     image sw

@@ -7,7 +7,7 @@ brim_pf
 SOURCE/VERSION:
 ---------------
 
-PF of OpenBSD 8.0 / 1
+PF of OpenBSD 8.0 / 2
 The PF files of the OpenBSD 8.0 release, unchanged, from
 https://cdn.openbsd.org/pub/OpenBSD/8.0/sys.tar.gz
   SHA-256 964b1aed7839b86f4e010a0fdd03dcd409e6f569e69fe85f95e5fceb740c2aaf
@@ -16,7 +16,7 @@ https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
 (both as listed in the SHA256 file of the release, whose signature
 SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
 checked on another system), with the IRIX layer of pf-irix (Mattieu's
-port), commit eec0e1f.
+port), commit 8af0f1d.
 
 
 IRIX/COMPILER VERSION:
@@ -125,6 +125,8 @@ normal use (ssh, NFS over TCP, web), with these rule sets (tests/ in the source)
 - pass all, block (return: RST and ICMP unreachable, drop), IPv4 and
   IPv6, quick, tables (pfctl -T add/delete while traffic flows), scrub
   (reassembly of fragments, max-mss), state purge (timeouts);
+- "block return" for UDP over IPv4: 200 "port unreachable" out of 200
+  from the local network (8.0-2; 8.0-1 panicked here);
 - NAT to the address of ef0, (ef0) included, TCP, UDP and ICMP, with
   the translated ports checked in the states; rdr-to to another host
   and to 127.0.0.1; route-to and reply-to through another gateway;
@@ -143,6 +145,17 @@ None: the module needs only the IRIX kernel, pfctl only the IRIX libc.
 
 ERRORS/MISCELLANEOUS:
 ---------------------
+
+Fixed in 8.0-2: 8.0-1 panicked IRIX (TLB miss in in_broadcast, from
+the thread pftask) at the first ICMP error PF sent for IPv4, such as the
+"port unreachable" of "block return" for UDP: with PF enabled at boot,
+at every boot. Upgrade, and if a system loops on that panic, boot it
+single-user (Command Monitor: single) and run "chkconfig brim_pf off".
+
+Turning PF on with rules that keep state cuts the TCP connections open
+before (they have no state: "block return" answers them with RST), as on
+OpenBSD: start it from the console, not from the ssh session that may
+be cut. NFS over TCP reconnects by itself.
 
 The module is for IRIX 6.5.30 on an Octane (IP30). It links with the
 kernel symbols by name; a kernel of another release or machine may
@@ -180,3 +193,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 8.0 / 1      Mattieu (brimbelle)
+8.0 / 2      Mattieu (brimbelle)

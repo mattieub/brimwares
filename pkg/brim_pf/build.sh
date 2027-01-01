@@ -12,7 +12,7 @@
 # from the commit PFI of $PF_IRIX (default ~/pf-irix) when missing.
 set -e
 V=8.0
-PFI=eec0e1f
+PFI=8af0f1d
 D=${BRIM:-$HOME/brimbelle}
 TMPDIR=$D/build/tmp
 mkdir -p $TMPDIR
