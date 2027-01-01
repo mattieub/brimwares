@@ -91,30 +91,32 @@ pfdev_extended(struct mbuf *m)
 }
 
 /*
- * Drops that are not a rule's doing ("short", "normalize", ...): with
- * "pfctl -x notice", say where in PF and show the packet, as a DPFPRINTF
- * would.  The reason is noted by REASON_SET (transform.pl).  At most
- * PFDEV_DIAG_MAX messages per load.
+ * Packets PF found irregular ("short", "normalize", ...; not "match"):
+ * with "pfctl -x notice", say where in PF, what PF did in the end (a
+ * failed state lookup is followed by the rules) and show the packet, as
+ * a DPFPRINTF would.  The first such reason of the packet is noted by
+ * REASON_SET (transform.pl).  At most PFDEV_DIAG_MAX packets per load.
  */
 int		 pf_irix_rs_code, pf_irix_rs_line;
 const char	*pf_irix_rs_file;
 static int	 pfdev_diag_left;
 #define PFDEV_DIAG_MAX	64
-#define PFDEV_DIAG_LEN	48
+#define PFDEV_DIAG_LINE	48		/* bytes per line of hex */
+#define PFDEV_DIAG_LEN	(2 * PFDEV_DIAG_LINE)
 
 static void
-pfdev_diag_drop(int af, int dir, struct ifnet *ifp, struct mbuf *m)
+pfdev_diag(int af, int dir, struct ifnet *ifp, struct mbuf *m, int action)
 {
 	static const char *names[] = PFRES_NAMES;
-	char hex[2 * PFDEV_DIAG_LEN + 1];
+	char hex[2 * PFDEV_DIAG_LEN + 1], lens[64];
 	const char *file, *p;
 	struct mbuf *n;
-	int code, line, len, i, k;
+	int code, line, len, i, k, nm, l;
 	u_char *cp;
 
 	code = pf_irix_rs_code;
 	line = pf_irix_rs_line;
-	if (line == 0 || code == PFRES_MATCH || code < 0 || code >= PFRES_MAX)
+	if (line == 0 || code < 0 || code >= PFRES_MAX)
 		return;
 	if (pf_status.debug < LOG_NOTICE || pfdev_diag_left <= 0)
 		return;
@@ -123,9 +125,24 @@ pfdev_diag_drop(int af, int dir, struct ifnet *ifp, struct mbuf *m)
 	for (p = file; *p != '\0'; p++)
 		if (*p == '/')
 			file = p + 1;
-	len = 0;
-	k = 0;
-	for (n = m; n != NULL; n = n->m_next) {
+	len = k = nm = l = 0;
+	lens[0] = '\0';
+	for (n = m; n != NULL; n = n->m_next, nm++) {
+		if (nm < 6 && l < (int)sizeof(lens) - 12) {
+			char d[12];
+			int v = n->m_len, j = 0;
+
+			if (nm)
+				lens[l++] = '+';
+			if (v < 0)
+				v = 0;
+			do
+				d[j++] = '0' + v % 10;
+			while ((v /= 10) != 0);
+			while (j > 0)
+				lens[l++] = d[--j];
+			lens[l] = '\0';
+		}
 		cp = mtod(n, u_char *);
 		for (i = 0; i < n->m_len; i++, len++)
 			if (k < 2 * PFDEV_DIAG_LEN) {
@@ -134,12 +151,23 @@ pfdev_diag_drop(int af, int dir, struct ifnet *ifp, struct mbuf *m)
 			}
 	}
 	hex[k] = '\0';
-	cmn_err(CE_NOTE, "pf: drop (%s) at %s:%d, %s %s%d %s, %d bytes%s %s",
+	cmn_err(CE_NOTE, "pf: %s (%s) at %s:%d, %s %s%d %s, %d bytes (%s%s)",
+	    action == PF_PASS ? "passed" : action == PF_DROP ? "drop" : "kept",
 	    names[code], file, line, dir == PF_IN ? "in" : "out",
 	    ifp->if_name, ifp->if_unit, af == AF_INET ? "inet" : "inet6",
-	    len, m == NULL ? " (freed by PF)" : ":", hex);
-}
+	    len, m == NULL ? "freed by PF" : lens, nm > 6 ? "+..." : "");
+	for (i = 0; i < k; i += 2 * PFDEV_DIAG_LINE) {
+		char c = '\0';
 
+		if (i + 2 * PFDEV_DIAG_LINE < k) {
+			c = hex[i + 2 * PFDEV_DIAG_LINE];
+			hex[i + 2 * PFDEV_DIAG_LINE] = '\0';
+		}
+		cmn_err(CE_NOTE, "pf:   %04d %s", i / 2, hex + i);
+		if (c != '\0')
+			hex[i + 2 * PFDEV_DIAG_LINE] = c;
+	}
+}
 /*
  * Run pf_test() on *mp; NULL in *mp afterwards means dropped or kept by
  * PF (freed or queued).  The packet given back is what goes on.
@@ -179,8 +207,8 @@ pfdev_filter(int af, int dir, struct ifnet *ifp, struct mbuf **mp)
 	    ifp->if_index);
 	pf_irix_rs_line = 0;
 	action = pf_test(af, dir, ifp, &m);
-	if (action == PF_DROP)
-		pfdev_diag_drop(af, dir, ifp, m);
+	if (pf_irix_rs_line != 0)
+		pfdev_diag(af, dir, ifp, m, action);
 	if (m != NULL && dir == PF_OUT) {
 		/* sums PF left to the "hardware" that will not come */
 		if (pf_irix_pkthdr_take(m, &h) &&

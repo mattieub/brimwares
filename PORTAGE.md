@@ -220,6 +220,14 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   Diagnostic ajouté : REASON_SET note raison, fichier et ligne (transform.pl) ; avec
   `pfctl -x notice`, pfdev_filter journalise tout rejet qui n'est pas dû à une règle
   (ligne de PF, interface, sens, longueur, 48 premiers octets), 64 fois au plus par chargement.
+- 20:27, pf-new.o chargé avec tables-norm-v6.conf et `-x notice` : port 111 ouvert (pas dans
+  <probe>), 6000 jeté, ssh OK (scrub max-mss). **RST IPv6 OK** (curl -6 http: refus immédiat,
+  https: 200). **Réassemblage OK** : 4000 octets UDP en 3 fragments, IRIX voit 0 fragment
+  et répond « port injoignable » au datagramme entier. **ICMPv6 de PF : inexploitable** :
+  send() renvoie EACCES (accroche, comme OpenBSD), l'ICMPv6 est émis mais PF le juge
+  « ICMP error message too short (ip6) » à son retour (c'est aussi un « short »), passé par
+  pass all ; le socket ne reçoit rien. Le diagnostic ne voyait que les rejets : il retient
+  désormais la 1re raison hors « match », passé ou non, 96 octets (build/pf-diag.o).
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return

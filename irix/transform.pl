@@ -108,10 +108,11 @@ if ($s =~ /^pf_normalize_ip6?\(/m) {
 }
 
 # Where a packet was refused: REASON_SET (pfvar.h) also notes the reason,
-# file and line, for pfdev_filter to report drops with "pfctl -x notice"
-# (pf_irix.c).  A diagnostic: per module, not per CPU.
+# file and line (the first one that is not "match"), for pfdev_filter to
+# report with "pfctl -x notice", dropped or not (a failed state lookup is
+# followed by the rules) (pf_irix.c).  A diagnostic: per module, not per CPU.
 if ($s =~ /^#define REASON_SET\(a, x\) \\\n/m) {
-	my $g = $s =~ s/^(#define REASON_SET\(a, x\) \\\n\tdo \{ \\\n\t\tif \(\(void \*\)\(a\) != NULL\) \{ \\\n\t\t\t\*\(a\) = \(x\); \\\n)/extern int pf_irix_rs_code, pf_irix_rs_line;\nextern const char *pf_irix_rs_file;\n$1\t\t\tpf_irix_rs_code = (x); \\\n\t\t\tpf_irix_rs_file = __FILE__; \\\n\t\t\tpf_irix_rs_line = __LINE__; \\\n/m;
+	my $g = $s =~ s/^(#define REASON_SET\(a, x\) \\\n\tdo \{ \\\n\t\tif \(\(void \*\)\(a\) != NULL\) \{ \\\n\t\t\t\*\(a\) = \(x\); \\\n)/extern int pf_irix_rs_code, pf_irix_rs_line;\nextern const char *pf_irix_rs_file;\n$1\t\t\tif ((x) != PFRES_MATCH && pf_irix_rs_line == 0) { \\\n\t\t\t\tpf_irix_rs_code = (x); \\\n\t\t\t\tpf_irix_rs_file = __FILE__; \\\n\t\t\t\tpf_irix_rs_line = __LINE__; \\\n\t\t\t} \\\n/m;
 	die "transform.pl: REASON_SET not as expected in pfvar.h\n" unless $g == 1;
 	$n += $g;
 }
