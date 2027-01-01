@@ -1,2 +1,2 @@
-/* IRIX port: pflog is left out (see PORTAGE.md). */
+/* IRIX port: pflog is left out (see README.md). */
 #define NPFLOG 0

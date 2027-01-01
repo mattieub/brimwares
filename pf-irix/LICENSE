@@ -26,6 +26,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -----------------------------------------------------------------------
 
 This license covers the IRIX layer of pf-irix (irix/, proto/, tests/,
-etc/ and PORTAGE.md). The OpenBSD files in upstream/ keep their own
+etc/ and README.md). The OpenBSD files in upstream/ keep their own
 licenses, written at the top of each file (ISC for PF, BSD-style or
 public domain for the others).

@@ -1,2 +1,2 @@
-/* IRIX port: pfsync is left out (see PORTAGE.md). */
+/* IRIX port: pfsync is left out (see README.md). */
 #define NPFSYNC 0

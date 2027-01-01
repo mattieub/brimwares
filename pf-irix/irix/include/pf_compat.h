@@ -7,7 +7,7 @@
  * incomplete structure types and small types.  Definitions that need the
  * full IRIX structures live in the shadow headers (net/if_var.h ...) and
  * in pf_irix_kern.c / pf_irix_mbuf.c / pf_irix_if.c.
- * See PORTAGE.md for the map of every interface.
+ * See README.md for the map of every interface.
  */
 #ifndef _PF_COMPAT_H_
 #define _PF_COMPAT_H_
