@@ -37,6 +37,8 @@
 #include <sys/hwgraph.h>
 #include <sys/atomic_ops.h>
 #include <sys/mbuf.h>
+#include <sys/pda.h>
+#include <sys/kthread.h>
 #include <sys/socket.h>
 #include <net/if.h>
 #include <net/route.h>
@@ -318,6 +320,30 @@ pfp_look(int pt, int out, struct mbuf *m, int off, int ifidx)
 	return v == 4 ? out : 2 + out;
 }
 
+/*
+ * Calling context of each point, to choose PF's locks: thread type
+ * (0 none, 1 KT_XTHREAD interrupt thread, 2 KT_STHREAD system thread,
+ * 3 KT_UTHREAD process in a system call), whether the status register
+ * is at spl0 (sema.h: spinlock_islocked() is !isspl0(getsr())), and the
+ * kernel stack in use (pda.h PDA_CUR*STK, 0..4).
+ */
+static long ctx_type[NPT][4][2];	/* [point][k_type][at spl0] */
+static long ctx_stack[NPT][5];
+
+static void
+pfp_ctx(int pt)
+{
+	kthread_t *kt = curthreadp;
+	int ty = kt == NULL ? 0 : kt->k_type, s0 = isspl0((uint)getsr()) ? 1 : 0;
+	int ks = private.p_kstackflag;
+
+	if (ty < 0 || ty > 3)
+		ty = 0;
+	atomicAddLong(&ctx_type[pt][ty][s0], 1);
+	if (ks >= 0 && ks < 5)
+		atomicAddLong(&ctx_stack[pt][ks], 1);
+}
+
 static void
 pfp_enter(void)
 {
@@ -337,6 +363,7 @@ pfp_hook(struct mbuf *m, int ifidx, int dir)
 	pfp_enter();
 	if (detaching)
 		goto out;
+	pfp_ctx(P_HOOK);
 	pfp_look(P_HOOK, dir == IPF_OUT, m, 0, ifidx);
 
 	/* Optional test: drop incoming echo requests (needs m_freem). */
@@ -361,6 +388,8 @@ static void
 pfp_in6(struct mbuf *m, void *arg)
 {
 	pfp_enter();
+	if (!detaching)
+		pfp_ctx(P_IN6);
 	if (!detaching && m->m_len >= sizeof(struct ifheader)) {
 		struct ifheader *ifh = mtod(m, struct ifheader *);
 		int idx = ifh->ifh_ifp != NULL ? ifh->ifh_ifp->if_index : 0;
@@ -382,6 +411,7 @@ pfp_output(struct ifnet *ifp, struct mbuf *m, struct sockaddr *dst,
 	pfp_enter();
 	f = (idx > 0 && idx < NIF) ? orig_output[idx] : NULL;
 	if (!detaching && f != NULL) {
+		pfp_ctx(P_OUT);
 		if (dst != NULL && (dst->sa_family == AF_INET ||
 		    dst->sa_family == AF_INET6))
 			pfp_look(P_OUT, 1, m, 0, idx);
@@ -529,16 +559,29 @@ pfp_format(void)
 	int pt, f, i;
 
 #define P(args) do { if (p < e - 256) { sprintf args; p += strlen(p); } } while (0)
-	P((p, "pfproto attached=%d detaching=%d drop-echo=%d drop-echo-out=%d "
-	    "maxactive=%d if_index=%d in6=%d badif=%ld nonip_out=%ld "
+	/* All arguments are long: the kernel sprintf misreads an int that
+	 * is passed on the stack (after the 8th argument). */
+	P((p, "pfproto attached=%ld detaching=%ld drop-echo=%ld drop-echo-out=%ld "
+	    "maxactive=%ld if_index=%ld in6=%ld badif=%ld nonip_out=%ld "
 	    "dropped-echo=%ld dropped-echo-out=%ld\n",
-	    attached, detaching, drop_echo, drop_echo_out, maxactive, if_index,
-	    in6_wrapped, badif, nonip_out, dropped, dropped_out));
+	    (long)attached, (long)detaching, (long)drop_echo, (long)drop_echo_out,
+	    (long)maxactive, (long)if_index, (long)in6_wrapped, badif, nonip_out,
+	    dropped, dropped_out));
+	for (pt = 0; pt < NPT; pt++) {
+		long *t = &ctx_type[pt][0][0], *k = ctx_stack[pt];
+
+		P((p, "ctx %s: none=%ld/%ld xthread=%ld/%ld sthread=%ld/%ld "
+		    "uthread=%ld/%ld (spl0/raised)", ptname[pt], t[1], t[0],
+		    t[3], t[2], t[5], t[4], t[7], t[6]));
+		P((p, " stack usr=%ld ker=%ld int=%ld idl=%ld uli=%ld\n",
+		    k[0], k[1], k[2], k[3], k[4]));
+	}
 	for (i = 0; i < NSMP && i < nsmp; i++)
-		P((p, "sample %d: if=%d proto=%d len=%d ports=%d>%d mflags=0x%x "
-		    "field=0x%x data=0x%x pseudo=0x%x\n", i, smp[i].ifidx,
-		    smp[i].proto, smp[i].iplen, smp[i].sport, smp[i].dport,
-		    smp[i].mflags, smp[i].field, smp[i].data, smp[i].pseudo));
+		P((p, "sample %ld: if=%ld proto=%ld len=%ld ports=%ld>%ld mflags=0x%lx "
+		    "field=0x%lx data=0x%lx pseudo=0x%lx\n", (long)i,
+		    (long)smp[i].ifidx, (long)smp[i].proto, (long)smp[i].iplen,
+		    (long)smp[i].sport, (long)smp[i].dport, (long)smp[i].mflags,
+		    (long)smp[i].field, (long)smp[i].data, (long)smp[i].pseudo));
 	for (pt = 0; pt < NPT; pt++)
 		for (f = 0; f < 4; f++) {
 			struct pfp_pt *s = &st[pt][f];
