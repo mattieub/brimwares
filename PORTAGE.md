@@ -201,7 +201,13 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   entrant du routeur), aucun compteur d'erreur. Depuis octane : ping, HTTPS IPv4 et IPv6,
   DNS (host, dig), ssh : tout passe. (`nslookup` d'IRIX échoue sans rapport avec PF : le
   routeur n'a pas de nom inverse.)
-- Suivant : `tests/block-test.conf` (block return → RST émis par pftask ; block drop).
+- 20:15 : `tests/block-test.conf` chargé (PF actif), vérifié depuis 198.51.100.100 (curl) :
+  port 111 (portmapper à l'écoute) **refusé en 6-7 ms** à chaque essai : RST émis par PF
+  via la file de pftask ; port 6000 : **SYN jeté**, expiration (4 s) ; port 22 : inchangé.
+  Journal propre.
+- Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
+  en IPv6 ne renvoie rien : émission IPv6 pas encore écrite), normalisation et fragments,
+  route-to.
 
 ## Étapes
 
