@@ -43,6 +43,23 @@ The start was then made faster, as in ioquake3: the dedicated server
 starts in 1.6 s instead of 4.5 s, and loads the first map, escape1, in
 4.3 s instead of 9.0 s.
 
+1.51d_irix-2 brings two speed-ups of brim_ioquake3 1.36_irix-6: each
+picture is copied to the screen without waiting for the monitor
+(`r_copyFrame 1`, the default; a little tearing may show), and the
+sound is mixed ahead only as far as the last frames need. On the
+Octane (R12000 400 MHz, VPro V6), a timedemo of a demo recorded in
+escape1 gives:
+
+| Display | 1.51d_irix-1 | 1.51d_irix-2 |
+|---|---|---|
+| 640x480 window | 38.4 fps | 44.4 fps |
+| 640x480 fullscreen, scaled to the screen | 28.7 fps | 40.2 fps |
+| 800x600 fullscreen, scaled | 23.9 fps | 30.3 fps |
+| 1280x1024 fullscreen (swapped) | 18.2 fps | 18.3 fps |
+
+The sound costs less than 1 % in this demo: the new mix-ahead changes
+nothing measurable there.
+
 ## The choices
 
 - **MIPSpro, not gcc**, as for every C program of the Brimwares.
@@ -69,7 +86,8 @@ All are in `iortcw-438e7d4-irix.patch`:
 | `botlib/be_aas_bspq3.c` | The entity key/value pairs aligned. |
 | `renderer`: `tr_cmds.c`, `tr_local.h`, `tr_backend.c` | Render commands aligned for their `double` members, as in ioquake3. |
 | `renderer/tr_sky.c` | The sky and sun drawn just in front of the far plane, as in ioquake3. |
-| `sdl/sdl_glimp.c` | The 15-bit visual, the scaled fullscreen, the usual screen sizes, `r_dither`, as in ioquake3. |
+| `sdl/sdl_glimp.c` | The 15-bit visual, the scaled fullscreen, the usual screen sizes, `r_dither`, as in ioquake3; `r_copyFrame`, on by default, from the IRIX port of ioquake3 by [mzryz](https://github.com/mzryz/ioq3), as in brim_ioquake3 1.36_irix-6. |
+| `client/snd_dma.c` | The sound mixed ahead only as far as the last frames need (`s_mixAheadMin`), as in brim_ioquake3 1.36_irix-6. |
 | `qcommon/msg.c`, `zlib-1.2.11/ioapi.c` | The faster start, as in ioquake3. |
 | `sys/sys_unix.c` | `putenv` for `setenv` and `unsetenv`. |
 | `splines/util_str.h` | `__attribute__` hidden from MIPSpro `CC`. |
@@ -89,7 +107,9 @@ none was found.
 
 By hand, on the Octane console, with sound: the menus, and escape1
 played for a while; the packaged client loads escape1 and starts the
-game with its HUD (the game code takes 15 s to start).
+game with its HUD (the game code takes 15 s to start). 1.51d_irix-2:
+the timedemo in each display mode, and escape1 in a window with screen
+grabs.
 
 ## Known issues
 
@@ -114,8 +134,14 @@ CHECK=1 PK3DIR=/path/to/main sh pkg/brim_iortcw/build.sh   # the same, with the 
 sh tools/mkdist.sh brim_iortcw                         # check the stage, make the tardist
 ```
 
+`build.sh again` builds again in the tree of the last build, and
+compiles only what a change of the patch needs: see the header of the
+script (`RMOBJ`, when `Makefile.irix` changes).
+
 ## License
 
 The Return to Castle Wolfenstein single player source code is (C) id
 Software, with the changes of the iortcw contributors, GNU GPL version
-3 with additional terms. The game data is not free and is not included.
+3 with additional terms. The copy of `r_copyFrame` comes from the port
+of mzryz, under the GNU GPL version 2 or later. The game data is not
+free and is not included.

@@ -295,6 +295,86 @@ index 2227331..8a12611 100644
  			epair = (bsp_epair_t *) buftrav; buftrav += sizeof( bsp_epair_t );
  			epair->next = ent->epairs;
  			ent->epairs = epair;
+diff --git a/SP/code/client/snd_dma.c b/SP/code/client/snd_dma.c
+index 356d06c..b29e66b 100644
+--- a/SP/code/client/snd_dma.c
++++ b/SP/code/client/snd_dma.c
+@@ -87,6 +87,9 @@ cvar_t		*s_testsound;
+ cvar_t		*s_show;
+ cvar_t		*s_mixahead;
+ cvar_t		*s_mixPreStep;
++#ifdef __sgi
++static cvar_t	*s_mixAheadMin;
++#endif
+ cvar_t      *s_mute;        // (SA) for DM so he can 'toggle' sound on/off without disturbing volume levels
+ cvar_t      *s_wavonly;
+ 
+@@ -1506,7 +1509,19 @@ void S_GetSoundtime(void)
+ #endif
+ 
+ 	if ( dma.submission_chunk < 256 ) {
++#ifdef __sgi
++		// S_Update_ mixes less far ahead than usual here, so after a slow frame
++		// the last mix may end before this.  Carry on from there, as what's
++		// after it in the buffer is old sound (brimbelle, as in brim_ioquake3).
++		int mixed = MAX( s_paintedtime, s_soundtime );
++
++		s_paintedtime = s_soundtime + s_mixPreStep->value * dma.speed;
++		if ( s_paintedtime > mixed ) {
++			s_paintedtime = mixed;
++		}
++#else
+ 		s_paintedtime = s_soundtime + s_mixPreStep->value * dma.speed;
++#endif
+ 	} else {
+ 		s_paintedtime = s_soundtime + dma.submission_chunk;
+ 	}
+@@ -1565,6 +1580,35 @@ void S_Update_(void) {
+ 		ma = op;
+ 	}
+ 
++#ifdef __sgi
++	// Everything after s_mixPreStep is mixed again in each frame, and
++	// the above keeps that at 150 ms below 50 fps.  The output only has
++	// to have what it plays until the next frame, so mix twice as far as
++	// the longest of the last frames took, plus 25 ms for the output's
++	// blocks, and at least s_mixAheadMin.  S_GetSoundtime carries on from
++	// the end of this mix if a frame took longer (brimbelle, as in
++	// brim_ioquake3).
++	{
++		static int	frames[8], frameNum;
++		int			i, longest = 0;
++		float		need;
++
++		frames[frameNum++ & 7] = (int)sane;
++		for ( i = 0 ; i < 8 ; i++ ) {
++			if ( frames[i] > longest ) {
++				longest = frames[i];
++			}
++		}
++		need = ( 2 * longest + 25 ) * 0.001f;
++		if ( need < s_mixAheadMin->value ) {
++			need = s_mixAheadMin->value;
++		}
++		if ( ma > need * dma.speed ) {
++			ma = need * dma.speed;
++		}
++	}
++#endif
++
+ 	// mix ahead of current position
+ 	endtime = s_soundtime + ma;
+ 
+@@ -1855,6 +1899,9 @@ qboolean S_Base_Init( soundInterface_t *si ) {
+ 
+ 	s_mixahead = Cvar_Get ("s_mixahead", "0.2", CVAR_ARCHIVE);
+ 	s_mixPreStep = Cvar_Get ("s_mixPreStep", "0.05", CVAR_ARCHIVE);
++#ifdef __sgi
++	s_mixAheadMin = Cvar_Get ("s_mixAheadMin", "0.1", CVAR_ARCHIVE);
++#endif
+ 	s_show = Cvar_Get ("s_show", "0", CVAR_CHEAT);
+ 	s_testsound = Cvar_Get ("s_testsound", "0", CVAR_CHEAT);
+ 
 diff --git a/SP/code/qcommon/msg.c b/SP/code/qcommon/msg.c
 index 9fc27dd..62e38b7 100644
 --- a/SP/code/qcommon/msg.c
@@ -499,10 +579,20 @@ index d5955a2..26e58b4 100644
  
  	// draw the outer skybox
 diff --git a/SP/code/sdl/sdl_glimp.c b/SP/code/sdl/sdl_glimp.c
-index 94d1d87..b3a5f29 100644
+index 94d1d87..fb358ff 100644
 --- a/SP/code/sdl/sdl_glimp.c
 +++ b/SP/code/sdl/sdl_glimp.c
-@@ -167,6 +167,23 @@ static void GLimp_DetectAvailableModes(void)
+@@ -64,6 +64,9 @@ cvar_t *r_allowSoftwareGL; // Don't abort out if a hardware visual can't be obta
+ cvar_t *r_allowResize; // make window resizable
+ cvar_t *r_centerWindow;
+ cvar_t *r_sdlDriver;
++#ifdef __sgi
++static cvar_t *r_copyFrame;	// show frames by copying, without waiting for the retrace
++#endif
+ 
+ int qglMajorVersion, qglMinorVersion;
+ int qglesMajorVersion, qglesMinorVersion;
+@@ -167,6 +170,23 @@ static void GLimp_DetectAvailableModes(void)
  	int numModes = 0;
  
  	SDL_DisplayMode windowMode;
@@ -526,7 +616,7 @@ index 94d1d87..b3a5f29 100644
  	int display = SDL_GetWindowDisplayIndex( SDL_window );
  	if( display < 0 )
  	{
-@@ -181,7 +198,7 @@ static void GLimp_DetectAvailableModes(void)
+@@ -181,7 +201,7 @@ static void GLimp_DetectAvailableModes(void)
  		return;
  	}
  
@@ -535,7 +625,7 @@ index 94d1d87..b3a5f29 100644
  	if ( !modes )
  	{
  		ri.Error( ERR_FATAL, "Out of memory" );
-@@ -220,6 +237,21 @@ static void GLimp_DetectAvailableModes(void)
+@@ -220,6 +240,21 @@ static void GLimp_DetectAvailableModes(void)
  		numModes++;
  	}
  
@@ -557,7 +647,7 @@ index 94d1d87..b3a5f29 100644
  	if( numModes > 1 )
  		qsort( modes, numModes, sizeof( SDL_Rect ), GLimp_CompareModes );
  
-@@ -458,6 +490,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+@@ -458,6 +493,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
  	SDL_DisplayMode desktopMode;
  	int display = 0;
  	int x = SDL_WINDOWPOS_UNDEFINED, y = SDL_WINDOWPOS_UNDEFINED;
@@ -565,7 +655,7 @@ index 94d1d87..b3a5f29 100644
  
  	ri.Printf( PRINT_ALL, "Initializing OpenGL display\n");
  
-@@ -553,9 +586,26 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+@@ -553,9 +589,26 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
  		SDL_window = NULL;
  	}
  
@@ -592,7 +682,7 @@ index 94d1d87..b3a5f29 100644
  		glConfig.isFullscreen = qtrue;
  	}
  	else
-@@ -643,8 +693,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+@@ -643,8 +696,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
  			perChannelColorBits = 4;
  
  #ifdef __sgi /* Fix for SGIs grabbing too many bits of color */
@@ -607,7 +697,7 @@ index 94d1d87..b3a5f29 100644
  
  		/* Need alpha or else SGIs choose 36+ bit RGB mode */
  		SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, 1);
-@@ -683,13 +738,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+@@ -683,13 +741,13 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
  #endif
  
  		if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
@@ -623,7 +713,7 @@ index 94d1d87..b3a5f29 100644
  		{
  			SDL_DisplayMode mode;
  
-@@ -829,6 +884,12 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
+@@ -829,6 +887,12 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
  	}
  
  	GLimp_DetectAvailableModes();
@@ -636,7 +726,17 @@ index 94d1d87..b3a5f29 100644
  
  	glstring = (char *) qglGetString (GL_RENDERER);
  	ri.Printf( PRINT_ALL, "GL_RENDERER: %s\n", glstring );
-@@ -1206,6 +1267,240 @@ success:
+@@ -1113,6 +1177,9 @@ void GLimp_Init( qboolean fixedFunction )
+ 	r_sdlDriver = ri.Cvar_Get( "r_sdlDriver", "", CVAR_ROM );
+ 	r_allowResize = ri.Cvar_Get( "r_allowResize", "0", CVAR_ARCHIVE | CVAR_LATCH );
+ 	r_centerWindow = ri.Cvar_Get( "r_centerWindow", "0", CVAR_ARCHIVE | CVAR_LATCH );
++#ifdef __sgi
++	r_copyFrame = ri.Cvar_Get( "r_copyFrame", "1", CVAR_ARCHIVE );
++#endif
+ 
+ 	if( ri.Cvar_VariableIntegerValue( "com_abnormalExit" ) )
+ 	{
+@@ -1206,6 +1273,315 @@ success:
  }
  
  
@@ -686,7 +786,7 @@ index 94d1d87..b3a5f29 100644
 +	return pPushAttrib && pPopAttrib;
 +}
 +
-+static void GLimp_ZoomToScreen( void )
++static qboolean GLimp_ZoomToScreen( qboolean toFront )
 +{
 +	static SDL_GLContext tilesContext;
 +	static int tilesW, tilesH;
@@ -699,18 +799,18 @@ index 94d1d87..b3a5f29 100644
 +	float scale;
 +
 +	if ( !glConfig.isFullscreen )
-+		return;
++		return qfalse;
 +	SDL_GL_GetDrawableSize( SDL_window, &winW, &winH );
 +	if ( w > winW || h > winH || ( w == winW && h == winH ) )
-+		return;
++		return qfalse;
 +
 +	nx = ( w + ZOOM_STEP - 1 ) / ZOOM_STEP;
 +	ny = ( h + ZOOM_STEP - 1 ) / ZOOM_STEP;
 +	if ( nx * ny > ZOOM_MAX_TILES || glConfig.maxTextureSize < ZOOM_TILE )
-+		return;
++		return qfalse;
 +
 +	if ( !GLimp_LoadAttribFuncs() )
-+		return;
++		return qfalse;
 +
 +	scale = MIN( (float)winW / w, (float)winH / h );
 +	zw = (int)( w * scale );
@@ -794,6 +894,9 @@ index 94d1d87..b3a5f29 100644
 +	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
 +	qglColor4f( 1, 1, 1, 1 );
 +	qglViewport( 0, 0, winW, winH );
++	// r_copyFrame: straight to the screen, without a swap
++	if ( toFront )
++		qglDrawBuffer( GL_FRONT );
 +
 +	for ( j = 0; j < ny; j++ ) {
 +		for ( i = 0; i < nx; i++ ) {
@@ -841,6 +944,9 @@ index 94d1d87..b3a5f29 100644
 +	qglPopMatrix();
 +	pPopAttrib();
 +	qglBindTexture( GL_TEXTURE_2D, oldTexture );
++	if ( toFront )
++		qglFlush();
++	return qtrue;
 +}
 +
 +/*
@@ -872,26 +978,110 @@ index 94d1d87..b3a5f29 100644
 +	qglClear( GL_COLOR_BUFFER_BIT );
 +	pPopAttrib();
 +}
++
++/*
++===============
++GLimp_CopyFrame
++
++r_copyFrame 1: IRIX swaps only at the retrace, which holds a frame of
++20 ms back to 33 ms at 60 Hz. Copying the finished picture to the
++window doesn't wait, at the cost of the copy and some tearing. From
++the IRIX port of ioquake3 at github.com/mzryz/ioq3, with GL_CULL_FACE
++off: the VPro driver applies it to copies; on by default as in
++brim_ioquake3 1.36_irix-6 (figures in the release notes). A fullscreen
++at the size of the screen is still swapped, as copying the whole screen
++takes longer than the wait; r_copyFrame 2 copies it too.
++===============
++*/
++static void (APIENTRY *pReadBuffer)( GLenum );
++static void (APIENTRY *pRasterPos2f)( GLfloat, GLfloat );
++static void (APIENTRY *pCopyPixels)( GLint, GLint, GLsizei, GLsizei, GLenum );
++
++static void GLimp_CopyFrame( void )
++{
++	static qboolean loaded;
++
++	if ( !loaded ) {
++		loaded = qtrue;
++		pReadBuffer = SDL_GL_GetProcAddress( "glReadBuffer" );
++		pRasterPos2f = SDL_GL_GetProcAddress( "glRasterPos2f" );
++		pCopyPixels = SDL_GL_GetProcAddress( "glCopyPixels" );
++	}
++	if ( !GLimp_LoadAttribFuncs() || !pReadBuffer || !pRasterPos2f || !pCopyPixels ) {
++		SDL_GL_SwapWindow( SDL_window );
++		return;
++	}
++
++	// everything that the renderer keeps track of has to stay as it was
++	pPushAttrib( GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT |
++		GL_PIXEL_MODE_BIT | GL_TRANSFORM_BIT | GL_VIEWPORT_BIT );
++
++	qglDisable( GL_ALPHA_TEST );
++	qglDisable( GL_BLEND );
++	qglDisable( GL_CLIP_PLANE0 );
++	qglDisable( GL_CULL_FACE );
++	qglDisable( GL_DEPTH_TEST );
++	qglDisable( GL_DITHER );
++	qglDisable( GL_FOG );
++	qglDisable( GL_SCISSOR_TEST );
++	qglDisable( GL_STENCIL_TEST );
++	qglDisable( GL_TEXTURE_2D );
++	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
++
++	qglViewport( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
++	qglMatrixMode( GL_PROJECTION );
++	qglPushMatrix();
++	qglLoadIdentity();
++	qglMatrixMode( GL_MODELVIEW );
++	qglPushMatrix();
++	qglLoadIdentity();
++
++	pReadBuffer( GL_BACK );
++	qglDrawBuffer( GL_FRONT );
++	pRasterPos2f( -1, -1 );
++	pCopyPixels( 0, 0, glConfig.vidWidth, glConfig.vidHeight, GL_COLOR );
++
++	qglPopMatrix();
++	qglMatrixMode( GL_PROJECTION );
++	qglPopMatrix();
++	pPopAttrib();
++	qglFlush();
++}
 +#endif
 +
  /*
  ===============
  GLimp_EndFrame
-@@ -1218,7 +1513,13 @@ void GLimp_EndFrame( void )
+@@ -1218,7 +1594,28 @@ void GLimp_EndFrame( void )
  	// don't flip if drawing to front buffer
  	if ( Q_stricmp( r_drawBuffer->string, "GL_FRONT" ) != 0 )
  	{
 +#ifdef __sgi
-+		GLimp_ZoomToScreen();
-+#endif
- 		SDL_GL_SwapWindow( SDL_window );
-+#ifdef __sgi
++		if ( r_copyFrame->integer )
++		{
++			// a scaled fullscreen is zoomed straight to the screen, a
++			// window is copied, a fullscreen of the screen's size is
++			// swapped (see GLimp_CopyFrame)
++			if ( GLimp_ZoomToScreen( qtrue ) )
++				;
++			else if ( glConfig.isFullscreen && r_copyFrame->integer < 2 )
++				SDL_GL_SwapWindow( SDL_window );
++			else
++				GLimp_CopyFrame();
++		}
++		else
++		{
++			GLimp_ZoomToScreen( qfalse );
++			SDL_GL_SwapWindow( SDL_window );
++		}
 +		GLimp_ClearStaleFrame();
++#else
+ 		SDL_GL_SwapWindow( SDL_window );
 +#endif
  	}
  
  	if( r_fullscreen->modified )
-@@ -1227,7 +1528,11 @@ void GLimp_EndFrame( void )
+@@ -1227,7 +1624,11 @@ void GLimp_EndFrame( void )
  		qboolean    needToToggle;
  
  		// Find out the current state

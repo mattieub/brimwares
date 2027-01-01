@@ -7,7 +7,7 @@ brim_iortcw
 SOURCE/VERSION:
 ---------------
 
-iortcw git 438e7d4 (2024-05-26), single player, shown as 1.51d_irix / 1
+iortcw git 438e7d4 (2024-05-26), single player, shown as 1.51d_irix / 2
 https://github.com/iortcw/iortcw/archive/438e7d413b5f7277187c35b032eb0ef9093ae778.tar.gz
 SHA-256 e13b6e777f60163b2e0dbfd23be23606f7f3b933dcf0440b67d6457d7dc4d024
 (GitHub makes this archive on demand: its SHA-256 may change, its content
@@ -70,6 +70,30 @@ audio output to the game's sample rate and restores it when the game
 quits; the rate is shared by every program. SDL_AUDIO_IRIX_KEEP_RATE=1
 in the environment leaves the output rate alone (SDL then converts).
 
+Speed (new in 1.51d_irix-2), as in brim_ioquake3 1.36_irix-6:
+
+  r_copyFrame 1     the finished picture is copied to the screen instead
+                    of swapping buffers, which waits for the monitor: a
+                    little tearing may show. A fullscreen at the size of
+                    the screen is still swapped (faster there);
+                    r_copyFrame 2 copies it too, 0 always swaps
+  s_mixAheadMin 0.1 the sound is mixed ahead as far as the last frames
+                    need, 0.1 s at least: below 50 fps the engine mixed
+                    the next 150 ms again in every frame
+
+  timedemo of a demo recorded in escape1 (761 frames, in a 640x480
+  window unless said; 1.51d_irix-1 in brackets), Octane R12000 400 MHz,
+  VPro V6, 1280x1024 screen:
+    window 640x480                      44.4 fps  (38.4)
+    fullscreen 640x480, scaled          40.2 fps  (28.7)
+    fullscreen 800x600, scaled          30.3 fps  (23.9)
+    fullscreen 1280x1024, swapped       18.3 fps  (18.2)
+      the same with r_copyFrame 2       17.1 fps
+    window 640x480, r_copyFrame 0       38.3 fps
+
+  The sound costs less than 1 % in this demo (38.6 fps without sound,
+  s_initsound 0): the new mix-ahead changes nothing measurable here.
+
 No OpenAL, Ogg Vorbis, Opus, VoIP, Mumble, HTTP downloads nor FreeType:
 the game data has WAV sounds and its fonts as images.
 
@@ -117,7 +141,18 @@ iortcw, and a few of its own:
       12-bit one; fullscreen scaled to the screen by texture tiles;
       lists the usual 4:3, 5:4, 16:9 and 16:10 sizes (Xsgi only lists
       the current one); r_dither; clears frames left over from the
-      desktop or the zoom.
+      desktop or the zoom. New in 1.51d_irix-2: r_copyFrame, on by
+      default: glCopyPixels from the back to the front buffer, or the
+      fullscreen zoom drawn in the front buffer (see INSTALLATION).
+      The copy comes from the IRIX port of ioquake3 by mzryz
+      (https://github.com/mzryz/ioq3, branch o2, commit 6732185, GNU
+      GPL version 2 or later), as in brim_ioquake3 1.36_irix-6.
+  client/snd_dma.c (new in 1.51d_irix-2)
+      The sound is mixed ahead as far as the longest of the last eight
+      frames took, twice, plus 25 ms, and at least s_mixAheadMin
+      (0.1 s); after a long frame the mix carries on from its end,
+      instead of mixing again from the current position. The same
+      code as in brim_ioquake3 1.36_irix-6.
   botlib/be_aas_bspq3.c
       The key/value pairs of the map entities, which hold pointers, were
       packed after strings of any length: SIGBUS when the bots' area
@@ -138,6 +173,10 @@ iortcw, and a few of its own:
   cd SP
   gmake -f Makefile.irix PREFIX=/usr/brimbelle all
   gmake -f Makefile.irix PREFIX=/usr/brimbelle DESTDIR=... install
+
+build.sh again (new in 1.51d_irix-2) builds again in the tree of the
+last build, and compiles only what a change of the patch needs (see
+the header of the script).
 
 The desktop icon: brim_iortcw.ftr, and a badge drawn from
 SP/misc/iortcw.svg by mkfti.pl (/usr/brimbelle/dist/brim_iortcw.mkfti.pl,
@@ -175,6 +214,11 @@ build.sh with CHECK=1 (needs the game data, not shipped):
 
 By hand, on the Octane console (VPro V6), in a 640x480 window:
 
+- 1.51d_irix-2 as packaged: the timedemo above in each display mode,
+  muted (the sound still mixed); escape1 loaded and the view turned,
+  with screen grabs: whole pictures, with the HUD.
+- build.sh again right after the full build: nothing compiled again,
+  the same client.
 - 1.51d_irix-1 as packaged (the stage of build.sh), against brim_sdl2
   2.32.8-2: OpenGL 1.2 (VPRO/A/32, 15-bit visual, 24-bit depth), the
   irix audio driver, the native ui and cgame modules; escape1 loaded
@@ -204,7 +248,9 @@ ERRORS/MISCELLANEOUS:
 The Return to Castle Wolfenstein single player source code is (C) id
 Software, with the changes of the iortcw contributors, GNU GPL version
 3 with additional terms (COPYING.txt in the source archive of
-brim_iortcw.opt.src). The game data is not free and is not included.
+brim_iortcw.opt.src). The copy of r_copyFrame comes from the port of
+mzryz, under the GNU GPL version 2 or later. The game data is not free
+and is not included.
 
 
 PACKAGED BY:
@@ -213,3 +259,6 @@ PACKAGED BY:
 VER                PORTER
 -------------------------------------
 1.51d_irix / 1     Mattieu (brimbelle)
+1.51d_irix / 2     Mattieu (brimbelle): r_copyFrame on by default, and
+                   the sound mixed ahead as far as needed, as in
+                   brim_ioquake3 1.36_irix-6; build.sh again

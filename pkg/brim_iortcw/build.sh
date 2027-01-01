@@ -12,6 +12,15 @@
 # through the unzip.c and ioapi.c of the game, and loads the first map
 # (escape1) in a dedicated server built for the test (needs the game data
 # in $PK3DIR, default /docs/claude/main; nothing of it is shipped).
+# build.sh again: build again in the tree of the last build, keeping its
+# objects. The SP half of the sources is unpacked and patched apart, and
+# the files that differ are copied into the tree (a changed .c file is
+# compiled again; Makefile.irix has no dependencies on the headers).
+# Every object depends on SP/Makefile.irix: if it changed, everything is
+# compiled again, unless RMOBJ names the object directories (under
+# SP/build/) that the change concerns: then only those are removed and
+# compiled again, and the new Makefile.irix keeps the date of the old
+# one.
 set -e
 G=438e7d413b5f7277187c35b032eb0ef9093ae778
 V=438e7d4
@@ -29,13 +38,45 @@ PATH=$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
 
 cd $D/build
-rm -rf iortcw-$G pax_global_header
-gzip -dc $D/dl/iortcw-$V.tar.gz > iortcw-$V.tar
-tar xf iortcw-$V.tar
-rm -f iortcw-$V.tar pax_global_header
-cd iortcw-$G
-/usr/sbin/patch -p1 < $K/iortcw-$V-irix.patch
-if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+if [ "$1" = again ] && [ -d iortcw-$G/SP/build ]; then
+	T=$D/build/iortcw-$G
+	A=$D/build/iortcw-again
+	rm -rf $A
+	mkdir -p $A
+	cd $A
+	# the patch changes SP only
+	gzip -dc $D/dl/iortcw-$V.tar.gz | tar xf - iortcw-$G/SP
+	cd iortcw-$G
+	/usr/sbin/patch -p1 < $K/iortcw-$V-irix.patch > $A/patch.log 2>&1
+	if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+	find . -type f -print | sort > $A/files
+	for f in `cat $A/files`; do
+		if cmp -s $f $T/$f; then continue; fi
+		echo "again: $f"
+		mkdir -p `dirname $T/$f`
+		if [ $f = ./SP/Makefile.irix ] && [ -n "$RMOBJ" ]; then
+			touch -r $T/$f $A/date
+			cp $f $T/$f
+			touch -r $A/date $T/$f
+		else
+			cp $f $T/$f
+		fi
+	done
+	cd $T
+	rm -rf $A
+	for o in $RMOBJ; do
+		echo "again: rm -rf SP/build/$o"
+		rm -rf SP/build/$o
+	done
+else
+	rm -rf iortcw-$G pax_global_header
+	gzip -dc $D/dl/iortcw-$V.tar.gz > iortcw-$V.tar
+	tar xf iortcw-$V.tar
+	rm -f iortcw-$V.tar pax_global_header
+	cd iortcw-$G
+	/usr/sbin/patch -p1 < $K/iortcw-$V-irix.patch
+	if find . -name '*.rej' -print | grep . ; then echo "rejected hunks" >&2; exit 1; fi
+fi
 cd SP
 
 gmake -f Makefile.irix PREFIX=$B all
