@@ -11,11 +11,11 @@ installation, writing rules that work at boot, tests and limits.
 
 ## Where the package comes from
 
-The port itself is the pf-irix repository: the OpenBSD files unchanged
+The port itself is in [pf-irix/](../../pf-irix/) of this repository: the OpenBSD files unchanged
 in `upstream/`, the IRIX layer in `irix/` (the kernel functions PF
 needs, the IP hooks, the device `/hw/pf`), and its story in
-`PORTAGE.md` (in French). `build.sh` makes `dl/pf-irix-COMMIT.tar.gz`
-from a fixed commit of that repository and builds from the archive
+`README.md` (in French). `build.sh` makes `dl/pf-irix-COMMIT.tar.gz`
+from `pf-irix/` in a fixed commit of brimbelle and builds from the archive
 only, which ships as the source (`brim_pf.opt.src`).
 
 The build stops when the module imports a symbol the running kernel

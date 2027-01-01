@@ -7,12 +7,12 @@
 # ioctls share between the module and pfctl (layout.sh), and pfctl -n on
 # every rule set of the port (tests/, etc/) and on the pf.conf shipped.
 #
-# The source is the pf-irix repository (OpenBSD 8.0 sources, unchanged,
-# in upstream/; the IRIX layer in irix/): dl/pf-irix-$PFI.tar.gz, made
-# from the commit PFI of $PF_IRIX (default ~/pf-irix) when missing.
+# The source is pf-irix/ of this repository (OpenBSD 8.0 sources,
+# unchanged, in upstream/; the IRIX layer in irix/): dl/pf-irix-$PFI.tar.gz,
+# made from pf-irix/ in the commit PFI of brimbelle when missing.
 set -e
 V=8.0
-PFI=1d0e888
+PFI=79b871f
 D=${BRIM:-$HOME/brimbelle}
 TMPDIR=$D/build/tmp
 mkdir -p $TMPDIR
@@ -27,8 +27,8 @@ PATH=$B/bin:/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
 export PATH
 
 if [ ! -f $A ]; then
-	git --git-dir=${PF_IRIX:-$HOME/pf-irix}/.git archive \
-		--prefix=pf-irix/ $PFI > $D/dl/pf-irix-$PFI.tar
+	git --git-dir=$D/.git archive --prefix=pf-irix/ $PFI:pf-irix \
+		> $D/dl/pf-irix-$PFI.tar
 	gzip -9 $D/dl/pf-irix-$PFI.tar
 fi
 rm -rf $W

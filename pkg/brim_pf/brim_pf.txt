@@ -16,7 +16,7 @@ https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
 (both as listed in the SHA256 file of the release, whose signature
 SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
 checked on another system), with the IRIX layer of pf-irix (Mattieu's
-port), commit 1d0e888.
+port), pf-irix/ in the brimbelle commit 79b871f.
 
 
 IRIX/COMPILER VERSION:
@@ -106,7 +106,7 @@ BUILD:
 ------
 
 See /usr/brimbelle/dist/brim_pf.build.sh (brim_pf.opt.dist) and the
-pf-irix archive in /usr/brimbelle/src/brim_pf: PORTAGE.md (in French)
+pf-irix archive in /usr/brimbelle/src/brim_pf: README.md (in French)
 tells the whole port. The OpenBSD files are in upstream/, unchanged;
 the IRIX layer is in irix/: the headers and functions of the OpenBSD
 kernel PF needs (mbufs, pools, timeouts, routes, interfaces, locks),
