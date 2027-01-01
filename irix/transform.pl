@@ -34,9 +34,24 @@ my $bracket; $bracket = qr/\[(?:[^\[\]]++|(??{$bracket}))*\]/;
 # a primary expression followed by member accesses and subscripts
 my $postfix = qr/(?:[A-Za-z_]\w*|$paren)(?:$bracket|(?:->|\.)[A-Za-z_]\w*(?!\w))*/;
 
+my $radix = @ARGV && $ARGV[0] eq '--radix';
+my $cksum = @ARGV && $ARGV[0] eq '--cksum';
+
 local $/;
 my $s = <STDIN>;
 my $n = 0;
+
+# OpenBSD's radix tree (PF tables) next to IRIX's: IRIX net/route.h needs
+# its own net/radix.h (struct rtentry embeds struct radix_node) and the
+# IRIX kernel has rn_*, mask_rnhead... of its own.  OpenBSD's becomes
+# net/pf_radix.h + pf_radix.c, every name prefixed (--radix: radix.[ch]).
+$n += $s =~ s{<net/radix.h>}{<net/pf_radix.h>}g;
+$n += $s =~ s/\b(rn_\w+|rnh_\w+|radix_node_head|radix_node|radix_mask)\b/pf_$1/g;
+$n += $s =~ s/\bRNF_(\w+)/PF_RNF_$1/g;
+if ($radix) {
+	$n += $s =~ s/\b(rm_\w+|rmm_\w+|MKGet|MKFree|mask_rnhead|rtmask_pool)\b/pf_$1/g;
+	$n += $s =~ s/\b_NET_RADIX_H_\b/_PF_NET_RADIX_H_/g;
+}
 # pfvar.h includes the IRIX network glue first (pf_irix_net.h).
 $n += $s =~ s/^(#define\s+_NET_PFVAR_H_\s*\n)/$1#include <pf_irix_net.h>\n/m;
 
@@ -60,6 +75,19 @@ $n += $s =~ s/TAILQ_FOREACH\((\w+), &(\w+)->if_addrlist, ifa_list\)/PF_IF_ADDR_F
 $n += $s =~ s/\bp->p_ucred->cr_ruid\b/pf_irix_cur_ruid()/g;
 $n += $s =~ s/\bp->p_p->ps_pid\b/pf_irix_cur_pid()/g;
 $n += $s =~ s/ISSET\(READ_ONCE\(curcpu\(\)->ci_schedstate\.spc_schedflags\),\s*SPCF_SHOULDYIELD\)/pf_irix_should_yield()/g;
+
+# in4_cksum.c/in6_cksum.c (--cksum): OpenBSD's struct ipovly (20 bytes)
+# instead of IRIX's (4.3BSD, with pointers); the chain length directly,
+# not through the side header (they also run outside the hooks).
+if ($cksum) {
+	$n += $s =~ s/\bstruct ipovly\b/struct pf_ipovly/g;
+	$n += $s =~ s{^(#include <netinet/ip.h>\n)}{$1\nstruct pf_ipovly {\t\t/* OpenBSD netinet/ip_var.h */\n\tu_int8_t\tih_x1[9];\n\tu_int8_t\tih_pr;\n\tu_int16_t\tih_len;\n\tstruct in_addr\tih_src;\n\tstruct in_addr\tih_dst;\n};\n}m;
+	$n += $s =~ s/\bm->m_pkthdr\.len\b/m_length(m)/g;
+}
+
+# pf_cksum_fixup() is "__inline" but called from pf_norm.c: C99 would
+# emit no external definition.
+$n += $s =~ s/^__inline (void\s+pf_cksum_fixup)/$1/mg;
 
 # GNU named variadic macros (DPFPRINTF in pfvar.h): MIPSpro knows C99 ones.
 $n += $s =~ s/\bformat, x\.\.\.\)/...)/g;

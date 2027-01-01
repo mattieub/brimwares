@@ -135,6 +135,34 @@ d'agrégats à désignateurs (seuls trois initialiseurs `{ .champ = ... }` de st
 automatique unique dans pf_ioctl.c, non concernés). Bogue 2 (`!(bool)`) : rien.
 À refaire sur les fichiers `pf_irix_*.c` de 3c.
 
+## Étape 3c : le module (1/1/2027)
+
+`sh irix/build.sh` compile 25 fichiers (PF, radix renommé `pf_rn_*`, md5/sha2/siphash,
+strl*/strnlen, in4/in6_cksum, inet_nat64, subr_tree, couche `pf_irix*.c`) ;
+`ld -64 -r -o build/pf.o build/obj/*.o` : 86 symboles importés, tous dans `re/unix.syms`,
+aucun symbole du module en double avec le noyau. Cribles MIPSpro propres sur les fichiers
+nouveaux.
+
+- Module : préfixe `pfdev` (`ml ld -v -c build/pf.o -p pfdev`), `/hw/pf` en 0600, PF
+  chargé **désactivé** (`pfctl -e`). Déchargement en deux `ml unld`, PF arrêté (`pfctl -d`) ;
+  la mémoire des règles et états restants n'est pas rendue (signalé).
+- ioctl : codage d'OpenBSD (`pf_ioccom.h`, taille sur 13 bits ; IRIX n'en garde que 8,
+  les DIOC* auraient été tronqués), commande élargie `(u_long)(u_int)cmd`, appelants 64 bits
+  seulement (`EINVAL` sinon). Un seul mineur : IRIX n'appelle close qu'au dernier close.
+- Accroches : `ipf_process` en entrée seulement (toute sortie passe par `if_output`),
+  table netproc IPv6 (l'`ifheader` retiré puis remis autour de `pf_test`), `if_output`
+  (famille lue dans le paquet). NET_LOCK partagé autour de `pf_test`, relâché avant de
+  passer le paquet plus loin. `ip_sum` recalculé en sortie après `pf_test` (IRIX le calcule
+  avant `if_output`). Mbufs « extended » : refusés quand PF tourne (compteur).
+- Émissions de PF (RST, syncookies, erreurs ICMP, route-to) : file vidée par `pftask`,
+  paquets marqués `PF_IRIX_M_GENERATED` (0x80 de `m_flags`) ou envoyés par `pftask`
+  (`pf_irix_sender`, erreurs ICMP que construit IRIX) : non refiltrés.
+- Pas encore : émission IPv6 (7e argument d'`ip6_output`), af-to, fragmentation pour
+  route-to, `delay`, files (`queue`), règles user/group, `IN6_IS_SCOPE_EMBED` à vérifier,
+  paquets retenus par ARP refiltrés à leur départ.
+- `tcp_iss` : `netinet/tcp_seq.h` d'IRIX le *définit* ; ombre qui le renomme et déclare
+  le vrai en `extern` (pf_tcp_iss le lit).
+
 ## Étapes
 
 - **3a** en-têtes de compatibilité + bouchons : faire compiler (sans lier) chaque fichier

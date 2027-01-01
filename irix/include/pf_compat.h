@@ -14,6 +14,7 @@
 
 #include <sys/types.h>
 #include <netinet/in_systm.h>	/* n_long, n_time: IRIX netinet/ip.h needs them */
+#include <sys/endian.h>		/* htonl...: identities, big-endian */
 
 typedef __uint64_t	u_int64_t;	/* IRIX has uint64_t, not u_int64_t */
 typedef __int64_t	quad_t;
@@ -116,6 +117,28 @@ extern struct rwlock pf_irix_netlock;
 #define smr_barrier()		((void)0)
 #define SMR_ASSERT_CRITICAL()	((void)0)
 
+/* ---- byte order: OpenBSD sys/endian.h (big-endian host) ------------- */
+#define swap16(x)	((u_int16_t)((((x) & 0xffU) << 8) | (((x) >> 8) & 0xffU)))
+#define swap32(x)	((u_int32_t)((((x) & 0xffU) << 24) | (((x) & 0xff00U) << 8) | \
+			    (((x) >> 8) & 0xff00U) | (((x) >> 24) & 0xffU)))
+#define swap64(x)	((u_int64_t)swap32((u_int32_t)(x)) << 32 | \
+			    swap32((u_int32_t)((u_int64_t)(x) >> 32)))
+#define htole16(x)	swap16(x)
+#define htole32(x)	swap32(x)
+#define htole64(x)	swap64(x)
+#define letoh16(x)	swap16(x)
+#define letoh32(x)	swap32(x)
+#define letoh64(x)	swap64(x)
+#define htolem32(p, v)	(*(u_int32_t *)(p) = swap32(v))
+#define htolem64(p, v)	(*(u_int64_t *)(p) = swap64(v))
+#define lemtoh32(p)	swap32(*(const u_int32_t *)(p))
+#define lemtoh64(p)	swap64(*(const u_int64_t *)(p))
+void	explicit_bzero(void *, size_t);
+/* IPv6 scope embedded in the address (KAME), for in6_cksum.c and PF */
+#define IN6_IS_SCOPE_EMBED(a)	(IN6_IS_ADDR_LINKLOCAL(a) || \
+				 IN6_IS_ADDR_MC_LINKLOCAL(a) || \
+				 IN6_IS_ADDR_MC_NODELOCAL(a))
+
 /* ---- C99 bool (MIPSpro c99 has _Bool) ------------------------------ */
 #define bool				_Bool
 #define true				1
@@ -131,8 +154,12 @@ extern struct rwlock pf_irix_netlock;
 #define LOG_NOTICE	5
 #define LOG_INFO	6
 #define LOG_DEBUG	7
-/* log(): IRIX kernel, declared as in IRIX netinet/ip6_var.h */
-extern void log(int level, char *fmt, ...);
+/*
+ * log(): PF's own (width, %ll, %z: the IRIX kernel printf has none), with
+ * the prototype IRIX netinet/ip6_var.h gives log(), which this renames.
+ */
+extern void pf_log(int level, char *fmt, ...);
+#define log				pf_log
 void	pf_addlog(const char *, ...);
 #define addlog				pf_addlog
 int	pf_snprintf(char *, size_t, const char *, ...);
@@ -172,25 +199,26 @@ size_t	strlcpy(char *, const char *, size_t);
 size_t	strlcat(char *, const char *, size_t);
 size_t	strnlen(const char *, size_t);
 
-/* ---- atomics ----------------------------------------------------------- */
+/* ---- atomics: IRIX sys/atomic_ops.h (functions with R10K_LLSC_WAR) ---- */
+#include <sys/atomic_ops.h>
 #define atomic_load_int(p)		(*(volatile u_int *)(p))
 #define atomic_load_long(p)		(*(volatile u_long *)(p))
 #define atomic_store_int(p, v)		(*(volatile u_int *)(p) = (v))
-#define atomic_inc_int(p)		((void)__add_and_fetch((p), 1))
-#define atomic_dec_int(p)		((void)__add_and_fetch((p), (u_int)-1))
-#define atomic_inc_int_nv(p)		__add_and_fetch((p), 1)
-#define atomic_dec_int_nv(p)		__add_and_fetch((p), (u_int)-1)
-#define atomic_add_int(p, v)		((void)__add_and_fetch((p), (v)))
-#define atomic_sub_int(p, v)		((void)__sub_and_fetch((p), (v)))
-#define atomic_inc_long(p)		((void)__add_and_fetch((p), 1L))
-#define atomic_dec_long(p)		((void)__add_and_fetch((p), -1L))
-/* compare-and-swap returning the old value, as in OpenBSD */
+#define atomic_inc_int(p)		((void)atomicAddUint((volatile uint *)(p), 1))
+#define atomic_dec_int(p)		((void)atomicAddUint((volatile uint *)(p), (uint)-1))
+#define atomic_inc_int_nv(p)		atomicAddUint((volatile uint *)(p), 1)
+#define atomic_dec_int_nv(p)		atomicAddUint((volatile uint *)(p), (uint)-1)
+#define atomic_add_int(p, v)		((void)atomicAddUint((volatile uint *)(p), (v)))
+#define atomic_sub_int(p, v)		((void)atomicAddUint((volatile uint *)(p), -(uint)(v)))
+#define atomic_inc_long(p)		((void)atomicAddLong((volatile long *)(p), 1L))
+#define atomic_dec_long(p)		((void)atomicAddLong((volatile long *)(p), -1L))
+#define atomic_setbits_int(p, b)	((void)atomicSetUint((volatile uint *)(p), (b)))
+#define atomic_clearbits_int(p, b)	((void)atomicClearUint((volatile uint *)(p), (b)))
+/* compare-and-swap returning the value found, as in OpenBSD */
 u_int	pf_atomic_cas_uint(volatile u_int *, u_int, u_int);
 void	*pf_atomic_cas_ptr(volatile void *, void *, void *);
 #define atomic_cas_uint(p, o, n)	pf_atomic_cas_uint((p), (o), (n))
 #define atomic_cas_ptr(p, o, n)		pf_atomic_cas_ptr((p), (void *)(o), (void *)(n))
-#define atomic_setbits_int(p, b)	((void)__fetch_and_or((p), (b)))
-#define atomic_clearbits_int(p, b)	((void)__fetch_and_and((p), ~(b)))
 
 /* ---- mbufs: what IRIX mbufs lack -------------------------------------- */
 struct mbuf;
@@ -290,5 +318,7 @@ struct pf_state_key **pf_irix_inp_skp(struct inpcb *);
 #define PF_IF_KIF(ifp)			(*(caddr_t *)pf_irix_if_kifp(ifp))
 #define PF_IF_GROUPS(ifp)		(*pf_irix_if_groups(ifp))
 #define PF_INP_SK(inp)			(*pf_irix_inp_skp(inp))
+
+#include <pf_ioccom.h>		/* OpenBSD DIOC* encoding */
 
 #endif /* _PF_COMPAT_H_ */

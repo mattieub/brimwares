@@ -14,17 +14,20 @@
 
 struct timeout {
 	TAILQ_ENTRY(timeout)	 to_list;	/* queued for pftask */
+	struct timeout		*to_allnext;	/* every timeout used: unload */
 	void			(*to_func)(void *);
 	void			*to_arg;
-	long			 to_id;		/* IRIX toid_t, 0 if none */
+	int			 to_id;		/* IRIX toid_t, 0 if none */
 	volatile int		 to_flags;
+	unsigned int		 to_gen;	/* a stale itimeout() firing is ignored */
 };
 #define TIMEOUT_PENDING		0x01	/* itimeout() armed */
 #define TIMEOUT_QUEUED		0x02	/* waiting for pftask */
 #define TIMEOUT_PROC		0x04	/* flags accepted for compatibility */
 #define TIMEOUT_MPSAFE		0x08
+#define TIMEOUT_KNOWN		0x10	/* on the to_allnext list */
 
-#define TIMEOUT_INITIALIZER(f, a)	{ { NULL, NULL }, (f), (a), 0, 0 }
+#define TIMEOUT_INITIALIZER(f, a)	{ { NULL, NULL }, NULL, (f), (a), 0, 0, 0 }
 #define TIMEOUT_INITIALIZER_FLAGS(f, a, k, fl) TIMEOUT_INITIALIZER(f, a)
 
 void	pf_timeout_set(struct timeout *, void (*)(void *), void *);

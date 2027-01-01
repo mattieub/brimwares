@@ -2,9 +2,9 @@
  * IRIX port of PF: OpenBSD mutex(9) on IRIX spinlocks.
  *
  * mtx_enter() raises the spl (mutex_spinlock); nothing may sleep inside.
- * A zeroed lock_t is a valid unlocked spinlock on IRIX (sema.h:
- * spinlock_initialized() is 1), so MUTEX_INITIALIZER needs no run-time
- * initialisation.
+ * On an MP kernel a lock_t must go through spinlock_init(): static mutexes
+ * (MUTEX_INITIALIZER) are initialised on first use, under a lock of the
+ * layer set up at module load.
  */
 #ifndef _PF_IRIX_SYS_MUTEX_H_
 #define _PF_IRIX_SYS_MUTEX_H_
@@ -23,9 +23,10 @@ struct mutex {
 	int		 mtx_s;		/* spl saved by the holder */
 	int		 mtx_ipl;
 	void		*mtx_owner;
+	volatile int	 mtx_inited;	/* spinlock_init() done (lazily) */
 };
 
-#define MUTEX_INITIALIZER(ipl)		{ 0, 0, (ipl), NULL }
+#define MUTEX_INITIALIZER(ipl)		{ 0, 0, (ipl), NULL, 0 }
 #define MUTEX_INITIALIZER_FLAGS(ipl, name, flags) MUTEX_INITIALIZER(ipl)
 
 void	pf_mtx_init(struct mutex *, int);

@@ -14,7 +14,6 @@ netinet/ip6.h
 netinet/ip_icmp.h
 netinet/tcp.h
 netinet/tcp_fsm.h
-netinet/tcp_seq.h
 netinet/tcp_timer.h
 netinet/tcp_var.h
 netinet/udp.h
@@ -22,3 +21,4 @@ netinet/udp_var.h
 netinet/ip6_var.h
 netinet/in6_var.h
 sys/stream.h
+net/radix.h

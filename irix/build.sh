@@ -40,13 +40,42 @@ for f in $NET pfvar pfvar_priv; do
 	cmp -s $SRC/net/$f.$e.new $SRC/net/$f.$e 2>/dev/null &&
 	    rm $SRC/net/$f.$e.new || mv $SRC/net/$f.$e.new $SRC/net/$f.$e
 done
+# OpenBSD's radix tree, renamed next to IRIX's (transform.pl --radix)
+for e in h c; do
+	perl $TOP/irix/transform.pl --radix < $UP/net/radix.$e \
+	    > $SRC/net/pf_radix.$e.new || exit 1
+	cmp -s $SRC/net/pf_radix.$e.new $SRC/net/pf_radix.$e 2>/dev/null &&
+	    rm $SRC/net/pf_radix.$e.new ||
+	    mv $SRC/net/pf_radix.$e.new $SRC/net/pf_radix.$e
+done
 
-FILES=${*:-"$NET"}
+# in4_cksum.c, in6_cksum.c: transformed (transform.pl --cksum)
+mkdir -p $SRC/netinet $SRC/netinet6
+for f in netinet/in4_cksum netinet6/in6_cksum; do
+	perl $TOP/irix/transform.pl --cksum < $UP/$f.c > $SRC/$f.c.new || exit 1
+	cmp -s $SRC/$f.c.new $SRC/$f.c 2>/dev/null &&
+	    rm $SRC/$f.c.new || mv $SRC/$f.c.new $SRC/$f.c
+done
+
+# other OpenBSD sources, compiled as they are from upstream/
+UPS="crypto/md5 crypto/sha2 crypto/siphash lib/libkern/strlcpy
+ lib/libkern/strlcat lib/libkern/strnlen netinet/in4_cksum
+ netinet6/in6_cksum netinet/inet_nat64 kern/subr_tree"
+# the IRIX layer (irix/src), compiled like PF
+LAYER="pf_irix_kern pf_irix_mbuf pf_irix_if pf_irix_net pf_irix"
+FILES=${*:-"$NET pf_radix $UPS $LAYER"}
 ok=0; bad=0
 for f in $FILES; do
 	opt=-O2
 	[ $f = pf ] && opt=-O1
-	if nice -19 $CC $CFLAGS $opt $INC -c $SRC/net/$f.c -o $OBJ/$f.o \
+	src=$SRC/net/$f.c
+	case $f in
+	pf_irix*) src=$TOP/irix/src/$f.c ;;
+	netinet*_cksum) src=$SRC/$f.c ;;
+	*/*) src=$UP/$f.c ;;
+	esac
+	f=`basename $f`
+	if nice -19 $CC $CFLAGS $opt $INC -c $src -o $OBJ/$f.o \
 	    > $LOG/$f.log 2>&1; then
 		ok=`expr $ok + 1`
 		w=`/usr/bin/grep -c WARNING $LOG/$f.log`

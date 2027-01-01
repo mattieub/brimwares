@@ -25,6 +25,7 @@
 #include <netinet/ip.h>
 #include <netinet/ip_icmp.h>
 #include <netinet/tcp.h>
+#include <netinet/udp.h>
 #include <netinet/ip6.h>
 #include <netinet/icmp6.h>
 #include <netinet/in_var.h>
@@ -191,7 +192,9 @@ int	pf_irix_ip6_output(struct mbuf *, int);
 #define ip_output(m, o, ro, fl, imo, inp, ipsec) pf_irix_ip_output((m), (fl))
 #define ip6_forward(m, ro, fl)		pf_irix_ip6_forward((m), (ro), (fl))
 #define ip6_output(m, o, ro, fl, imo, inp) pf_irix_ip6_output((m), (fl))
-#define ifatoia(ifa)		((struct in_ifaddr *)(ifa))
+/* IRIX: ia_ifa is not the first member of struct in_ifaddr */
+#define ifatoia(ifa)		((struct in_ifaddr *)((char *)(ifa) - \
+				    offsetof(struct in_ifaddr, ia_ifa)))
 #ifndef IPOPT_RA
 #define IPOPT_RA		148
 #endif
@@ -311,9 +314,6 @@ u_int16_t	pf_irix_ip_randomid(void);
 #define TCPS_HAVEESTABLISHED(s)	((s) >= TCPS_ESTABLISHED)
 #endif
 #define atop(x)			((unsigned long)(x) / _PAGESZ)
-#define IN6_IS_SCOPE_EMBED(a)	(IN6_IS_ADDR_LINKLOCAL(a) || \
-				 IN6_IS_ADDR_MC_LINKLOCAL(a) || \
-				 IN6_IS_ADDR_MC_NODELOCAL(a))
 #define in_baddynamic(port, proto)	0
 #define rtable_exists(id)	((id) == 0)
 #define rtable_l2(id)		0
