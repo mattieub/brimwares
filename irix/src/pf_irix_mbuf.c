@@ -514,10 +514,30 @@ pf_m_split(struct mbuf *m0, int len0, int wait)
 	return (n);
 }
 
+/*
+ * OpenBSD's m_copym() from offset 0 copies the packet header: the copy
+ * keeps the interface of m (ph_ifidx). Its only user in PF is
+ * pf_send_icmp(), which gives the copy to icmp_error()/icmp6_error(): on
+ * IRIX they need that interface (pf_irix_icmp_error).
+ */
 struct mbuf *
 pf_m_copym(struct mbuf *m, int off, int len, int wait)
 {
-	return (m_copy(m, off, len == M_COPYALL ? M_COPYALL : len));
+	struct pf_irix_hdrslot *hs;
+	struct mbuf *n;
+	u_int ifidx = 0;
+	int s;
+
+	n = m_copy(m, off, len == M_COPYALL ? M_COPYALL : len);
+	if (n == NULL || off != 0)
+		return (n);
+	s = mutex_spinlock(&pf_hdr_lock);
+	if ((hs = pf_hdr_find(m)) != NULL)
+		ifidx = hs->hs_h.ph_ifidx;
+	mutex_spinunlock(&pf_hdr_lock, s);
+	if (ifidx != 0)
+		pf_irix_pkthdr(n)->ph_ifidx = ifidx;
+	return (n);
 }
 
 /* dup-to and route-to copies: only read afterwards */
