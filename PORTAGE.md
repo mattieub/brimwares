@@ -285,3 +285,17 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
 - **3e** essais : `pfctl -si/-sr/-ss`, règles, états (TCP, UDP, ICMP, IPv6), tables,
   normalisation et fragments, puis NAT/rdr, journal, route-to.
 - **3f** paquet brimbelle (`brim_pf`), pages de manuel, script d'init.
+
+## Étape 3f : brim_pf, et la panique du démarrage (1/1/2027)
+
+- brim_pf 8.0-1 installé et activé (règles de `etc/pf.conf.octane`) : panique à chaque démarrage
+  (analysis.3 : `pftask` → `icmp_error` d IRIX → `in_broadcast`, TLB miss). Le 4e argument de
+  `icmp_error` d IRIX est l interface de réception, lue pour toute destination unicast ; le
+  module passait NULL. Jamais vu avant : `block return` n avait été essayé qu en TCP (RST) et
+  en IPv6 ; le premier « port unreachable » UDP IPv4 (un paquet du réseau local au démarrage)
+  suffisait. Corrigé en deux temps : 0fb60e0 (interface du paquet, sinon abandon compté) puis
+  2aa9b70 (la copie de `pf_send_icmp`, faite par `m_copym`, hérite de `ph_ifidx`).
+- Vérifié avec `build/pf-icmp2.o` : 200/200 refus UDP depuis le réseau local, refus TCP en
+  6–8 ms, ssh, HTTPS v4/v6, NFS sur TCP (4 partages, 41 Mo lus), aucun message.
+- Activer des règles à état coupe les connexions TCP ouvertes avant `pfctl -e` (pas d état :
+  RST par `block return`), comme sous OpenBSD ; NFS se reconnecte.
