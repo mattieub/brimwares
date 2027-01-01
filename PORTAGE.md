@@ -163,6 +163,33 @@ nouveaux.
 - `tcp_iss` : `netinet/tcp_seq.h` d'IRIX le *définit* ; ombre qui le renomme et déclare
   le vrai en `extern` (pf_tcp_iss le lit).
 
+## Étape 3d : pfctl (1/1/2027)
+
+`sh irix/pfctl/build.sh` (après `sh irix/build.sh`) : pfctl d'OpenBSD 8.0 en `-64`, MIPSpro
+c99 -O2, 27 fichiers, libc et libgen d'IRIX seulement → `build/pfctl/pfctl`. parse.y par
+bison -y (à la construction seulement). Cribles MIPSpro propres.
+
+- En-têtes utilisateur : `irix/pfctl/include` (pfvar.h y trouve son propre `pf_irix_net.h`),
+  ombres gardées de `netinet/*.h`, `sys/types.h` qui ajoute les types et macros d'OpenBSD
+  (MIPSpro ignore `-include`) ; constantes communes au module dans `irix/include/pf_netconst.h` ;
+  codage des ioctl commun (`pf_ioccom.h`).
+- **Accord des structures** : `sh irix/pfctl/layout.sh` compile `layout.c` (engendré depuis
+  pfvar.h : sizeof de chaque structure partagée et des arguments d'ioctl, offsetof de leurs
+  membres) avec les options du module et avec celles de pfctl, et compare par `nm` :
+  **603 contrôles, accord complet** (pfioc_rule 3432 octets, time_t 4, sa_family_t 2).
+- `compat.c` : asprintf (vsnprintf d'IRIX tronqué = octets écrits), arc4random sur
+  /dev/urandom, fgetln, freezero, uid_from_user/gid_from_group, sysctl (clusters, mémoire par
+  sysmp, rtable 0 seule), CLOCK_BOOTTIME par times() (= lbolt, 32 bits non signés),
+  **getifaddrs** : interfaces par if_nameindex, adresses par les énumérations d'alias
+  `SIOCLIFADDR`/`SIOCLIFADDR6` (famille à remplir dans ifra_addr ; la réponse au cookie -1
+  est vide) — SIOCGIFCONF/SIOCGIFCONF6 ne donnent qu'une adresse par interface ;
+  `sdl_index` rempli (à 0, pfctl attachait ef0 aux règles sans interface).
+- Transformation (`irix/pfctl/transform.pl`) : sin_len/ss_len, prototypes en `u_int8_t` pour
+  une famille (sa_family_t d'IRIX = 16 bits), macros variadiques GNU, `/dev/pf` → `/hw/pf`,
+  `/etc/pf.os` → `/usr/brimbelle/etc/pf.os` (importé dans upstream/openbsd-8.0/etc).
+- Pas encore : groupes d'interfaces côté pfctl (`SIOCGIFGMEMB` → ENOTTY : `egress`, `all`
+  non reconnus par le parseur), tables de routage autres que 0, files.
+
 ## Étapes
 
 - **3a** en-têtes de compatibilité + bouchons : faire compiler (sans lier) chaque fichier
