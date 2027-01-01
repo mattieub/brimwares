@@ -16,7 +16,7 @@ https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
 (both as listed in the SHA256 file of the release, whose signature
 SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
 checked on another system), with the IRIX layer of pf-irix (Mattieu's
-port), commit 33b448d.
+port), commit eec0e1f.
 
 
 IRIX/COMPILER VERSION:
@@ -49,10 +49,13 @@ installed as .N beside it; pf.os is config(update). The chkconfig flag
 is config(noupdate): an update keeps its value.
 
 Nothing is filtered after the installation: the start script does
-nothing while the flag brim_pf is off. The pf.conf installed is the
-default of OpenBSD (everything passes with state, X11 closed to the
-network, stateless traffic refused). Write your own first, as root,
-and check it:
+nothing while the flag brim_pf is off. The pf.conf installed lets in
+ping and ssh from the local network only, IPv4 and IPv6, and lets
+everything out. It names no interface and no address, and works on any
+network: the local network is the private IPv4 ranges, the link-local
+and the unique local (fc00::/7) addresses. Add your global IPv6 prefix
+to the table <lan> to let its hosts in over IPv6 with their global
+address. Read it, change it to your needs as root, and check it:
   /usr/brimbelle/sbin/pfctl -nvf /usr/brimbelle/etc/pf.conf
 then try it by hand (below), from the console or from a session with
 a way back: while the flag is off, a rule set that locks ssh out is
@@ -82,15 +85,15 @@ S31brim_pf comes after S30network, before S31proclaim (DHCP) and
 before IPv6 has its prefix: rules must not depend on the addresses of
 an interface at boot. Write the networks in full ("192.168.1.0/24"),
 not "ef0:network", which pfctl expands when it reads the rules, and
-let DHCP replies in if the address comes from DHCP (the requests are
-broadcast, their replies match no state):
-  pass in on ef0 inet proto udp from ROUTER port bootps to port bootpc
+let DHCP replies in if the address comes from DHCP (the requests of
+the boot are broadcast, their replies match no state):
+  pass in inet proto udp from port bootps to port bootpc
 IPv6 needs neighbour discovery and router advertisements:
   pass in on ef0 inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
   pass in on ef0 inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
-The source (brim_pf.opt.src) has the rules of iris, the Octane the
-port was made on: ping and ssh from the local network, IPv4 and IPv6,
-everything out (etc/pf.conf.iris in the pf-irix archive).
+The pf.conf installed has all of these. The source (brim_pf.opt.src)
+has the rules of iris, the Octane the port was made on, with its
+networks written in full (etc/pf.conf.iris in the pf-irix archive).
 
 
 BUILD:
@@ -125,7 +128,8 @@ normal use (ssh, NFS over TCP, web), with these rule sets (tests/ in the source)
 - NAT to the address of ef0, (ef0) included, TCP, UDP and ICMP, with
   the translated ports checked in the states; rdr-to to another host
   and to 127.0.0.1; route-to and reply-to through another gateway;
-- the default pf.conf of OpenBSD, and the rules of iris.
+- the rules of iris (etc/pf.conf.iris). The pf.conf installed, the
+  same rules for any network, parses (pfctl -n) and is to be tested.
 The module was loaded and unloaded several times, PF enabled and
 disabled under traffic. A test of several days with the rules of iris
 is to come.
@@ -166,7 +170,8 @@ a rule set that locks you out is undone by a reboot.
 
 PF is under the ISC license (Daniel Hartmeier, Henning Brauer and
 others); radix.c, md5, siphash, sha2 and libkern files of OpenBSD under
-BSD-style licenses or public domain; the IRIX layer of pf-irix: LICENCE TO BE CHOSEN.
+BSD-style licenses or public domain; the IRIX layer of pf-irix
+under the BSD 2-Clause license, like brimbelle (LICENSE in the pf-irix archive).
 
 
 PACKAGED BY:
