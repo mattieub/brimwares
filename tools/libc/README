@@ -39,3 +39,21 @@ Found so far (2026-12-13): OpenSSH 10.6p2 (patched in brim_openssh),
 LibreSSL 4.4.1 ocspcheck (to patch), readline in bash 5.3
 (_rl_export_completions, to patch); tmux, libevent, pkgconf and the
 utf8proc tests (patched).
+
+
+IRIX libc: getnameinfo() and the unspecified IPv6 address
+=========================================================
+
+getnameinfo() refuses the IPv6 address "::" (a sockaddr_in6 of zeros):
+EAI_NONAME (8, "Hostname nor servname provided, or not known"), even
+with NI_NUMERICHOST|NI_NUMERICSERV. "::1" and global addresses work, and
+so does 0.0.0.0. sizeof(struct sockaddr_in6) is 32, the ai_addrlen of
+getaddrinfo(): the length is not the cause. See getnameinfo-unspec.c.
+
+A server that writes each listen address as text before it opens it
+skips "::" and listens on IPv4 only: sshd did (brim_openssh up to
+10.6p2-1, "getnameinfo failed" in SYSLOG, "ssh -6" refused). What to do:
+when getnameinfo() fails on an unspecified address, write "::" and the
+port yourself (brim_openssh: openssh-10.7p2-getnameinfo.patch).
+
+Found 2027-01-02.
