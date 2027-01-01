@@ -299,3 +299,8 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   6–8 ms, ssh, HTTPS v4/v6, NFS sur TCP (4 partages, 41 Mo lus), aucun message.
 - Activer des règles à état coupe les connexions TCP ouvertes avant `pfctl -e` (pas d état :
   RST par `block return`), comme sous OpenBSD ; NFS se reconnecte.
+- 8.0-2 au démarrage : PF activé par S31brim_pf APRÈS les montages NFS lancés par S30network ;
+  leurs connexions TCP, sans état, restaient muettes (les réponses de nfs-server, RST compris,
+  bloquées à l entrée : le client retransmet jusqu à l expiration TCP). 8.0-3 : S29brim_pf
+  (avant le réseau, comme OpenBSD avant netstart) et K41brim_pf (après l arrêt du réseau).
+  De même, `restart` (déchargement) perd les états : préférer `reload`.
