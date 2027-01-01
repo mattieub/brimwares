@@ -89,6 +89,12 @@ if ($cksum) {
 # emit no external definition.
 $n += $s =~ s/^__inline (void\s+pf_cksum_fixup)/$1/mg;
 
+# IRIX mbufs have no packet header flag: M_PKTHDR is 0 (pf_compat.h), the
+# header lives beside the mbuf (pf_irix_pkthdr).  pf_test()'s sanity check
+# "m_flags & M_PKTHDR" would panic on every packet (1/1/2027, first
+# activation).  build.sh refuses any other such test left after this.
+$n += $s =~ s/\(\(\*m0\)->m_flags & M_PKTHDR\) == 0\)/0)\t\/* IRIX: see transform.pl *\//g;
+
 # GNU named variadic macros (DPFPRINTF in pfvar.h): MIPSpro knows C99 ones.
 $n += $s =~ s/\bformat, x\.\.\.\)/...)/g;
 $n += $s =~ s/\bformat, ##x\)/__VA_ARGS__)/g;

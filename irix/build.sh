@@ -49,6 +49,13 @@ for e in h c; do
 	    mv $SRC/net/pf_radix.$e.new $SRC/net/pf_radix.$e
 done
 
+# M_PKTHDR is 0 on IRIX: a test of it in an mbuf's flags is always false
+# (the pf_test() panic of 1/1/2027).  transform.pl removes the known one.
+if /usr/bin/grep -n -e '& *M_PKTHDR' -e 'M_PKTHDR *&' $SRC/net/*.c $SRC/net/*.h; then
+	echo "build.sh: M_PKTHDR tested in a flags word (always 0 on IRIX)"
+	exit 1
+fi
+
 # in4_cksum.c, in6_cksum.c: transformed (transform.pl --cksum)
 mkdir -p $SRC/netinet $SRC/netinet6
 for f in netinet/in4_cksum netinet6/in6_cksum; do
