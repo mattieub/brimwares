@@ -22,6 +22,33 @@
   `ifhead_lock`, `m_freem`, `m_pullup`, `hwgraph_*`, `lbolt` (time_t 32 bits).
 - mbuf IRIX : `mtod` = `m + m_off`, drapeau `M_CKSUMMED` (« link-level handles checksums »).
 
+## Résultats de la v1 (chargée le 1/1/2027, id 6)
+
+- index 1 = ef0, index 2 = lo0 ; **lo0 passe par l'accroche** (entrée et sortie ICMP), y compris
+  les paquets vers notre propre adresse ef0.
+- **Aucun TCP ni UDP sortant** n'atteint l'accroche, même depuis une socket AF_INET (inet4.pl) :
+  `tcp_output` fait `if (!(inp_flags & INP_COMPATV4)) return tcp6_output(tp)` (inp_flags à
+  l'offset 108), et `ip6_output` fabrique lui-même l'en-tête IPv4 des paquets IPv4 puis appelle
+  `if_output` (il importe in_cksum, looutput, ifindex2ifnet). En sortie, l'accroche ne voit que
+  l'ICMP (et sans doute raw / routé), fragments compris (un appel par fragment).
+- Entrée : sommes TCP/UDP justes sur ef0 ; sur lo0 elles ne sont pas calculées (M_CKSUMMED,
+  84 « mauvaises » = les 84 paquets de lo0). Remplissage Ethernet : ip_len < longueur de chaîne.
+- Le sprintf du noyau ignore `%.8s` (et sans doute les largeurs).
+
+## Points d'interception retenus (v2)
+
+- Entrée IPv4 : `ipf_process` (voit tout, lo0 compris, après contrôle de l'en-tête).
+- Entrée IPv6 : table `netproc` par famille. `network_input_setup(af, f)` (netisr.o, exporté)
+  écrit `table[af] = f` (29 entrées, table statique). `netproc` appelle
+  `table[ifh_af](m, &netproc_data[...])`, m commençant par `struct ifheader`
+  {ifp, hdrlen, af (offset 10)} ; le paquet IP est à `ifh_hdrlen`. Enregistrés : ip_input
+  (AF_INET, statique, non exporté), ip6_input (AF_INET6 = 24, exporté), if_ether, if_is,
+  raw_usrreq. On remplace AF_INET6 par une enveloppe qui rappelle `ip6_input`, et on le
+  remet au déchargement.
+- Sortie IPv4 et IPv6 : enveloppe de `ifp->if_output` (offset 104) par interface ; `looutput`
+  n'est jamais comparé par adresse dans bsd.a/ipv6.a (seulement `jal looutput` direct pour le
+  bouclage multicast de ip6_output/ip_mloopback, qui échappe donc à l'enveloppe).
+
 ## Questions auxquelles le prototype répond (une fois chargé)
 
 lo0 vu ou non, fragments en entrée/sortie, chaîne de mbufs et en-tête de transport

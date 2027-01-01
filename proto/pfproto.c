@@ -1,22 +1,26 @@
 /*
  * pfproto - prototype for a PF port to IRIX 6.5 (IP30, 64-bit kernel).
  *
- * Loadable character driver that installs itself on the kernel hook
+ * Loadable character driver that observes every IP packet through three
+ * interception points, without changing anything:
+ *
+ *  1. ipf_process (netinet/ipfilter.h), the kernel's own hook:
  *	struct mbuf *(*ipf_process)(struct mbuf *, int if_index, int dir)
- * (netinet/ipfilter.h), called by ip_input() after the header checksum
- * check and by ip_output() right before if_output (once per fragment).
- * A NULL return means "packet consumed": the hook must m_freem() it.
+ *     ip_input() calls it for every IPv4 packet (after the header checks);
+ *     ip_output() too, but TCP and UDP do not go through ip_output() on
+ *     this INET6 kernel (tcp_output -> tcp6_output -> ip6_output unless
+ *     INP_COMPATV4), so on output it only sees ICMP, raw and forwarded
+ *     packets.  A NULL return means "consumed": the hook must m_freem().
+ *  2. The AF_INET6 entry of the netproc input table, replaced through
+ *     network_input_setup(AF_INET6, ...): ip6_input(m, arg) gets the
+ *     packet with its struct ifheader (ifp, hdrlen, af) in front.
+ *  3. ifp->if_output of every interface, wrapped: all IPv4 and IPv6
+ *     output, whichever stack built it, goes through it.
  *
- * It only observes, to answer the questions a PF port depends on:
- * directions and interfaces seen (lo0 ?), fragments, mbuf layout
- * (is the transport header contiguous ?), transport checksums on output
- * (already computed, or offloaded with M_CKSUMMED ?), reentrancy.
- * One optional test: dropping incoming ICMP echo requests, to check
- * that a NULL return is handled (enabled by writing "drop-echo 1").
- *
- * Statistics are read from /hw/pfproto (text).  Unloading takes two
- * "ml unld": the first detaches the hook and returns EBUSY, the second
- * (at least one second later, with no call in flight) unloads.
+ * Statistics are read from /hw/pfproto (text).  One optional test drops
+ * incoming ICMP echo requests at point 1 ("drop-echo 1", root).
+ * Unloading takes two "ml unld": the first detaches everything and
+ * returns EBUSY, the second (a second later, no call in flight) unloads.
  */
 
 #include <sys/types.h>
@@ -35,9 +39,11 @@
 #include <sys/mbuf.h>
 #include <sys/socket.h>
 #include <net/if.h>
+#include <net/route.h>
 #include <netinet/in.h>
 #include <netinet/in_systm.h>
 #include <netinet/ip.h>
+#include <netinet/ip6.h>
 #include <netinet/ip_icmp.h>
 #include <netinet/tcp.h>
 #include <netinet/udp.h>
@@ -46,43 +52,47 @@
 char *pfprotomversion = M_VERSION;
 int pfprotodevflag = D_MP;
 
-extern struct ifnet **ifindex2ifnet;	/* bsd.a, not in the headers */
-extern int if_index;			/* highest interface index */
-/* lbolt: sys/systm.h (time_t is 32 bits in the IRIX 64-bit ABI too) */
+/* Kernel symbols that no header declares (checked against /unix). */
+extern struct ifnet **ifindex2ifnet;
+extern int if_index;
+extern void network_input_setup(int, void (*)(struct mbuf *, void *));
+extern void ip6_input(struct mbuf *, void *);
+
+typedef int (*ifout_t)(struct ifnet *, struct mbuf *, struct sockaddr *,
+    struct rtentry *);
+
+/* Offsets the kernel code uses (read in the disassembly of bsd.a). */
+typedef char pfp_ifindex_at_24[(offsetof(struct ifnet, if_index) == 24) ? 1 : -1];
+typedef char pfp_ifoutput_at_104[(offsetof(struct ifnet, if_output) == 104) ? 1 : -1];
+typedef char pfp_ifh_af_at_10[(offsetof(struct ifheader, ifh_af) == 10) ? 1 : -1];
 typedef char pfp_lbolt_is_32[(sizeof(lbolt) == 4) ? 1 : -1];
 
-#define NIF	16			/* interface indexes tracked */
+#define NIF	16			/* interface indexes handled */
 #define NCK	256			/* packets whose checksum is verified */
 
-struct pfp_stats {
-	long	calls[2];		/* by direction */
-	long	bytes[2];
-	long	byif[2][NIF];
-	long	badif[2];		/* index out of range */
-	long	proto[2][4];		/* tcp, udp, icmp, other */
-	long	frag[2];		/* MF or offset set */
-	long	chain[2];		/* more than one mbuf */
-	long	split[2];		/* transport header not in 1st mbuf */
-	long	cluster[2];		/* first mbuf is a cluster */
-	long	cksummed[2];		/* M_CKSUMMED on first mbuf */
-	long	ck_ok[2], ck_bad[2], ck_zero[2], ck_done[2];
-	long	lenmis[2];		/* ip_len != chain length */
-	long	dropped;		/* echo requests dropped by test */
-	int	maxactive;
-	int	minlen[2], maxlen[2];
+enum { P_HOOK, P_IN6, P_OUT, NPT };	/* interception points */
+static const char *ptname[NPT] = { "ipf_process", "in6-table", "if_output" };
+
+struct pfp_pt {				/* one point, one address family */
+	long	calls, bytes;
+	long	tcp, udp, icmp, other;
+	long	frag, chain, split, cluster, cksummed, lenmis, notip;
+	long	ck_done, ck_ok, ck_bad, ck_pseudo, ck_zero, iphdr_bad;
+	long	byif[NIF];
+	int	minlen, maxlen;
 };
 
-/* ip_input/ip_output read ifp->if_index at offset 24 (disassembly). */
-typedef char pfp_ifindex_at_24[(offsetof(struct ifnet, if_index) == 24) ? 1 : -1];
-
-static struct pfp_stats st;
+/* [point][0 = IPv4 in, 1 = IPv4 out, 2 = IPv6 in, 3 = IPv6 out] */
+static struct pfp_pt st[NPT][4];
+static long dropped, badif, nonip_out;
+static int maxactive;
 static volatile int active;		/* calls in flight */
-static int attached;
-static int detaching;
+static int attached, detaching;
 static time_t detached_at;
 static int drop_echo;
 static vertex_hdl_t pfp_vhdl = GRAPH_VERTEX_NONE;
-static char namebuf[NIF][IFNAMSIZ];
+static ifout_t orig_output[NIF];	/* by if_index; NULL: not wrapped */
+static int in6_wrapped;
 
 /* One's complement sum over len bytes of a chain, from offset off. */
 static u_int
@@ -103,111 +113,201 @@ pfp_sum(struct mbuf *m, int off, int len, u_int sum, int *odd)
 			n = len;
 		len -= n;
 		while (n-- > 0) {
-			if (*odd)
-				sum += *p++;
-			else
-				sum += (u_int)*p++ << 8;
+			sum += *odd ? *p : (u_int)*p << 8;
+			p++;
 			*odd = !*odd;
 		}
 	}
 	return sum;
 }
 
-static int
-pfp_cksum_ok(struct mbuf *m, struct ip *ip, int hlen, int plen)
+static u_int
+pfp_fold(u_int sum)
 {
-	u_int sum = 0;
-	int odd = 0;
-
-	sum += (ntohl(ip->ip_src.s_addr) >> 16) + (ntohl(ip->ip_src.s_addr) & 0xffff);
-	sum += (ntohl(ip->ip_dst.s_addr) >> 16) + (ntohl(ip->ip_dst.s_addr) & 0xffff);
-	sum += ip->ip_p;
-	sum += plen;
-	sum = pfp_sum(m, hlen, plen, sum, &odd);
 	while (sum >> 16)
 		sum = (sum & 0xffff) + (sum >> 16);
-	return sum == 0xffff;
+	return sum;
+}
+
+static u_int
+pfp_words(const void *v, int len)
+{
+	const u_short *w = v;
+	u_int sum = 0;
+
+	for (; len > 1; len -= 2)
+		sum += ntohs(*w++);
+	return sum;
+}
+
+/*
+ * Check the TCP/UDP checksum of a packet whose transport header starts
+ * at off; pseudo is the pseudo-header sum without the length.  Counts
+ * "pseudo" when the field only holds the pseudo-header sum (offload).
+ */
+static void
+pfp_l4check(struct pfp_pt *s, struct mbuf *m, int off, int plen, u_int pseudo,
+    int proto, u_short field)
+{
+	u_int sum;
+	int odd = 0;
+
+	atomicAddLong(&s->ck_done, 1);
+	if (proto == IPPROTO_UDP && field == 0) {
+		atomicAddLong(&s->ck_zero, 1);
+		return;
+	}
+	pseudo += proto + plen;
+	sum = pfp_fold(pfp_sum(m, off, plen, pseudo, &odd));
+	if (sum == 0xffff)
+		atomicAddLong(&s->ck_ok, 1);
+	else if (ntohs(field) == pfp_fold(pseudo) ||
+	    ntohs(field) == (~pfp_fold(pseudo) & 0xffff))
+		atomicAddLong(&s->ck_pseudo, 1);
+	else
+		atomicAddLong(&s->ck_bad, 1);
 }
 
 static void
-pfp_minmax(int d, int len)
+pfp_minmax(struct pfp_pt *s, int len)
 {
-	if (st.minlen[d] == 0 || len < st.minlen[d])
-		st.minlen[d] = len;
-	if (len > st.maxlen[d])
-		st.maxlen[d] = len;
+	if (s->minlen == 0 || len < s->minlen)
+		s->minlen = len;
+	if (len > s->maxlen)
+		s->maxlen = len;
 }
 
+/*
+ * Look at the IP packet starting at offset off of chain m.  pt is the
+ * interception point, out the direction.  Returns the address family
+ * index used, or -1 if this is not IP.
+ */
+static int
+pfp_look(int pt, int out, struct mbuf *m, int off, int ifidx)
+{
+	struct pfp_pt *s;
+	struct mbuf *n;
+	u_char *p;
+	int chainlen = 0, v, avail;
+
+	for (n = m; n != NULL; n = n->m_next)
+		chainlen += n->m_len;
+	chainlen -= off;
+	avail = m->m_len - off;
+	if (avail < 1)
+		return -1;
+	p = mtod(m, u_char *) + off;
+	v = *p >> 4;
+	if (v == 4 && avail >= sizeof(struct ip))
+		s = &st[pt][out];
+	else if (v == 6 && avail >= sizeof(struct ip6_hdr))
+		s = &st[pt][2 + out];
+	else
+		return -1;
+
+	atomicAddLong(&s->calls, 1);
+	if (ifidx > 0 && ifidx < NIF)
+		atomicAddLong(&s->byif[ifidx], 1);
+	else
+		atomicAddLong(&badif, 1);
+	if (m->m_next != NULL)
+		atomicAddLong(&s->chain, 1);
+	if (M_HASCL(m))
+		atomicAddLong(&s->cluster, 1);
+	if (m->m_flags & M_CKSUMMED)
+		atomicAddLong(&s->cksummed, 1);
+
+	if (v == 4) {
+		struct ip *ip = (struct ip *)p;
+		int hlen = ip->ip_hl << 2, iplen = ntohs(ip->ip_len);
+		int offf = ntohs(ip->ip_off), thlen = 0;
+		u_short field = 0;
+
+		atomicAddLong(&s->bytes, iplen);
+		pfp_minmax(s, iplen);
+		if (iplen != chainlen)
+			atomicAddLong(&s->lenmis, 1);
+		if (avail >= hlen && pfp_fold(pfp_words(ip, hlen)) != 0xffff)
+			atomicAddLong(&s->iphdr_bad, 1);
+		if (offf & (IP_MF | IP_OFFMASK))
+			atomicAddLong(&s->frag, 1);
+		switch (ip->ip_p) {
+		case IPPROTO_TCP:  atomicAddLong(&s->tcp, 1); thlen = sizeof(struct tcphdr); break;
+		case IPPROTO_UDP:  atomicAddLong(&s->udp, 1); thlen = sizeof(struct udphdr); break;
+		case IPPROTO_ICMP: atomicAddLong(&s->icmp, 1); thlen = ICMP_MINLEN; break;
+		default:           atomicAddLong(&s->other, 1); break;
+		}
+		if (thlen && (offf & IP_OFFMASK) == 0 && avail < hlen + thlen)
+			atomicAddLong(&s->split, 1);
+		if ((ip->ip_p == IPPROTO_TCP || ip->ip_p == IPPROTO_UDP) &&
+		    (offf & (IP_MF | IP_OFFMASK)) == 0 && iplen == chainlen &&
+		    avail >= hlen + thlen && s->ck_done < NCK) {
+			field = ip->ip_p == IPPROTO_TCP ?
+			    ((struct tcphdr *)(p + hlen))->th_sum :
+			    ((struct udphdr *)(p + hlen))->uh_sum;
+			pfp_l4check(s, m, off + hlen, iplen - hlen,
+			    pfp_words(&ip->ip_src, 8), ip->ip_p, field);
+		}
+	} else {
+		struct ip6_hdr *ip6 = (struct ip6_hdr *)p;
+		int plen = ntohs(ip6->ip6_plen), nxt = ip6->ip6_nxt;
+		int hlen = sizeof(struct ip6_hdr), thlen = 0;
+		u_short field = 0;
+
+		atomicAddLong(&s->bytes, plen + hlen);
+		pfp_minmax(s, plen + hlen);
+		if (plen + hlen != chainlen)
+			atomicAddLong(&s->lenmis, 1);
+		switch (nxt) {
+		case IPPROTO_TCP:    atomicAddLong(&s->tcp, 1); thlen = sizeof(struct tcphdr); break;
+		case IPPROTO_UDP:    atomicAddLong(&s->udp, 1); thlen = sizeof(struct udphdr); break;
+		case 58:             atomicAddLong(&s->icmp, 1); break;	/* ICMPv6 */
+		case 44:             atomicAddLong(&s->frag, 1);	/* fragment */
+		default:             atomicAddLong(&s->other, 1); break;
+		}
+		if (thlen && avail < hlen + thlen)
+			atomicAddLong(&s->split, 1);
+		if (thlen && plen + hlen == chainlen && avail >= hlen + thlen &&
+		    s->ck_done < NCK) {
+			field = nxt == IPPROTO_TCP ?
+			    ((struct tcphdr *)(p + hlen))->th_sum :
+			    ((struct udphdr *)(p + hlen))->uh_sum;
+			pfp_l4check(s, m, off + hlen, plen,
+			    pfp_words(&ip6->ip6_src, 32), nxt, field);
+		}
+	}
+	return v == 4 ? out : 2 + out;
+}
+
+static void
+pfp_enter(void)
+{
+	int a = atomicAddInt(&active, 1);
+
+	if (a > maxactive)
+		maxactive = a;
+}
+
+/* Point 1: the kernel hook (IPv4 input, part of IPv4 output). */
 static struct mbuf *
 pfp_hook(struct mbuf *m, int ifidx, int dir)
 {
 	struct ip *ip;
-	struct mbuf *n;
-	int d = (dir == IPF_OUT), hlen, iplen, chainlen, a, thlen;
+	int hlen;
 
-	a = atomicAddInt(&active, 1);
-	if (a > st.maxactive)
-		st.maxactive = a;
+	pfp_enter();
 	if (detaching)
 		goto out;
-
-	atomicAddLong(&st.calls[d], 1);
-	if (ifidx > 0 && ifidx < NIF)
-		atomicAddLong(&st.byif[d][ifidx], 1);
-	else
-		atomicAddLong(&st.badif[d], 1);
-
-	chainlen = 0;
-	for (n = m; n != NULL; n = n->m_next)
-		chainlen += n->m_len;
-	if (m->m_next != NULL)
-		atomicAddLong(&st.chain[d], 1);
-	if (M_HASCL(m))
-		atomicAddLong(&st.cluster[d], 1);
-	if (m->m_flags & M_CKSUMMED)
-		atomicAddLong(&st.cksummed[d], 1);
-
-	if (m->m_len < sizeof(struct ip))
-		goto out;		/* ip_input guarantees it; count below */
-	ip = mtod(m, struct ip *);
-	hlen = ip->ip_hl << 2;
-	iplen = ntohs(ip->ip_len);
-	atomicAddLong(&st.bytes[d], iplen);
-	pfp_minmax(d, iplen);
-	if (iplen != chainlen)
-		atomicAddLong(&st.lenmis[d], 1);
-	if (ntohs(ip->ip_off) & (IP_MF | IP_OFFMASK))
-		atomicAddLong(&st.frag[d], 1);
-
-	switch (ip->ip_p) {
-	case IPPROTO_TCP:  atomicAddLong(&st.proto[d][0], 1); thlen = sizeof(struct tcphdr); break;
-	case IPPROTO_UDP:  atomicAddLong(&st.proto[d][1], 1); thlen = sizeof(struct udphdr); break;
-	case IPPROTO_ICMP: atomicAddLong(&st.proto[d][2], 1); thlen = ICMP_MINLEN; break;
-	default:           atomicAddLong(&st.proto[d][3], 1); thlen = 0; break;
-	}
-	if (thlen && m->m_len < hlen + thlen &&
-	    (ntohs(ip->ip_off) & IP_OFFMASK) == 0)
-		atomicAddLong(&st.split[d], 1);
-
-	/* Transport checksum of the first NCK whole TCP/UDP packets. */
-	if ((ip->ip_p == IPPROTO_TCP || ip->ip_p == IPPROTO_UDP) &&
-	    (ntohs(ip->ip_off) & (IP_MF | IP_OFFMASK)) == 0 &&
-	    iplen == chainlen && st.ck_done[d] < NCK) {
-		atomicAddLong(&st.ck_done[d], 1);
-		if (ip->ip_p == IPPROTO_UDP && m->m_len >= hlen + 8 &&
-		    ((struct udphdr *)((char *)ip + hlen))->uh_sum == 0)
-			atomicAddLong(&st.ck_zero[d], 1);
-		else if (pfp_cksum_ok(m, ip, hlen, iplen - hlen))
-			atomicAddLong(&st.ck_ok[d], 1);
-		else
-			atomicAddLong(&st.ck_bad[d], 1);
-	}
+	pfp_look(P_HOOK, dir == IPF_OUT, m, 0, ifidx);
 
 	/* Optional test: drop incoming echo requests (needs m_freem). */
-	if (drop_echo && d == 0 && ip->ip_p == IPPROTO_ICMP &&
-	    (ntohs(ip->ip_off) & IP_OFFMASK) == 0 && m->m_len >= hlen + ICMP_MINLEN &&
+	ip = mtod(m, struct ip *);
+	hlen = ip->ip_hl << 2;
+	if (drop_echo && dir == IPF_IN && ip->ip_p == IPPROTO_ICMP &&
+	    (ntohs(ip->ip_off) & IP_OFFMASK) == 0 &&
+	    m->m_len >= hlen + ICMP_MINLEN &&
 	    ((struct icmp *)((char *)ip + hlen))->icmp_type == ICMP_ECHO) {
-		atomicAddLong(&st.dropped, 1);
+		atomicAddLong(&dropped, 1);
 		atomicAddInt(&active, -1);
 		m_freem(m);
 		return NULL;
@@ -215,6 +315,77 @@ pfp_hook(struct mbuf *m, int ifidx, int dir)
 out:
 	atomicAddInt(&active, -1);
 	return m;
+}
+
+/* Point 2: IPv6 input, in front of ip6_input. */
+static void
+pfp_in6(struct mbuf *m, void *arg)
+{
+	pfp_enter();
+	if (!detaching && m->m_len >= sizeof(struct ifheader)) {
+		struct ifheader *ifh = mtod(m, struct ifheader *);
+		int idx = ifh->ifh_ifp != NULL ? ifh->ifh_ifp->if_index : 0;
+
+		pfp_look(P_IN6, 0, m, ifh->ifh_hdrlen, idx);
+	}
+	atomicAddInt(&active, -1);
+	ip6_input(m, arg);
+}
+
+/* Point 3: every interface's output routine. */
+static int
+pfp_output(struct ifnet *ifp, struct mbuf *m, struct sockaddr *dst,
+    struct rtentry *rt)
+{
+	ifout_t f;
+	int idx = ifp->if_index;
+
+	pfp_enter();
+	f = (idx > 0 && idx < NIF) ? orig_output[idx] : NULL;
+	if (!detaching && f != NULL) {
+		if (dst != NULL && (dst->sa_family == AF_INET ||
+		    dst->sa_family == AF_INET6))
+			pfp_look(P_OUT, 1, m, 0, idx);
+		else
+			atomicAddLong(&nonip_out, 1);
+	}
+	atomicAddInt(&active, -1);
+	if (f == NULL) {		/* cannot happen: not wrapped */
+		m_freem(m);
+		return ENETDOWN;
+	}
+	return (*f)(ifp, m, dst, rt);
+}
+
+static void
+pfp_wrap_outputs(void)
+{
+	int i;
+
+	for (i = 1; i < NIF && i <= if_index; i++) {
+		struct ifnet *ifp = ifindex2ifnet[i];
+
+		if (ifp == NULL || ifp->if_output == NULL ||
+		    ifp->if_output == pfp_output)
+			continue;
+		orig_output[i] = ifp->if_output;
+		ifp->if_output = pfp_output;
+	}
+}
+
+static void
+pfp_unwrap_outputs(void)
+{
+	int i;
+
+	for (i = 1; i < NIF; i++) {
+		struct ifnet *ifp = i <= if_index ? ifindex2ifnet[i] : NULL;
+
+		if (ifp != NULL && orig_output[i] != NULL &&
+		    ifp->if_output == pfp_output)
+			ifp->if_output = orig_output[i];
+	}
+	/* orig_output[] stays valid until the final unload. */
 }
 
 int
@@ -232,12 +403,15 @@ pfprotoinit(void)
 		pfp_vhdl = GRAPH_VERTEX_NONE;
 	} else
 		hwgraph_chmod(pfp_vhdl, 0644);
-	bzero(&st, sizeof st);
+	bzero(st, sizeof st);
+	bzero(orig_output, sizeof orig_output);
 	detaching = 0;
+	pfp_wrap_outputs();
+	network_input_setup(AF_INET6, pfp_in6);
+	in6_wrapped = 1;
 	ipf_process = pfp_hook;
 	attached = 1;
-	cmn_err(CE_NOTE, "pfproto: attached to ipf_process (struct ifnet if_index at %d)",
-	    (int)(__psint_t)&((struct ifnet *)0)->if_index);
+	cmn_err(CE_NOTE, "pfproto: attached (ipf_process, AF_INET6 input, if_output)");
 	return 0;
 }
 
@@ -246,11 +420,14 @@ pfprotounload(void)
 {
 	if (attached) {
 		ipf_process = NULL;
+		if (in6_wrapped)
+			network_input_setup(AF_INET6, ip6_input);
+		in6_wrapped = 0;
+		pfp_unwrap_outputs();
 		detaching = 1;
 		attached = 0;
 		detached_at = lbolt;
-		cmn_err(CE_NOTE, "pfproto: hook detached; unload again in a second "
-		    "(in=%ld out=%ld)", st.calls[0], st.calls[1]);
+		cmn_err(CE_NOTE, "pfproto: detached; unload again in a second");
 		return EBUSY;
 	}
 	if (active != 0 || lbolt - detached_at < HZ)
@@ -278,38 +455,61 @@ pfprotoclose(dev_t dev, int flag, int otyp, cred_t *crp)
 	return 0;
 }
 
-static char rbuf[4096];
+static char rbuf[8192];
+
+/* The kernel sprintf has no precision: copy at most n characters. */
+static void
+pfp_strn(char *d, const char *s, int n)
+{
+	while (n-- > 0 && *s != '\0')
+		*d++ = *s++;
+	*d = '\0';
+}
 
 static int
 pfp_format(void)
 {
 	char *p = rbuf, *e = rbuf + sizeof rbuf;
-	int d, i;
-	static const char *dn[2] = { "in", "out" };
+	static const char *fam[4] = { "v4 in ", "v4 out", "v6 in ", "v6 out" };
+	int pt, f, i;
 
-#define P(args) do { if (p < e - 200) { sprintf args; p += strlen(p); } } while (0)
-	P((p, "pfproto attached=%d detaching=%d drop-echo=%d maxactive=%d if_index=%d\n",
-	    attached, detaching, drop_echo, st.maxactive, if_index));
-	for (d = 0; d < 2; d++) {
-		P((p, "%s: calls=%ld bytes=%ld len=%d..%d tcp=%ld udp=%ld icmp=%ld other=%ld\n",
-		    dn[d], st.calls[d], st.bytes[d], st.minlen[d], st.maxlen[d],
-		    st.proto[d][0], st.proto[d][1], st.proto[d][2], st.proto[d][3]));
-		P((p, "%s: frag=%ld chain=%ld split=%ld cluster=%ld cksummed=%ld lenmis=%ld badif=%ld\n",
-		    dn[d], st.frag[d], st.chain[d], st.split[d], st.cluster[d],
-		    st.cksummed[d], st.lenmis[d], st.badif[d]));
-		P((p, "%s: l4cksum checked=%ld ok=%ld bad=%ld udpzero=%ld\n",
-		    dn[d], st.ck_done[d], st.ck_ok[d], st.ck_bad[d], st.ck_zero[d]));
-	}
+#define P(args) do { if (p < e - 256) { sprintf args; p += strlen(p); } } while (0)
+	P((p, "pfproto attached=%d detaching=%d drop-echo=%d maxactive=%d "
+	    "if_index=%d in6=%d badif=%ld nonip_out=%ld dropped-echo=%ld\n",
+	    attached, detaching, drop_echo, maxactive, if_index, in6_wrapped,
+	    badif, nonip_out, dropped));
+	for (pt = 0; pt < NPT; pt++)
+		for (f = 0; f < 4; f++) {
+			struct pfp_pt *s = &st[pt][f];
+
+			if (s->calls == 0)
+				continue;
+			P((p, "%s %s calls=%ld bytes=%ld len=%d..%d tcp=%ld udp=%ld "
+			    "icmp=%ld other=%ld frag=%ld\n", ptname[pt], fam[f],
+			    s->calls, s->bytes, s->minlen, s->maxlen, s->tcp, s->udp,
+			    s->icmp, s->other, s->frag));
+			P((p, "%s %s chain=%ld split=%ld cluster=%ld cksummed=%ld "
+			    "lenmis=%ld iphdr_bad=%ld l4ck: n=%ld ok=%ld bad=%ld "
+			    "pseudo=%ld udp0=%ld\n", ptname[pt], fam[f], s->chain,
+			    s->split, s->cluster, s->cksummed, s->lenmis, s->iphdr_bad,
+			    s->ck_done, s->ck_ok, s->ck_bad, s->ck_pseudo, s->ck_zero));
+			P((p, "%s %s by if:", ptname[pt], fam[f]));
+			for (i = 1; i < NIF; i++)
+				if (s->byif[i])
+					P((p, " %d=%ld", i, s->byif[i]));
+			P((p, "\n"));
+		}
 	for (i = 1; i < NIF && i <= if_index; i++) {
-		struct ifnet *ifp = ifindex2ifnet ? ifindex2ifnet[i] : NULL;
+		struct ifnet *ifp = ifindex2ifnet[i];
+		char name[12];
 
-		namebuf[i][0] = '\0';
+		name[0] = '\0';
 		if (ifp != NULL && ifp->if_name != NULL)
-			sprintf(namebuf[i], "%.8s%d", ifp->if_name, ifp->if_unit);
-		P((p, "if %d %s: in=%ld out=%ld\n", i, namebuf[i],
-		    st.byif[0][i], st.byif[1][i]));
+			pfp_strn(name, ifp->if_name, 8);
+		P((p, "if %d = %s%d flags=0x%x wrapped=%d\n", i, name,
+		    ifp != NULL ? ifp->if_unit : -1, ifp != NULL ? ifp->if_flags : 0,
+		    ifp != NULL && ifp->if_output == pfp_output));
 	}
-	P((p, "dropped-echo=%ld\n", st.dropped));
 #undef P
 	return (int)(p - rbuf);
 }
