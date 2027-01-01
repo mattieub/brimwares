@@ -91,6 +91,56 @@ pfdev_extended(struct mbuf *m)
 }
 
 /*
+ * Drops that are not a rule's doing ("short", "normalize", ...): with
+ * "pfctl -x notice", say where in PF and show the packet, as a DPFPRINTF
+ * would.  The reason is noted by REASON_SET (transform.pl).  At most
+ * PFDEV_DIAG_MAX messages per load.
+ */
+int		 pf_irix_rs_code, pf_irix_rs_line;
+const char	*pf_irix_rs_file;
+static int	 pfdev_diag_left;
+#define PFDEV_DIAG_MAX	64
+#define PFDEV_DIAG_LEN	48
+
+static void
+pfdev_diag_drop(int af, int dir, struct ifnet *ifp, struct mbuf *m)
+{
+	static const char *names[] = PFRES_NAMES;
+	char hex[2 * PFDEV_DIAG_LEN + 1];
+	const char *file, *p;
+	struct mbuf *n;
+	int code, line, len, i, k;
+	u_char *cp;
+
+	code = pf_irix_rs_code;
+	line = pf_irix_rs_line;
+	if (line == 0 || code == PFRES_MATCH || code < 0 || code >= PFRES_MAX)
+		return;
+	if (pf_status.debug < LOG_NOTICE || pfdev_diag_left <= 0)
+		return;
+	pfdev_diag_left--;
+	file = pf_irix_rs_file != NULL ? pf_irix_rs_file : "?";
+	for (p = file; *p != '\0'; p++)
+		if (*p == '/')
+			file = p + 1;
+	len = 0;
+	k = 0;
+	for (n = m; n != NULL; n = n->m_next) {
+		cp = mtod(n, u_char *);
+		for (i = 0; i < n->m_len; i++, len++)
+			if (k < 2 * PFDEV_DIAG_LEN) {
+				hex[k++] = "0123456789abcdef"[cp[i] >> 4];
+				hex[k++] = "0123456789abcdef"[cp[i] & 15];
+			}
+	}
+	hex[k] = '\0';
+	cmn_err(CE_NOTE, "pf: drop (%s) at %s:%d, %s %s%d %s, %d bytes%s %s",
+	    names[code], file, line, dir == PF_IN ? "in" : "out",
+	    ifp->if_name, ifp->if_unit, af == AF_INET ? "inet" : "inet6",
+	    len, m == NULL ? " (freed by PF)" : ":", hex);
+}
+
+/*
  * Run pf_test() on *mp; NULL in *mp afterwards means dropped or kept by
  * PF (freed or queued).  The packet given back is what goes on.
  */
@@ -127,7 +177,10 @@ pfdev_filter(int af, int dir, struct ifnet *ifp, struct mbuf **mp)
 	NET_LOCK_SHARED();
 	(void)pf_irix_pkthdr_begin(m, dir == PF_IN ? PF_IRIX_IN : PF_IRIX_OUT,
 	    ifp->if_index);
+	pf_irix_rs_line = 0;
 	action = pf_test(af, dir, ifp, &m);
+	if (action == PF_DROP)
+		pfdev_diag_drop(af, dir, ifp, m);
 	if (m != NULL && dir == PF_OUT) {
 		/* sums PF left to the "hardware" that will not come */
 		if (pf_irix_pkthdr_take(m, &h) &&
@@ -316,6 +369,7 @@ pfdevinit(void)
 		hwgraph_chmod(pfdev_vhdl, 0600);
 
 	bzero(pfdev_orig, sizeof(pfdev_orig));
+	pfdev_diag_left = PFDEV_DIAG_MAX;
 	pfdev_detaching = 0;
 	pfdev_attached = 1;
 	(void)pf_irix_if_init();	/* interfaces, groups; wraps outputs */

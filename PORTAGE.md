@@ -214,6 +214,12 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   l'accroche if_output voit les fragments déjà découpés par ip_output/ip6_output ; un paquet
   réassemblé arriverait au pilote plus grand que le MTU. Le module chargé le 1/1 à 20:00 ne
   l'a pas encore (risque limité : NFS en TCP, 0 fragment émis).
+- 20:20, premier relevé (19 min 33 s actif) : 145 états créés, 140 supprimés, 5 en cours
+  (purge OK, horloge de PF juste) ; aucun compteur d'erreur sauf **short 12** (≈ 1 / 100 s).
+  Pas les ICMP d'erreur d'IRIX (port injoignable reçu 3 fois sur 3 depuis le réseau).
+  Diagnostic ajouté : REASON_SET note raison, fichier et ligne (transform.pl) ; avec
+  `pfctl -x notice`, pfdev_filter journalise tout rejet qui n'est pas dû à une règle
+  (ligne de PF, interface, sens, longueur, 48 premiers octets), 64 fois au plus par chargement.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return

@@ -107,6 +107,15 @@ if ($s =~ /^pf_normalize_ip6?\(/m) {
 	$n += $g;
 }
 
+# Where a packet was refused: REASON_SET (pfvar.h) also notes the reason,
+# file and line, for pfdev_filter to report drops with "pfctl -x notice"
+# (pf_irix.c).  A diagnostic: per module, not per CPU.
+if ($s =~ /^#define REASON_SET\(a, x\) \\\n/m) {
+	my $g = $s =~ s/^(#define REASON_SET\(a, x\) \\\n\tdo \{ \\\n\t\tif \(\(void \*\)\(a\) != NULL\) \{ \\\n\t\t\t\*\(a\) = \(x\); \\\n)/extern int pf_irix_rs_code, pf_irix_rs_line;\nextern const char *pf_irix_rs_file;\n$1\t\t\tpf_irix_rs_code = (x); \\\n\t\t\tpf_irix_rs_file = __FILE__; \\\n\t\t\tpf_irix_rs_line = __LINE__; \\\n/m;
+	die "transform.pl: REASON_SET not as expected in pfvar.h\n" unless $g == 1;
+	$n += $g;
+}
+
 # GNU named variadic macros (DPFPRINTF in pfvar.h): MIPSpro knows C99 ones.
 $n += $s =~ s/\bformat, x\.\.\.\)/...)/g;
 $n += $s =~ s/\bformat, ##x\)/__VA_ARGS__)/g;
