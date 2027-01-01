@@ -448,7 +448,12 @@ pf_irix_in6_mask2len(struct in6_addr *mask, u_char *lim0)
 struct rtentry *
 pf_irix_rtalloc(struct sockaddr *sa, int flags, unsigned int tableid)
 {
-	return (rtalloc1(sa, flags != 0));
+	struct rtentry *rt;
+
+	ROUTE_RDLOCK();
+	rt = rtalloc1(sa, flags != 0);
+	ROUTE_UNLOCK();
+	return (rt);
 }
 
 struct inpcb *

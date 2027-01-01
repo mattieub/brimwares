@@ -106,6 +106,13 @@ struct rtentry	*pf_irix_rtalloc(struct sockaddr *, int, unsigned int);
 #define PF_RT_LABELID(rt)	0	/* no route labels on IRIX */
 #define rtalloc_mpath(sa, src, tid)	pf_irix_rtalloc((sa), 0, (tid))
 #define rtable_iterate(rt)	(rtfree(rt), (struct rtentry *)NULL)
+/*
+ * IRIX route_lock: rtalloc1() wants it held for access (it promotes it to
+ * clone), rtfree() held for update; rtfree_needlock() takes it itself.
+ * pf_irix_rtalloc() takes it around rtalloc1().  Neither ip_output() (it
+ * drops it before if_output) nor ip_input() hold it in PF's hooks.
+ */
+#define rtfree(rt)		rtfree_needlock(rt)
 /* interface addresses: IRIX ifnets have no list, the layer walks them */
 struct ifaddr	*pf_irix_if_addr_next(struct ifnet *, struct ifaddr *);
 #define PF_IF_ADDR_FOREACH(ifa, ifp) \
@@ -252,7 +259,7 @@ u_int16_t	pf_irix_ip_randomid(void);
 #define in_baddynamic(port, proto)	0
 #define rtable_exists(id)	((id) == 0)
 #define rtable_l2(id)		0
-#define rtisvalid(rt)		(((rt)->rt_flags & RTF_UP) != 0)
+#define rtisvalid(rt)		((rt) != NULL && ((rt)->rt_flags & RTF_UP) != 0)
 #define rtlabel_name2id(name)	0	/* route labels refused (EBUSY) */
 #define rtlabel_id2name(id, b, l) ((const char *)NULL)
 #define rtlabel_unref(id)	((void)0)

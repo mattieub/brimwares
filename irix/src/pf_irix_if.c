@@ -235,7 +235,9 @@ pf_irix_default_ifp(void)
 
 	bzero(&sin, sizeof(sin));
 	sin.sin_family = AF_INET;
+	ROUTE_RDLOCK();
 	rt = rtalloc1((struct sockaddr *)&sin, 0);
+	ROUTE_UNLOCK();
 	if (rt != NULL) {
 		if (rt->rt_flags & RTF_UP)
 			ifp = rt->rt_ifp;

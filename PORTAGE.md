@@ -238,6 +238,14 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   mais sans effet visible pour les applications UDP d'octane ; préférer `block return` (RST)
   en TCP, ou `block drop`, en IPv6.
   « pf: pf: stopped » : tel quel dans OpenBSD (PF_DEBUGNAME + message), gardé.
+- 20:50, préparation NAT/route-to : **deux défauts de routage corrigés avant tout essai**.
+  rtisvalid(NULL) déréférençait (panique sur route-to sans route) ; rtalloc1() d'IRIX veut
+  route_lock tenu en accès (il le promeut pour cloner) et rtfree() tenu en écriture (deux
+  panic() dans route.o) : pf_irix_rtalloc prend ROUTE_RDLOCK, rtfree devient
+  rtfree_needlock. ip_output relâche route_lock avant if_output, ip_input ne le prend pas
+  (bsd.a désassemblé) ; pf_test relâche PF_LOCK avant pf_route. Objet build/pf-nat.o.
+  Essais : tests/nat-route.conf, tests/nat-route-check.sh (côté octane). L'espace de travail
+  est derrière un NAT (203.0.113.2) : octane ne peut pas le joindre, pas de témoin externe.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
