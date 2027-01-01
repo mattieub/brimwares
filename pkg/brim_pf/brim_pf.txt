@@ -106,7 +106,7 @@ BUILD:
 ------
 
 See /usr/brimbelle/dist/brim_pf.build.sh (brim_pf.opt.dist) and the
-pf-irix archive in /usr/brimbelle/src/brim_pf: README.md (in French)
+pf-irix archive in /usr/brimbelle/src/brim_pf: README.md
 tells the whole port. The OpenBSD files are in upstream/, unchanged;
 the IRIX layer is in irix/: the headers and functions of the OpenBSD
 kernel PF needs (mbufs, pools, timeouts, routes, interfaces, locks),

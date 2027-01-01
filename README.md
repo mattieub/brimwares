@@ -71,7 +71,7 @@ tools/
 pf-irix/                  the port of OpenBSD PF to IRIX, packaged by pkg/brim_pf:
     upstream/             the OpenBSD 8.0 sources, unchanged
     irix/                 the IRIX layer: kernel glue, IP hooks, pfctl build
-    tests/, etc/          rule sets; README.md, the story of the port (in French)
+    tests/, etc/          rule sets; README.md, the story of the port
 ```
 
 The source archives (`dl/`), the build trees (`build/`), the stages
