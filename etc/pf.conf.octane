@@ -5,12 +5,12 @@
 ext = "ef0"
 dhcp_server = "198.51.100.1"
 
-# Le réseau local : les réseaux de ef0 (198.51.100.0/24 et le préfixe IPv6
-# global), développés par pfctl au chargement, et le lien local IPv6.
-# Pas de « (ef0:network) » entre parenthèses : dans le noyau, le module ne
-# connaît que l adresse IPv4 principale d une interface (pas l IPv6).
-# Après un changement de préfixe IPv6 : recharger (pfctl -f).
-table <lan> const { $ext:network fe80::/10 }
+# Le réseau local, en toutes lettres : au démarrage (S31brim_pf, avant
+# S31proclaim et avant l annonce du routeur), ef0 n a encore ni adresse
+# IPv4 ni préfixe IPv6, et « ef0:network » ne donnerait que le lien local.
+# Pas de « (ef0:network) » non plus : le module ne suit que l adresse IPv4
+# principale d une interface. À changer si le FAI change le préfixe IPv6.
+table <lan> const { 198.51.100.0/24 2001:db8:42:1::/64 fe80::/10 }
 
 set skip on lo
 set block-policy drop
@@ -33,9 +33,12 @@ pass in on $ext proto tcp from <lan> to any port ssh
 pass in on $ext inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
 pass in on $ext inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
 
-# DHCP : les réponses du serveur à une requête diffusée (obtention du bail,
-# « rebind ») ne correspondent à aucun état (la requête allait à
-# 255.255.255.255, la réponse vient de 198.51.100.1). proclaim en a besoin.
+# DHCP : le renouvellement du bail (requête de 198.51.100.x à .1, réponse de
+# .1) est couvert par l état créé en sortie. Pas les échanges diffusés : au
+# démarrage (avant S31proclaim), proclaim envoie de 0.0.0.0:68 à
+# 255.255.255.255:67 et la réponse vient de 198.51.100.1:67 ; l état de la
+# requête a d autres adresses, la réponse serait bloquée. De même pour un
+# « rebind » si le routeur ne répond plus au renouvellement.
 pass in on $ext inet proto udp from $dhcp_server port bootps to any port bootpc
 
 # Verrous NFS (lockd) : le serveur rappelle le client pour accorder un verrou
