@@ -49,6 +49,20 @@
   n'est jamais comparé par adresse dans bsd.a/ipv6.a (seulement `jal looutput` direct pour le
   bouclage multicast de ip6_output/ip_mloopback, qui échappe donc à l'enveloppe).
 
+## Résultats de la v2 (chargée le 1/1/2027 ; déchargement en deux temps de la v1 : OK)
+
+- if_output voit tout : IPv4 TCP/UDP/ICMP sur ef0 et lo0, IPv6 sur ef0 et lo0 ; le réseau
+  (ssh compris) a fonctionné normalement. nonip_out=0, maxactive=1, badif=0.
+- L'entrée IPv6 par la table netproc fonctionne (ef0 et lo0). Premier mbuf : l'en-tête
+  TCP n'y est pas toujours (split) → PF devra faire des m_pullup.
+- ipf_process en sortie ne voit que l'ICMP, qu'if_output voit aussi : PF filtrera la
+  sortie à if_output seulement.
+- Sommes en sortie : IPv6 calculées par logiciel, justes. IPv4 TCP/UDP : M_CKSUMMED sur
+  presque tous les paquets, et AUCUNE somme juste (ni pseudo-en-tête seul) ; ef0
+  (flags 0x8415c43) et lo0 (0x8001849) ont IFF_CKSUM (0x1000) → la carte (IOC3) finit le
+  calcul, lo0 ne le fait pas. En-tête IPv4 toujours juste. À comprendre avant le NAT (v3 :
+  échantillons champ / somme des données / pseudo-en-tête).
+
 ## Questions auxquelles le prototype répond (une fois chargé)
 
 lo0 vu ou non, fragments en entrée/sortie, chaîne de mbufs et en-tête de transport

@@ -89,7 +89,24 @@ static int maxactive;
 static volatile int active;		/* calls in flight */
 static int attached, detaching;
 static time_t detached_at;
-static int drop_echo;
+static int drop_echo, drop_echo_out;
+static long dropped_out;
+
+/*
+ * Samples of IPv4 TCP/UDP packets at if_output, to understand what the
+ * checksum field holds when M_CKSUMMED is set (hardware or lo0 finish).
+ * data = folded sum of the transport segment with the field counted as 0;
+ * pseudo = folded pseudo-header sum (addresses, protocol, length).
+ */
+#define NSMP 8
+struct pfp_smp {
+	u_short	field, data, pseudo, iplen;
+	u_char	proto, mflags;
+	short	ifidx;
+	u_short	sport, dport;
+};
+static struct pfp_smp smp[NSMP];
+static int nsmp;
 static vertex_hdl_t pfp_vhdl = GRAPH_VERTEX_NONE;
 static ifout_t orig_output[NIF];	/* by if_index; NULL: not wrapped */
 static int in6_wrapped;
@@ -247,6 +264,28 @@ pfp_look(int pt, int out, struct mbuf *m, int off, int ifidx)
 			    ((struct udphdr *)(p + hlen))->uh_sum;
 			pfp_l4check(s, m, off + hlen, iplen - hlen,
 			    pfp_words(&ip->ip_src, 8), ip->ip_p, field);
+			if (pt == P_OUT && nsmp < NSMP) {
+				int i = atomicAddInt(&nsmp, 1) - 1, odd = 0;
+				u_int d;
+
+				if (i < NSMP) {
+					d = pfp_fold(pfp_sum(m, off + hlen,
+					    iplen - hlen, 0, &odd));
+					/* remove the field from the sum */
+					d = pfp_fold(d + (~ntohs(field) & 0xffff));
+					smp[i].field = ntohs(field);
+					smp[i].data = (u_short)d;
+					smp[i].pseudo = (u_short)pfp_fold(
+					    pfp_words(&ip->ip_src, 8) + ip->ip_p +
+					    iplen - hlen);
+					smp[i].iplen = (u_short)iplen;
+					smp[i].proto = ip->ip_p;
+					smp[i].mflags = m->m_flags;
+					smp[i].ifidx = (short)ifidx;
+					smp[i].sport = ntohs(*(u_short *)(p + hlen));
+					smp[i].dport = ntohs(*(u_short *)(p + hlen + 2));
+				}
+			}
 		}
 	} else {
 		struct ip6_hdr *ip6 = (struct ip6_hdr *)p;
@@ -348,6 +387,22 @@ pfp_output(struct ifnet *ifp, struct mbuf *m, struct sockaddr *dst,
 			pfp_look(P_OUT, 1, m, 0, idx);
 		else
 			atomicAddLong(&nonip_out, 1);
+
+		/* Optional test: drop outgoing IPv4 echo requests. */
+		if (drop_echo_out && m->m_len >= sizeof(struct ip)) {
+			struct ip *ip = mtod(m, struct ip *);
+			int hlen = ip->ip_hl << 2;
+
+			if (ip->ip_v == 4 && ip->ip_p == IPPROTO_ICMP &&
+			    (ntohs(ip->ip_off) & IP_OFFMASK) == 0 &&
+			    m->m_len >= hlen + ICMP_MINLEN &&
+			    ((struct icmp *)((char *)ip + hlen))->icmp_type == ICMP_ECHO) {
+				atomicAddLong(&dropped_out, 1);
+				atomicAddInt(&active, -1);
+				m_freem(m);
+				return EACCES;
+			}
+		}
 	}
 	atomicAddInt(&active, -1);
 	if (f == NULL) {		/* cannot happen: not wrapped */
@@ -474,10 +529,16 @@ pfp_format(void)
 	int pt, f, i;
 
 #define P(args) do { if (p < e - 256) { sprintf args; p += strlen(p); } } while (0)
-	P((p, "pfproto attached=%d detaching=%d drop-echo=%d maxactive=%d "
-	    "if_index=%d in6=%d badif=%ld nonip_out=%ld dropped-echo=%ld\n",
-	    attached, detaching, drop_echo, maxactive, if_index, in6_wrapped,
-	    badif, nonip_out, dropped));
+	P((p, "pfproto attached=%d detaching=%d drop-echo=%d drop-echo-out=%d "
+	    "maxactive=%d if_index=%d in6=%d badif=%ld nonip_out=%ld "
+	    "dropped-echo=%ld dropped-echo-out=%ld\n",
+	    attached, detaching, drop_echo, drop_echo_out, maxactive, if_index,
+	    in6_wrapped, badif, nonip_out, dropped, dropped_out));
+	for (i = 0; i < NSMP && i < nsmp; i++)
+		P((p, "sample %d: if=%d proto=%d len=%d ports=%d>%d mflags=0x%x "
+		    "field=0x%x data=0x%x pseudo=0x%x\n", i, smp[i].ifidx,
+		    smp[i].proto, smp[i].iplen, smp[i].sport, smp[i].dport,
+		    smp[i].mflags, smp[i].field, smp[i].data, smp[i].pseudo));
 	for (pt = 0; pt < NPT; pt++)
 		for (f = 0; f < 4; f++) {
 			struct pfp_pt *s = &st[pt][f];
@@ -540,10 +601,16 @@ pfprotowrite(dev_t dev, uio_t *uiop, cred_t *crp)
 	if ((err = uiomove(cmd, n, UIO_WRITE, uiop)) != 0)
 		return err;
 	cmd[n] = '\0';
-	if (strncmp(cmd, "drop-echo 1", 11) == 0)
+	if (strncmp(cmd, "drop-echo-out 1", 15) == 0)
+		drop_echo_out = 1;
+	else if (strncmp(cmd, "drop-echo-out 0", 15) == 0)
+		drop_echo_out = 0;
+	else if (strncmp(cmd, "drop-echo 1", 11) == 0)
 		drop_echo = 1;
 	else if (strncmp(cmd, "drop-echo 0", 11) == 0)
 		drop_echo = 0;
+	else if (strncmp(cmd, "samples", 7) == 0)
+		nsmp = 0;		/* take a new series */
 	else
 		return EINVAL;
 	return 0;
