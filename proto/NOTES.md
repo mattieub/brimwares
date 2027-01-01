@@ -79,6 +79,23 @@
 - sprintf du noyau : les int passés après le 8e argument (sur la pile) sortent avec des bits
   de poids fort parasites ; seuls les 32 bits bas sont justes → tout passer en long/%ld.
 
+## Résultats de la v4 : contexte d'appel (chargée le 1/1/2027 à 17 h 53, id 6)
+
+Chaque appel est classé par type de fil (`curthreadp->k_type`), par spl (`isspl0`) et
+par pile (`private.p_kstackflag`). Relevé final à 18 h 21, après ~28 min de trafic
+(Mattieu + observe.sh) :
+
+| point | xthread | sthread | uthread | spl relevé | pile |
+|---|---|---|---|---|---|
+| ipf_process (IPv4 entrée) | 3691 | 2 | 15 | 0 | noyau 3708 |
+| table netproc (IPv6 entrée) | 148 | 0 | 0 | 0 | noyau 148 |
+| if_output (sortie v4+v6) | 1794 | 6 | 2774 | 0 | noyau 4574 |
+
+Aucun appel à spl relevé, aucun sur la pile d'interruption : l'entrée vient des fils
+netproc (xthreads), la sortie du fil du processus émetteur (uthread) ou de netproc
+(réponses, TCP). → Les accroches peuvent prendre des verrous dormants : PF_LOCK et les
+`rwlock` d'OpenBSD sur `mrlock`, les `mutex` d'OpenBSD sur verrous tournants.
+
 ## Questions auxquelles le prototype répond (une fois chargé)
 
 lo0 vu ou non, fragments en entrée/sortie, chaîne de mbufs et en-tête de transport

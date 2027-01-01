@@ -28,8 +28,8 @@ Les interfaces ajoutées plus tard seront enveloppées par scrutation (itimeout)
 | `pool_init/get/put`, `pool_sethardlimit` | `kmem_zone_init/alloc/zalloc/free` (KM_NOSLEEP dans le chemin des paquets) ; limites comptées dans l'enveloppe |
 | `malloc/mallocarray/free(p, type, size)` | `kmem_alloc/kmem_zalloc/kmem_free(p, size)` |
 | `mtx_*`, `pc_*` (pclock), `smr_*` | verrous tournants IRIX (`mutex_spinlock`) ; smr = rien sous verrou |
-| `rw_*`, `PF_LOCK`, `NET_LOCK` | `mrlock` ; NET_LOCK = verrou propre à PF (ioctl en écriture, paquets en lecture) — **à revoir selon le contexte d'appel des accroches** (voir inconnues) |
-| `timeout_*`, `task_*` | `itimeout/untimeout` ; task = itimeout à délai nul |
+| `rw_*`, `PF_LOCK`, `NET_LOCK` | `mrlock` ; NET_LOCK = verrou propre à PF (ioctl en écriture, paquets en lecture) ; confirmé par la v4 (accroches à spl0, on peut dormir) |
+| `timeout_*`, `task_*` | un fil noyau du module (`pftask`, `sthread_create`) exécute temporisations et tâches ; le gestionnaire `itimeout` ne fait que mettre en file et réveiller (`sv_signal`) |
 | `refcnt_*`, `atomic_*`, `counters_*`, `cpumem_*` | `atomicAddInt/Long`, `__compare_and_swap` ; compteurs simples (1 CPU sur octane, atomiques quand même) |
 | `getuptime`, `gettime`, `getnsecuptime`, `nanouptime`… | `lbolt/HZ`, `time`, `nanotime`, `microtime` |
 | `arc4random*` | générateur Yarrow du noyau IRIX (`read_random`, signature à confirmer) |
@@ -43,7 +43,7 @@ Les interfaces ajoutées plus tard seront enveloppées par scrutation (itimeout)
 | `ph_rtableid`, `rdomain`, `rtable_*` | 0 partout (pas de domaines de routage sur IRIX) |
 | `ifp->if_xname`, `if_pf_kif`, `if_groups`, `if_addrhook_*` | nom construit (`if_name`+`if_unit`), table par `if_index`, groupes synthétisés (`all`, `lo`, `egress`), scrutation des adresses |
 | `if_get/if_put` | `ifindex2ifnet[]` |
-| `in_pcblookup*`, `inp_pf_sk` (règles `user`/`group`, lien socket) | plus tard ; règles `user`/`group` refusées au début |
+| `in_pcblookup*`, `inp_pf_sk` (règles `user`/`group`, lien socket) | `in_pcblookupx` d'IRIX sur `tcb`/`udb` ; lien socket ↔ état tenu à part par la couche |
 | `route-to`, `reply-to`, `dup-to`, `af-to`, `divert-to`, files `queue` | refusés au début (pfctl charge les règles, l'ioctl répond EOPNOTSUPP) ; route-to ensuite par `if_output` d'origine |
 | `sysctl_*`, `kstat_*` | retirés |
 | `copyin/copyout` | identiques |
@@ -72,12 +72,59 @@ des `long`. `lbolt` est un `time_t` de 32 bits.
 
 ## Inconnues à lever en cours de route
 
-1. **Contexte d'appel des accroches** : fil noyau (netproc, fil d'interruption) où l'on
-   peut dormir, ou contexte où seuls les verrous tournants sont permis ? Détermine le choix
-   mrlock / mutex_spinlock pour PF_LOCK. À mesurer (prototype v4) avant d'écrire les verrous.
-2. Signature de `read_random` (désassemblage).
+1. ~~Contexte d'appel des accroches~~ — **levée (v4, 1/1/2027)** : toujours spl0, pile
+   noyau, depuis xthreads netproc, uthreads ou sthreads (proto/NOTES.md). PF_LOCK et
+   `rwlock` → `mrlock` ; `mutex` d'OpenBSD → verrous tournants.
+2. ~~Signature de `read_random`~~ — **levée** : `u_int read_random(void *buf, u_int count)`
+   (Yarrow de rand.a, à la FreeBSD).
 3. La carte IOC3 recalcule-t-elle la somme à partir des adresses réécrites (NAT) ?
 4. Ordre de chargement/déchargement sûr avec des états en mémoire (zones kmem à libérer).
+
+## Étape 3a : état (1/1/2027)
+
+Les 9 fichiers de PF (`pf`, `pf_if`, `pf_ioctl`, `pf_lb`, `pf_norm`, `pf_osfp`,
+`pf_ruleset`, `pf_syncookies`, `pf_table`) **compilent avec MIPSpro** (c99, options
+noyau IP30, pf.c en -O1), sans déclaration implicite ni conflit de macro ; restent des
+avertissements de conversion 64 → 32 bits, comme sur OpenBSD LP64. Rien n'est encore lié :
+les fonctions `pf_irix_*`, `pf_m_*`, `pf_mtx_*`, `pf_rw_*`, `pf_pool_*`, `pf_timeout_*`…
+sont déclarées, à écrire en 3c.
+
+    sh irix/build.sh [fichier ...]   # journaux dans build/log, objets dans build/obj
+
+Organisation :
+
+- `upstream/` reste intact. `irix/transform.pl` en fait des copies dans `build/src` :
+  membres absents des structures IRIX réécrits en macros (`m->m_pkthdr` →
+  `PF_PKTHDR(m)`, `ifp->if_xname`, `if_pf_kif`, `if_groups`, `inp_pf_sk`, `rt_ifidx`,
+  `rt_labelid`, `so_euid/egid/cpid`), `m_data` → `m_off`/`mtod`, macros variadiques GNU →
+  C99, boucle sur les adresses d'une interface, identité de l'appelant de l'ioctl.
+- `irix/include/` : `pf_compat.h` (noyau OpenBSD : cdefs, KASSERT, bool = `_Bool`, temps,
+  aléa, atomiques, en-tête de paquet), `pf_irix_net.h` (pile réseau : constantes TCP/ICMP
+  manquantes, sockaddr, routes, PCB, sorties, sommes de contrôle), ombres de `sys/` (mutex,
+  rwlock, timeout, pool, percpu, pclock, refcnt, malloc…) et de `net/`, `netinet/`.
+- `irix/guards.txt` + `mkguards.sh` : ombres gardées des en-têtes IRIX **sans garde
+  d'inclusion** (`ip_icmp.h`, `udp.h`, `tcp_var.h`, `if_types.h`, `sys/stream.h`…).
+
+Décisions prises en chemin :
+
+- **sockaddr sans octet de longueur** sur IRIX (disposition 4.3BSD, famille sur 16 bits) :
+  les clefs radix des tables de PF utilisent les dispositions `sockaddr_in_new` /
+  `sockaddr_in6_new` qu'IRIX déclare pour ses sockets de routage ; les adresses passées à
+  IRIX (`rtalloc`) restent au format IRIX (les `->sin_len =` sont supprimés).
+- `malloc`/`free` : `sys/stream.h` d'IRIX les définit (kern_malloc) ; l'ombre
+  `sys/malloc.h` l'inclut d'abord puis les remplace par `pf_malloc`/`pf_free`.
+- `log()` : celle du noyau IRIX (prototype identique à `netinet/ip6_var.h`).
+- `ip_send`/`ip6_send` (RST, syncookies) sont appelés verrous de PF tenus : mise en
+  file pour le fil `pftask`, sinon `ip_output` → `if_output` → `pf_test` se bloquerait.
+- Étiquettes de route (`rtlabel`) : refusées (EBUSY au chargement de la règle) ;
+  domaines de routage : 0 ; multipath : non ; files `queue` : `ifq_attach` sans effet.
+- Règles `user`/`group` : `in_pcblookupx` d'IRIX sur `tcb`/`udb` (une table par
+  protocole, v4 et v6) ; uid/gid/pid lus dans la socket par la couche.
+- `IN6_IS_SCOPE_EMBED` gardée telle qu'OpenBSD : **à vérifier** si IRIX range l'index
+  d'interface dans les octets 2-3 des adresses lien-local (KAME) en interne.
+- Sources d'OpenBSD à ajouter pour l'édition de liens : `netinet/in4_cksum.c`,
+  `netinet6/in6_cksum.c`, `netinet/inet_nat64.c`, `net/radix.c` (renommé), `crypto/`
+  (md5, sha2, siphash), `lib/libkern` (strl*, strnlen).
 
 ## Étapes
 

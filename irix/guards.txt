@@ -1,0 +1,24 @@
+# IRIX headers PF includes that get a guarded shadow in include/
+# (many IRIX network headers have no include guard).  mkguards.sh writes
+# them; the shadow includes the original from /usr/include.
+net/if.h
+net/if_types.h
+net/route.h
+netinet/icmp6.h
+netinet/if_ether.h
+netinet/in_pcb.h
+netinet/in_systm.h
+netinet/in_var.h
+netinet/ip.h
+netinet/ip6.h
+netinet/ip_icmp.h
+netinet/tcp.h
+netinet/tcp_fsm.h
+netinet/tcp_seq.h
+netinet/tcp_timer.h
+netinet/tcp_var.h
+netinet/udp.h
+netinet/udp_var.h
+netinet/ip6_var.h
+netinet/in6_var.h
+sys/stream.h
