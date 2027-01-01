@@ -1,7 +1,7 @@
 f 0644 root sys etc/config/brim_pf etc/config/brim_pf brim_pf.sw.base config(noupdate) norqs
 f 0755 root sys etc/init.d/brim_pf etc/init.d/brim_pf brim_pf.sw.base norqs
-l 0755 root sys etc/rc0.d/K39brim_pf etc/rc0.d/K39brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
-l 0755 root sys etc/rc2.d/S31brim_pf etc/rc2.d/S31brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
+l 0755 root sys etc/rc0.d/K41brim_pf etc/rc0.d/K41brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
+l 0755 root sys etc/rc2.d/S29brim_pf etc/rc2.d/S29brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
 f 0755 root sys usr/brimbelle/dist/brim_pf.build.sh usr/brimbelle/dist/brim_pf.build.sh brim_pf.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_pf.idb usr/brimbelle/dist/brim_pf.idb brim_pf.opt.dist norqs
 f 0644 root sys usr/brimbelle/dist/brim_pf.map usr/brimbelle/dist/brim_pf.map brim_pf.opt.dist norqs
@@ -15,5 +15,5 @@ f 0644 root sys usr/brimbelle/share/man/man4/pf.4 usr/brimbelle/share/man/man4/p
 f 0644 root sys usr/brimbelle/share/man/man5/pf.conf.5 usr/brimbelle/share/man/man5/pf.conf.5 brim_pf.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man8/pfctl.8 usr/brimbelle/share/man/man8/pfctl.8 brim_pf.man.manpages norqs
 f 0755 root sys usr/brimbelle/src/brim_pf/brim_pf.init usr/brimbelle/src/brim_pf/brim_pf.init brim_pf.opt.src norqs
-f 0644 root sys usr/brimbelle/src/brim_pf/pf-irix-8af0f1d.tar.gz usr/brimbelle/src/brim_pf/pf-irix-8af0f1d.tar.gz brim_pf.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_pf/pf-irix-29770ed.tar.gz usr/brimbelle/src/brim_pf/pf-irix-29770ed.tar.gz brim_pf.opt.src norqs
 f 0644 root sys usr/brimbelle/src/brim_pf/pf.conf usr/brimbelle/src/brim_pf/pf.conf brim_pf.opt.src norqs

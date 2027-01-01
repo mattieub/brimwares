@@ -7,7 +7,7 @@ brim_pf
 SOURCE/VERSION:
 ---------------
 
-PF of OpenBSD 8.0 / 2
+PF of OpenBSD 8.0 / 3
 The PF files of the OpenBSD 8.0 release, unchanged, from
 https://cdn.openbsd.org/pub/OpenBSD/8.0/sys.tar.gz
   SHA-256 964b1aed7839b86f4e010a0fdd03dcd409e6f569e69fe85f95e5fceb740c2aaf
@@ -16,7 +16,7 @@ https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
 (both as listed in the SHA256 file of the release, whose signature
 SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
 checked on another system), with the IRIX layer of pf-irix (Mattieu's
-port), commit 8af0f1d.
+port), commit 29770ed.
 
 
 IRIX/COMPILER VERSION:
@@ -38,8 +38,8 @@ INSTALLATION:
     /usr/brimbelle/lib/pf/pf.o (the kernel module, loaded by ml)
     /usr/brimbelle/sbin/pfctl
     /usr/brimbelle/etc/pf.conf (the rules), pf.os (OS fingerprints)
-    /etc/init.d/brim_pf (start script), /etc/rc2.d/S31brim_pf,
-        /etc/rc0.d/K39brim_pf
+    /etc/init.d/brim_pf (start script), /etc/rc2.d/S29brim_pf,
+        /etc/rc0.d/K41brim_pf
     /etc/config/brim_pf (chkconfig flag, off when installed)
   brim_pf.man.manpages: pfctl(8), pf.conf(5), pf(4), with the paths of
     this package (/usr/brimbelle/etc/pf.conf, /hw/pf)
@@ -77,13 +77,19 @@ Without the flag, by hand:
   pfctl -d
   ml list                (the Id of the module, prefix pfdev)
   ml unld ID ; sleep 2 ; ml unld ID
+reload keeps the states; restart and stop/start lose them, and the TCP
+connections open before (NFS mounts, ssh sessions) stop working:
+change rules with reload.
+
 The first "ml unld" detaches PF from IP and says "Unload function
 failed": the module waits until no packet is in it any more; the
 second one, a moment later, unloads it.
 
-S31brim_pf comes after S30network, before S31proclaim (DHCP) and
-before IPv6 has its prefix: rules must not depend on the addresses of
-an interface at boot. Write the networks in full ("192.168.1.0/24"),
+S29brim_pf comes before S30network, as OpenBSD loads its rules before
+netstart: every connection, NFS mounts included, is made with PF on and
+has its state. PF enabled after them would block their replies (no
+state), and the mounts would hang. At S29 no interface has an address
+yet (no DHCP, no IPv6 prefix): rules must not depend on them. Write the networks in full ("192.168.1.0/24"),
 not "ef0:network", which pfctl expands when it reads the rules, and
 let DHCP replies in if the address comes from DHCP (the requests of
 the boot are broadcast, their replies match no state):
@@ -146,6 +152,10 @@ None: the module needs only the IRIX kernel, pfctl only the IRIX libc.
 ERRORS/MISCELLANEOUS:
 ---------------------
 
+Fixed in 8.0-3: PF started at S31, after the NFS mounts of S30network,
+which then hung (their TCP connections had no state). It starts at S29
+now, before the network.
+
 Fixed in 8.0-2: 8.0-1 panicked IRIX (TLB miss in in_broadcast, from
 the thread pftask) at the first ICMP error PF sent for IPv4, such as the
 "port unreachable" of "block return" for UDP: with PF enabled at boot,
@@ -194,3 +204,4 @@ VER          PORTER
 -------------------------------------
 8.0 / 1      Mattieu (brimbelle)
 8.0 / 2      Mattieu (brimbelle)
+8.0 / 3      Mattieu (brimbelle)

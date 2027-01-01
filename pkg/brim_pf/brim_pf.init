@@ -2,16 +2,19 @@
 #
 # Start or stop PF, the packet filter of OpenBSD (brim_pf).
 #
-# Started at boot, after the network, when the chkconfig flag brim_pf is
-# on. It is off when installed: write /usr/brimbelle/etc/pf.conf first.
+# Started at boot, before the network (every connection has its state
+# from the start), when the chkconfig flag brim_pf is on. It is off when
+# installed: write /usr/brimbelle/etc/pf.conf first.
 #   start    load the kernel module, check the rules (pfctl -n), load them
 #            and enable PF. Rules with an error: the module stays loaded,
 #            PF disabled, the network open (nothing filtered).
 #   stop     disable PF and unload the module: two "ml unld", the first
 #            detaches PF (ml says "Unload function failed"), the second
 #            unloads it a moment later.
-#   restart  stop, then start.
-#   reload   check and load the rules again; PF stays enabled.
+#   restart  stop, then start. The states are lost: TCP connections open
+#            before (NFS mounts, ssh sessions) stop working. Prefer reload.
+#   reload   check and load the rules again; PF stays enabled, the states
+#            are kept.
 
 IS_ON=/etc/chkconfig
 B=/usr/brimbelle

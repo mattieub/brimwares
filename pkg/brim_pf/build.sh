@@ -12,7 +12,7 @@
 # from the commit PFI of $PF_IRIX (default ~/pf-irix) when missing.
 set -e
 V=8.0
-PFI=8af0f1d
+PFI=29770ed
 D=${BRIM:-$HOME/brimbelle}
 TMPDIR=$D/build/tmp
 mkdir -p $TMPDIR
@@ -96,13 +96,14 @@ for m in sbin/pfctl/pfctl.8:man8 share/man/man5/pf.conf.5:man5 \
 	    -e 's|/sbin/pfctl|/usr/brimbelle/sbin/pfctl|g' \
 	    $U/$f > $S$B/share/man/$d/`basename $f`
 done
-# start script, its rc links (after the network, S30network; stopped
-# before it, K40network) and its chkconfig flag, off when installed
+# start script, its rc links (before the network, S30network, so that
+# every connection, NFS mounts included, has its state from the start;
+# stopped after it, K40network) and its chkconfig flag, off when installed
 mkdir -p $S/etc/init.d $S/etc/rc0.d $S/etc/rc2.d $S/etc/config
 cp $K/brim_pf.init $S/etc/init.d/brim_pf
 chmod 755 $S/etc/init.d/brim_pf
-ln -s ../init.d/brim_pf $S/etc/rc2.d/S31brim_pf
-ln -s ../init.d/brim_pf $S/etc/rc0.d/K39brim_pf
+ln -s ../init.d/brim_pf $S/etc/rc2.d/S29brim_pf
+ln -s ../init.d/brim_pf $S/etc/rc0.d/K41brim_pf
 echo off > $S/etc/config/brim_pf
 # the source: the pf-irix archive (OpenBSD's files are in it, unchanged)
 mkdir -p $S$B/src/brim_pf
