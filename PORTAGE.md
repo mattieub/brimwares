@@ -228,6 +228,13 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   « ICMP error message too short (ip6) » à son retour (c'est aussi un « short »), passé par
   pass all ; le socket ne reçoit rien. Le diagnostic ne voyait que les rejets : il retient
   désormais la 1re raison hors « match », passé ou non, 96 octets (build/pf-diag.o).
+- 20:37, **table OK** : -T add 198.51.100.100 → port 111 refusé 2 s plus tard, -T delete →
+  rouvert 1 s plus tard (sonde toutes les 2 s depuis le réseau).
+- 20:39, pf-diag.o : les « too short » ne se reproduisent pas (ni curl -6, ni dig, ni
+  python) ; origine des 3 de 20:27 inconnue. ICMPv6 : même IRIX seul ne fait pas parvenir
+  son « port injoignable » IPv6 à un socket UDP connecté (::1 et adresse globale), alors
+  que l'IPv4 marche (127.0.0.1). À vérifier PF inactif (tests/icmp6-self.py).
+  « pf: pf: stopped » : tel quel dans OpenBSD (PF_DEBUGNAME + message), gardé.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
