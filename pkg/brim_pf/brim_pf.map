@@ -1,0 +1,14 @@
+# brim_pf: file -> subsystem (first match wins)
+# the kernel module, pfctl, the OS fingerprints and the rules
+^usr/brimbelle/lib/pf/pf\.o$	brim_pf.sw.base
+^usr/brimbelle/sbin/pfctl$	brim_pf.sw.base
+^usr/brimbelle/etc/pf\.os$	brim_pf.sw.base	config(update) norqs
+^usr/brimbelle/etc/pf\.conf$	brim_pf.sw.base	config(suggest) norqs
+# start script, rc links, chkconfig flag (off when installed, kept on updates)
+^etc/init\.d/brim_pf$	brim_pf.sw.base	norqs
+^etc/rc[02]\.d/[SK][0-9][0-9]brim_pf$	brim_pf.sw.base	norqs
+^etc/config/brim_pf$	brim_pf.sw.base	config(noupdate) norqs
+^usr/brimbelle/share/man/	brim_pf.man.manpages	norqs
+^usr/brimbelle/relnotes/	brim_pf.opt.relnotes	norqs
+^usr/brimbelle/src/	brim_pf.opt.src	norqs
+^usr/brimbelle/dist/	brim_pf.opt.dist	norqs

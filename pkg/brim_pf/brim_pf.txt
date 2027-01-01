@@ -1,0 +1,177 @@
+PACKAGE NAME:
+-------------
+
+brim_pf
+
+
+SOURCE/VERSION:
+---------------
+
+PF of OpenBSD 8.0 / 1
+The PF files of the OpenBSD 8.0 release, unchanged, from
+https://cdn.openbsd.org/pub/OpenBSD/8.0/sys.tar.gz
+  SHA-256 964b1aed7839b86f4e010a0fdd03dcd409e6f569e69fe85f95e5fceb740c2aaf
+https://cdn.openbsd.org/pub/OpenBSD/8.0/src.tar.gz
+  SHA-256 9984c74ff875b5ff041e4676a7f3e4e1ead2cc47a284d705eb9f37cbec4fe795
+(both as listed in the SHA256 file of the release, whose signature
+SHA256.sig is good with the OpenBSD 8.0 base key, openbsd-80-base.pub,
+checked on another system), with the IRIX layer of pf-irix (Mattieu's
+port), commit 33b448d.
+
+
+IRIX/COMPILER VERSION:
+----------------------
+
+IRIX 6.5.30 / MIPSpro 7.4.4m.
+The kernel module is 64 bits (-64 -mips4), for the IRIX64 kernel of an
+Octane (IP30). It was built and tested on IRIX 6.5.30f IP30 only: the
+build checks that the running kernel (/unix) has every symbol the
+module imports, and a module built for one kernel must not be loaded
+in another (see ERRORS/MISCELLANEOUS). pfctl is 64 bits too: it shares
+the structures of the ioctls with the module.
+
+
+INSTALLATION:
+-------------
+
+  brim_pf.sw.base:
+    /usr/brimbelle/lib/pf/pf.o (the kernel module, loaded by ml)
+    /usr/brimbelle/sbin/pfctl
+    /usr/brimbelle/etc/pf.conf (the rules), pf.os (OS fingerprints)
+    /etc/init.d/brim_pf (start script), /etc/rc2.d/S31brim_pf,
+        /etc/rc0.d/K39brim_pf
+    /etc/config/brim_pf (chkconfig flag, off when installed)
+  brim_pf.man.manpages: pfctl(8), pf.conf(5), pf(4), with the paths of
+    this package (/usr/brimbelle/etc/pf.conf, /hw/pf)
+
+pf.conf is config(suggest): an edited copy is kept, and the new one
+installed as .N beside it; pf.os is config(update). The chkconfig flag
+is config(noupdate): an update keeps its value.
+
+Nothing is filtered after the installation: the start script does
+nothing while the flag brim_pf is off. The pf.conf installed is the
+default of OpenBSD (everything passes with state, X11 closed to the
+network, stateless traffic refused). Write your own first, as root,
+and check it:
+  /usr/brimbelle/sbin/pfctl -nvf /usr/brimbelle/etc/pf.conf
+then try it by hand (below), from the console or from a session with
+a way back: while the flag is off, a rule set that locks ssh out is
+undone by a reboot (the module is not loaded again).
+Start, now and at boot:
+  chkconfig brim_pf on
+  /etc/init.d/brim_pf start
+The script loads the module (ml ld -c ... -p pfdev), checks the rules
+(pfctl -n), loads them and enables PF. Rules with an error are not
+loaded and PF stays disabled: the network stays open, and the script
+says so. "reload" loads the rules again, PF still enabled; "stop"
+disables PF and unloads the module; "restart" does both.
+
+Without the flag, by hand:
+  ml ld -c /usr/brimbelle/lib/pf/pf.o -p pfdev
+  pfctl -f /usr/brimbelle/etc/pf.conf
+  pfctl -e
+  ...
+  pfctl -d
+  ml list                (the Id of the module, prefix pfdev)
+  ml unld ID ; sleep 2 ; ml unld ID
+The first "ml unld" detaches PF from IP and says "Unload function
+failed": the module waits until no packet is in it any more; the
+second one, a moment later, unloads it.
+
+S31brim_pf comes after S30network, before S31proclaim (DHCP) and
+before IPv6 has its prefix: rules must not depend on the addresses of
+an interface at boot. Write the networks in full ("192.168.1.0/24"),
+not "ef0:network", which pfctl expands when it reads the rules, and
+let DHCP replies in if the address comes from DHCP (the requests are
+broadcast, their replies match no state):
+  pass in on ef0 inet proto udp from ROUTER port bootps to port bootpc
+IPv6 needs neighbour discovery and router advertisements:
+  pass in on ef0 inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
+  pass in on ef0 inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
+The source (brim_pf.opt.src) has the rules of iris, the Octane the
+port was made on: ping and ssh from the local network, IPv4 and IPv6,
+everything out (etc/pf.conf.iris in the pf-irix archive).
+
+
+BUILD:
+------
+
+See /usr/brimbelle/dist/brim_pf.build.sh (brim_pf.opt.dist) and the
+pf-irix archive in /usr/brimbelle/src/brim_pf: PORTAGE.md (in French)
+tells the whole port. The OpenBSD files are in upstream/, unchanged;
+the IRIX layer is in irix/: the headers and functions of the OpenBSD
+kernel PF needs (mbufs, pools, timeouts, routes, interfaces, locks),
+the hooks in the IP input and output of IRIX, the device /hw/pf, and
+transform.pl, the few mechanical changes made to the OpenBSD sources
+at build time (each one checked: the build stops if it no longer
+applies).
+
+MIPSpro c99, kernel options (-D_KERNEL -TENV:kernel ...); pf.c at -O1
+(MIPSpro bug 7, a stale automatic structure member at -O2, hits
+pf_test). pfctl is built with the same headers as the module, and
+layout.sh compares the layout of the 603 members and sizes the ioctls
+share: the build stops at the first difference. Every rule set of the
+port's tests parses with pfctl -n.
+
+
+TESTS:
+------
+
+On iris (Octane IP30, IRIX 6.5.30f), January 1, 2027, PF enabled under
+normal use (ssh, NFS over TCP, web), with these rule sets (tests/ in the source):
+- pass all, block (return: RST and ICMP unreachable, drop), IPv4 and
+  IPv6, quick, tables (pfctl -T add/delete while traffic flows), scrub
+  (reassembly of fragments, max-mss), state purge (timeouts);
+- NAT to the address of ef0, (ef0) included, TCP, UDP and ICMP, with
+  the translated ports checked in the states; rdr-to to another host
+  and to 127.0.0.1; route-to and reply-to through another gateway;
+- the default pf.conf of OpenBSD, and the rules of iris.
+The module was loaded and unloaded several times, PF enabled and
+disabled under traffic. A test of several days with the rules of iris
+is to come.
+
+
+KNOWN DEPENDENCIES:
+-------------------
+
+None: the module needs only the IRIX kernel, pfctl only the IRIX libc.
+
+
+ERRORS/MISCELLANEOUS:
+---------------------
+
+The module is for IRIX 6.5.30 on an Octane (IP30). It links with the
+kernel symbols by name; a kernel of another release or machine may
+have other structures behind the same names. Rebuild the package on
+that system (the build checks /unix), and test it from the console.
+
+Not supported on IRIX: pflog and pfsync (no devices), queues (altq,
+"queue"), af-to (NAT64), rules on users and groups ("user", "group":
+IRIX gives no socket owner), interface groups ("egress", "on group"),
+carp. Within the kernel, an interface in parentheses ("(ef0)",
+"(ef0:network)") follows only its primary IPv4 address: not its
+aliases nor its IPv6 addresses. Without parentheses pfctl takes every
+address, when it reads the rules. "self" lacks ::1.
+
+IRIX does not deliver ICMPv6 errors to UDP sockets (its own "port
+unreachable" neither, PF disabled): "block return" of UDP over IPv6
+makes the sender wait for its timeout. TCP (RST) and IPv4 do.
+
+A panic of the module is a panic of IRIX: /var/adm/crash/analysis.N
+(savecore) gives the stack, with the functions of the module. Send it
+with the rules and what PF was doing.
+
+The module is not loaded again after a reboot unless the flag is on:
+a rule set that locks you out is undone by a reboot.
+
+PF is under the ISC license (Daniel Hartmeier, Henning Brauer and
+others); radix.c, md5, siphash, sha2 and libkern files of OpenBSD under
+BSD-style licenses or public domain; the IRIX layer of pf-irix: LICENCE TO BE CHOSEN.
+
+
+PACKAGED BY:
+------------
+
+VER          PORTER
+-------------------------------------
+8.0 / 1      Mattieu (brimbelle)

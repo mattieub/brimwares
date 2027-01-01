@@ -1,0 +1,88 @@
+#!/bin/sh
+#
+# Start or stop PF, the packet filter of OpenBSD (brim_pf).
+#
+# Started at boot, after the network, when the chkconfig flag brim_pf is
+# on. It is off when installed: write /usr/brimbelle/etc/pf.conf first.
+#   start    load the kernel module, check the rules (pfctl -n), load them
+#            and enable PF. Rules with an error: the module stays loaded,
+#            PF disabled, the network open (nothing filtered).
+#   stop     disable PF and unload the module: two "ml unld", the first
+#            detaches PF (ml says "Unload function failed"), the second
+#            unloads it a moment later.
+#   restart  stop, then start.
+#   reload   check and load the rules again; PF stays enabled.
+
+IS_ON=/etc/chkconfig
+B=/usr/brimbelle
+PFCTL=$B/sbin/pfctl
+MODULE=$B/lib/pf/pf.o
+CONF=$B/etc/pf.conf
+PATH=/usr/sbin:/usr/bsd:/sbin:/usr/bin:/etc:/usr/etc
+export PATH
+
+# the module id of PF ("Id: 6  Character device driver: prefix pfdev")
+pf_id() {
+    ml list 2> /dev/null | awk '$1 == "Id:" && /prefix pfdev/ { print $2 }'
+}
+
+pf_enabled() {
+    $PFCTL -s info 2> /dev/null | grep '^Status: Enabled' > /dev/null
+}
+
+load_rules() {
+    if $PFCTL -nf $CONF; then
+        $PFCTL -q -f $CONF
+    else
+        echo "brim_pf: errors in $CONF: rules not loaded" 1>&2
+        return 1
+    fi
+}
+
+start_pf() {
+    if [ -z "`pf_id`" ]; then
+        ml ld -c $MODULE -p pfdev > /dev/null ||
+            { echo "brim_pf: cannot load $MODULE" 1>&2; return 1; }
+    fi
+    load_rules || { echo "brim_pf: PF not enabled" 1>&2; return 1; }
+    pf_enabled || $PFCTL -q -e
+}
+
+stop_pf() {
+    id=`pf_id`
+    [ -n "$id" ] || return 0
+    $PFCTL -q -d 2> /dev/null
+    ml unld $id > /dev/null 2>&1
+    sleep 2
+    if [ -n "`pf_id`" ]; then
+        ml unld $id > /dev/null ||
+            { echo "brim_pf: module $id not unloaded" 1>&2; return 1; }
+    fi
+}
+
+case "$1" in
+    start)
+        if $IS_ON brim_pf && test -x $PFCTL; then
+            start_pf
+        fi
+        ;;
+    stop)
+        if $IS_ON brim_pf; then
+            stop_pf
+        fi
+        ;;
+    restart)
+        if $IS_ON brim_pf && test -x $PFCTL; then
+            stop_pf
+            start_pf
+        fi
+        ;;
+    reload)
+        if $IS_ON brim_pf && [ -n "`pf_id`" ]; then
+            load_rules
+        fi
+        ;;
+    *)
+        echo "usage: $0 {start|stop|restart|reload}"
+        ;;
+esac

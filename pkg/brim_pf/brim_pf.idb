@@ -1,0 +1,19 @@
+f 0644 root sys etc/config/brim_pf etc/config/brim_pf brim_pf.sw.base config(noupdate) norqs
+f 0755 root sys etc/init.d/brim_pf etc/init.d/brim_pf brim_pf.sw.base norqs
+l 0755 root sys etc/rc0.d/K39brim_pf etc/rc0.d/K39brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
+l 0755 root sys etc/rc2.d/S31brim_pf etc/rc2.d/S31brim_pf brim_pf.sw.base norqs symval(../init.d/brim_pf)
+f 0755 root sys usr/brimbelle/dist/brim_pf.build.sh usr/brimbelle/dist/brim_pf.build.sh brim_pf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pf.idb usr/brimbelle/dist/brim_pf.idb brim_pf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pf.map usr/brimbelle/dist/brim_pf.map brim_pf.opt.dist norqs
+f 0644 root sys usr/brimbelle/dist/brim_pf.spec usr/brimbelle/dist/brim_pf.spec brim_pf.opt.dist norqs
+f 0644 root sys usr/brimbelle/etc/pf.conf usr/brimbelle/etc/pf.conf brim_pf.sw.base config(suggest) norqs
+f 0644 root sys usr/brimbelle/etc/pf.os usr/brimbelle/etc/pf.os brim_pf.sw.base config(update) norqs
+f 0644 root sys usr/brimbelle/lib/pf/pf.o usr/brimbelle/lib/pf/pf.o brim_pf.sw.base
+f 0644 root sys usr/brimbelle/relnotes/brim_pf.txt usr/brimbelle/relnotes/brim_pf.txt brim_pf.opt.relnotes norqs
+f 0755 root sys usr/brimbelle/sbin/pfctl usr/brimbelle/sbin/pfctl brim_pf.sw.base
+f 0644 root sys usr/brimbelle/share/man/man4/pf.4 usr/brimbelle/share/man/man4/pf.4 brim_pf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man5/pf.conf.5 usr/brimbelle/share/man/man5/pf.conf.5 brim_pf.man.manpages norqs
+f 0644 root sys usr/brimbelle/share/man/man8/pfctl.8 usr/brimbelle/share/man/man8/pfctl.8 brim_pf.man.manpages norqs
+f 0755 root sys usr/brimbelle/src/brim_pf/brim_pf.init usr/brimbelle/src/brim_pf/brim_pf.init brim_pf.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_pf/pf-irix-33b448d.tar.gz usr/brimbelle/src/brim_pf/pf-irix-33b448d.tar.gz brim_pf.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_pf/pf.conf usr/brimbelle/src/brim_pf/pf.conf brim_pf.opt.src norqs
