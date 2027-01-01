@@ -126,6 +126,15 @@ Décisions prises en chemin :
   `netinet6/in6_cksum.c`, `netinet/inet_nat64.c`, `net/radix.c` (renommé), `crypto/`
   (md5, sha2, siphash), `lib/libkern` (strl*, strnlen).
 
+## Étape 3b : cribles MIPSpro (1/1/2027)
+
+Cribles de `~/brimbelle/tools/mipspro` passés sur les copies transformées (`build/src`) et
+sur `irix/include` : tous propres sauf `findstalemember` (bogue 7) sur pf.c l. 8491 et
+8523 (`pd.dir`, pf_test) → pf.c compilé en -O1 (build.sh). Bogue 1 : aucun tableau
+d'agrégats à désignateurs (seuls trois initialiseurs `{ .champ = ... }` de structure
+automatique unique dans pf_ioctl.c, non concernés). Bogue 2 (`!(bool)`) : rien.
+À refaire sur les fichiers `pf_irix_*.c` de 3c.
+
 ## Étapes
 
 - **3a** en-têtes de compatibilité + bouchons : faire compiler (sans lier) chaque fichier
