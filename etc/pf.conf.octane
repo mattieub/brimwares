@@ -1,0 +1,43 @@
+# pf.conf d octane (SGI Octane, IRIX 6.5.30) : en entrée, ping et ssh pour le
+# réseau local seulement (IPv4 et IPv6) ; tout est permis en sortie.
+# À installer en /usr/brimbelle/etc/pf.conf (brim_pf).
+
+ext = "ef0"
+dhcp_server = "198.51.100.1"
+
+# Le réseau local : les réseaux de ef0 (198.51.100.0/24 et le préfixe IPv6
+# global), développés par pfctl au chargement, et le lien local IPv6.
+# Pas de « (ef0:network) » entre parenthèses : dans le noyau, le module ne
+# connaît que l adresse IPv4 principale d une interface (pas l IPv6).
+# Après un changement de préfixe IPv6 : recharger (pfctl -f).
+table <lan> const { $ext:network fe80::/10 }
+
+set skip on lo
+set block-policy drop
+set loginterface $ext
+
+# Entrée : tout est bloqué ; le réseau local reçoit un refus (RST, ICMP)
+# plutôt qu un silence. Sortie : tout passe, et les réponses avec (état).
+block in all
+block return in on $ext from <lan>
+pass out all
+
+# ping et ssh depuis le réseau local
+pass in on $ext inet  proto icmp  from <lan> icmp-type echoreq
+pass in on $ext inet6 proto icmp6 from <lan> icmp6-type echoreq
+pass in on $ext proto tcp from <lan> to any port ssh
+
+# IPv6 ne marche pas sans eux : découverte des voisins (NS/NA, y compris
+# depuis :: pendant la détection des doublons), annonces et requêtes MLD du
+# routeur (lien local seulement). Pas de redirections.
+pass in on $ext inet6 proto icmp6 icmp6-type { neighbrsol neighbradv } no state
+pass in on $ext inet6 proto icmp6 from fe80::/10 icmp6-type { routeradv listqry } no state
+
+# DHCP : les réponses du serveur à une requête diffusée (obtention du bail,
+# « rebind ») ne correspondent à aucun état (la requête allait à
+# 255.255.255.255, la réponse vient de 198.51.100.1). proclaim en a besoin.
+pass in on $ext inet proto udp from $dhcp_server port bootps to any port bootpc
+
+# Verrous NFS (lockd) : le serveur rappelle le client pour accorder un verrou
+# attendu. À ouvrir si un programme attend sur un verrou de /media/* :
+# pass in on $ext proto { tcp udp } from nfs-server.example.org

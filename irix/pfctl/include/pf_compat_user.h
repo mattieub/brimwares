@@ -100,5 +100,7 @@ void	 explicit_bzero(void *, size_t);
 void	 freezero(void *, size_t);
 int	 uid_from_user(const char *, uid_t *);
 int	 gid_from_group(const char *, gid_t *);
+struct protoent;
+struct protoent *pf_irix_getprotobyname(const char *);
 
 #endif /* _PF_COMPAT_USER_H_ */

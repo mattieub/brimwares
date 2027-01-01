@@ -264,6 +264,10 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   `pfctl -s states` : 443 26732 → **61044**, DNS 26746 → **61115** (plages respectées,
   réponse UDP revenue) ; route-to affichés `{198.51.100.1}` et `{198.51.100.250}`.
   **Étape 3e : fonctions essayées, reste l'essai de durée.**
+- 23:00, `etc/pf.conf.octane` (ping et ssh du réseau local en v4/v6, ND/RA/MLD, DHCP du routeur,
+  tout en sortie). `proto icmp6` était refusé : /etc/protocols d'IRIX nomme 58
+  « ipv6-icmp », alias « ICMP6 » (casse) ; pfctl se rabat sur les noms d'OpenBSD
+  (pf_irix_getprotobyname, compat.c). layout.sh : 603, d'accord.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return

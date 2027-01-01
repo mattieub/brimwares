@@ -17,6 +17,8 @@ $s =~ s{"/etc/pf.os"}{"/usr/brimbelle/etc/pf.os"}g;
 $s =~ s/(geticmp(?:type|code)by(?:number|name)\([^;]*?)u_int8_t\);/${1}sa_family_t);/g;
 $s =~ s/(expand_label(?:_addr)?\((?:const )?char \*, (?:char \*, )?size_t, (?:const char \*, )?)u_int8_t,/${1}sa_family_t,/g;
 $s =~ s/(struct pf_rule_addr \*, )u_int8_t(, u_int8_t, int\);)/${1}sa_family_t$2/g;
+# protocol names: IRIX /etc/protocols lacks some of OpenBSD's (icmp6...)
+$s =~ s/\bgetprotobyname\(/pf_irix_getprotobyname(/g;
 # no interface groups on IRIX sockets (compat.c answers ENOTTY)
 $s =~ s/\bioctl\((\w+), SIOCGIFGMEMB,/pf_irix_ifgmemb($1, SIOCGIFGMEMB,/g;
 $s =~ s/,\s*v\.\.\.\)/, ...)/g;

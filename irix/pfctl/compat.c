@@ -17,6 +17,7 @@
 #include <grp.h>
 #include <pwd.h>
 #include <fcntl.h>
+#include <netdb.h>
 #include <ifaddrs.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -439,4 +440,36 @@ gid_from_group(const char *name, gid_t *gid)
 		return (-1);
 	*gid = gr->gr_gid;
 	return (0);
+}
+
+/*
+ * getprotobyname() with OpenBSD's names as a fallback: the IRIX
+ * /etc/protocols calls 58 "ipv6-icmp" with the alias "ICMP6" (case
+ * matters), so "proto icmp6", the usual spelling of pf.conf, was unknown.
+ * Only names IRIX does not know are looked up here.
+ */
+struct protoent *
+pf_irix_getprotobyname(const char *name)
+{
+	static const struct { const char *n; int p; } obsd[] = {
+		{ "icmp6", 58 }, { "ipv6-icmp", 58 }, { "ipv6", 41 },
+		{ "gre", 47 }, { "esp", 50 }, { "ah", 51 }, { "ospf", 89 },
+		{ "pim", 103 }, { "carp", 112 }, { "vrrp", 112 },
+		{ "sctp", 132 }, { "pfsync", 240 }
+	};
+	static struct protoent pe;
+	static char *noalias[] = { NULL };
+	struct protoent *p;
+	size_t i;
+
+	if ((p = getprotobyname(name)) != NULL)
+		return (p);
+	for (i = 0; i < sizeof(obsd) / sizeof(obsd[0]); i++)
+		if (strcmp(name, obsd[i].n) == 0) {
+			pe.p_name = (char *)obsd[i].n;
+			pe.p_aliases = noalias;
+			pe.p_proto = obsd[i].p;
+			return (&pe);
+		}
+	return (NULL);
 }
