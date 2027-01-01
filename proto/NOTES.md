@@ -63,6 +63,22 @@
   calcul, lo0 ne le fait pas. En-tête IPv4 toujours juste. À comprendre avant le NAT (v3 :
   échantillons champ / somme des données / pseudo-en-tête).
 
+## Résultats des tests de rejet et de la v3 (1/1/2027)
+
+- Rejet en entrée par ipf_process (m_freem + NULL) : le ping d'une autre machine reste sans
+  réponse, aucun incident.
+- Déchargement de la v2 (if_output et table AF_INET6 restaurés) : OK, ping normal ensuite.
+- Rejet en sortie dans l'enveloppe if_output (m_freem + EACCES) : ping affiche
+  « sendto: Permission denied ». PF pourra renvoyer EACCES comme ip_output d'OpenBSD.
+- Sommes IPv4 TCP en sortie sur ef0 avec M_CKSUMMED : le champ vaut toujours 0xffff
+  (zéro en complément à un) ; ni somme partielle ni pseudo-en-tête : le pilote/IOC3 calcule
+  toute la somme à l'émission. lo0 ne la calcule jamais et son entrée ne la vérifie pas.
+  → PF : en sortie, si M_CKSUMMED, ne pas corriger la somme (équivalent de
+  M_TCP_CSUM_OUT) ; à vérifier au NAT que l'IOC3 prend bien les adresses réécrites.
+  En entrée sur ef0, M_CKSUMMED = somme déjà vérifiée par la carte, et juste.
+- sprintf du noyau : les int passés après le 8e argument (sur la pile) sortent avec des bits
+  de poids fort parasites ; seuls les 32 bits bas sont justes → tout passer en long/%ld.
+
 ## Questions auxquelles le prototype répond (une fois chargé)
 
 lo0 vu ou non, fragments en entrée/sortie, chaîne de mbufs et en-tête de transport
