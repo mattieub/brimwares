@@ -107,6 +107,19 @@ if ($s =~ /^pf_normalize_ip6?\(/m) {
 	$n += $g;
 }
 
+# struct pf_addr is 8-aligned on IRIX (its struct in6_addr has a 64-bit
+# member, u6_addr64), 4-aligned on OpenBSD: MIPSpro copies it with ld/sd.
+# SUNION2PF(su, AF_INET) points at sin_addr, offset 4 of the sockaddr: a
+# struct copy from there is an unaligned ld, a kernel panic ("Read Address
+# Error" in pfr_walktree for a dynamic address "(ef0)", 1/1/2027).  Copy
+# these with bcopy.  build.sh refuses any "= *SUNION2PF" left.
+if ($s =~ /^#define SUNION2PF\(/m) {
+	my $g = $s =~ s/([\w>.-]+) = \*SUNION2PF\(\s*([^;]*?)\);/bcopy(SUNION2PF($2), &$1,\n\t\t\t    sizeof(struct pf_addr));\t\/* IRIX: transform.pl *\//g;
+	die "transform.pl: $g pf_addr copies from SUNION2PF in pf_table.c, 4 expected\n"
+	    unless $g == 4;
+	$n += $g;
+}
+
 # Where a packet was refused: REASON_SET (pfvar.h) also notes the reason,
 # file and line (the first one that is not "match"), for pfdev_filter to
 # report with "pfctl -x notice", dropped or not (a failed state lookup is

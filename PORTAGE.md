@@ -246,6 +246,16 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   (bsd.a désassemblé) ; pf_test relâche PF_LOCK avant pf_route. Objet build/pf-nat.o.
   Essais : tests/nat-route.conf, tests/nat-route-check.sh (côté octane). L'espace de travail
   est derrière un NAT (203.0.113.2) : octane ne peut pas le joindre, pas de témoin externe.
+- 20:53, **panique n°2** au `pfctl -f tests/nat-route.conf` (le journal de doas n'a pas eu le
+  temps de l'écrire ; analysis.2 dans /var/adm/crash) : pfioctl → pf_addr_setup →
+  pfi_dynaddr_setup → pfi_kif_update → pfi_dynaddr_update → pfr_dynaddr_update →
+  pf_rn_walktree → **pfr_walktree**, « Read Address Error » à ke + 0x64. `struct in6_addr`
+  d'IRIX contient `__uint64_t u6_addr64[2]` : `struct pf_addr` est alignée sur 8 (4 sous
+  OpenBSD) et MIPSpro la copie par ld/sd ; `*SUNION2PF(&ke->pfrke_sa, AF_INET)` pointe sur
+  sin_addr, décalage 4. 1re résolution d'adresse dynamique `(ef0)` dans le noyau. Corrigé :
+  les 4 copies passent par bcopy (transform.pl), build.sh refuse `= *SUNION2PF` ; aucune
+  autre copie de pf_addr depuis un pointeur non aligné (PF_ACPY copie par mots de 32 bits),
+  seule IN6_PREFIX64 lit s6_addr64 (inutilisée). Vérifié au désassemblage. build/pf-dyn.o.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return

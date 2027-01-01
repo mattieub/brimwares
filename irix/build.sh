@@ -55,6 +55,12 @@ if /usr/bin/grep -n -e '& *M_PKTHDR' -e 'M_PKTHDR *&' $SRC/net/*.c $SRC/net/*.h;
 	echo "build.sh: M_PKTHDR tested in a flags word (always 0 on IRIX)"
 	exit 1
 fi
+# struct pf_addr is 8-aligned on IRIX: no struct copy from SUNION2PF (an
+# AF_INET one reads at offset 4; the pfr_walktree panic of 1/1/2027).
+if /usr/bin/grep -n -e '= *\*SUNION2PF' $SRC/net/*.c $SRC/net/*.h; then
+	echo "build.sh: struct pf_addr copied from SUNION2PF (unaligned on IRIX)"
+	exit 1
+fi
 
 # in4_cksum.c, in6_cksum.c: transformed (transform.pl --cksum)
 mkdir -p $SRC/netinet $SRC/netinet6
