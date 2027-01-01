@@ -233,7 +233,10 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
 - 20:39, pf-diag.o : les « too short » ne se reproduisent pas (ni curl -6, ni dig, ni
   python) ; origine des 3 de 20:27 inconnue. ICMPv6 : même IRIX seul ne fait pas parvenir
   son « port injoignable » IPv6 à un socket UDP connecté (::1 et adresse globale), alors
-  que l'IPv4 marche (127.0.0.1). À vérifier PF inactif (tests/icmp6-self.py).
+  que l'IPv4 marche (127.0.0.1). **Confirmé PF inactif** (20:41:58-20:42:28, tests/icmp6-self.py :
+  rien reçu non plus) : limite de la pile IPv6 d'IRIX, pas de PF. `return-icmp6` est émis
+  mais sans effet visible pour les applications UDP d'octane ; préférer `block return` (RST)
+  en TCP, ou `block drop`, en IPv6.
   « pf: pf: stopped » : tel quel dans OpenBSD (PF_DEBUGNAME + message), gardé.
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
