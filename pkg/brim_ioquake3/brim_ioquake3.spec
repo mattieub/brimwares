@@ -1,4 +1,4 @@
-# tardist 1.36.20261104-5
+# tardist 1.36.20261104-6
 product brim_ioquake3
     id "ioquake3 (git 52088b9) Quake III Arena engine"
     image sw

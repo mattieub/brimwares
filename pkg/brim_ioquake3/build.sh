@@ -49,6 +49,7 @@ if [ "$1" = again ] && [ -d ioq3-$G/build ]; then
 	for f in `cat $A/files`; do
 		if cmp -s $f $T/$f; then continue; fi
 		echo "again: $f"
+		mkdir -p `dirname $T/$f`
 		if [ $f = ./Makefile.irix ] && [ -n "$RMOBJ" ]; then
 			touch -r $T/$f $A/date
 			cp $f $T/$f

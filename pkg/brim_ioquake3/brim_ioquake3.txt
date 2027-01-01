@@ -7,11 +7,16 @@ brim_ioquake3
 SOURCE/VERSION:
 ---------------
 
-ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 5
+ioquake3 git 52088b9 (2026-11-04), shown as 1.36_irix / 6
 https://github.com/ioquake/ioq3/archive/52088b9eae247d8e321c8dc1fb49a879652854f9.tar.gz
 SHA-256 865d50e632a4d30366c465da96cfcf9067fe2d2abca6496f51b000197378bf85
 (GitHub makes this archive on demand: its SHA-256 may change, its content
 does not)
+
+With the engine changes of another IRIX port of ioquake3, by mzryz
+(new in 1.36_irix-6): https://github.com/mzryz/ioq3, branch o2, commit
+67321855d1180133680d3e2039c362cff1ab904f (2026-12-27), GNU GPL version
+2 or later. See "Speed" under INSTALLATION.
 
 
 IRIX/COMPILER VERSION:
@@ -19,7 +24,9 @@ IRIX/COMPILER VERSION:
 
 IRIX 6.5.30 / MIPSpro 7.4.4m, n32, MIPS IV, scheduled for the R12000
 (runs on any R5000, R8000, R10000, R12000, R14000 or R16000 system).
-OpenGL 1.x graphics; tested on an Octane R12000 400 MHz, VPro V6.
+OpenGL 1.x graphics; tested on an Octane R12000 400 MHz, VPro V6. On an
+O2 (CRIME graphics) the game starts with lighter settings (see Speed);
+1.36_irix-6 was not tried on an O2.
 
 
 INSTALLATION:
@@ -80,9 +87,59 @@ only the 15-bit visual has both a depth buffer and double buffering at
 24-bit depth: colors are dithered; r_dither 0 turns dithering off
 (smooth gradients then show bands).
 
-  timedemo "four" on an Octane R12000 400 MHz, VPro V6, 1280x1024 screen:
-  640x480 window 32.7 fps; fullscreen 640x480 27.3 fps, 800x600 23.7 fps,
-  1280x1024 20.7 fps.
+Speed (new in 1.36_irix-6): the OpenGL 1 renderer, the sound mixer and
+the bytecode interpreter come from the IRIX port of mzryz (see
+SOURCE/VERSION), tuned on an Octane V12 and on an O2. On by default:
+
+  r_dropBacks 1     triangles that face away are left out before
+                    OpenGL gets them
+  r_packPictures 1  the letters, digits and icons of the screen share
+                    one texture; text, icons and the lagometer are drawn
+                    with fewer calls
+  r_skyCull 1       the parts of the sky out of view are not drawn
+  s_fastMix 1       left and right are mixed in one go, and what is
+                    below -60 dB is left out
+  s_mixAheadMin 0.1 (brimbelle) the sound is mixed ahead as far as the
+                    last frames need, 0.1 s at least: below 50 fps the
+                    engine mixed the next 150 ms again in every frame
+  r_copyFrame 1     (on by brimbelle) the finished picture is copied to
+                    the screen instead of swapping buffers, which waits
+                    for the monitor: a little tearing may show. A
+                    fullscreen at the size of the screen is still
+                    swapped (faster there); r_copyFrame 2 copies it
+                    too, 0 always swaps
+  r_clearOrder 1    (brimbelle) the depth is cleared before the view is
+                    set, within the view: the 2 of mzryz cleared it
+                    with the last scissor, 12 % slower at 1280x1024
+
+Off, to try:
+
+  r_bakeLight 1     pre-lit walls, drawn once instead of twice, in up to
+                    r_bakeMegs of texture memory (48), kept on disk in
+                    baked/<map>.bin of the home directory (r_bakeCache).
+                    -1, the default, turns it on for CRIME (O2) and for
+                    a VPro with 128 MB, off elsewhere: on the V6 it was
+                    no faster, or slower (see TESTS)
+  r_smp 1           draws in a second thread: only with two processors
+                    (vid_restart); not tried on two processors
+  r_smoothEdges 1   anti-aliased edges (as for the V12)
+
+O2 settings: at start, the engine asks the hardware inventory
+(getinvent) for the graphics. On CRIME (O2) the defaults become those of
+the o2 branch of mzryz: r_mode 3 (640x480), r_texturebits 16,
+r_textureMode GL_LINEAR_MIPMAP_NEAREST, r_subdivisions 20, r_lodbias 1,
+r_dynamiclight 0, cg_shadows 0, cg_marks 0, cg_brassTime 0 and
+cg_draw3dIcons 0; a saved configuration with slower values is changed
+once (com_o2Settings). "+set com_o2Defaults 1" on the command line gives
+these settings on any machine, 0 never.
+
+  timedemo "four" on an Octane R12000 400 MHz, VPro V6, 1280x1024 screen
+  (1.36_irix-5 in brackets):
+  640x480 window 42.1 fps (32.7); fullscreen 640x480 38.1 fps (27.4),
+  800x600 31.5 fps (23.9), 1280x1024 22.1 fps (20.8).
+  Without r_copyFrame: 36.9, 29.1, 25.1 and 22.1 fps.
+  In the window, without r_copyFrame: cg_draw3dIcons 0 (flat icons in
+  the status bar) 41.2 fps; the O2 settings (com_o2Defaults 1) 54.0 fps.
 
 Sound: through SDL2 (brim_sdl2, irix audio driver). The driver sets the
 audio output to the game's sample rate (s_sdlSpeed, 22050 Hz by default)
@@ -151,6 +208,60 @@ The patch is /usr/brimbelle/src/brim_ioquake3/ioq3-52088b9-irix.patch
   thirdparty/jpeg-9f/jconfig.h
       INLINE for MIPSpro.
 
+New in 1.36_irix-6, from the o2 branch of mzryz (see SOURCE/VERSION),
+where its IRIX code depends on USE_NATIVE_X11, here on __sgi:
+
+  renderergl1 (new: tr_bake.c, tr_edges.c, tr_lists.c, tr_pack.c,
+  tr_smp.c), renderercommon/tr_common.h
+      The renderer: backs left out, packed pictures, pre-lit walls,
+      anti-aliased edges, display lists, the render thread (see
+      INSTALLATION). Its render commands are aligned by a union with a
+      double, in place of the alignment of 1.36_irix-5. The sky is still
+      drawn just in front of the far plane (see above). The OpenGL 1.1
+      functions it added (display lists, glGetTexImage...) go through
+      qgl.h, as the others do.
+  client/snd_dma.c, snd_mix.c, snd_mem.c, snd_local.h, snd_codec_wav.c
+      The mixer (s_fastMix). Not taken: the sound thread (an Octane has
+      two processors at most, and r_smp takes the second) and the music
+      output of its own (it needs the native audio of mzryz).
+  qcommon/vm_interpreted.c
+      The float operations of the bytecode go through a union: with
+      pointer casts, MIPSpro's optimiser read the value from before the
+      float store. Only QVMs are interpreted here (mods, a ui.qvm
+      downloaded with a pk3).
+  qcommon/unzip.c
+      No CRC for the stored (not compressed) files of a pk3, which are
+      read again and again for the music; inflated files keep theirs.
+  qcommon/common.c, renderergl1/tr_init.c, cgame/cg_draw.c,
+  q3_ui/ui_preferences.c
+      The O2 settings, the saved settings changed once; the lagometer
+      drawn with fewer bars; the "Ejecting Brass" menu sets 2500, as
+      cg_brassTime may default to 0.
+  irix/worker.c (new)
+      A thread that runs one job at a time, for r_smp: a bound thread
+      (PTHREAD_SCOPE_BOUND_NP), and none on a single processor.
+
+New in 1.36_irix-6, by brimbelle:
+
+  client/snd_dma.c, snd_mix.c
+      The sound is mixed ahead as far as the longest of the last eight
+      frames took, twice, plus 25 ms, and at least s_mixAheadMin
+      (0.1 s); after a long frame the mix carries on from its end,
+      instead of mixing again from the current position. The paint
+      buffer is aligned for the 64-bit adds of s_fastMix (SIGBUS
+      otherwise).
+  sys/sys_unix.c, client/cl_main.c, qcommon/qcommon.h
+      Sys_IrixO2Defaults(): getinvent(3) finds CRIME graphics, once;
+      com_o2Defaults. The cgame settings of the O2 are set before the
+      game modules start.
+  sdl/sdl_glimp.c
+      Through SDL, in place of the X11 code of mzryz: r_copyFrame
+      (glCopyPixels from the back to the front buffer, or the
+      fullscreen zoom drawn in the front buffer); GL_SGIS_texture_lod
+      for the pre-lit walls; for r_smp, the GL context made current in
+      the render thread, and a change of r_fullscreen left to the main
+      thread.
+
   gmake -f Makefile.irix PREFIX=/usr/brimbelle all
   gmake -f Makefile.irix PREFIX=/usr/brimbelle DESTDIR=... install
 
@@ -183,6 +294,10 @@ gmake from it).
 1.36_irix-2 adds the desktop icons (see INSTALLATION).
 1.36_irix-3 puts ioquake3 in the Games page of the Icon Catalog.
 
+1.36_irix-6 takes the renderer, mixer and O2 settings of mzryz (see
+SOURCE/VERSION, Speed under INSTALLATION, and the patch list above).
+The client, ioq3ded and the game modules are all built again.
+
 -OPT:IEEE_NaN_inf=ON (new in 1.36_irix-5): the Ogg, Vorbis, Opus and
 opusfile bundled with ioquake3 are compiled with it, as brim_libvorbis
 and brim_opus are. Without it MIPSpro does not compare with NaN as IEEE
@@ -204,6 +319,34 @@ build.sh with CHECK=1 (needs the game data, not shipped):
 
 By hand:
 
+- 1.36_irix-6, on the Octane console (VPro V6), with the native modules
+  of the package and a configuration of its own: timedemo "four" with
+  each setting (figures under Speed; 1.36_irix-5 the same day: 32.5 and
+  32.8 fps in the 640x480 window, 27.4 fullscreen at 640x480, 23.9 at
+  800x600, 20.8 at 1280x1024). Within 1 fps of the default in the window
+  (36.4 fps without r_copyFrame, three runs): r_dropBacks 0,
+  r_packPictures 0, r_skyCull 0, s_fastMix 0, s_mixAheadMin 0.06,
+  r_dynamiclight 0, cg_shadows 0, cg_marks 0, cg_brassTime 0,
+  r_textureMode GL_LINEAR_MIPMAP_NEAREST, r_texturebits 16,
+  r_subdivisions 20 with r_lodbias 1. The sound took 2.9 fps in
+  1.36_irix-5 (35.4 fps with s_initsound 0), 1.4 fps in 1.36_irix-6
+  (37.8). Pre-lit walls on the V6: r_bakeLight 1 with r_bakeMegs 12
+  baked 481 of the 4076 surfaces, 36.1 fps; with r_bakeMegs 20, 1797
+  surfaces, 30.1 fps. r_clearOrder at 1280x1024 fullscreen: 0 21.9 fps,
+  1 22.2, 2 19.5; the same within 1 fps in the other modes.
+  Screen grabs at the same place of q3dm1 with r_clear 1 (pink where
+  nothing is drawn), 1.36_irix-5 and 1.36_irix-6 with r_copyFrame 0
+  and 1, r_clearOrder 0 and 1: the same picture, no pink. The log
+  shows "...using GL_SGIS_texture_lod".
+  r_smp 1, with a test build whose thread also runs on one processor
+  (the package's client does not start it there): timedemo 36.5 fps
+  (42.3 with r_copyFrame), as without it on one processor; on q3dm1,
+  vid_restart, fullscreen on and off, and quit, without error.
+  The O2 settings, with com_o2Defaults 1 on the Octane: mode 3 and
+  GL_LINEAR_MIPMAP_NEAREST in the log, 54.0 fps in the window; a saved
+  configuration with r_mode -2, r_textureMode GL_LINEAR_MIPMAP_LINEAR,
+  r_lodbias 0, r_dynamiclight 1 and cg_marks 1 was changed, and the log
+  says so.
 - 1.36_irix-5, the codecs of the client (a test of its own, not in the
   build script): a program linked with the codec objects of 1.36_irix-4,
   then with those of 1.36_irix-5, then with brim_libvorbis and
@@ -272,3 +415,6 @@ VER                PORTER
                    native modules), the XDG directories of the users
 1.36_irix / 5      Mattieu (brimbelle): the bundled codecs compiled with
                    -OPT:IEEE_NaN_inf=ON (NaN as IEEE 754 says)
+1.36_irix / 6      Mattieu (brimbelle): the renderer, sound mixer and
+                   interpreter of the IRIX port of mzryz (faster, O2
+                   settings); sound mixed ahead as far as needed

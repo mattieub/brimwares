@@ -4,7 +4,9 @@
 Arena, built with MIPSpro 7.4.4m for IRIX 6.5.30: the game client
 `ioquake3`, the dedicated server `ioq3ded` and native game modules.
 The source is ioquake3 git 52088b9 (November 4 2026), shown as
-1.36_irix.
+1.36_irix. Since 1.36_irix-6 the renderer, the sound mixer and the
+settings for the O2 come from another IRIX port of ioquake3, by
+[mzryz](https://github.com/mzryz/ioq3) (branch `o2`).
 
 The game data is not included. You need `pak0.pk3` from the Quake III
 Arena CD, and `pak1.pk3` to `pak8.pk3` from the 1.32 point release
@@ -29,12 +31,18 @@ native modules below).
 
 On an Octane R12000 400 MHz with a VPro V6, `timedemo four` gives:
 
-| Display | fps |
-|---|---:|
-| 640x480 window | 32.7 |
-| Fullscreen, 640x480 scaled to 1280x1024 | 27.3 |
-| Fullscreen, 800x600 scaled | 23.7 |
-| Fullscreen, 1280x1024 | 20.7 |
+| Display | 1.36_irix-5 | 1.36_irix-6 |
+|---|---:|---:|
+| 640x480 window | 32.7 | 42.1 |
+| Fullscreen, 640x480 scaled to 1280x1024 | 27.4 | 38.1 |
+| Fullscreen, 800x600 scaled | 23.9 | 31.5 |
+| Fullscreen, 1280x1024 | 20.8 | 22.1 |
+
+On an O2, the game starts with lighter settings of its own (see
+below). The release notes list the new settings of 1.36_irix-6.
+`r_copyFrame 1`, the default, copies each picture to the screen without
+waiting for the monitor (a little tearing may show), except in a
+fullscreen at the size of the screen; `r_copyFrame 0` always waits.
 
 ## How it was made
 
@@ -58,6 +66,11 @@ On an Octane R12000 400 MHz with a VPro V6, `timedemo four` gives:
    detects it), so the game stays at `-O2`. Inter-procedural
    optimization (IPA) saved 10% on the server; it was not kept as the
    default.
+6. **The port of mzryz.** Another IRIX port of ioquake3 appeared in
+   December 2026, tuned on an Octane V12 and on an O2, with its own X11
+   and audio code. 1.36_irix-6 takes its renderer, mixer and O2
+   settings, keeps SDL2 for the display and the sound, and measures
+   each setting on the V6 (see the release notes).
 
 ## The choices
 
@@ -106,6 +119,13 @@ All are in `ioq3-52088b9-irix.patch`:
 | `client/cl_http_curl.c` | libcurl loaded by its full path, `libcurl.so.5`. |
 | `sys/sys_unix.c` | IRIX has neither `setenv` nor `unsetenv`: `putenv`. |
 | `thirdparty/jpeg-9f/jconfig.h` | `INLINE` for MIPSpro. |
+| `renderergl1`, `irix/worker.c` (from mzryz) | The renderer of the port of mzryz: backs left out, packed pictures, pre-lit walls, anti-aliased edges, a render thread (`r_smp`). |
+| `client/snd_*.c` (from mzryz) | Left and right mixed in one go (`s_fastMix`). |
+| `client/snd_dma.c`, `snd_mix.c` | The sound mixed ahead only as far as the last frames need (`s_mixAheadMin`); the paint buffer aligned for the 64-bit adds of the mixer. |
+| `qcommon/vm_interpreted.c`, `unzip.c` (from mzryz) | The float operations of the bytecode through a union, as MIPSpro misreads them through pointer casts; no CRC for the stored files of a pk3 (the music). |
+| `sys/sys_unix.c`, `qcommon/common.c`, `client/cl_main.c` | The O2 settings: CRIME graphics found with `getinvent`; `com_o2Defaults`. |
+| `sdl/sdl_glimp.c` | `r_copyFrame` (on by default), and the render thread, through SDL. |
+| `renderergl1/tr_init.c` | The depth cleared within the view (`r_clearOrder 1`): 14% faster than the setting of mzryz at 1280x1024. |
 
 The desktop icons (a red badge for `ioquake3`, a white one for
 `ioq3ded`) are drawn from `misc/quake3.svg` by `mkfti.pl`, which cuts
@@ -135,6 +155,10 @@ brim_opusfile, and tried on 600 damaged files (see the release notes).
   out of the directory of the user (`~/.local/share/Quake3/baseq3`, or
   `~/.q3a/baseq3`) brings the menu of the game back. This is the
   behaviour of the original game, and it is kept.
+- `r_smp 1` (drawing in a second thread) needs two processors, and was
+  not tried on a dual Octane for this package.
+- 1.36_irix-6 was not tried on an O2: its settings for the O2 are those
+  of mzryz, who measured them on one.
 - The audio driver sets the output rate of the machine to the game's
   rate (22050 Hz), and restores it at the end; the rate is shared by
   every program. `SDL_AUDIO_IRIX_KEEP_RATE=1` leaves it alone.
@@ -157,4 +181,5 @@ script (`RMOBJ`, when `Makefile.irix` changes).
 ## License
 
 ioquake3 is (C) id Software and the ioquake3 contributors, GNU GPL
-version 2 or later. The game data is not free and is not included.
+version 2 or later; the changes taken from the port of mzryz are under
+the same license. The game data is not free and is not included.
