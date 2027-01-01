@@ -261,7 +261,9 @@ bison -y (à la construction seulement). Cribles MIPSpro propres.
   **2223 → 127.0.0.1:22 aussi** (IRIX accepte le bouclage arrivé par ef0) ; route-to par le
   routeur : http 200 ; route-to vers .250 : échec et `198.51.100.250 (incomplete)` dans
   arp -a ; reply-to vers .251 : connexion au portmapper expirée, `.251 (incomplete)`.
-  Ports traduits à lire dans `pfctl -s states`.
+  `pfctl -s states` : 443 26732 → **61044**, DNS 26746 → **61115** (plages respectées,
+  réponse UDP revenue) ; route-to affichés `{198.51.100.1}` et `{198.51.100.250}`.
+  **Étape 3e : fonctions essayées, reste l'essai de durée.**
 - Prêts : tests/tables-norm-v6.conf (table <probe>, scrub max-mss, réassemblage, RST et
   ICMPv6 sortants) et tests/frag-send.pl (datagrammes UDP de 4000 octets).
 - Reste à essayer : durée (purge des états, expiration), tables, IPv6 bloqué (block return
