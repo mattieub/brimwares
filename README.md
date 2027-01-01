@@ -68,6 +68,10 @@ tools/
     overlay.sh            build against packages not installed yet
     errnocheck.sh, strayscan.pl, mkidb.sh, atf-lite.sh
     mipspro/, libc/       MIPSpro and IRIX libc pitfalls, with test programs
+pf-irix/                  the port of OpenBSD PF to IRIX, packaged by pkg/brim_pf:
+    upstream/             the OpenBSD 8.0 sources, unchanged
+    irix/                 the IRIX layer: kernel glue, IP hooks, pfctl build
+    tests/, etc/          rule sets; PORTAGE.md, the story of the port
 ```
 
 The source archives (`dl/`), the build trees (`build/`), the stages
