@@ -1,0 +1,72 @@
+diff -ru a/openssh-10.7p1/openbsd-compat/port-irix.c b/openssh-10.7p1/openbsd-compat/port-irix.c
+--- a/openbsd-compat/port-irix.c	2026-12-28 12:31:36.000000000 +0000
++++ b/openbsd-compat/port-irix.c	2027-01-01 23:25:31.091801653 +0000
+@@ -90,3 +90,44 @@
+ 
+ 
+ #endif /* defined(WITH_IRIX_PROJECT) || defined(WITH_IRIX_JOBS) || defined(WITH_IRIX_ARRAY) */
++
++#ifdef IRIX_GETNAMEINFO_HACK
++#include <sys/types.h>
++#include <sys/socket.h>
++#include <netinet/in.h>
++#include <netdb.h>
++#include <stdio.h>
++#include <string.h>
++
++#undef getnameinfo
++
++/*
++ * getnameinfo() of IRIX, except for the unspecified IPv6 address "::",
++ * which it refuses (EAI_NONAME) even with NI_NUMERICHOST: give "::" and
++ * the port number ourselves.
++ */
++int
++sshirix_getnameinfo(const struct sockaddr *sa, socklen_t salen, char *host,
++    socklen_t hostlen, char *serv, socklen_t servlen, unsigned int flags)
++{
++	const struct sockaddr_in6 *sin6 = (const struct sockaddr_in6 *)sa;
++	int r, n;
++
++	r = getnameinfo(sa, salen, host, hostlen, serv, servlen, flags);
++	if (r != EAI_NONAME || sa == NULL || sa->sa_family != AF_INET6 ||
++	    salen < (socklen_t)sizeof(*sin6) ||
++	    !IN6_IS_ADDR_UNSPECIFIED(&sin6->sin6_addr) ||
++	    (flags & NI_NAMEREQD) != 0)
++		return r;
++	if (host != NULL && hostlen > 0 &&
++	    strlcpy(host, "::", hostlen) >= (size_t)hostlen)
++		return EAI_OVERFLOW;
++	if (serv != NULL && servlen > 0) {
++		n = snprintf(serv, servlen, "%u",
++		    (unsigned int)ntohs(sin6->sin6_port));
++		if (n < 0 || n >= (int)servlen)
++			return EAI_OVERFLOW;
++	}
++	return 0;
++}
++#endif /* IRIX_GETNAMEINFO_HACK */
+diff -ru a/openssh-10.7p1/openbsd-compat/port-irix.h b/openssh-10.7p1/openbsd-compat/port-irix.h
+--- a/openbsd-compat/port-irix.h	2026-12-28 12:31:36.000000000 +0000
++++ b/openbsd-compat/port-irix.h	2027-01-01 23:25:31.091096615 +0000
+@@ -34,4 +34,20 @@
+ 
+ #endif /* defined(WITH_IRIX_PROJECT) || defined(WITH_IRIX_JOBS) || defined(WITH_IRIX_ARRAY) */
+ 
++/*
++ * IRIX 6.5 getnameinfo() fails with EAI_NONAME on the unspecified address
++ * "::", even with NI_NUMERICHOST: sshd skipped it and listened on IPv4
++ * only. The prototype is IRIX's own: <netdb.h> may be included after
++ * this header, and the macro then renames its declaration.
++ */
++#ifdef IRIX_GETNAMEINFO_HACK
++# include <netdb.h>
++# ifdef getnameinfo
++#  undef getnameinfo
++# endif
++int sshirix_getnameinfo(const struct sockaddr *, socklen_t, char *, socklen_t,
++    char *, socklen_t, unsigned int);
++# define getnameinfo(a,b,c,d,e,f,g) (sshirix_getnameinfo(a,b,c,d,e,f,g))
++#endif /* IRIX_GETNAMEINFO_HACK */
++
+ #endif /* ! _PORT_IRIX_H */

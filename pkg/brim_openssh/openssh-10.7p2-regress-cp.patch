@@ -1,0 +1,28 @@
+The scp and scp3 tests copy their reference tree with "cp -RL", which
+the IRIX cp does not know (no -L): copy it with GNU tar -h instead,
+which follows the links the same way. Tests only.
+
+--- a/regress/scp.sh
++++ b/regress/scp.sh
+@@ -42,7 +42,8 @@
+ 
+ 	# Some diff -r implementations mistake the second visit to subdir
+ 	# for a loop. Compare against a copy with the links followed.
+-	cp -RL ${DIR} ${COPY2} || fatal "copy of reference tree failed"
++	mkdir ${COPY2} && (cd ${DIR} && tar chf - .) | (cd ${COPY2} && tar xf -) ||
++	    fatal "copy of reference tree failed"
+ }
+ 
+ for mode in scp sftp ; do
+--- a/regress/scp3.sh
++++ b/regress/scp3.sh
+@@ -38,7 +38,8 @@
+ 
+ 	# Some diff -r implementations mistake the second visit to subdir
+ 	# for a loop. Compare against a copy with the links followed.
+-	cp -RL ${DIR} ${COPY2} || fatal "copy of reference tree failed"
++	mkdir ${COPY2} && (cd ${DIR} && tar chf - .) | (cd ${COPY2} && tar xf -) ||
++	    fatal "copy of reference tree failed"
+ }
+ 
+ for mode in scp sftp ; do

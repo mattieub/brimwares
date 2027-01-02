@@ -40,6 +40,7 @@ f 0644 root sys usr/brimbelle/share/man/man8/ssh-pkcs11-helper.8 usr/brimbelle/s
 f 0644 root sys usr/brimbelle/share/man/man8/ssh-sk-helper.8 usr/brimbelle/share/man/man8/ssh-sk-helper.8 brim_openssh.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man8/sshd.8 usr/brimbelle/share/man/man8/sshd.8 brim_openssh.man.manpages norqs
 f 0644 root sys usr/brimbelle/src/brim_openssh/brim_sshd.init usr/brimbelle/src/brim_openssh/brim_sshd.init brim_openssh.opt.src norqs
-f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2-auth-passwd.patch usr/brimbelle/src/brim_openssh/openssh-10.6p2-auth-passwd.patch brim_openssh.opt.patches norqs
-f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2-printf-zu.patch usr/brimbelle/src/brim_openssh/openssh-10.6p2-printf-zu.patch brim_openssh.opt.patches norqs
-f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.6p2.tar.gz usr/brimbelle/src/brim_openssh/openssh-10.6p2.tar.gz brim_openssh.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.7p2-getnameinfo.patch usr/brimbelle/src/brim_openssh/openssh-10.7p2-getnameinfo.patch brim_openssh.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.7p2-printf-zu.patch usr/brimbelle/src/brim_openssh/openssh-10.7p2-printf-zu.patch brim_openssh.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.7p2-regress-cp.patch usr/brimbelle/src/brim_openssh/openssh-10.7p2-regress-cp.patch brim_openssh.opt.patches norqs
+f 0644 root sys usr/brimbelle/src/brim_openssh/openssh-10.7p2.tar.gz usr/brimbelle/src/brim_openssh/openssh-10.7p2.tar.gz brim_openssh.opt.src norqs

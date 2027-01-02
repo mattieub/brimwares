@@ -7,13 +7,16 @@ brim_openssh
 SOURCE/VERSION:
 ---------------
 
-openssh-10.6p2 / 1
-https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz
-SHA-256 9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
-(the same from cdn.openbsd.org and ftp.lip6.fr; the .asc signature is
-good with the OpenSSH release key, RELEASE_KEY.asc, Damien Miller,
-7168 B983 815A 5EEF 59A4 ADFD 2A3F 414E 7360 60BA, checked with sqv on
-another system: IRIX has no OpenPGP tool. 10.6p2 is the latest release.)
+openssh-10.7p2 / 1
+https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.7p2.tar.gz
+SHA-256 16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
+(the same from cdn.openbsd.org and ftp.lip6.fr, and the one of the
+release notes; the .asc signature is good with the OpenSSH release key,
+RELEASE_KEY.asc, Damien Miller, 7168 B983 815A 5EEF 59A4 ADFD 2A3F 414E
+7360 60BA, checked with sqv on another system: IRIX has no OpenPGP
+tool. 10.7 is the latest release, of December 28, 2026. Its portable
+archive is published as 10.7p1 and 10.7p2, the same files, and unpacks
+as openssh-10.7p1.)
 
 
 IRIX/COMPILER VERSION:
@@ -117,7 +120,7 @@ BUILD:
 ------
 
 See /usr/brimbelle/dist/brim_openssh.build.sh (brim_openssh.opt.dist)
-and the two patches in /usr/brimbelle/src/brim_openssh
+and the three patches in /usr/brimbelle/src/brim_openssh
 (brim_openssh.opt.patches); the start script is there too, as
 brim_sshd.init (brim_openssh.opt.src).
 
@@ -127,7 +130,7 @@ is used to build it. gcc rather than MIPSpro, as for the other security
 tools (configure adds -ftrapv).
 
   CC="gcc -mabi=n32 -mips4" CFLAGS="-O2 -std=gnu99 -mtune=r12000" \
-  CPPFLAGS=-I/usr/brimbelle/include \
+  CPPFLAGS="-I/usr/brimbelle/include -D_SGI_MP_SOURCE -DIRIX_GETNAMEINFO_HACK" \
   LDFLAGS="-L/usr/brimbelle/lib32 -Wl,-rpath,/usr/brimbelle/lib32" \
   bash ./configure --prefix=/usr/brimbelle \
       --sysconfdir=/usr/brimbelle/etc/ssh --with-privsep-path=/var/empty \
@@ -141,17 +144,32 @@ configure runs under bash. It finds the IRIX snprintf broken
 (BROKEN_SNPRINTF): OpenSSH formats its messages with its own
 vsnprintf. libcrypto.so of brim_libressl brings libpthread with it, so
 the -lpthread after -lcrypto of a static LibreSSL build is not needed.
+Since libpthread is loaded, everything is built with -D_SGI_MP_SOURCE:
+otherwise the files of OpenSSH read the global errno while the libc
+sets the one of the thread (tools/errnocheck.sh; 10.6p2-1 had the
+mix, see ERRORS/MISCELLANEOUS).
 
 Patches:
-  - openssh-10.6p2-auth-passwd.patch (Mattieu's): auth-passwd.c calls
-    free() without <stdlib.h>.
-  - openssh-10.6p2-printf-zu.patch: the IRIX printf knows no %zu (it
+  - openssh-10.7p2-getnameinfo.patch: the IRIX getnameinfo() refuses
+    the unspecified IPv6 address "::" (EAI_NONAME, even with
+    NI_NUMERICHOST; "::1" and global addresses work). sshd writes each
+    listen address as text before it opens it, skipped "::", and
+    listened on IPv4 only ("getnameinfo failed" in SYSLOG): "ssh -6"
+    was refused. A wrapper, sshirix_getnameinfo() in
+    openbsd-compat/port-irix.c, gives "::" and the port itself; it is
+    used by every program (ssh -R on "*" too), with
+    -DIRIX_GETNAMEINFO_HACK, as OpenSSH does for AIX.
+  - openssh-10.7p2-printf-zu.patch: the IRIX printf knows no %zu (it
     writes spaces without end, and snprintf fills its buffer with
     them). OpenSSH calls the libc printf/fprintf directly in a few
     places: ssh-keygen -r host -g printed its own memory, and the
     sshbuf_dump test stopped the unit tests. %lu and a cast instead, in
     dns.c, ssh-keygen.c, sshbuf-misc.c and three test files. Debugging
     code (TEST in hmac.c, DEBUG_SK, SSHBUF_DEBUG) is left as is.
+  - openssh-10.7p2-regress-cp.patch (tests only): the scp and scp3 tests
+    of 10.7 copy their reference tree with "cp -RL", and the IRIX cp has
+    no -L: they stopped before testing anything. GNU tar -h (brim_tar)
+    copies it instead, following the links the same way.
 
 
 TESTS:
@@ -164,16 +182,18 @@ with TEST_SHELL=/usr/brimbelle/bin/bash (the IRIX /bin/sh is not POSIX
 enough) and TMPDIR in the build directory:
 
   file-tests: passed.
-  unit: passed, run alone after the loop (83 minutes here: a first run
-        was cut by a 30 minute watchdog, since raised to 4 hours):
-        test_sshbuf 121, test_sshkey 87, test_sshsig 5, test_authopt
-        146, test_bitmap 2, test_conversion 1, test_kex 332,
-        test_hostkeys 18, test_match 7, test_misc 108, test_servconf 6,
-        test_crypto 18 tests. test_utf8 does not run: configure finds
-        no UTF-8 locale (IRIX has none). Without
-        openssh-10.6p2-printf-zu.patch, test_sshbuf stopped in
+  unit: passed (4 hour watchdog): test_sshbuf 122, test_sshkey 105,
+        test_sshsig 6, test_authopt 149, test_bitmap 2,
+        test_conversion 1, test_kex 335, test_hostkeys 18, test_match
+        13, test_misc 108, test_servconf 6, test_crypto 20 tests (885).
+        test_utf8 does not run: configure finds no UTF-8 locale (IRIX
+        has none). Without
+        openssh-10.7p2-printf-zu.patch, test_sshbuf stopped in
         sshbuf_dump and the other programs did not run.
   t-exec: 96 of the 97 LTESTS passed; key-options failed (see below).
+        scp and scp3 pass with openssh-10.7p2-regress-cp.patch
+        (without it they stop at "copy of reference tree failed").
+        Same results with the build before -D_SGI_MP_SOURCE.
   Parts of tests skipped:
     key-options (pty): no openpty() (IRIX has _getpty(), which sshd
         uses) and no SUDO;
@@ -188,33 +208,33 @@ enough) and TMPDIR in the build directory:
         ERRORS/MISCELLANEOUS).
   ssh-tty is skipped whatever the system: its "case" pattern *\t*
   matches any "t" in $PATH or $HOME (here /etc), not a tab. Run by hand
-  with a PATH without "t", it drives tmux, and two of its checks failed
+  (10.6p2) with a PATH without "t", it drives tmux, and two of its checks failed
   (^C did not stop a sleep within 10 seconds, so the ~? help that
   followed did not show either): to look at with tmux on a real
   terminal; ordinary sessions with a pseudo-terminal work (see below).
 
 Interoperability with OpenSSH 10.0p2 on x86-64 Linux (little-endian),
 connecting to a test sshd of this build started by an ordinary user on
-another port (public key authentication):
+127.0.0.1, through an ssh tunnel (public key authentication):
   - key exchange: mlkem768x25519-sha256, sntrup761x25519-sha512,
     curve25519-sha256, ecdh-sha2-nistp256, -nistp384, -nistp521, and,
     once enabled with KexAlgorithms, diffie-hellman-group14-sha256,
     -group16-sha512, -group18-sha512 and -group-exchange-sha256: all
     right;
-  - host keys ssh-ed25519, ecdsa-sha2-nistp256, rsa-sha2-256 and
+  - host keys ssh-ed25519, ecdsa-sha2-nistp384, rsa-sha2-256 and
     rsa-sha2-512: right, with the fingerprints shown by ssh-keygen -l on
     IRIX (OpenSSH 10.0 has no ML-DSA);
   - ciphers chacha20-poly1305, aes128-ctr, aes256-ctr, aes128-gcm and
     aes256-gcm; MACs hmac-sha2-256, hmac-sha2-256-etm, hmac-sha2-512-etm,
     umac-64-etm, umac-128-etm and hmac-sha1-etm: all right;
   - 8 MB sent through ssh with four cipher and MAC pairs: the SHA-256
-    computed on IRIX is the one of the data (18 to 27 s each, the
-    machine busy with other builds);
+    computed on IRIX is the one of the data (7 to 8 s each);
   - sftp in batch mode, scp in SFTP mode and in SCP mode (-O): the file
     received is identical;
   - a session with a pseudo-terminal (/dev/ttyq2) and its exit status.
-These ran with the build before openssh-10.6p2-printf-zu.patch, which
-changes none of the code they use.
+With 10.7p2, a test sshd of this build, started by an ordinary user,
+listened on "::" as well as 0.0.0.0 and accepted public key logins
+over 127.0.0.1 and ::1.
 
 build.sh also checks that ssh-keygen -r host -g (a printf with %zu
 before the patch) prints the right SSHFP record.
@@ -226,7 +246,7 @@ expiry-time="20380101", and the IRIX strptime() refuses any year after
 times and certificate validity dates up to 2037-12-31 work; time_t
 itself ends on 2038-01-19 on IRIX n32.
 
-agent-restrict left 15 /tmp/sshauth.* files (ExposeAuthInfo): the
+agent-restrict left 17 /tmp/sshauth.* files (ExposeAuthInfo): the
 regression tests run sshd as a ProxyCommand, which ssh ends with SIGHUP
 as soon as the session is over, sometimes before this slow machine's
 sshd has removed the file. A real sshd is not a child of the client.
@@ -265,6 +285,11 @@ knows no year past 2037 (time_t is 32 bits in n32). Relative dates
 (ssh-keygen -V +800w) and certificates valid past 2038 work; such end
 dates show as 2038-01-19T04:14:07, the end of time_t.
 
+Fixed in 10.7p2-1: the programs of 10.6p2-1 mixed the two errno of
+IRIX (global, and of the thread once libpthread is loaded, which
+libcrypto brings): after a failed call, a test of errno == EINTR or
+EAGAIN could read a stale value. Built with -D_SGI_MP_SOURCE now.
+
 ExposeAuthInfo (off by default) writes its file as /tmp/sshauth.*,
 whatever TMPDIR says; sshd removes it at the end of the session.
 
@@ -278,3 +303,4 @@ PACKAGED BY:
 VER          PORTER
 -------------------------------------
 10.6p2 / 1   Mattieu (brimbelle)
+10.7p2 / 1   Mattieu (brimbelle)

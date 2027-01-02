@@ -1,6 +1,6 @@
-# brim_openssh: OpenSSH 10.6p2 for IRIX 6.5
+# brim_openssh: OpenSSH 10.7p2 for IRIX 6.5
 
-[OpenSSH](https://www.openssh.com/) 10.6p2 for IRIX 6.5.30: the client
+[OpenSSH](https://www.openssh.com/) 10.7p2 for IRIX 6.5.30: the client
 (`ssh`, `scp`, `sftp`, `ssh-agent`, `ssh-keygen`...) and the server
 (`sshd`), with a start script. It speaks the current algorithms,
 post-quantum ones included: key exchange with ML-KEM
@@ -27,6 +27,16 @@ The Brimwares rebuilt it for `/usr/brimbelle`:
    script, `brim_sshd`, after Mattieu's `/etc/init.d/openssh`. The
    `%zu` of the IRIX printf fixed (see the patches). The regression
    suite of OpenSSH run on IRIX.
+
+2. **10.7p2-1, January 2, 2027.** OpenSSH 10.7, a release with an
+   unprecedented number of fixes, several of them in the replacement
+   functions IRIX uses (`*printf`, `glob`, `getline`, `setproctitle`).
+   sshd now listens on IPv6 too: the IRIX `getnameinfo()` refuses
+   `::`, and sshd skipped it (see the patches). Mattieu's
+   `auth-passwd` patch is no longer needed: OpenSSH includes
+   `<stdlib.h>` there now. Built with `-D_SGI_MP_SOURCE`: 10.6p2-1 mixed
+   the global errno with the one of the thread (libpthread comes with
+   libcrypto), which a new check of the packaging found.
 
 brim_sshd now serves the Octane on which the Brimwares are built.
 
@@ -62,8 +72,9 @@ brim_sshd now serves the Octane on which the Brimwares are built.
 
 | Patch | What it fixes |
 |---|---|
-| `openssh-10.6p2-auth-passwd.patch` (Mattieu's) | `auth-passwd.c` calls `free()` without `<stdlib.h>`. |
-| `openssh-10.6p2-printf-zu.patch` | The IRIX printf knows no `%zu`: it writes spaces without end, and `snprintf` fills its buffer with them. OpenSSH formats its messages with its own `vsnprintf`, but calls the libc printf directly in a few places: `ssh-keygen -r host -g` printed its own memory, and the `sshbuf_dump` test stopped the unit tests. `%lu` and a cast instead. |
+| `openssh-10.7p2-getnameinfo.patch` | The IRIX `getnameinfo()` refuses the unspecified IPv6 address `::` (`EAI_NONAME`, even with `NI_NUMERICHOST`). sshd writes each listen address as text before opening it: it skipped `::` and listened on IPv4 only, so `ssh -6` was refused. A wrapper in `openbsd-compat/port-irix.c` gives `::` and the port itself, for every program, as OpenSSH does for AIX. |
+| `openssh-10.7p2-printf-zu.patch` | The IRIX printf knows no `%zu`: it writes spaces without end, and `snprintf` fills its buffer with them. OpenSSH formats its messages with its own `vsnprintf`, but calls the libc printf directly in a few places: `ssh-keygen -r host -g` printed its own memory, and the `sshbuf_dump` test stopped the unit tests. `%lu` and a cast instead. |
+| `openssh-10.7p2-regress-cp.patch` | Tests only: the `scp` and `scp3` tests of 10.7 copy their reference tree with `cp -RL`, and the IRIX `cp` has no `-L`. GNU `tar -h` copies it instead. |
 
 ## Tests
 
@@ -74,8 +85,8 @@ test alone under a watchdog, with the bash of the Brimwares (the IRIX
 | Part | Result |
 |---|---|
 | file-tests | passed |
-| unit (12 programs, 851 tests) | passed; `test_utf8` does not run, as IRIX has no UTF-8 locale |
-| t-exec (97 tests) | 96 passed, 1 failed |
+| unit (12 programs, 885 tests) | passed; `test_utf8` does not run, as IRIX has no UTF-8 locale |
+| t-exec (97 tests) | 96 passed, 1 failed (`scp` and `scp3` with the test patch) |
 
 The failure: `key-options` uses an expiry time of 2038-01-01 with a
 32-bit `time_t`, and the IRIX `strptime()` refuses any year after 2037.
@@ -85,8 +96,8 @@ PKCS#11 library, gdb, a host set up for them (host-based
 authentication, SSHFP), or the peer of a Unix socket, which IRIX
 cannot give.
 
-Against OpenSSH 10.0p2 on x86-64 Linux, connecting to a test sshd of
-this build:
+Against OpenSSH 10.0p2 on x86-64 Linux, connecting through an ssh
+tunnel to a test sshd of this build:
 
 - every key exchange, host key type, cipher and MAC that both have:
   right, with the fingerprints shown on IRIX;

@@ -1,12 +1,16 @@
 #!/bin/sh
-# build.sh: build OpenSSH 10.6p2 for brim_openssh with brim_gcc 4.7.4,
+# build.sh: build OpenSSH 10.7p2 for brim_openssh with brim_gcc 4.7.4,
 # brim_bash and brim_gmake, against brim_libressl and brim_zlib, and
 # install it in stage/brim_openssh.
 # CHECK=1 also runs the test suite: file-tests, unit, then each t-exec
 # test alone, under a watchdog (CHECK_LTESTS="connect ..." for some
 # only). Results in build/openssh/check.sum, output in check.log.
 set -e
-V=10.6p2
+V=10.7p2
+# the 10.7p2 archive unpacks as openssh-10.7p1: the same files under both
+# names (release notes of 10.7: the portable release calls itself p2 by
+# mistake)
+SD=openssh-10.7p1
 D=${BRIM:-$HOME/brimbelle}
 # the compilers (MIPSpro: /tmp/ctm*, gcc: /var/tmp/cc*) and the tests
 # write their temporary files in TMPDIR: keep them out of /tmp
@@ -27,12 +31,17 @@ rm -rf $W
 mkdir -p $W
 cd $W
 gzip -dc $D/dl/openssh-$V.tar.gz | tar xf -
-cd openssh-$V
-# Mattieu's patch: auth-passwd.c calls free() without <stdlib.h>
-patch -p1 -s < $K/openssh-$V-auth-passwd.patch
+cd $SD
 # the IRIX printf knows no %zu (it writes without end): %lu and a cast
 # where OpenSSH calls the libc printf/fprintf directly
 patch -p1 -s < $K/openssh-$V-printf-zu.patch
+# the IRIX getnameinfo() refuses "::" (EAI_NONAME, even numeric): sshd did
+# not listen on IPv6. A wrapper in openbsd-compat/port-irix.c, used with
+# -DIRIX_GETNAMEINFO_HACK (as AIX_GETNAMEINFO_HACK)
+patch -p1 -s < $K/openssh-$V-getnameinfo.patch
+# the scp and scp3 tests copy their reference tree with cp -RL, which the
+# IRIX cp does not know: GNU tar -h instead (tests only)
+patch -p1 -s < $K/openssh-$V-regress-cp.patch
 find . -name '*.orig' -print | xargs rm -f
 
 # gcc, as decided for the security tools (-ftrapv, which configure adds;
@@ -41,8 +50,10 @@ find . -name '*.orig' -print | xargs rm -f
 # itself. configure runs with bash: with the IRIX sh its printf goes past
 # ncargs (Mattieu's notes). --with-default-path: without it USER_PATH
 # ends with an empty element, the current directory.
+# libcrypto brings libpthread: -D_SGI_MP_SOURCE, or errno is the global
+# one here and the one of the thread in the libc (mkdist errno check)
 CC="$G -mabi=n32 -mips4" CFLAGS="-O2 -std=gnu99 -mtune=r12000" \
-CPPFLAGS="-I$B/include" LDFLAGS="-L$B/lib32 -Wl,-rpath,$B/lib32" \
+CPPFLAGS="-I$B/include -D_SGI_MP_SOURCE -DIRIX_GETNAMEINFO_HACK" LDFLAGS="-L$B/lib32 -Wl,-rpath,$B/lib32" \
 bash ./configure --prefix=$B --sysconfdir=$B/etc/ssh \
 	--with-privsep-path=/var/empty --with-xauth=/usr/bin/X11/xauth \
 	--without-pie --disable-pkcs11 --disable-security-key \
@@ -59,6 +70,11 @@ gmake > $W/make.log 2>&1 || { tail -30 $W/make.log; exit 1; }
 grep -i 'implicit declaration' $W/make.log && \
 	{ echo "build.sh: implicit declaration" >&2; exit 1; }
 ./ssh -V
+# the getnameinfo wrapper is in the programs
+for p in sshd ssh; do
+	nm -B $p | grep " T sshirix_getnameinfo$" > /dev/null ||
+		{ echo "build.sh: $p without sshirix_getnameinfo" >&2; exit 1; }
+done
 ./ssh -Q kex | egrep 'mlkem|sntrup'
 ./ssh -Q key | egrep 'mldsa|ed25519'
 # a printf with %zu (generic SSHFP record): first line SHA-1, so
@@ -148,5 +164,6 @@ cd $S$B
 # 0755: the package installs it without the setuid bit.
 strip bin/* sbin/* libexec/*
 mkdir -p src/brim_openssh
-cp $D/dl/openssh-$V.tar.gz $K/openssh-$V-auth-passwd.patch \
-	$K/openssh-$V-printf-zu.patch $K/brim_sshd.init src/brim_openssh/
+cp $D/dl/openssh-$V.tar.gz $K/openssh-$V-printf-zu.patch \
+	$K/openssh-$V-getnameinfo.patch $K/openssh-$V-regress-cp.patch \
+	$K/brim_sshd.init src/brim_openssh/

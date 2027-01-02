@@ -1,6 +1,6 @@
-# tardist 10.6p2-1
+# tardist 10.7p2-1
 product brim_openssh
-    id "OpenSSH 10.6p2 Secure Shell"
+    id "OpenSSH 10.7p2 Secure Shell"
     image sw
         id "software"
         version 1
