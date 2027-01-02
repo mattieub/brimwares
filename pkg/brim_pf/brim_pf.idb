@@ -15,5 +15,5 @@ f 0644 root sys usr/brimbelle/share/man/man4/pf.4 usr/brimbelle/share/man/man4/p
 f 0644 root sys usr/brimbelle/share/man/man5/pf.conf.5 usr/brimbelle/share/man/man5/pf.conf.5 brim_pf.man.manpages norqs
 f 0644 root sys usr/brimbelle/share/man/man8/pfctl.8 usr/brimbelle/share/man/man8/pfctl.8 brim_pf.man.manpages norqs
 f 0755 root sys usr/brimbelle/src/brim_pf/brim_pf.init usr/brimbelle/src/brim_pf/brim_pf.init brim_pf.opt.src norqs
-f 0644 root sys usr/brimbelle/src/brim_pf/pf-irix-1d0e888.tar.gz usr/brimbelle/src/brim_pf/pf-irix-1d0e888.tar.gz brim_pf.opt.src norqs
+f 0644 root sys usr/brimbelle/src/brim_pf/pf-irix-382a513.tar.gz usr/brimbelle/src/brim_pf/pf-irix-382a513.tar.gz brim_pf.opt.src norqs
 f 0644 root sys usr/brimbelle/src/brim_pf/pf.conf usr/brimbelle/src/brim_pf/pf.conf brim_pf.opt.src norqs
